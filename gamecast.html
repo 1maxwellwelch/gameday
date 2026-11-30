@@ -527,7 +527,7 @@
   .pk-grid.yt-g { display: block; padding: calc(var(--u)*.6) 0 calc(var(--u)*4); }
   .yr { margin-bottom: calc(var(--u)*2.6); }
   .yr-h { display: flex; align-items: center; gap: calc(var(--u)*1.2); padding: 0 calc(var(--u)*3.2) calc(var(--u)*1.2); }
-  .yr-h img { width: calc(var(--u)*3.6); height: calc(var(--u)*3.6); object-fit: contain; }
+  .yr-h img { width: calc(var(--u)*4.4); height: calc(var(--u)*4.4); object-fit: contain; background: #f3f3f3; border-radius: calc(var(--u)*1); padding: calc(var(--u)*.5); box-shadow: 0 calc(var(--u)*.3) calc(var(--u)*1) rgba(0,0,0,.4); }   /* light tile: every conference logo reads on the dark page */
   .yr-h b { font: italic 800 calc(var(--u)*3)/1 var(--disp); letter-spacing: .01em; }
   .yr-n { color: #6f6f6f; font: 700 calc(var(--u)*1.8)/1 var(--ui); }
   .yr-nav { margin-left: auto; display: flex; gap: calc(var(--u)*.8); }
@@ -545,7 +545,7 @@
   .yc:hover .yt-th, .yc:focus-visible .yt-th, .yc.cur .yt-th { box-shadow: 0 0 0 calc(var(--u)*.35) #fff, 0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.55); }
   .yt-l { position: absolute; top: 50%; width: 30%; aspect-ratio: 1; transform: translate(-50%, -54%); display: grid; place-items: center; z-index: 1; }
   .yt-l.a { left: 25%; } .yt-l.h { left: 75%; }
-  .yt-l img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.45)); }
+  .yt-l img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 calc(var(--u)*.25) rgba(255,255,255,.55)) drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.45)); }
   .yt-lg { position: absolute; left: 50%; top: 48%; width: 34%; transform: translate(-50%, -50%); filter: drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.5)); }
   .yt-sc { position: absolute; inset: auto 0 calc(var(--u)*1) 0; display: flex; justify-content: space-around; z-index: 2; }
   .yt-sc b { font: italic 900 calc(var(--u)*3.4)/1 var(--disp); text-shadow: 0 2px 6px rgba(0,0,0,.6); min-width: 30%; text-align: center; } .yt-sc b.lose { opacity: .55; }
@@ -666,8 +666,9 @@ const $ = id => document.getElementById(id);
 const tlIni = t => { const ab = (t?.abbreviation || '').trim(); if (ab && ab.length <= 4) return ab.toUpperCase(); const w = String(t?.location || t?.shortDisplayName || t?.displayName || '?').replace(/[^A-Za-z0-9& ]/g, ' ').split(/\s+/).filter(x => x && !/^(of|the|and|at)$/i.test(x)); return (w.length > 1 ? w.slice(0, 3).map(x => x[0]).join('') : (w[0] || '?').slice(0, 3)).toUpperCase(); };
 const tlCol = t => { for (const h of [t?.color, t?.alternateColor]) if (/^[0-9a-f]{6}$/i.test(h || '') && !/^(000000|ffffff)$/i.test(h)) return '#' + h; return '#4a4f57'; };
 const tlSvg = (ini, col) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${col}"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="${ini.length > 2 ? 30 : 40}" fill="#fff">${ini.replace(/&/g, '&amp;').replace(/</g, '')}</text></svg>`);
-function noLogo(im) { im.onerror = null; im.src = tlSvg(im.dataset.i || '?', im.dataset.c || '#4a4f57'); }
-function tl(t, cls) { const src = t?.logo || t?.logos?.[0]?.href || '', ini = tlIni(t), col = tlCol(t); return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src || tlSvg(ini, col))}" alt="" data-i="${esc(ini)}" data-c="${esc(col)}" onerror="noLogo(this)">`; }
+function noLogo(im) { if (im.dataset.alt) { im.src = im.dataset.alt; im.dataset.alt = ''; return; } im.onerror = null; im.src = tlSvg(im.dataset.i || '?', im.dataset.c || '#4a4f57'); }
+function tl(t, cls) { const src = t?.logo || t?.logos?.[0]?.href || '', ini = tlIni(t), col = tlCol(t), dk = /\/teamlogos\/[a-z]+\/500\//.test(src) ? src.replace('/500/', '/500-dark/') : '';
+  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(dk || src || tlSvg(ini, col))}" alt="" data-i="${esc(ini)}" data-c="${esc(col)}" data-alt="${dk ? esc(src) : ''}" onerror="noLogo(this)">`; }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const getJ = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status + ' ' + u); return r.json(); };
 const seasonYear = () => { const d = new Date(); return FB ? (d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1) : (d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear()); };
@@ -2459,9 +2460,11 @@ const KP_CONF = [[/^sec|southeastern/i, 20.67], [/big 12/i, 19.01], [/big ten/i,
   [/big sky/i, -7.1], [/summit/i, -7.41], [/horizon/i, -7.91], [/big south/i, -8.44], [/asun|atlantic sun/i, -8.83], [/patriot/i, -11.34], [/^ovc|ohio valley/i, -12.63], [/america east|^am\.? east/i, -13.01],
   [/maac|metro/i, -13.1], [/^nec|northeast/i, -14.4], [/swac|southwestern/i, -15.21], [/meac|mid-eastern/i, -17.37]];
 const kpConf = n => { const r = KP_CONF.find(([re]) => re.test(n || '')); return r ? r[1] : -99; };
+const BB_CONF_SLUG = { 1: 'america_east', 2: 'acc', 3: 'atlantic_10', 4: 'big_east', 5: 'big_sky', 6: 'big_south', 7: 'big_ten', 8: 'big_12', 9: 'big_west', 10: 'caa', 11: 'conference_usa', 12: 'ivy', 13: 'maac', 14: 'mac',
+  16: 'meac', 18: 'missouri_valley', 19: 'nec', 20: 'ovc', 21: 'pac_12', 22: 'patriot', 23: 'sec', 24: 'southern', 25: 'southland', 26: 'swac', 27: 'sun_belt', 29: 'west_coast', 30: 'uac', 44: 'mountain_west', 45: 'horizon', 46: 'atlantic_sun', 49: 'summit', 62: 'american' };
 function confImg(sp, id) {
   const c = PK.conf[sp]?.[id] || {}, ini = (c.n || '?').replace(/Conference/i, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
-  const a = sp === 'bb' ? (BB_CONF_LOGO[id] || '') : id, slug = (c.a || '').toLowerCase();
+  const a = sp === 'bb' ? (BB_CONF_SLUG[id] || BB_CONF_LOGO[id] || '') : id, slug = (c.a || '').toLowerCase();
   const first = a ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${a}.png` : slug ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png` : tlSvg(ini, '#3a3f47');
   return `<img src="${esc(first)}" alt="" data-i="${esc(ini)}" data-c="#3a3f47" data-alt="${a && slug ? esc(`https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else noLogo(this)">`;
 }
