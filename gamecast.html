@@ -2419,7 +2419,7 @@ const POWER = { fb: ['8', '5', '4', '1'], bb: ['23', '7', '8', '2', '4'] };   //
 const KP_CONF = [[/^sec|southeastern/i, 20.67], [/big 12/i, 19.01], [/big ten/i, 18.52], [/big east/i, 18], [/^acc|atlantic coast/i, 16.11], [/pac-?12/i, 12.86], [/atlantic 10|^a-?10/i, 5.84],
   [/mountain west/i, 5.06], [/^wcc|west coast/i, 2.99], [/american/i, 2.78], [/missouri valley|^mvc/i, -.95], [/c-?usa|conference usa/i, -1.24], [/^mac|mid-american/i, -1.44], [/big west/i, -1.86],
   [/ivy/i, -4], [/^caa|coastal athletic|colonial/i, -4.71], [/sun belt/i, -4.85], [/socon|southern conf/i, -5.1], [/southland/i, -6.89], [/^uac|united athletic|^wac|western athletic/i, -7.05],
-  [/big sky/i, -7.1], [/summit/i, -7.41], [/horizon/i, -7.91], [/big south/i, -8.44], [/asun|atlantic sun/i, -8.83], [/patriot/i, -11.34], [/^ovc|ohio valley/i, -12.63], [/america east/i, -13.01],
+  [/big sky/i, -7.1], [/summit/i, -7.41], [/horizon/i, -7.91], [/big south/i, -8.44], [/asun|atlantic sun/i, -8.83], [/patriot/i, -11.34], [/^ovc|ohio valley/i, -12.63], [/america east|^am\.? east/i, -13.01],
   [/maac|metro/i, -13.1], [/^nec|northeast/i, -14.4], [/swac|southwestern/i, -15.21], [/meac|mid-eastern/i, -17.37]];
 const kpConf = n => { const r = KP_CONF.find(([re]) => re.test(n || '')); return r ? r[1] : -99; };
 function confImg(sp, id) {
