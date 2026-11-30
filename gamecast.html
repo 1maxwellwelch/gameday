@@ -577,6 +577,12 @@ const snaps = [];                              // {t, sum, sb}
 let lastSb = null, lastOk = 0, lastScore = null, schedEvent = null;
 
 const $ = id => document.getElementById(id);
+// team logo, or a colored circle with the team's initials when ESPN has no logo (non-D1 schools) or the image fails
+const tlIni = t => { const ab = (t?.abbreviation || '').trim(); if (ab && ab.length <= 4) return ab.toUpperCase(); const w = String(t?.location || t?.shortDisplayName || t?.displayName || '?').replace(/[^A-Za-z0-9& ]/g, ' ').split(/\s+/).filter(x => x && !/^(of|the|and|at)$/i.test(x)); return (w.length > 1 ? w.slice(0, 3).map(x => x[0]).join('') : (w[0] || '?').slice(0, 3)).toUpperCase(); };
+const tlCol = t => { for (const h of [t?.color, t?.alternateColor]) if (/^[0-9a-f]{6}$/i.test(h || '') && !/^(000000|ffffff)$/i.test(h)) return '#' + h; return '#4a4f57'; };
+const tlSvg = (ini, col) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${col}"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="${ini.length > 2 ? 30 : 40}" fill="#fff">${ini.replace(/&/g, '&amp;').replace(/</g, '')}</text></svg>`);
+function noLogo(im) { im.onerror = null; im.src = tlSvg(im.dataset.i || '?', im.dataset.c || '#4a4f57'); }
+function tl(t, cls) { const src = t?.logo || t?.logos?.[0]?.href || '', ini = tlIni(t), col = tlCol(t); return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src || tlSvg(ini, col))}" alt="" data-i="${esc(ini)}" data-c="${esc(col)}" onerror="noLogo(this)">`; }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const getJ = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status + ' ' + u); return r.json(); };
 const seasonYear = () => { const d = new Date(); return FB ? (d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1) : (d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear()); };
@@ -690,7 +696,7 @@ function render() {
   const changed = lastScore && lastScore !== score ? (+me.score !== +(lastScore.split('-')[me.homeAway === 'home' ? 1 : 0]) ? me : opp) : null;
   lastScore = score;
   const brk = /HALFTIME|END_PERIOD/.test(st.name || '');
-  const lp = (c, side) => { const col = teamColor(c.team); return `<div class="lp ${side}" style="background:linear-gradient(${side === 'away' ? 90 : 270}deg, ${shade(col, .55)} 0%, ${col} 45%, ${shade(col, .2)} 100%)"><img src="${esc(c.team.logos?.[0]?.href || c.team.logo)}" alt="">${c.rank && c.rank <= 25 ? `<span class="rk">#${c.rank}</span>` : ''}</div>`; };
+  const lp = (c, side) => { const col = teamColor(c.team); return `<div class="lp ${side}" style="background:linear-gradient(${side === 'away' ? 90 : 270}deg, ${shade(col, .55)} 0%, ${col} 45%, ${shade(col, .2)} 100%)">${tl(c.team)}${c.rank && c.rank <= 25 ? `<span class="rk">#${c.rank}</span>` : ''}</div>`; };
   const sb = (c, side) => {
     const maxTo = FB ? 3 : 4, used = c.timeoutsUsed ?? null;
     const hasBall = FB && st.state === 'in' && !brk && (c.possession || (sit && sit.poss == c.id));
@@ -750,7 +756,7 @@ function renderFinal(S, home, away, comp) {
   const lab = i => KIND === 'mlb' ? String(i + 1) : i < reg ? (SPORT === 'bb' || KIND === 'soc' ? ['1st', '2nd'][i] : ord(i + 1)) : KIND === 'nhl' && i === per - 1 && per > 4 && comp.status?.type?.shortDetail?.includes('SO') ? 'SO' : per - reg > 1 ? `OT${i - reg + 1}` : 'OT';
   const xtra = KIND === 'mlb' ? [['H', 'hits'], ['E', 'errors']] : [];
   const win = +home.score === +away.score ? null : +home.score > +away.score ? home : away;
-  const row = c => `<div class="fb-row${win && win !== c ? ' lose' : ''}"><span class="fb-tm"><img src="${esc(c.team.logos?.[0]?.href || c.team.logo || '')}" alt=""><b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b><small>${esc((c.record || [])[0]?.summary || (c.records || [])[0]?.summary || '')}</small></span>${Array.from({ length: per }, (_, i) => `<span class="fb-q">${esc(c.linescores?.[i]?.displayValue ?? c.linescores?.[i]?.value ?? '')}</span>`).join('')}<span class="fb-t">${esc(c.score)}</span>${xtra.map(([, k]) => `<span class="fb-q">${esc(c[k] ?? '')}</span>`).join('')}</div>`;
+  const row = c => `<div class="fb-row${win && win !== c ? ' lose' : ''}"><span class="fb-tm">${tl(c.team)}<b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b><small>${esc((c.record || [])[0]?.summary || (c.records || [])[0]?.summary || '')}</small></span>${Array.from({ length: per }, (_, i) => `<span class="fb-q">${esc(c.linescores?.[i]?.displayValue ?? c.linescores?.[i]?.value ?? '')}</span>`).join('')}<span class="fb-t">${esc(c.score)}</span>${xtra.map(([, k]) => `<span class="fb-q">${esc(c[k] ?? '')}</span>`).join('')}</div>`;
   $('field').className = 'panel final';
   $('field').innerHTML = `<div id="sit"><span class="dd">Final</span>${win ? `<span class="spot">${esc(win.team.shortDisplayName || win.team.abbreviation)} win${(win.team.shortDisplayName || '').endsWith('s') ? '' : 's'}${comp.status.period > 4 ? ' in overtime' : ''}</span>` : ''}</div>
     <div class="fb${per > 6 ? ' many' : ''}${xtra.length ? ' x2' : ''}" style="--q:${per}"><div class="fb-row fb-h"><span class="fb-tm"></span>${Array.from({ length: per }, (_, i) => `<span class="fb-q">${lab(i)}</span>`).join('')}<span class="fb-t">${KIND === 'mlb' ? 'R' : 'T'}</span>${xtra.map(([h]) => `<span class="fb-q">${h}</span>`).join('')}</div>${row(away)}${row(home)}</div>`;
@@ -847,7 +853,7 @@ function renderRink(S, home, away) {
   const tm = id => [home, away].find(c => c.id == id);
   const pp = [...plays].reverse().find(p => /penalty|minor|major|roughing|tripping|hooking|slashing|holding|interference/i.test((p.type?.text || '') + ' ' + (p.type?.penaltyType || '')) && p.type?.penaltyMinutes);
   const g = goals.slice(-4).map(p => { const t = tm(p.team?.id); const who = p.participants?.find(x => x.type === 'scorer')?.athlete?.displayName || (p.text || '').split(' Goal')[0];
-    return `<div class="gl"><img src="${esc(t?.team?.logos?.[0]?.href || t?.team?.logo || '')}" alt=""><b>${esc(who)}</b><span>${esc(p.period?.displayValue || '')} ${esc(p.clock?.displayValue || '')}</span><em>${esc(p.awayScore)}–${esc(p.homeScore)}</em></div>`; }).join('');
+    return `<div class="gl">${tl(t?.team)}<b>${esc(who)}</b><span>${esc(p.period?.displayValue || '')} ${esc(p.clock?.displayValue || '')}</span><em>${esc(p.awayScore)}–${esc(p.homeScore)}</em></div>`; }).join('');
   $('field').className = 'panel rink';
   $('field').innerHTML = `<div id="sit"><span class="dd">Shots ${esc(away.team.abbreviation)} ${esc(sog(away))} · ${esc(home.team.abbreviation)} ${esc(sog(home))}</span>${pp ? `<span class="drive">Last penalty <b>${esc(pp.type.text)}</b> ${esc(pp.period?.displayValue || '')} ${esc(pp.clock?.displayValue || '')}</span>` : ''}</div>
     <div class="goals">${g || '<div class="gl none">No goals yet</div>'}</div>
@@ -1408,7 +1414,7 @@ function renderCourt(S, home, away) {
     ${marks}${hoop(0)}${hoop(1)}${arc}</svg>`;
   // each end: whose basket, and how that team is shooting
   const box = c => { const t = (S.boxscore?.teams || []).find(x => x.team?.id == c.id)?.statistics || []; const g = k => t.find(x => x.label === k)?.displayValue || ''; return { fg: g('FG'), tp: g('3PT') }; };
-  const tag = (c, k) => { const b = box(c); return `<div class="cend ${k}" style="--c:${k === 'l' ? ca : ch}"><img src="${logo(c)}" alt=""><b>${esc(c.team.abbreviation)}</b>${b.fg ? `<span>FG <em>${esc(b.fg)}</em></span>` : ''}${b.tp ? `<span>3PT <em>${esc(b.tp)}</em></span>` : ''}</div>`; };
+  const tag = (c, k) => { const b = box(c); return `<div class="cend ${k}" style="--c:${k === 'l' ? ca : ch}">${tl(c.team)}<b>${esc(c.team.abbreviation)}</b>${b.fg ? `<span>FG <em>${esc(b.fg)}</em></span>` : ''}${b.tp ? `<span>3PT <em>${esc(b.tp)}</em></span>` : ''}</div>`; };
   // the run: points by the last team to score since the other team last scored
   let run = null; { const sc = (S.plays || []).filter(p => p.scoringPlay && p.team?.id); if (sc.length) { const T = sc.at(-1).team.id; let pts = 0; for (let i = sc.length - 1; i >= 0 && sc[i].team.id == T; i--) pts += +sc[i].scoreValue || 0; if (pts >= 6) run = { c: T == home.id ? home : away, pts }; } }
   // what just happened: a tag in the team's colour, then the play in words
@@ -1550,7 +1556,7 @@ function spotColor(t) { for (const h of [t?.color, t?.alternateColor]) if (/^[0-
 function spId(a, final) {
   const t = TEAMS[a.teamId], pos = a.position?.displayName || a.position?.abbreviation || '';
   const bits = [a.jersey ? `#${esc(a.jersey)}` : '', esc(pos), esc(t?.shortDisplayName || t?.location || '')].filter(Boolean);
-  return `${final ? '<em class="pog">Player of the game</em>' : ''}${(t?.logo || t?.logos?.[0]?.href) ? `<img class="sp-tl" src="${esc(t.logo || t.logos[0].href)}" alt="">` : ''}<span class="sp-id">${bits.join('<i>·</i>')}</span>`;
+  return `${final ? '<em class="pog">Player of the game</em>' : ''}${(t?.logo || t?.logos?.[0]?.href) ? `${tl(t, 'sp-tl')}` : ''}<span class="sp-id">${bits.join('<i>·</i>')}</span>`;
 }
 // "7 pts · 2 reb · 0 ast" -> big number blocks, each with its season average under it when known;
 // the second line ("FG 5-11 · 3PT 1-2 · 1 stl") joins the row as smaller blocks after a divider. Anything that doesn't parse stays a line.
@@ -1733,7 +1739,7 @@ function renderSoccerSide(S, home, away) {
   const nm2 = e => e._ins ? `${esc(e._ins.map(last).join(', '))} <small>on</small>` : nm(e);
   const list = grouped.map(e => `<div class="kev ${e._tid == home.id ? 'h' : 'a'}${/goal/.test(e.type.type) ? ' isg' : ''}"><span class="min">${esc(e.clock?.displayValue || '')}</span>${icon(e.type.type)}<span class="who">${nm2(e)}</span></div>`).join('');
   $('stats').innerHTML = `<div class="soc">
-    <div class="poss"><div class="ph"><img src="${esc(away.team.logos?.[0]?.href || away.team.logo || '')}" alt=""><b>${Math.round(pa)}%</b><span>Possession</span><b>${Math.round(ph)}%</b><img src="${esc(home.team.logos?.[0]?.href || home.team.logo || '')}" alt=""></div>
+    <div class="poss"><div class="ph">${tl(away.team)}<b>${Math.round(pa)}%</b><span>Possession</span><b>${Math.round(ph)}%</b>${tl(home.team)}</div>
       <div class="pbar"><i style="width:${pa}%;background:${ca}"></i><i style="width:${ph}%;background:${ch}"></i></div></div>
     <div class="srows">${rows}${passA ? `<div class="srow"><b>${Math.round(+passA * 100)}%</b><div class="sbar"></div><span>Pass accuracy</span><b>${Math.round(+passH * 100)}%</b></div>` : ''}</div>
     <div class="kevs"><div class="kh"><span>${esc(away.team.abbreviation)}</span><em>Match events</em><span>${esc(home.team.abbreviation)}</span></div>${list || '<div class="none">No goals, cards or substitutions yet</div>'}</div></div>`;
@@ -1767,7 +1773,7 @@ function renderBugHoops(S, home, away, comp, st, brk, changed, sbEv) {
     const maxTo = SPORT === 'bb' ? 4 : 7, used = SOC ? null : c.timeoutsUsed ?? null, reds = SOC ? socReds(S, c) : 0;
     const tos = used == null ? '' : `<div class="hto">${Array.from({ length: maxTo }, (_, i) => `<i class="${i < maxTo - used ? 'on' : ''}"></i>`).join('')}</div>`;
     return `<div class="hk ${k}${changed && changed.id === c.id ? ' flash' : ''}" style="--c:${col};--cd:${shade(col, .35)}">
-      <img class="hlg" src="${esc(c.team.logos?.[0]?.href || c.team.logo || '')}" alt="">
+      ${tl(c.team, 'hlg')}
       <div class="hid"><div class="hnm">${rk && rk <= 25 ? `<em class="rk">${rk}</em>` : ''}${esc((c.team.shortDisplayName || c.team.location || '').toUpperCase())}</div>
         ${SOC ? (reds ? `<div class="hfl">${'<i class="rcard"></i>'.repeat(reds)}</div>` : '') : `<div class="hfl">Fouls: <b>${n}</b>${bon ? `<span class="hbn">${bon}</span>` : ''}</div>`}</div>
       <div class="hsc"><div class="num">${esc(c.score)}</div>${tos}</div></div>`;
@@ -1796,7 +1802,7 @@ function renderShots(S, home, away) {
   let bxFG = `${made}/${mine.length}`, bx3 = `${t3}/${th.length}`, bxFT = `${ftm}/${ft.length}`;
   for (const t of S.boxscore?.players || []) { const st = t.statistics?.[0], a = st?.athletes?.find(x => x.athlete.id == pid); if (a) { const L = st.labels || [], g = k => L.indexOf(k) >= 0 ? (a.stats[L.indexOf(k)] || '').replace('-', '/') : null; bxFG = g('FG') || bxFG; bx3 = g('3PT') || bx3; bxFT = g('FT') || bxFT; } }
   $('field').className = 'panel shots one';
-  $('field').innerHTML = `<div class="so" style="--c:${cc}"><img src="${esc(c.team.logos?.[0]?.href || c.team.logo || '')}" alt=""><div class="son">${esc(ath?.shortName || ath?.displayName || '')}</div><div class="sol">Shot chart · ${esc(c.team.abbreviation)}</div>
+  $('field').innerHTML = `<div class="so" style="--c:${cc}">${tl(c.team)}<div class="son">${esc(ath?.shortName || ath?.displayName || '')}</div><div class="sol">Shot chart · ${esc(c.team.abbreviation)}</div>
     <div class="sos"><div><b>${esc(bxFG)}</b><small>FG</small></div><div><b>${esc(bx3)}</b><small>3PT</small></div><div><b>${esc(bxFT)}</b><small>FT</small></div></div>
     <div class="sok"><span><i class="m"></i>Make</span><span><i class="x">×</i>Miss</span></div></div><div class="sc"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg></div>`;
 }
@@ -1827,7 +1833,7 @@ function renderBoxHoops(S, home, away) {
   }
   const rh = Math.max(MIN_R, Math.min(MAX_R, (H - over) / Math.max(n, 1)));
   const fs = Math.max(1.85 * u, Math.min(2.7 * u, rh * .52));
-  const tbl = ({ c, rows, v }) => `<div class="bxt" style="--c:${hoopColor(c.team)}"><div class="bxh"><img src="${esc(c.team.logos?.[0]?.href || c.team.logo || '')}" alt=""><b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b><span>${esc(c.score)}</span></div>
+  const tbl = ({ c, rows, v }) => `<div class="bxt" style="--c:${hoopColor(c.team)}"><div class="bxh">${tl(c.team)}<b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b><span>${esc(c.score)}</span></div>
       <table><tr><th></th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG</th><th>3PT</th>${FX ? '<th class="fxh">FPTS</th>' : ''}</tr>${rows.map(a => { const o = fxOwner(a.athlete.displayName), f = FX ? fxFp(a.stats, L0(c), resOf(c)) : null; return `<tr class="${a.starter ? 'st' : ''}${a.athlete.id === on ? ' on' : ''}${o ? ' fxo' : ''}"${o ? ` style="--mc:${esc(o.m.c)}"` : ''}><td><i>${esc(a.athlete.jersey || '')}</i>${esc(a.athlete.shortName || a.athlete.displayName)}${o ? fxChip(o.m) : ''}</td><td>${v(a, 'MIN')}</td><td class="pt">${v(a, 'PTS')}</td><td>${v(a, 'REB')}</td><td>${v(a, 'AST')}</td><td>${v(a, 'FG')}</td><td>${v(a, '3PT')}</td>${f ? `<td class="fxf">${fxN(f.fp)}</td>` : ''}</tr>`; }).join('')}</table></div>`;
   
   $('stats').innerHTML = `<div class="bx" style="--rh:${rh.toFixed(1)}px;--fs:${fs.toFixed(1)}px">${T.map(tbl).join('')}</div>`;
@@ -2182,7 +2188,7 @@ function renderTicker(sb) {
   const item = e => {
     const c = e.competitions[0], a = c.competitors.find(x => x.homeAway === 'away'), h = c.competitors.find(x => x.homeAway === 'home'), st = c.status.type;
     const pre = st.state === 'pre', fin = st.state === 'post';
-    const lg = x => `<span class="lg"><img src="${esc(x.team.logo || x.team.logos?.[0]?.href || '')}" alt=""></span>`;
+    const lg = x => `<span class="lg">${tl(x.team)}</span>`;
     const tm = (x, o) => `<span class="tm${fin && +x.score < +o.score ? ' lose' : ''}">${esc(x.team.shortDisplayName || x.team.abbreviation)}${pre ? '' : ` <b class="num">${esc(x.score)}</b>`}</span>`;
     const when = pre ? new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : fin ? 'Final' : st.shortDetail;
     return `<span class="tg">${lg(a)}${tm(a, h)}<span class="at">at</span>${tm(h, a)}${lg(h)}<span class="st">${esc(when)}</span></span>`;
@@ -2220,9 +2226,9 @@ async function tickExtras() {
           const conf = st(e, 'vsconf')?.summary || st(e, 'vs. Conf.')?.summary, ov = st(e, 'total')?.summary || st(e, 'overall')?.summary || '';
           const confOn = conf && conf !== '0-0';   // before conference play every team is 0-0: lead with the overall record
           if (KIND === 'soc') { const v = n => st(e, n)?.displayValue; const gd = v('pointDifferential');
-            return `<span class="ts${e.team?.id == home ? ' me' : ''}"><i>${i + 1}</i><span class="lg"><img src="${esc(e.team?.logos?.[0]?.href || '')}" alt=""></span><span class="tm">${esc(e.team?.shortDisplayName || e.team?.abbreviation || '')}</span><b class="num">${esc(v('points') || '0')} pts</b><small>${esc(v('gamesPlayed') || '')} GP${gd ? ' · GD ' + esc(gd) : ''}</small></span>`; }
+            return `<span class="ts${e.team?.id == home ? ' me' : ''}"><i>${i + 1}</i><span class="lg">${tl(e.team)}</span><span class="tm">${esc(e.team?.shortDisplayName || e.team?.abbreviation || '')}</span><b class="num">${esc(v('points') || '0')} pts</b><small>${esc(v('gamesPlayed') || '')} GP${gd ? ' · GD ' + esc(gd) : ''}</small></span>`; }
           const main = college && confOn ? conf : ov, sub = college && confOn ? `${ov} overall` : college ? '' : SPORT === 'nhl' ? `${st(e, 'points')?.displayValue || ''} PTS` : (st(e, 'gamesBehind')?.displayValue && st(e, 'gamesBehind').displayValue !== '-' ? `${st(e, 'gamesBehind').displayValue} GB` : '');
-          return `<span class="ts${e.team?.id == home ? ' me' : ''}"><i>${i + 1}</i><span class="lg"><img src="${esc(e.team?.logos?.[0]?.href || '')}" alt=""></span><span class="tm">${esc(e.team?.shortDisplayName || e.team?.abbreviation || '')}</span><b class="num">${esc(main)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+          return `<span class="ts${e.team?.id == home ? ' me' : ''}"><i>${i + 1}</i><span class="lg">${tl(e.team)}</span><span class="tm">${esc(e.team?.shortDisplayName || e.team?.abbreviation || '')}</span><b class="num">${esc(main)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
         }).join('');
       }
     }
@@ -2235,7 +2241,7 @@ async function tickExtras() {
     const up = all.filter(e => e.competitions?.[0]?.status?.type?.state === 'pre' && e.id != eventId).sort((a, b) => new Date(a.date) - new Date(b.date)).slice(0, 16);
     TK.data.next = up.map(e => {
       const c = e.competitions[0], a = c.competitors.find(x => x.homeAway === 'away'), h = c.competitors.find(x => x.homeAway === 'home');
-      const lg = x => `<span class="lg"><img src="${esc(tLogo(x.team))}" alt=""></span>`;
+      const lg = x => `<span class="lg">${tl({ ...x.team, logo: tLogo(x.team) })}</span>`;
       const dt = new Date(e.date), when = `${dt.toLocaleDateString([], { weekday: 'short' })} ${dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
       const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '';
       const mine = c.competitors.some(x => x.team.id == home);
@@ -2307,7 +2313,7 @@ function renderPre(S) {
   const pk = S?.pickcenter?.[0];
   const tv = (comp.broadcasts || []).map(b => b.media?.shortName || b.names?.[0]).filter(Boolean)[0] || '';
   const rec = c => (c.record || [])[0]?.summary || (c.records || [])[0]?.summary || '';
-  const tm = c => `<div><img src="${esc(c.team.logos?.[0]?.href || c.team.logo)}"><div>${c.rank && c.rank <= 25 ? `<span style="color:var(--gold)">${c.rank}</span> ` : ''}${esc(c.team.abbreviation)}</div><div class="info">${esc(rec(c))}</div></div>`;
+  const tm = c => `<div>${tl(c.team)}<div>${c.rank && c.rank <= 25 ? `<span style="color:var(--gold)">${c.rank}</span> ` : ''}${esc(c.team.abbreviation)}</div><div class="info">${esc(rec(c))}</div></div>`;
   $('pre').innerHTML = `<div class="match">${tm(away)}<div style="color:var(--dim)">at</div>${tm(home)}</div><div class="when">${esc(cd)}</div><div class="info">${esc(tv)}${pk?.details ? ` · ${esc(pk.details)} · O/U ${pk.overUnder}` : ''}<br>${esc(S?.gameInfo?.venue?.fullName || '')}</div>`;
 }
 
@@ -2365,7 +2371,7 @@ function renderPicker() {
     const c = e.competitions[0], st = c.status.type, cs = [c.competitors.find(x => x.homeAway === 'away'), c.competitors.find(x => x.homeAway === 'home')];
     const fin = st.state === 'post', pre = st.state === 'pre';
     const star = x => { const on = isFav(x.team.id, sp); return PK.edit || on ? `<button class="fv${on ? ' on' : ''}" aria-label="${on ? 'Remove' : 'Add'} favorite" onclick="favToggle('${sp}','${x.team.id}','${esc(x.team.abbreviation || '')}','${esc(x.team.logo || '')}','${hexc(x.team)}')">${on ? '★' : '☆'}</button>` : ''; };
-    const row = (x, o) => `<div class="trw">${star(x)}<button class="tr" style="--tc:${hexc(x.team)}" onclick="choose('${e.id}','${x.team.id}','${sp}')"><img src="${esc(x.team.logo || '')}" alt=""><span class="nm"><b>${rank(x) ? `<em>${x.curatedRank.current}</em>` : ''}${esc(SP[sp].college ? x.team.shortDisplayName || x.team.location : x.team.shortDisplayName)}</b><small>${esc(x.records?.[0]?.summary || '')}</small></span>${pre ? '' : `<span class="sc${fin && +x.score < +o.score ? ' lose' : ''}">${esc(x.score)}</span>`}</button></div>`;
+    const row = (x, o) => `<div class="trw">${star(x)}<button class="tr" style="--tc:${hexc(x.team)}" onclick="choose('${e.id}','${x.team.id}','${sp}')">${tl(x.team)}<span class="nm"><b>${rank(x) ? `<em>${x.curatedRank.current}</em>` : ''}${esc(SP[sp].college ? x.team.shortDisplayName || x.team.location : x.team.shortDisplayName)}</b><small>${esc(x.records?.[0]?.summary || '')}</small></span>${pre ? '' : `<span class="sc${fin && +x.score < +o.score ? ' lose' : ''}">${esc(x.score)}</span>`}</button></div>`;
     const when = st.state === 'in' ? `<span class="live">${esc(st.shortDetail)}</span>` : fin ? 'Final' : new Date(e.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '';
     return `<div class="gc${e.id == eventId ? ' cur' : ''}${st.state === 'in' ? ' is-live' : ''}">${row(cs[0], cs[1])}${row(cs[1], cs[0])}<div class="ft"><span>${when}</span>${tv ? `<span class="tv">· ${esc(tv)}</span>` : ''}<button class="both" onclick="choose('${e.id}','both','${sp}')">Both teams</button></div>${FX && sp === 'bb' ? fxCard(c) : ''}</div>`;
@@ -2382,7 +2388,7 @@ function renderPicker() {
     const c = e.competitions[0], st = c.status.type, cs = [c.competitors.find(x => x.homeAway === 'away'), c.competitors.find(x => x.homeAway === 'home')];
     const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '';
     const when = st.state === 'in' ? `<span class="live">${esc(st.shortDetail)}</span>` : st.state === 'post' ? 'Final' : new Date(e.date).toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' });
-    const side = (x, o, k) => `<button class="hs hs-${k}" onclick="choose('${e.id}','${x.team.id}','${sp}')"><img src="${esc(x.team.logo || '')}" alt=""><span class="hn">${x.curatedRank?.current <= 25 ? `<em>${x.curatedRank.current}</em>` : ''}${esc(x.team.shortDisplayName || x.team.location)}</span><span class="hr">${esc(x.records?.[0]?.summary || '')}</span>${st.state !== 'pre' ? `<b class="${st.state === 'post' && +x.score < +o.score ? 'lose' : ''}">${esc(x.score)}</b>` : ''}<small>Follow ${esc(x.team.abbreviation)}</small></button>`;
+    const side = (x, o, k) => `<button class="hs hs-${k}" onclick="choose('${e.id}','${x.team.id}','${sp}')">${tl(x.team)}<span class="hn">${x.curatedRank?.current <= 25 ? `<em>${x.curatedRank.current}</em>` : ''}${esc(x.team.shortDisplayName || x.team.location)}</span><span class="hr">${esc(x.records?.[0]?.summary || '')}</span>${st.state !== 'pre' ? `<b class="${st.state === 'post' && +x.score < +o.score ? 'lose' : ''}">${esc(x.score)}</b>` : ''}<small>Follow ${esc(x.team.abbreviation)}</small></button>`;
     return `<div class="hero" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><div class="hero-tag">${e.id == tvEv ? '<i class="tvdot"></i>On the office TV' : st.state === 'in' ? '<i class="tvdot live"></i>Featured live' : 'Featured'}</div>${side(cs[0], cs[1], 'a')}<div class="hm"><div class="hw">${when}</div>${tv ? `<div class="htv">${esc(tv)}</div>` : ''}<button class="hb" onclick="choose('${e.id}','both','${sp}')">Both teams</button></div>${side(cs[1], cs[0], 'h')}</div>`;
   };
   const groups = [['in', 'Live now'], ['pre', 'Coming up'], ['post', 'Final']];
@@ -2394,7 +2400,7 @@ function renderPicker() {
   $('picker').innerHTML = `<div class="pk-head"><button class="x" onclick="$('picker').classList.remove('on')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ttl"><h1>What are we watching?</h1><div class="hint">${esc(new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }))}${wk ? ' · ' + esc(wk) : ''} · ${PK.edit ? 'tap ☆ next to a team to add it' : 'tap a team to follow it'}</div></div>
     <button class="tvf${TV.on ? ' on' : ''}" onclick="tvToggle()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2"/></svg><span><b>Follow office TV</b><small>${esc(!TV.on ? 'Off' : TV.title ? TV.title : TV.noAccess && !parentHass() ? 'Can\'t see the TV from here' : TV.state && TV.state !== 'playing' ? 'TV ' + TV.state : 'Nothing playing')}</small></span><i></i></button>
-    <div class="favs">${favs().map((x, i) => `<span class="fp" style="--tc:${esc(x.c || '#333')}"><button onclick="favGo(${i})" title="Follow ${esc(x.ab)}"><img src="${esc(x.logo)}" alt="" onerror="this.remove()">${esc(x.ab)}</button>${PK.edit ? `<button class="rm" aria-label="Remove ${esc(x.ab)}" onclick="const v=favs();v.splice(${i},1);favSave(v);renderPicker()">×</button>` : ''}</span>`).join('')}<button class="fadd${PK.edit ? ' on' : ''}" onclick="PK.edit=!PK.edit;renderPicker()">${PK.edit ? 'Done' : '+ Team'}</button></div></div>
+    <div class="favs">${favs().map((x, i) => `<span class="fp" style="--tc:${esc(x.c || '#333')}"><button onclick="favGo(${i})" title="Follow ${esc(x.ab)}">${tl({ logo: x.logo, abbreviation: x.ab, color: String(x.c || '').replace('#', '') })}${esc(x.ab)}</button>${PK.edit ? `<button class="rm" aria-label="Remove ${esc(x.ab)}" onclick="const v=favs();v.splice(${i},1);favSave(v);renderPicker()">×</button>` : ''}</span>`).join('')}<button class="fadd${PK.edit ? ' on' : ''}" onclick="PK.edit=!PK.edit;renderPicker()">${PK.edit ? 'Done' : '+ Team'}</button></div></div>
     <div class="pk-bar"><div class="seg">${seg}</div><div class="pk-chips">${chips}</div></div><div class="pk-grid">${body}</div>`;
 }
 
