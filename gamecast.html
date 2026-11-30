@@ -571,7 +571,7 @@
   .yr.wide { flex-basis: 100%; }
   .yr-h { padding: 0 0 calc(var(--u)*1.2); }
   .yr-nav[hidden] { display: none; }
-  .yr-s { padding: calc(var(--u)*.4) 0 calc(var(--u)*.4); scroll-padding: 0; -webkit-mask-image: none; mask-image: none; }
+  .yr-s { padding: calc(var(--u)*1.2) calc(var(--u)*.8) calc(var(--u)*.6); margin: calc(var(--u)*-.8) calc(var(--u)*-.8) 0; scroll-padding: 0 calc(var(--u)*.8); -webkit-mask-image: none; mask-image: none; }   /* room for the hover lift + ring so the scroller doesn't clip it */
   .yr.wide .yr-s { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); }
   .yr:not(.wide) .yr-s { overflow: visible; }
   .yr:not(.wide) .yc { flex: 1 1 var(--cw); width: auto; max-width: calc(var(--u)*64); }
