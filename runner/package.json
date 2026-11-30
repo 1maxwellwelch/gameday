@@ -1,0 +1,9 @@
+{
+  "name": "fantasy-cbb-runner",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "puppeteer": "^23.10.0"
+  }
+}

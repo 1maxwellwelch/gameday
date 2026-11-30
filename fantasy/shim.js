@@ -15,6 +15,8 @@
       const db = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
       F = { fs, db, cfg, auth, au };
       try { const r = await fetch("blobs.json", { cache: "no-cache" }); if (r.ok) F.blobs = await r.json(); } catch (e) { }
+      // headless sync runner (GitHub Actions) signs in with a short-lived custom token
+      try { const ct = sessionStorage.getItem("fcbb-ct"); if (ct) { sessionStorage.removeItem("fcbb-ct"); await auth.signInWithCustomToken(au, ct); } } catch (e) { console.warn("custom token sign-in failed", e && e.code); }
       auth.onAuthStateChanged(au, u => { authUser = u || null; gate(); if (u) { authWait.splice(0).forEach(f => f(u)); } });
       return F;
     })();
