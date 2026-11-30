@@ -301,17 +301,6 @@
   .pk-head .wk { margin-left: auto; font-size: calc(var(--u)*2); color: #8f8f8f; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
   .pk-head .byu { border: 0; border-radius: calc(var(--u)*3); background: #0047ba; color: #fff; font: 800 calc(var(--u)*2)/1 var(--ui); letter-spacing: .06em; padding: calc(var(--u)*1.2) calc(var(--u)*2.2); display: flex; align-items: center; gap: calc(var(--u)*1); }
   .pk-head .byu img { height: calc(var(--u)*2.6); }
-  /* favorites: one pill group, same height and shape as the TV toggle and the sport switch */
-  .pk-head .favs { display: flex; align-items: center; gap: calc(var(--u)*.8); flex: none; }
-  .pk-head .fp { display: flex; align-items: center; border-radius: calc(var(--u)*3); background: var(--tc); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); overflow: hidden; }
-  .pk-head .fp button { border: 0; background: none; color: #fff; font: 800 calc(var(--u)*2)/1 var(--ui); letter-spacing: .06em; padding: calc(var(--u)*1.2) calc(var(--u)*2); display: flex; align-items: center; gap: calc(var(--u)*.9); }
-  .pk-head .fp img { height: calc(var(--u)*2.6); width: calc(var(--u)*2.6); object-fit: contain; }
-  .pk-head .fp .rm { padding-left: 0; padding-right: calc(var(--u)*1.4); font-size: calc(var(--u)*2.4); opacity: .85; }
-  .pk-head .fadd { border: 1px dashed #4a4a4a; background: #141414; color: #cfcfcf; border-radius: calc(var(--u)*3); font: 800 calc(var(--u)*1.9)/1 var(--ui); padding: calc(var(--u)*1.2) calc(var(--u)*2); }
-  .pk-head .fadd.on { border-style: solid; background: var(--silver); color: #000; border-color: transparent; }
-  .gc .trw { position: relative; display: grid; }
-  .gc .trw .fv { position: absolute; z-index: 2; right: calc(var(--u)*7.4); top: 50%; transform: translateY(-50%); border: 0; background: none; color: #6a6a6a; font-size: calc(var(--u)*2.6); line-height: 1; padding: calc(var(--u)*.6); }
-  .gc .trw .fv.on { color: #f5c542; }
   .pk-chips { display: flex; gap: calc(var(--u)*1); padding: 0 calc(var(--u)*3.2) calc(var(--u)*2); overflow-x: auto; scrollbar-width: none; }
   .pk-chips button { flex: none; border: 1px solid #333; background: #121212; color: #cfcfcf; border-radius: calc(var(--u)*3); padding: calc(var(--u)*1) calc(var(--u)*2.2); font: 700 calc(var(--u)*2)/1 var(--ui); letter-spacing: .02em; }
   .pk-chips button.on { background: var(--silver); color: #000; border-color: transparent; }
@@ -511,6 +500,69 @@
   .fx-sp em.fxm { align-self: center; font-size: calc(var(--u)*1.6); }
   .fxc { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 6px 10px 8px; border-top: 1px solid rgba(255,255,255,.08); font: 700 12px/1.2 var(--ui); color: #d7dbe0; }
   .fxc em.fxm { margin: 0 5px 0 0; font-size: 10px; padding: 2px 5px; }
+  /* ---------------------------------------------------------------- chooser v2: YouTube TV style rows (Max, 2026-11-30) */
+  .pk-head .tvf .cv { width: calc(var(--u)*2.4); height: calc(var(--u)*2.4); color: #8a8a8a; }
+  .tvp { margin: 0 calc(var(--u)*3.2) calc(var(--u)*1.6); padding: calc(var(--u)*1.4); border: 1px solid #2e2e2e; background: #111; border-radius: calc(var(--u)*1.6); display: flex; flex-wrap: wrap; gap: calc(var(--u)*1); align-items: center; }
+  .tvp > button { border: 1px solid #333; background: #171717; color: #ddd; border-radius: calc(var(--u)*1.2); padding: calc(var(--u)*1) calc(var(--u)*1.6); text-align: left; display: flex; flex-direction: column; gap: calc(var(--u)*.4); font: 800 calc(var(--u)*1.9)/1.1 var(--ui); }
+  .tvp > button small { font: 600 calc(var(--u)*1.5)/1.1 var(--ui); color: #8a8a8a; }
+  .tvp > button.on { border-color: #e6e6e6; box-shadow: 0 0 0 1px #e6e6e6; }
+  .tvp select { background: #171717; color: #ddd; border: 1px solid #333; border-radius: calc(var(--u)*1); padding: calc(var(--u)*.8); font: 600 calc(var(--u)*1.7)/1 var(--ui); }
+  .tvp-yt { flex-basis: 100%; font: 600 calc(var(--u)*1.7)/1.4 var(--ui); color: #b5b5b5; }
+  .tvp-yt .bmk { display: inline-block; background: #ff0033; color: #fff; text-decoration: none; font-weight: 800; border-radius: calc(var(--u)*1); padding: calc(var(--u)*.4) calc(var(--u)*1.2); cursor: grab; }
+  .tvp-on { margin-left: auto; display: flex; align-items: center; gap: calc(var(--u)*.8); font: 700 calc(var(--u)*1.7)/1 var(--ui); color: #bbb; }
+  .yt-sp { display: flex; gap: calc(var(--u)*.4); padding: 0 calc(var(--u)*3.2); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #222; }
+  .yt-sp button { flex: none; border: 0; background: none; color: #9a9a9a; font: 800 calc(var(--u)*2.1)/1 var(--ui); letter-spacing: .04em; padding: calc(var(--u)*1.4) calc(var(--u)*1.8); display: flex; align-items: center; gap: calc(var(--u)*.8); border-bottom: calc(var(--u)*.4) solid transparent; transition: color .15s; }
+  .yt-sp button img { height: calc(var(--u)*2.6); width: calc(var(--u)*2.6); object-fit: contain; opacity: .8; }
+  .yt-sp button:hover { color: #e6e6e6; }
+  .yt-sp button.on { color: #fff; border-bottom-color: #fff; } .yt-sp button.on img { opacity: 1; }
+  .yt-f { display: flex; align-items: center; gap: calc(var(--u)*1.4); padding: calc(var(--u)*1.8) calc(var(--u)*3.2) calc(var(--u)*.8); flex-wrap: wrap; }
+  .yt-seg { display: flex; background: #141414; border: 1px solid #2a2a2a; border-radius: calc(var(--u)*3); padding: calc(var(--u)*.4); gap: calc(var(--u)*.3); }
+  .yt-seg button { border: 0; background: none; color: #c4c4c4; border-radius: calc(var(--u)*2.6); padding: calc(var(--u)*1) calc(var(--u)*2.2); font: 800 calc(var(--u)*1.9)/1 var(--ui); display: flex; align-items: center; gap: calc(var(--u)*.8); white-space: nowrap; transition: background .15s, color .15s; }
+  .yt-seg button span { color: #8a8a8a; font-weight: 700; }
+  .yt-seg button.on { background: #f1f1f1; color: #000; } .yt-seg button.on span { color: #555; }
+  .yt-q { display: flex; align-items: center; gap: calc(var(--u)*.8); background: #141414; border: 1px solid #2a2a2a; border-radius: calc(var(--u)*3); padding: 0 calc(var(--u)*1.6); height: calc(var(--u)*5); min-width: calc(var(--u)*30); }
+  .yt-q svg { width: calc(var(--u)*2.2); height: calc(var(--u)*2.2); color: #8a8a8a; flex: none; }
+  .yt-q input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: #fff; font: 700 calc(var(--u)*1.9)/1 var(--ui); }
+  .yt-q button { border: 0; background: none; color: #999; font-size: calc(var(--u)*2.6); line-height: 1; padding: 0; }
+  .pk-grid.yt-g { display: block; padding: calc(var(--u)*.6) 0 calc(var(--u)*4); }
+  .yr { margin-bottom: calc(var(--u)*2.6); }
+  .yr-h { display: flex; align-items: center; gap: calc(var(--u)*1.2); padding: 0 calc(var(--u)*3.2) calc(var(--u)*1.2); }
+  .yr-h img { width: calc(var(--u)*3.6); height: calc(var(--u)*3.6); object-fit: contain; }
+  .yr-h b { font: italic 800 calc(var(--u)*3)/1 var(--disp); letter-spacing: .01em; }
+  .yr-n { color: #6f6f6f; font: 700 calc(var(--u)*1.8)/1 var(--ui); }
+  .yr-nav { margin-left: auto; display: flex; gap: calc(var(--u)*.8); }
+  .yr-nav button { width: calc(var(--u)*4.4); height: calc(var(--u)*4.4); border-radius: 50%; border: 1px solid #333; background: #151515; color: #ddd; font: 700 calc(var(--u)*2.8)/1 var(--ui); padding: 0 0 calc(var(--u)*.3); }
+  .yr-s { display: flex; gap: calc(var(--u)*1.6); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 calc(var(--u)*3.2); padding: calc(var(--u)*.6) calc(var(--u)*3.2) calc(var(--u)*1); scrollbar-width: none; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--u)*3.2), #000 calc(100% - calc(var(--u)*5)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--u)*3.2), #000 calc(100% - calc(var(--u)*5)), transparent 100%); }
+  .yr-s::-webkit-scrollbar { display: none; }
+  .yc { flex: none; width: calc(var(--u)*36); scroll-snap-align: start; border: 0; background: none; color: #fff; text-align: left; padding: 0; cursor: pointer; font: inherit; transition: transform .2s cubic-bezier(.2,.8,.2,1); animation: ycIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  .yr-s .yc:nth-child(2) { animation-delay: .04s } .yr-s .yc:nth-child(3) { animation-delay: .08s } .yr-s .yc:nth-child(4) { animation-delay: .12s } .yr-s .yc:nth-child(n+5) { animation-delay: .16s }
+  @keyframes ycIn { from { opacity: 0; transform: translateX(calc(var(--u)*4)); } }
+  .yc:hover, .yc:focus-visible { transform: translateY(calc(var(--u)*-.6)); outline: 0; }
+  .yc:active { transform: scale(.97); }
+  .yt-th { position: relative; aspect-ratio: 16 / 9; border-radius: calc(var(--u)*1); overflow: hidden; background: linear-gradient(115deg, var(--a) 0 50%, var(--h) 50% 100%); box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*2) rgba(0,0,0,.45); }
+  .yt-th::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.55)); pointer-events: none; }
+  .yc:hover .yt-th, .yc:focus-visible .yt-th, .yc.cur .yt-th { box-shadow: 0 0 0 calc(var(--u)*.35) #fff, 0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.55); }
+  .yt-l { position: absolute; top: 50%; width: 30%; aspect-ratio: 1; transform: translate(-50%, -54%); display: grid; place-items: center; z-index: 1; }
+  .yt-l.a { left: 25%; } .yt-l.h { left: 75%; }
+  .yt-l img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.45)); }
+  .yt-lg { position: absolute; left: 50%; top: 48%; width: 34%; transform: translate(-50%, -50%); filter: drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.5)); }
+  .yt-sc { position: absolute; inset: auto 0 calc(var(--u)*1) 0; display: flex; justify-content: space-around; z-index: 2; }
+  .yt-sc b { font: italic 900 calc(var(--u)*3.4)/1 var(--disp); text-shadow: 0 2px 6px rgba(0,0,0,.6); min-width: 30%; text-align: center; } .yt-sc b.lose { opacity: .55; }
+  .yt-b { position: absolute; left: calc(var(--u)*1); bottom: calc(var(--u)*1); z-index: 3; background: rgba(0,0,0,.78); color: #fff; font: 800 calc(var(--u)*1.5)/1 var(--ui); letter-spacing: .03em; padding: calc(var(--u)*.5) calc(var(--u)*.8); border-radius: calc(var(--u)*.5); }
+  .yt-sc ~ .yt-b { bottom: auto; top: calc(var(--u)*1); }
+  .yt-b.live { background: #e00; }
+  .yt-tv { position: absolute; right: calc(var(--u)*1); top: calc(var(--u)*1); z-index: 3; background: #fff; color: #000; font: 800 calc(var(--u)*1.4)/1 var(--ui); padding: calc(var(--u)*.5) calc(var(--u)*.8); border-radius: calc(var(--u)*.5); }
+  .yt-m { margin-top: calc(var(--u)*1.1); font: 700 calc(var(--u)*1.5)/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: #8d8d8d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .is-live .yt-m { color: #ff5a5a; }
+  .yt-t { margin-top: calc(var(--u)*.5); display: flex; flex-direction: column; font: 600 calc(var(--u)*2.3)/1.25 var(--ui); color: #ececec; }
+  .yt-t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yt-t em { font-style: normal; color: #9a9a9a; font-size: .78em; font-weight: 700; margin-right: calc(var(--u)*.6); }
+  .yt-t small { font: 600 calc(var(--u)*1.7)/1.2 var(--ui); color: #8d8d8d; margin-top: calc(var(--u)*.3); }
+  .yt-fx { display: flex; flex-wrap: wrap; gap: calc(var(--u)*.6); margin-top: calc(var(--u)*.6); font: 700 calc(var(--u)*1.5)/1 var(--ui); color: #bbb; }
+  .yt-fx span { display: inline-flex; align-items: center; gap: calc(var(--u)*.5); }
+  @media (max-width: 700px) { .yc { width: 62vw; } .yt-q { min-width: 0; flex: 1; } }
+  @media (prefers-reduced-motion: reduce) { .yc { animation: none; transition: none; } }
 </style>
 
 </head><body>
@@ -2321,91 +2373,128 @@ function renderPre(S) {
 // ---------------------------------------------------------------- game chooser: back arrow opens every FBS game this week
 const PK = { sport: null, filter: {}, data: {}, t: {} };
 const PKS = {
-  fb: { label: 'College', url: 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300',
-        chips: [['live', 'Live'], ['top25', 'Top 25'], ['4', 'Big 12'], ['8', 'SEC'], ['5', 'Big Ten'], ['1', 'ACC'], ['all', 'All FBS']] },
-  nfl: { label: 'NFL', url: 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
-        chips: [['live', 'Live'], ['all', 'All games']] },
-  bb:  { label: 'College BB', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400',
-        chips: [['live', 'Live'], ['top25', 'Top 25'], ['all', 'All D-I']] },
-  nba: { label: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard', chips: [['live', 'Live'], ['all', 'All games']] },
-  nhl: { label: 'NHL', url: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard', chips: [['live', 'Live'], ['all', 'All games']] },
-  mlb: { label: 'MLB', url: 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard', chips: [['live', 'Live'], ['all', 'All games']] },
-  mls: { label: 'MLS', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard', chips: [['live', 'Live'], ['all', 'All matches']] },
-  epl: { label: 'Premier League', short: 'EPL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard', chips: [['live', 'Live'], ['all', 'All matches']] },
-  ucl: { label: 'Champions League', short: 'UCL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard', chips: [['live', 'Live'], ['all', 'All matches']] },
+  fb:  { label: 'CFB', college: true, url: 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300', all: 'All FBS', core: 'football/leagues/college-football' },
+  bb:  { label: 'CBB', college: true, url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400', all: 'All D-I', core: 'basketball/leagues/mens-college-basketball' },
+  nfl: { label: 'NFL', url: 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard' },
+  nba: { label: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard' },
+  nhl: { label: 'NHL', url: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard' },
+  mlb: { label: 'MLB', url: 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard' },
+  mls: { label: 'MLS', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard' },
+  epl: { label: 'EPL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard' },
+  ucl: { label: 'UCL', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard' },
+  ufc: { label: 'UFC', ext: true, icon: 'https://a.espncdn.com/i/teamlogos/leagues/500/ufc.png', url: 'https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard' },
+  f1:  { label: 'F1', ext: true, icon: 'https://a.espncdn.com/i/teamlogos/leagues/500/f1.png', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard' },
 };
+PK.q = {}; PK.conf = {};
 async function openPicker() {
   tvTitle().then(() => { if ($('picker').classList.contains('on')) renderPicker(); }).catch(() => {});
-  PK.sport ||= SPORT;
+  PK.sport ||= PKS[SPORT] ? SPORT : 'bb';
   $('picker').classList.add('on');
   const sp = PK.sport;
   if (!PK.data[sp] || Date.now() - PK.t[sp] > 60000) { PK.t[sp] = Date.now(); renderPicker(); try { PK.data[sp] = await getJ(PKS[sp].url); } catch (e) { console.warn(e); } }
-  if (!PK.filter[sp] && FX && sp === 'bb' && PK.data[sp]?.events?.some(e => e.competitions[0].competitors.some(c => fxTeamHit(c.team)))) PK.filter[sp] = 'league';
-  if (!PK.filter[sp]) PK.filter[sp] = PK.data[sp]?.events?.some(e => e.competitions[0].status.type.state === 'in') ? 'live' : 'all';
+  if (!PK.filter[sp]) PK.filter[sp] = PK.data[sp]?.events?.some(e => e.competitions?.[0]?.status?.type?.state === 'in') ? 'live' : 'all';
+  if (PKS[sp].college) await confNames(sp);
   if (sp === PK.sport) renderPicker();
 }
 function pickSport(sp) { PK.sport = sp; openPicker(); }
-// favorite teams (this browser): pills by the header; BYU is the first one by default
-const FAV_K = 'gd_favs';
-const BYU_FAV = { id: '252', sp: 'bb', ab: 'BYU', logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500-dark/252.png', c: '#0047ba' };
-function favs() { try { const v = JSON.parse(localStorage.getItem(FAV_K)); if (Array.isArray(v)) return v; } catch (e) {} return [BYU_FAV]; }
-function favSave(v) { try { localStorage.setItem(FAV_K, JSON.stringify(v)); } catch (e) {} }
-const isFav = (id, sp) => favs().some(f => f.id == id && f.sp === sp);
-function favToggle(sp, id, ab, logo, c) { const v = favs(), i = v.findIndex(f => f.id == id && f.sp === sp); if (i >= 0) v.splice(i, 1); else v.push({ id: String(id), sp, ab, logo, c }); favSave(v); renderPicker(); }
-function favGo(i) { const f = favs()[i]; if (!f) return; const u = new URLSearchParams(location.search); u.set('pin', '1'); u.set('sport', f.sp); u.set('team', f.id); u.delete('event'); u.delete('picked'); location.replace(location.pathname + '?' + u.toString() + (location.hash || '')); }
-function choose(ev, team, sp = 'fb', fromTV = false) {
+function choose(ev, team, sp = 'bb', fromTV = false) {
   if (!fromTV) ss.set('gd_tv_seen', TV.title ? TV.title + '|' + (TV.artist || '') : ss.get('gd_tv_seen') || '');
   const u = new URLSearchParams(location.search);
-  u.set('pin', '1'); u.set('picked', Date.now());
-  if (ev) { u.set('sport', sp); u.set('event', ev); u.set('team', team); } else { u.set('sport', 'bb'); u.delete('event'); u.delete('team'); u.delete('picked'); }
+  u.set('pin', '1'); u.set('picked', Date.now()); u.delete('tv');
+  if (ev) { u.set('sport', sp); u.set('event', ev); u.set('team', 'both'); } else { u.set('sport', 'bb'); u.delete('event'); u.delete('team'); u.delete('picked'); }
   location.replace(location.pathname + '?' + u.toString() + (location.hash || ''));
 }
-function renderPicker() {
-  const sp = PK.sport, D = PK.data[sp], evs = D?.events || [], f = PK.filter[sp] || 'all';
-  const live = evs.filter(e => e.competitions[0].status.type.state === 'in').length;
-  const rank = c => (c.curatedRank?.current || 99) <= 25;
-  const keep = e => { const cs = e.competitions[0].competitors; return f === 'favs' ? cs.some(c => isFav(c.team.id, sp)) : f === 'league' ? cs.some(c => fxTeamHit(c.team)) : f === 'all' ? true : f === 'live' ? e.competitions[0].status.type.state === 'in' : f === 'top25' ? cs.some(rank) : cs.some(c => c.team.conferenceId == f); };
-  const ord = { in: 0, pre: 1, post: 2 };
-  const list = evs.filter(keep).sort((a, b) => ord[a.competitions[0].status.type.state] - ord[b.competitions[0].status.type.state] || Date.parse(a.date) - Date.parse(b.date));
-  const card = e => {
-    const c = e.competitions[0], st = c.status.type, cs = [c.competitors.find(x => x.homeAway === 'away'), c.competitors.find(x => x.homeAway === 'home')];
-    const fin = st.state === 'post', pre = st.state === 'pre';
-    const star = x => { const on = isFav(x.team.id, sp); return PK.edit || on ? `<button class="fv${on ? ' on' : ''}" aria-label="${on ? 'Remove' : 'Add'} favorite" onclick="favToggle('${sp}','${x.team.id}','${esc(x.team.abbreviation || '')}','${esc(x.team.logo || '')}','${hexc(x.team)}')">${on ? '★' : '☆'}</button>` : ''; };
-    const row = (x, o) => `<div class="trw">${star(x)}<button class="tr" style="--tc:${hexc(x.team)}" onclick="choose('${e.id}','${x.team.id}','${sp}')">${tl(x.team)}<span class="nm"><b>${rank(x) ? `<em>${x.curatedRank.current}</em>` : ''}${esc(SP[sp].college ? x.team.shortDisplayName || x.team.location : x.team.shortDisplayName)}</b><small>${esc(x.records?.[0]?.summary || '')}</small></span>${pre ? '' : `<span class="sc${fin && +x.score < +o.score ? ' lose' : ''}">${esc(x.score)}</span>`}</button></div>`;
-    const when = st.state === 'in' ? `<span class="live">${esc(st.shortDetail)}</span>` : fin ? 'Final' : new Date(e.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-    const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '';
-    return `<div class="gc${e.id == eventId ? ' cur' : ''}${st.state === 'in' ? ' is-live' : ''}">${row(cs[0], cs[1])}${row(cs[1], cs[0])}<div class="ft"><span>${when}</span>${tv ? `<span class="tv">· ${esc(tv)}</span>` : ''}<button class="both" onclick="choose('${e.id}','both','${sp}')">Both teams</button></div>${FX && sp === 'bb' ? fxCard(c) : ''}</div>`;
-  };
-  const fxCard = c => { const ps = FX.P.filter(p => c.competitors.some(x => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t))); return ps.length ? `<div class="fxc">${ps.map(p => `<span>${fxChip(p.m)}${esc(p.n)}</span>`).join('')}</div>` : ''; };
-  const hexc = t => { for (const h of [t.color, t.alternateColor]) if (/^[0-9a-f]{6}$/i.test(h || '') && lum(h) > .004 && lum(h) < .85) return '#' + h; return '#5a5a5a'; };
-  const tvEv = ss.get('gd_tv_ev');
-  const liveL = list.filter(e => e.competitions[0].status.type.state === 'in');
-  const nwOf = e => e.competitions[0].competitors.some(x => NW.includes(x.team.location) || NW.includes(x.team.shortDisplayName));
-  const rk = e => Math.min(...e.competitions[0].competitors.map(x => x.curatedRank?.current || 99));
-  const feat = tvEv ? list.find(e => e.id == tvEv) : null;   // featured only when it's the game on the office TV
-  const hero = e => {
-    if (!e) return '';
-    const c = e.competitions[0], st = c.status.type, cs = [c.competitors.find(x => x.homeAway === 'away'), c.competitors.find(x => x.homeAway === 'home')];
-    const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '';
-    const when = st.state === 'in' ? `<span class="live">${esc(st.shortDetail)}</span>` : st.state === 'post' ? 'Final' : new Date(e.date).toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' });
-    const side = (x, o, k) => `<button class="hs hs-${k}" onclick="choose('${e.id}','${x.team.id}','${sp}')">${tl(x.team)}<span class="hn">${x.curatedRank?.current <= 25 ? `<em>${x.curatedRank.current}</em>` : ''}${esc(x.team.shortDisplayName || x.team.location)}</span><span class="hr">${esc(x.records?.[0]?.summary || '')}</span>${st.state !== 'pre' ? `<b class="${st.state === 'post' && +x.score < +o.score ? 'lose' : ''}">${esc(x.score)}</b>` : ''}<small>Follow ${esc(x.team.abbreviation)}</small></button>`;
-    return `<div class="hero" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><div class="hero-tag">${e.id == tvEv ? '<i class="tvdot"></i>On the office TV' : st.state === 'in' ? '<i class="tvdot live"></i>Featured live' : 'Featured'}</div>${side(cs[0], cs[1], 'a')}<div class="hm"><div class="hw">${when}</div>${tv ? `<div class="htv">${esc(tv)}</div>` : ''}<button class="hb" onclick="choose('${e.id}','both','${sp}')">Both teams</button></div>${side(cs[1], cs[0], 'h')}</div>`;
-  };
-  const groups = [['in', 'Live now'], ['pre', 'Coming up'], ['post', 'Final']];
-  const body = !D ? `<div class="pk-empty">Loading games</div>` : !list.length ? `<div class="pk-empty">No games here right now</div>`
-    : hero(feat) + groups.map(([k, lab]) => { const g = list.filter(e => e.competitions[0].status.type.state === k && e !== feat); return g.length ? `<div class="pk-sec">${k === 'in' ? '<i class="tvdot live"></i>' : ''}${lab}<span>${g.length}</span></div>` + g.map(card).join('') : ''; }).join('');
-  const chips = (favs().some(x => x.sp === sp) ? [['favs', '★ Favorites']] : []).concat(FX && sp === 'bb' ? [['league', 'Fantasy CBB']] : []).concat(PKS[sp].chips).map(([k, lab]) => `<button class="${f === k ? 'on' : ''}" onclick="PK.filter['${sp}']='${k}';renderPicker()">${k === 'live' ? `<i>●</i>${lab} ${live}` : lab}</button>`).join('');
-  const seg = Object.entries(PKS).map(([k, v]) => `<button class="${sp === k ? 'on' : ''}" onclick="pickSport('${k}')"><img src="${SP[k].icon}" alt="" onerror="this.remove()">${v.short || v.label}</button>`).join('');
-  const wk = D?.week?.number ? `Week ${D.week.number}` : '';
-  $('picker').innerHTML = `<div class="pk-head"><button class="x" onclick="$('picker').classList.remove('on')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="ttl"><h1>What are we watching?</h1><div class="hint">${esc(new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }))}${wk ? ' · ' + esc(wk) : ''} · ${PK.edit ? 'tap ☆ next to a team to add it' : 'tap a team to follow it'}</div></div>
-    <button class="tvf${TV.on ? ' on' : ''}" onclick="tvToggle()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2"/></svg><span><b>Follow office TV</b><small>${esc(!TV.on ? 'Off' : TV.title ? TV.title : TV.noAccess && !parentHass() ? 'Can\'t see the TV from here' : TV.state && TV.state !== 'playing' ? 'TV ' + TV.state : 'Nothing playing')}</small></span><i></i></button>
-    <div class="favs">${favs().map((x, i) => `<span class="fp" style="--tc:${esc(x.c || '#333')}"><button onclick="favGo(${i})" title="Follow ${esc(x.ab)}">${tl({ logo: x.logo, abbreviation: x.ab, color: String(x.c || '').replace('#', '') })}${esc(x.ab)}</button>${PK.edit ? `<button class="rm" aria-label="Remove ${esc(x.ab)}" onclick="const v=favs();v.splice(${i},1);favSave(v);renderPicker()">×</button>` : ''}</span>`).join('')}<button class="fadd${PK.edit ? ' on' : ''}" onclick="PK.edit=!PK.edit;renderPicker()">${PK.edit ? 'Done' : '+ Team'}</button></div></div>
-    <div class="pk-bar"><div class="seg">${seg}</div><div class="pk-chips">${chips}</div></div><div class="pk-grid">${body}</div>`;
+// UFC and F1 have no in-page view: open ESPN's page for the event
+function chooseExt(sp, id) { const e = (PK.data[sp]?.events || []).find(x => x.id == id); const l = (e?.links || []).find(x => /gamecast|summary|event|fight|race/i.test((x.rel || []).join(' ') + ' ' + (x.text || ''))) || e?.links?.[0]; if (l?.href) window.open(l.href, '_blank'); }
+// conference names (ESPN core API, cached), logos by id, then by abbreviation, then initials
+async function confNames(sp) {
+  const C = PK.conf[sp] ||= (() => { try { return JSON.parse(localStorage.getItem('gd_conf_' + sp)) || {}; } catch (e) { return {}; } })();
+  const ids = new Set(); (PK.data[sp]?.events || []).forEach(e => e.competitions[0].competitors.forEach(c => c.team.conferenceId && ids.add(String(c.team.conferenceId))));
+  const miss = [...ids].filter(i => !C[i]);
+  await Promise.all(miss.map(i => getJ(`https://sports.core.api.espn.com/v2/sports/${PKS[sp].core}/groups/${i}?lang=en`).then(g => { C[i] = { n: g.shortName || g.name || '', a: g.abbreviation || '' }; }).catch(() => { C[i] = { n: '', a: '' }; })));
+  if (miss.length) try { localStorage.setItem('gd_conf_' + sp, JSON.stringify(C)); } catch (e) {}
 }
+const POWER = { fb: ['8', '5', '4', '1'], bb: ['23', '7', '8', '2', '4'] };   // SEC, Big Ten, Big 12, ACC (+ Big East)
+function confImg(sp, id) {
+  const c = PK.conf[sp]?.[id] || {}, ini = (c.n || '?').replace(/Conference/i, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+  const a = sp === 'bb' ? (BB_CONF_LOGO[id] || '') : id, slug = (c.a || '').toLowerCase();
+  const first = a ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${a}.png` : slug ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png` : tlSvg(ini, '#3a3f47');
+  return `<img src="${esc(first)}" alt="" data-i="${esc(ini)}" data-c="#3a3f47" data-alt="${a && slug ? esc(`https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else noLogo(this)">`;
+}
+function pkRow(id, html, n) { return `<section class="yr"><div class="yr-h">${html}<span class="yr-n">${n}</span><span class="yr-nav"><button aria-label="Scroll left" onclick="document.getElementById('${id}').scrollBy({left:-innerWidth*.7,behavior:'smooth'})">‹</button><button aria-label="Scroll right" onclick="document.getElementById('${id}').scrollBy({left:innerWidth*.7,behavior:'smooth'})">›</button></span></div><div class="yr-s" id="${id}">`; }
+function renderPicker() {
+  const sp = PK.sport, P = PKS[sp], D = PK.data[sp], evs = D?.events || [], f = PK.filter[sp] || 'all', q = norm(PK.q[sp] || '');
+  const st = e => e.competitions?.[0]?.status?.type?.state || e.status?.type?.state || 'pre';
+  const live = evs.filter(e => st(e) === 'in').length;
+  const rank = c => (c.curatedRank?.current || 99) <= 25;
+  const hexc = t => { for (const h of [t?.color, t?.alternateColor]) if (/^[0-9a-f]{6}$/i.test(h || '') && lum(h) > .004 && lum(h) < .85) return '#' + h; return '#3a3f47'; };
+  const ord = { in: 0, pre: 1, post: 2 };
+  const tvEv = ss.get('gd_tv_ev');
+  const when = e => { const s = st(e), d = new Date(e.date), today = d.toDateString() === new Date().toDateString();
+    return s === 'in' ? 'LIVE' : s === 'post' ? 'Final' : (today ? 'Today' : d.toLocaleDateString([], { weekday: 'short' })) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  const tvOf = c => (c?.broadcasts || []).flatMap(b => b.names || [])[0] || (c?.broadcast || '');
+  let rows = [];
+  if (P.ext) {
+    const card = e => { const c = e.competitions?.[e.competitions.length - 1] || {}, s = st(e), cs = (c.competitors || []).slice(0, 2);
+      const main = sp === 'ufc' && cs.length === 2 ? cs.map(x => x.athlete?.shortName || x.athlete?.displayName || '').join(' vs ') : e.name;
+      const sub = sp === 'ufc' ? e.name : (e.circuit?.fullName || e.shortName || '');
+      return `<button class="yc ext" onclick="chooseExt('${sp}','${e.id}')"><div class="yt-th" style="--a:${sp === 'f1' ? '#e10600' : '#d20a0a'};--h:#111"><img class="yt-lg" src="${P.icon}" alt="" onerror="this.remove()">${s === 'in' ? '<span class="yt-b live">LIVE</span>' : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(when(e))}</span>`}</div>
+        <div class="yt-m">${esc([tvOf(c), s === 'in' ? 'Live now' : when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t">${esc(main)}${sub && sub !== main ? `<small>${esc(sub)}</small>` : ''}</div></button>`; };
+    const list = evs.filter(e => !q || norm(e.name).includes(q)).sort((a, b) => ord[st(a)] - ord[st(b)] || Date.parse(a.date) - Date.parse(b.date));
+    if (list.length) rows.push(pkRow('yr-ext', `<b>${esc(P.label)}</b>`, list.length) + list.map(card).join('') + '</div></section>');
+  } else {
+    const keep = e => { const cs = e.competitions[0].competitors, s = st(e);
+      if (q && !cs.some(c => teamNames(c.team).some(n => n.includes(q)))) return false;
+      return f === 'live' ? s === 'in' : f === 'top25' ? cs.some(rank) : f === 'league' ? cs.some(c => fxTeamHit(c.team)) : true; };
+    const list = evs.filter(keep).sort((a, b) => ord[st(a)] - ord[st(b)] || Date.parse(a.date) - Date.parse(b.date));
+    const card = e => {
+      const c = e.competitions[0], s = st(e), cs = [c.competitors.find(x => x.homeAway === 'away'), c.competitors.find(x => x.homeAway === 'home')];
+      const nm = x => (P.college ? x.team.shortDisplayName || x.team.location : x.team.shortDisplayName) || x.team.displayName;
+      const rk = x => rank(x) ? `<em>${x.curatedRank.current}</em>` : '';
+      const fx = FX && sp === 'bb' ? FX.P.filter(p => cs.some(x => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t))) : [];
+      const sc = s !== 'pre' ? `<span class="yt-sc"><b class="${s === 'post' && +cs[0].score < +cs[1].score ? 'lose' : ''}">${esc(cs[0].score)}</b><b class="${s === 'post' && +cs[1].score < +cs[0].score ? 'lose' : ''}">${esc(cs[1].score)}</b></span>` : '';
+      const badge = s === 'in' ? `<span class="yt-b live">LIVE · ${esc(c.status.type.shortDetail || '')}</span>` : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span>`;
+      return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${sc}${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}</div>
+        <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t"><span>${rk(cs[0])}${esc(nm(cs[0]))}</span><span>${rk(cs[1])}${esc(nm(cs[1]))}</span></div>${fx.length ? `<div class="yt-fx">${fx.map(p => `<span>${fxChip(p.m)}${esc(p.n)}</span>`).join('')}</div>` : ''}</button>`;
+    };
+    if (P.college) {
+      const C = PK.conf[sp] || {}, by = new Map();
+      list.forEach(e => { const ids = new Set(e.competitions[0].competitors.map(c => String(c.team.conferenceId || '')).filter(Boolean)); if (!ids.size) ids.add('x'); ids.forEach(i => { if (!by.has(i)) by.set(i, []); by.get(i).push(e); }); });
+      const pw = POWER[sp] || [], name = i => (C[i]?.n || (i === 'x' ? 'Other' : 'Conference ' + i)).replace(/ Conference$/, '');
+      [...by.keys()].sort((a, b) => ((pw.indexOf(a) + 1 || 99) - (pw.indexOf(b) + 1 || 99)) || name(a).localeCompare(name(b))).forEach(i => {
+        const g = by.get(i); rows.push(pkRow('yr-' + sp + i, `${i === 'x' ? '' : confImg(sp, i)}<b>${esc(name(i))}</b>${g.some(e => st(e) === 'in') ? '<i class="tvdot live"></i>' : ''}`, g.length) + g.map(card).join('') + '</div></section>'); });
+    } else {
+      [['in', 'Live now'], ['pre', 'Coming up'], ['post', 'Final']].forEach(([k, lab]) => { const g = list.filter(e => st(e) === k); if (g.length) rows.push(pkRow('yr-' + k, `${k === 'in' ? '<i class="tvdot live"></i>' : ''}<b>${lab}</b>`, g.length) + g.map(card).join('') + '</div></section>'); });
+    }
+  }
+  const body = !D ? `<div class="pk-empty">Loading games</div>` : !rows.length ? `<div class="pk-empty">${q ? 'No games for that school' : f === 'live' ? 'Nothing live right now' : 'No games here right now'}</div>` : rows.join('');
+  const filt = P.ext ? [] : [['live', `<i class="tvdot live"></i>Live <span>${live}</span>`], ['all', P.all || 'All games']].concat(P.college ? [['top25', 'AP Top 25']] : []).concat(FX && sp === 'bb' ? [['league', 'Fantasy CBB']] : []);
+  const seg = Object.entries(PKS).map(([k, v]) => `<button class="${sp === k ? 'on' : ''}" onclick="pickSport('${k}')"><img src="${v.icon || SP[k]?.icon || ''}" alt="" onerror="this.remove()">${v.label}</button>`).join('');
+  const schools = P.college ? [...new Set(evs.flatMap(e => e.competitions[0].competitors.map(c => c.team.shortDisplayName || c.team.location)))].sort() : [];
+  const tvSrc = TV.src === 'yt' ? 'YouTube TV (this computer)' : 'Office TV';
+  $('picker').innerHTML = `<div class="pk-head"><button class="x" onclick="$('picker').classList.remove('on')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="ttl"><h1>What are we watching?</h1><div class="hint">${esc(new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }))} · tap a game to watch it</div></div>
+    <button class="tvf${TV.on ? ' on' : ''}" onclick="PK.tvOpen=!PK.tvOpen;renderPicker()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2"/></svg><span><b>${esc(tvSrc)}</b><small>${esc(TV.src === 'yt' ? 'Tap the bookmark on YouTube TV' : !TV.on ? 'Off' : TV.title ? TV.title : TV.noAccess && !parentHass() ? 'Can\'t see the TV from here' : TV.state && TV.state !== 'playing' ? 'TV ' + TV.state : 'Nothing playing')}</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+    ${PK.tvOpen ? tvPanel() : ''}
+    <nav class="yt-sp">${seg}</nav>
+    ${P.ext ? '' : `<div class="yt-f"><div class="yt-seg">${filt.map(([k, lab]) => `<button class="${f === k ? 'on' : ''}" onclick="PK.filter['${sp}']='${k}';renderPicker()">${lab}</button>`).join('')}</div>${P.college ? `<label class="yt-q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pkq" list="pkql" placeholder="School" value="${esc(PK.q[sp] || '')}" oninput="PK.q['${sp}']=this.value;clearTimeout(PK.qt);PK.qt=setTimeout(()=>{renderPicker();const i=$('pkq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">${PK.q[sp] ? `<button aria-label="Clear" onclick="PK.q['${sp}']='';renderPicker()">×</button>` : ''}<datalist id="pkql">${schools.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>` : ''}</div>`}
+    <div class="pk-grid yt-g">${body}</div>`;
+}
+// TV source: the office TV through Home Assistant, or YouTube TV on this computer through a bookmark
+function tvPanel() {
+  const players = Object.keys(parentHass()?.states || {}).filter(k => k.startsWith('media_player.'));
+  const bm = "javascript:(()=>{const h=[...document.querySelectorAll('h1,h2,[class*=title]')].map(x=>x.innerText).filter(Boolean).slice(0,6).join(' | ');window.open('" + location.origin + location.pathname + "?tv='+encodeURIComponent(document.title+' | '+h),'gamecast')})()";
+  return `<div class="tvp">
+    <button class="${TV.src !== 'yt' ? 'on' : ''}" onclick="tvSet('ha')"><b>Office TV</b><small>Home Assistant${players.length ? '' : ' · only works on the office tablet'}</small></button>
+    ${players.length > 1 ? `<select onchange="TV.entity=this.value;try{localStorage.setItem('gd_tv_entity',this.value)}catch(e){};renderPicker()">${players.map(p => `<option ${p === TV.entity ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
+    <button class="${TV.src === 'yt' ? 'on' : ''}" onclick="tvSet('yt')"><b>YouTube TV on this computer</b><small>One-tap bookmark</small></button>
+    ${TV.src === 'yt' ? `<div class="tvp-yt">Drag this to your bookmarks bar: <a class="bmk" href="${esc(bm)}" onclick="event.preventDefault()">Send to Gamecast</a>. While a game plays on tv.youtube.com, tap it and Gamecast opens that game.</div>` : ''}
+    <label class="tvp-on"><input type="checkbox" ${TV.on ? 'checked' : ''} onchange="tvToggle()"> Follow the TV automatically</label></div>`;
+}
+function tvSet(s) { TV.src = s; try { localStorage.setItem('gd_tv_src', s); } catch (e) {} renderPicker(); }
 
 // ---------------------------------------------------------------- follow the office TV: YouTube TV reports "Kansas at Oklahoma State"
-const TV = { entity: 'media_player.appletv', title: '', on: (() => { try { return localStorage.getItem('gd_tvfollow') !== 'off'; } catch (e) { return true; } })() };
+const TV = { entity: (() => { try { return localStorage.getItem('gd_tv_entity') || 'media_player.appletv'; } catch (e) { return 'media_player.appletv'; } })(), src: (() => { try { return localStorage.getItem('gd_tv_src') || 'ha'; } catch (e) { return 'ha'; } })(), title: '', on: (() => { try { return localStorage.getItem('gd_tvfollow') !== 'off'; } catch (e) { return true; } })() };
 const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 const norm = x => (x || '').toLowerCase().replace(/[^a-z0-9& ]/g, ' ').replace(/\bst\b/g, 'state').replace(/\s+/g, ' ').trim();
 function teamNames(t) { return [t.displayName, t.shortDisplayName, t.location, t.name, t.abbreviation, `${t.location} ${t.name}`].filter(Boolean).map(norm); }
@@ -2421,7 +2510,8 @@ async function netGame(artist, title = '') {
   const net = NET[(artist || '').toLowerCase().trim()]; if (!net) return null;
   if (!GAMEISH.test(title) || NOTGAME.test(title)) return null;       // the channel only stands in for a game when the title reads like one
   const hits = [];
-  for (const [sp, { url }] of Object.entries(PKS)) {
+  for (const [sp, { url, ext }] of Object.entries(PKS)) {
+    if (ext) continue;
     let D = PK.data[sp]; if (!D || Date.now() - (PK.t[sp] || 0) > 5 * 60000) { try { D = PK.data[sp] = await getJ(url); PK.t[sp] = Date.now(); } catch (e) { continue; } }
     for (const e of D.events || []) {
       const c = e.competitions[0], st = c.status.type.state, soon = st === 'pre' && Date.parse(e.date) - Date.now() < 45 * 60000;
@@ -2456,7 +2546,8 @@ async function tvGame(title, artist) {
   title = title.replace(/^[^:]*:\s+(?=.+\s(?:at|vs\.?|@|v\.?)\s)/i, '');   // "Players Era Sixteen: Creighton vs. Louisville" -> the matchup
   const m = title.match(/^(.+?)\s+(?:at|vs\.?|@|v\.?)\s+(.+?)(?:\s*[-:|(].*)?$/i); if (!m) return netGame(artist, title);
   const sides = [norm(m[1]), norm(m[2])];
-  for (const [sp, { url }] of Object.entries(PKS)) {
+  for (const [sp, { url, ext }] of Object.entries(PKS)) {
+    if (ext) continue;
     let D = PK.data[sp]; if (!D || Date.now() - (PK.t[sp] || 0) > 10 * 60000) { try { D = PK.data[sp] = await getJ(url); PK.t[sp] = Date.now(); } catch (e) { continue; } }
     for (const e of D.events || []) {
       const cs = e.competitions[0].competitors, names = cs.map(c => teamNames(c.team));
@@ -2645,6 +2736,11 @@ async function fxFind(q) {
 // --- loop
 (async function start() {
   if (!Q.get('event') && Q.get('q')) { const id = await fxFind(Q.get('q')); if (id) { choose(id, 'both', 'bb'); return; } }
+  if (Q.get('tv') && !Q.get('event')) {       // sent from the YouTube TV bookmark: the page title and headings, " | " between
+    for (const t of Q.get('tv').split(' | ').map(x => x.replace(/\s*[-|]\s*YouTube TV\s*$/i, '').trim()).filter(Boolean)) {
+      try { const g = await tvGame(t, ''); if (g) { choose(g.ev, 'both', g.sp, true); return; } } catch (e) {}
+    }
+  }
   if (!Q.get('event')) { if (await openDefault()) return; } else setTimeout(watchTV, 800);
   if (!SP[SPORT].college) { const im = document.querySelector('#tlabel img'); im.src = SP[SPORT].icon; im.alt = SP[SPORT].label; im.style.objectFit = 'contain'; }
   await readDelay();
