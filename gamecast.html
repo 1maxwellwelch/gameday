@@ -527,9 +527,10 @@
   .pk-grid.yt-g { display: block; padding: calc(var(--u)*.6) 0 calc(var(--u)*4); }
   .yr { margin-bottom: calc(var(--u)*2.6); }
   .yr-h { display: flex; align-items: center; gap: calc(var(--u)*1.2); padding: 0 calc(var(--u)*3.2) calc(var(--u)*1.2); }
-  .yr-h img { width: calc(var(--u)*4.4); height: calc(var(--u)*4.4); object-fit: contain; background: #f3f3f3; border-radius: calc(var(--u)*1); padding: calc(var(--u)*.5); box-shadow: 0 calc(var(--u)*.3) calc(var(--u)*1) rgba(0,0,0,.4); }   /* light tile: every conference logo reads on the dark page */
-  .yr-h b { font: italic 800 calc(var(--u)*3)/1 var(--disp); letter-spacing: .01em; }
-  .yr-n { color: #6f6f6f; font: 700 calc(var(--u)*1.8)/1 var(--ui); }
+  .yr-h { gap: calc(var(--u)*1.6); padding: calc(var(--u)*.4) calc(var(--u)*.4) calc(var(--u)*1.6); }
+  .yr-h img { width: calc(var(--u)*7); height: calc(var(--u)*7); object-fit: contain; filter: drop-shadow(0 0 calc(var(--u)*.2) rgba(255,255,255,.9)) drop-shadow(0 0 calc(var(--u)*.9) rgba(255,255,255,.18)); }   /* no tile: a light edge keeps dark logos readable */
+  .yr-h b { font: italic 900 calc(var(--u)*4.6)/1 var(--disp); letter-spacing: .01em; text-transform: uppercase; }
+  .yr-n { font: 800 calc(var(--u)*1.6)/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #9a9a9a; border: 1px solid #333; border-radius: calc(var(--u)*2); padding: calc(var(--u)*.6) calc(var(--u)*1.1); align-self: center; }
   .yr-nav { margin-left: auto; display: flex; gap: calc(var(--u)*.8); }
   .yr-nav button { width: calc(var(--u)*4.4); height: calc(var(--u)*4.4); border-radius: 50%; border: 1px solid #333; background: #151515; color: #ddd; font: 700 calc(var(--u)*2.8)/1 var(--ui); padding: 0 0 calc(var(--u)*.3); }
   .yr-s { display: flex; gap: calc(var(--u)*1.6); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 calc(var(--u)*3.2); padding: calc(var(--u)*.6) calc(var(--u)*3.2) calc(var(--u)*1); scrollbar-width: none; overscroll-behavior-x: contain;
@@ -578,7 +579,6 @@
     background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.07); border-radius: calc(var(--u)*1.8); animation: yrIn .4s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes yrIn { from { opacity: 0; transform: translateY(calc(var(--u)*1.5)); } }
   .yr.wide { flex-basis: 100%; }
-  .yr-h { padding: 0 0 calc(var(--u)*1.2); }
   .yr-nav[hidden] { display: none; }
   .yr-s { padding: calc(var(--u)*1.2) calc(var(--u)*.8) calc(var(--u)*.6); margin: calc(var(--u)*-.8) calc(var(--u)*-.8) 0; scroll-padding: 0 calc(var(--u)*.8); -webkit-mask-image: none; mask-image: none; }   /* room for the hover lift + ring so the scroller doesn't clip it */
   .yr.wide .yr-s { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); }
@@ -2468,7 +2468,7 @@ function confImg(sp, id) {
   const first = a ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${a}.png` : slug ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png` : tlSvg(ini, '#3a3f47');
   return `<img src="${esc(first)}" alt="" data-i="${esc(ini)}" data-c="#3a3f47" data-alt="${a && slug ? esc(`https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else noLogo(this)">`;
 }
-function pkRow(id, html, n) { return `<section class="yr${n > 3 ? ' wide' : ''}" style="--n:${Math.min(n, 3)}"><div class="yr-h">${html}<span class="yr-n">${n}</span><span class="yr-nav"${n > 3 ? '' : ' hidden'}><button aria-label="Scroll left" onclick="document.getElementById('${id}').scrollBy({left:-innerWidth*.7,behavior:'smooth'})">‹</button><button aria-label="Scroll right" onclick="document.getElementById('${id}').scrollBy({left:innerWidth*.7,behavior:'smooth'})">›</button></span></div><div class="yr-s" id="${id}">`; }
+function pkRow(id, html, n) { return `<section class="yr${n > 3 ? ' wide' : ''}" style="--n:${Math.min(n, 3)}"><div class="yr-h">${html}<span class="yr-n">${n} ${n === 1 ? 'game' : 'games'}</span><span class="yr-nav"${n > 3 ? '' : ' hidden'}><button aria-label="Scroll left" onclick="document.getElementById('${id}').scrollBy({left:-innerWidth*.7,behavior:'smooth'})">‹</button><button aria-label="Scroll right" onclick="document.getElementById('${id}').scrollBy({left:innerWidth*.7,behavior:'smooth'})">›</button></span></div><div class="yr-s" id="${id}">`; }
 function renderPicker() {
   const sp = PK.sport, P = PKS[sp], D = PK.data[pkKey(sp)], evs = D?.events || [], f = PK.filter[sp] || 'all', q = norm(PK.q[sp] || '');
   const st = e => e.competitions?.[0]?.status?.type?.state || e.status?.type?.state || 'pre';
