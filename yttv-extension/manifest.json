@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Gamecast: follow YouTube TV",
+  "version": "1.0",
+  "description": "Tells Max's Gamecast what game is playing on YouTube TV in this browser, so it switches to that game by itself.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    { "matches": ["https://tv.youtube.com/*"], "js": ["yttv.js"], "run_at": "document_idle" },
+    { "matches": ["https://1maxwellwelch.github.io/gameday/*"], "js": ["gamecast.js"], "run_at": "document_start" }
+  ]
+}

@@ -563,6 +563,15 @@
   .yt-fx span { display: inline-flex; align-items: center; gap: calc(var(--u)*.5); }
   @media (max-width: 700px) { .yc { width: 62vw; } .yt-q { min-width: 0; flex: 1; } }
   @media (prefers-reduced-motion: reduce) { .yc { animation: none; transition: none; } }
+  /* league players on a card: one tidy pill each, in the manager's color; manager stripe on the thumbnail */
+  .yt-t { gap: calc(var(--u)*.2); }
+  .yt-t em { display: inline-block; min-width: 1.6em; margin-right: calc(var(--u)*.4); }
+  .yt-fx { display: flex; flex-wrap: wrap; gap: calc(var(--u)*.7); margin-top: calc(var(--u)*1.1); font: 700 calc(var(--u)*1.6)/1 var(--ui); color: #eee; }
+  .yt-fx .fxp { display: inline-flex; align-items: center; gap: calc(var(--u)*.8); padding: calc(var(--u)*.55) calc(var(--u)*1.1) calc(var(--u)*.55) calc(var(--u)*.55); border-radius: calc(var(--u)*2);
+    background: color-mix(in srgb, var(--mc) 24%, #121212); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 70%, transparent); white-space: nowrap; }
+  .yt-fx .fxp b { font: 800 calc(var(--u)*1.3)/1 var(--ui); letter-spacing: .06em; color: #fff; background: var(--mc); border-radius: calc(var(--u)*1.4); padding: calc(var(--u)*.45) calc(var(--u)*.75); }
+  .yt-mg { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u)*.6); display: flex; z-index: 4; }
+  .yt-mg i { flex: 1; }
   /* v3: conferences stack side by side and fill the screen; day picker */
   .pk-grid.yt-g { display: flex; flex-wrap: wrap; align-items: stretch; align-content: flex-start; gap: calc(var(--u)*2); padding: calc(var(--u)*1) calc(var(--u)*3.2) calc(var(--u)*4); }
   .yr { margin: 0; flex: 1 1 calc(var(--n) * var(--cw) + (var(--n) - 1) * calc(var(--u)*1.6) + calc(var(--u)*3.4)); --cw: calc(var(--u)*34); min-width: 0; padding: calc(var(--u)*1.6) calc(var(--u)*1.6) calc(var(--u)*1.2);
@@ -2489,8 +2498,8 @@ function renderPicker() {
       const fx = FX && sp === 'bb' ? FX.P.filter(p => cs.some(x => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t))) : [];
       const sc = s !== 'pre' ? `<span class="yt-sc"><b class="${s === 'post' && +cs[0].score < +cs[1].score ? 'lose' : ''}">${esc(cs[0].score)}</b><b class="${s === 'post' && +cs[1].score < +cs[0].score ? 'lose' : ''}">${esc(cs[1].score)}</b></span>` : '';
       const badge = s === 'in' ? `<span class="yt-b live">LIVE · ${esc(c.status.type.shortDetail || '')}</span>` : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span>`;
-      return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${sc}${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}</div>
-        <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t"><span>${rk(cs[0])}${esc(nm(cs[0]))}</span><span>${rk(cs[1])}${esc(nm(cs[1]))}</span></div>${fx.length ? `<div class="yt-fx">${fx.map(p => `<span>${fxChip(p.m)}${esc(p.n)}</span>`).join('')}</div>` : ''}</button>`;
+      return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${sc}${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}${fx.length ? `<span class="yt-mg">${[...new Map(fx.map(p => [p.m.a, p.m])).values()].map(m => `<i style="background:${esc(m.c)}"></i>`).join('')}</span>` : ''}</div>
+        <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t"><span>${rk(cs[0])}${esc(nm(cs[0]))}</span><span>${rk(cs[1])}${esc(nm(cs[1]))}</span></div>${fx.length ? `<div class="yt-fx">${fx.map(p => `<span class="fxp" style="--mc:${esc(p.m.c)}"><b>${esc(p.m.a)}</b>${esc(p.n)}</span>`).join('')}</div>` : ''}</button>`;
     };
     if (P.college) {
       const C = PK.conf[sp] || {}, by = new Map();
@@ -2513,7 +2522,7 @@ function renderPicker() {
   const tvSrc = TV.src === 'yt' ? 'YouTube TV (this computer)' : 'Office TV';
   $('picker').innerHTML = `<div class="pk-head"><button class="x" onclick="$('picker').classList.remove('on')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ttl"><h1>What are we watching?</h1><div class="hint">${esc((() => { const d = new Date(); d.setDate(d.getDate() + PK.day); return d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); })())} · tap a game to watch it</div></div>
-    <button class="tvf${TV.on ? ' on' : ''}" onclick="PK.tvOpen=!PK.tvOpen;renderPicker()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2"/></svg><span><b>${esc(tvSrc)}</b><small>${esc(TV.src === 'yt' ? 'Tap the bookmark on YouTube TV' : !TV.on ? 'Off' : TV.title ? TV.title : TV.noAccess && !parentHass() ? 'Can\'t see the TV from here' : TV.state && TV.state !== 'playing' ? 'TV ' + TV.state : 'Nothing playing')}</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+    <button class="tvf${TV.on ? ' on' : ''}" onclick="PK.tvOpen=!PK.tvOpen;renderPicker()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2"/></svg><span><b>${esc(tvSrc)}</b><small>${esc(TV.src === 'yt' ? (TV.yt ? TV.yt.split(' | ')[0] : TV.ext ? 'Nothing playing' : 'Extension not installed') : !TV.on ? 'Off' : TV.title ? TV.title : TV.noAccess && !parentHass() ? 'Can\'t see the TV from here' : TV.state && TV.state !== 'playing' ? 'TV ' + TV.state : 'Nothing playing')}</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
     ${PK.tvOpen ? tvPanel() : ''}
     <nav class="yt-sp">${seg}</nav>
     ${dayBar}
@@ -2523,14 +2532,26 @@ function renderPicker() {
 // TV source: the office TV through Home Assistant, or YouTube TV on this computer through a bookmark
 function tvPanel() {
   const players = Object.keys(parentHass()?.states || {}).filter(k => k.startsWith('media_player.'));
-  const bm = "javascript:(()=>{const h=[...document.querySelectorAll('h1,h2,[class*=title]')].map(x=>x.innerText).filter(Boolean).slice(0,6).join(' | ');window.open('" + location.origin + location.pathname + "?tv='+encodeURIComponent(document.title+' | '+h),'gamecast')})()";
+  const EXT = 'https://github.com/1maxwellwelch/gameday/tree/main/yttv-extension';
   return `<div class="tvp">
     <button class="${TV.src !== 'yt' ? 'on' : ''}" onclick="tvSet('ha')"><b>Office TV</b><small>Home Assistant${players.length ? '' : ' · only works on the office tablet'}</small></button>
     ${players.length > 1 ? `<select onchange="TV.entity=this.value;try{localStorage.setItem('gd_tv_entity',this.value)}catch(e){};renderPicker()">${players.map(p => `<option ${p === TV.entity ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
-    <button class="${TV.src === 'yt' ? 'on' : ''}" onclick="tvSet('yt')"><b>YouTube TV on this computer</b><small>One-tap bookmark</small></button>
-    ${TV.src === 'yt' ? `<div class="tvp-yt">Drag this to your bookmarks bar: <a class="bmk" href="${esc(bm)}" onclick="event.preventDefault()">Send to Gamecast</a>. While a game plays on tv.youtube.com, tap it and Gamecast opens that game.</div>` : ''}
+    <button class="${TV.src === 'yt' ? 'on' : ''}" onclick="tvSet('yt')"><b>YouTube TV on this computer</b><small>${TV.ext ? 'Connected' : 'Needs the Gamecast extension'}</small></button>
+    ${TV.src === 'yt' ? `<div class="tvp-yt">${TV.ext ? (TV.yt ? `Playing on YouTube TV: <b>${esc(TV.yt.split(' | ')[0])}</b>. Gamecast switches to each game you put on.` : 'Connected. Put a game on at tv.youtube.com in this browser and Gamecast switches to it by itself.') : `One-time setup in Chrome: download the <a href="${EXT}" target="_blank" rel="noopener">Gamecast extension</a>, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the yttv-extension folder. After that it follows whatever you watch on YouTube TV.`}</div>` : ''}
     <label class="tvp-on"><input type="checkbox" ${TV.on ? 'checked' : ''} onchange="tvToggle()"> Follow the TV automatically</label></div>`;
 }
+// YouTube TV in this browser: the Gamecast Chrome extension reads what's playing on tv.youtube.com and posts it here
+addEventListener('message', async ev => {
+  if (ev.source !== window || !ev.data || !/^gd-yttv/.test(ev.data.type || '')) return;
+  TV.ext = true;
+  if (ev.data.type === 'gd-yttv') TV.yt = ev.data.at && Date.now() - ev.data.at > 6 * 3600e3 ? '' : (ev.data.title || '');
+  if ($('picker').classList.contains('on')) renderPicker();
+  if (TV.src !== 'yt' || !TV.on || !TV.yt || ss.get('gd_yt_seen') === TV.yt) return;
+  ss.set('gd_yt_seen', TV.yt);
+  for (const t of TV.yt.split(' | ').map(x => x.trim()).filter(Boolean)) {
+    try { const g = await tvGame(t, ''); if (g) { ss.set('gd_tv_ev', g.ev); if (String(g.ev) !== String(eventId)) choose(g.ev, 'both', g.sp, true); return; } } catch (e) {}
+  }
+});
 function tvSet(s) { TV.src = s; try { localStorage.setItem('gd_tv_src', s); } catch (e) {} renderPicker(); }
 
 // ---------------------------------------------------------------- follow the office TV: YouTube TV reports "Kansas at Oklahoma State"
@@ -2614,7 +2635,7 @@ async function tvTitle() {
 // a fresh load (no game in the URL): the TV's game if there is one, otherwise the chooser
 async function openDefault() {
   try {
-    const title = TV.on ? await tvTitle() : '';
+    const title = TV.on && TV.src !== 'yt' ? await tvTitle() : '';
     const g = title ? await tvGame(title, TV.artist) : null;
     ss.set('gd_tv_seen', title + '|' + (TV.artist || '')); ss.set('gd_tv_ev', g ? g.ev : '');
     if (g?.via === 'net') haTrack(g);
@@ -2623,7 +2644,7 @@ async function openDefault() {
   openPicker(); return false;
 }
 async function watchTV() {
-  if (!TV.on || watchTV.busy) return;
+  if (!TV.on || watchTV.busy || TV.src === 'yt') return;   // YouTube TV comes from the extension instead
   watchTV.busy = true;
   try {
     const title = await tvTitle(), seen = title + '|' + (TV.artist || '');
