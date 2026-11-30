@@ -40,7 +40,7 @@
 
   /* ---- db ---- */
   const enc = d => F.cfg.encode(d);
-  const fixBlobs = s => !F.blobs ? s : s.replace(/\/_blob\/([A-Za-z0-9_\-]+)/g, (m, id) => F.blobs[id] ? "_blob/" + F.blobs[id] : m);
+  const fixBlobs = s => !F.blobs ? s : s.replace(/\/_blob\/([A-Za-z0-9_\-]+)/g, (m, id) => F.blobs[id] ? "blob/" + F.blobs[id] : m);
   const dec = raw => { if (!raw) return raw; if (typeof raw._j === "string") { try { return JSON.parse(fixBlobs(raw._j)); } catch (e) { } } const { _j, ...r } = raw; return r; };
   const docSnap = s => ({ id: s.id, exists: s.exists(), data: () => (s.exists() ? dec(s.data()) : undefined), ref: docRef(s.ref.path) });
   const qSnap = q => { const docs = q.docs.map(docSnap); return { docs, empty: docs.length === 0, size: docs.length, forEach: f => docs.forEach(f) }; };
