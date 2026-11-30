@@ -560,17 +560,12 @@
   .yt-t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .yt-t em { font-style: normal; color: #9a9a9a; font-size: .78em; font-weight: 700; margin-right: calc(var(--u)*.6); }
   .yt-t small { font: 600 calc(var(--u)*1.7)/1.2 var(--ui); color: #8d8d8d; margin-top: calc(var(--u)*.3); }
-  .yt-fx { display: flex; flex-wrap: wrap; gap: calc(var(--u)*.6); margin-top: calc(var(--u)*.6); font: 700 calc(var(--u)*1.5)/1 var(--ui); color: #bbb; }
-  .yt-fx span { display: inline-flex; align-items: center; gap: calc(var(--u)*.5); }
-  @media (max-width: 700px) { .yc { width: 62vw; } .yt-q { min-width: 0; flex: 1; } }
-  @media (prefers-reduced-motion: reduce) { .yc { animation: none; transition: none; } }
-  /* league players on a card: one tidy pill each, in the manager's color; manager stripe on the thumbnail */
-  .yt-t { gap: calc(var(--u)*.2); }
-  .yt-t em { display: inline-block; min-width: 1.6em; margin-right: calc(var(--u)*.4); }
-  .yt-fx { display: flex; flex-wrap: wrap; gap: calc(var(--u)*.7); margin-top: calc(var(--u)*1.1); font: 700 calc(var(--u)*1.6)/1 var(--ui); color: #eee; }
-  .yt-fx .fxp { display: inline-flex; align-items: center; gap: calc(var(--u)*.8); padding: calc(var(--u)*.55) calc(var(--u)*1.1) calc(var(--u)*.55) calc(var(--u)*.55); border-radius: calc(var(--u)*2);
-    background: color-mix(in srgb, var(--mc) 24%, #121212); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 70%, transparent); white-space: nowrap; }
-  .yt-fx .fxp b { font: 800 calc(var(--u)*1.3)/1 var(--ui); letter-spacing: .06em; color: #fff; background: var(--mc); border-radius: calc(var(--u)*1.4); padding: calc(var(--u)*.45) calc(var(--u)*.75); }
+  /* league players sit on their team's line: manager badge + last name, never wrapping */
+  .yt-tr { display: flex; align-items: center; gap: calc(var(--u)*.8); min-width: 0; }
+  .yt-tr .tn { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yt-tr .tn ~ .fxd:first-of-type { margin-left: auto; }
+  .fxd { flex: none; display: inline-flex; align-items: center; gap: calc(var(--u)*.5); font: 700 calc(var(--u)*1.55)/1 var(--ui); font-style: normal; color: #e9e9e9; white-space: nowrap; }
+  .fxd b { font: 800 calc(var(--u)*1.15)/1 var(--ui); letter-spacing: .06em; color: #fff; background: var(--mc); border-radius: calc(var(--u)*.4); padding: calc(var(--u)*.35) calc(var(--u)*.5); }
   .yt-mg { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u)*.6); display: flex; z-index: 4; }
   .yt-mg i { flex: 1; }
   /* v3: conferences stack side by side and fill the screen; day picker */
@@ -2468,6 +2463,7 @@ function confImg(sp, id) {
   const first = a ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${a}.png` : slug ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png` : tlSvg(ini, '#3a3f47');
   return `<img src="${esc(first)}" alt="" data-i="${esc(ini)}" data-c="#3a3f47" data-alt="${a && slug ? esc(`https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else noLogo(this)">`;
 }
+const lastNm = n => { const w = String(n || '').replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i, '').trim().split(/\s+/); return w[w.length - 1] || n; };
 function pkRow(id, html, n) { return `<section class="yr${n > 3 ? ' wide' : ''}" style="--n:${Math.min(n, 3)}"><div class="yr-h">${html}<span class="yr-n">${n} ${n === 1 ? 'game' : 'games'}</span><span class="yr-nav"${n > 3 ? '' : ' hidden'}><button aria-label="Scroll left" onclick="document.getElementById('${id}').scrollBy({left:-innerWidth*.7,behavior:'smooth'})">‹</button><button aria-label="Scroll right" onclick="document.getElementById('${id}').scrollBy({left:innerWidth*.7,behavior:'smooth'})">›</button></span></div><div class="yr-s" id="${id}">`; }
 function renderPicker() {
   const sp = PK.sport, P = PKS[sp], D = PK.data[pkKey(sp)], evs = D?.events || [], f = PK.filter[sp] || 'all', q = norm(PK.q[sp] || '');
@@ -2502,7 +2498,8 @@ function renderPicker() {
       const sc = s !== 'pre' ? `<span class="yt-sc"><b class="${s === 'post' && +cs[0].score < +cs[1].score ? 'lose' : ''}">${esc(cs[0].score)}</b><b class="${s === 'post' && +cs[1].score < +cs[0].score ? 'lose' : ''}">${esc(cs[1].score)}</b></span>` : '';
       const badge = s === 'in' ? `<span class="yt-b live">LIVE · ${esc(c.status.type.shortDetail || '')}</span>` : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span>`;
       return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${sc}${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}${fx.length ? `<span class="yt-mg">${[...new Map(fx.map(p => [p.m.a, p.m])).values()].map(m => `<i style="background:${esc(m.c)}"></i>`).join('')}</span>` : ''}</div>
-        <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t"><span>${rk(cs[0])}${esc(nm(cs[0]))}</span><span>${rk(cs[1])}${esc(nm(cs[1]))}</span></div>${fx.length ? `<div class="yt-fx">${fx.map(p => `<span class="fxp" style="--mc:${esc(p.m.c)}"><b>${esc(p.m.a)}</b>${esc(p.n)}</span>`).join('')}</div>` : ''}</button>`;
+        <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t">${cs.map(x => { const mine = fx.filter(p => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t));
+          return `<span class="yt-tr"><span class="tn">${rk(x)}${esc(nm(x))}</span>${mine.map(p => `<i class="fxd" style="--mc:${esc(p.m.c)}" title="${esc(p.n)} · ${esc(p.m.a)}"><b>${esc(p.m.a)}</b>${esc(lastNm(p.n))}</i>`).join('')}</span>`; }).join('')}</div></button>`;
     };
     if (P.college) {
       const C = PK.conf[sp] || {}, by = new Map();
