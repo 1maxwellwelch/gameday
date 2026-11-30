@@ -563,6 +563,30 @@
   .yt-fx span { display: inline-flex; align-items: center; gap: calc(var(--u)*.5); }
   @media (max-width: 700px) { .yc { width: 62vw; } .yt-q { min-width: 0; flex: 1; } }
   @media (prefers-reduced-motion: reduce) { .yc { animation: none; transition: none; } }
+  /* v3: conferences stack side by side and fill the screen; day picker */
+  .pk-grid.yt-g { display: flex; flex-wrap: wrap; align-items: stretch; align-content: flex-start; gap: calc(var(--u)*2); padding: calc(var(--u)*1) calc(var(--u)*3.2) calc(var(--u)*4); }
+  .yr { margin: 0; flex: 1 1 calc(var(--n) * var(--cw) + (var(--n) - 1) * calc(var(--u)*1.6) + calc(var(--u)*3.4)); --cw: calc(var(--u)*34); min-width: 0; padding: calc(var(--u)*1.6) calc(var(--u)*1.6) calc(var(--u)*1.2);
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.07); border-radius: calc(var(--u)*1.8); animation: yrIn .4s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes yrIn { from { opacity: 0; transform: translateY(calc(var(--u)*1.5)); } }
+  .yr.wide { flex-basis: 100%; }
+  .yr-h { padding: 0 0 calc(var(--u)*1.2); }
+  .yr-nav[hidden] { display: none; }
+  .yr-s { padding: calc(var(--u)*.4) 0 calc(var(--u)*.4); scroll-padding: 0; -webkit-mask-image: none; mask-image: none; }
+  .yr.wide .yr-s { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); }
+  .yr:not(.wide) .yr-s { overflow: visible; }
+  .yr:not(.wide) .yc { flex: 1 1 var(--cw); width: auto; max-width: calc(var(--u)*52); }
+  .yt-days { display: flex; align-items: center; gap: calc(var(--u)*1); padding: calc(var(--u)*1.6) calc(var(--u)*3.2) 0; }
+  .yt-days .dl { display: flex; gap: calc(var(--u)*.8); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .yt-days .dl button { flex: 1 0 calc(var(--u)*12); border: 1px solid #262626; background: #111; color: #cfcfcf; border-radius: calc(var(--u)*1.4); padding: calc(var(--u)*1) calc(var(--u)*1.2); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*.5); transition: background .15s, transform .15s, border-color .15s; }
+  .yt-days .dl button small { font: 800 calc(var(--u)*1.4)/1 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: #8a8a8a; }
+  .yt-days .dl button b { font: italic 800 calc(var(--u)*2.6)/1 var(--disp); }
+  .yt-days .dl button:hover { border-color: #444; transform: translateY(-1px); }
+  .yt-days .dl button.td small { color: #ff5a5a; }
+  .yt-days .dl button.on { background: #f1f1f1; color: #000; border-color: transparent; box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*2) rgba(255,255,255,.12); } .yt-days .dl button.on small { color: #555; }
+  .yt-days .dn { flex: none; width: calc(var(--u)*5.6); height: calc(var(--u)*5.6); border-radius: 50%; border: 1px solid #333; background: #151515; color: #fff; font: 700 calc(var(--u)*3.2)/1 var(--ui); padding: 0 0 calc(var(--u)*.4); transition: background .15s, transform .15s; }
+  .yt-days .dn:hover { background: #222; transform: scale(1.06); }
+  .yt-days .dt { flex: none; border: 0; background: none; color: #9fc3ff; font: 800 calc(var(--u)*1.7)/1 var(--ui); padding: 0 calc(var(--u)*.6); }
+  @media (max-width: 700px) { .yt-days .dl button { flex-basis: calc(var(--u)*10); } .yr:not(.wide) .yc { flex-basis: 100%; max-width: none; } }
 </style>
 
 </head><body>
@@ -2385,16 +2409,20 @@ const PKS = {
   ufc: { label: 'UFC', ext: true, icon: 'https://a.espncdn.com/i/teamlogos/leagues/500/ufc.png', url: 'https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard' },
   f1:  { label: 'F1', ext: true, icon: 'https://a.espncdn.com/i/teamlogos/leagues/500/f1.png', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard' },
 };
-PK.q = {}; PK.conf = {};
+PK.q = {}; PK.conf = {}; PK.day = 0;
+const pkYmd = off => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+const pkKey = sp => PK.day ? sp + '@' + pkYmd(PK.day) : sp;          // today's slate stays at PK.data[sp] (the TV matcher reads it)
+const pkUrl = sp => PK.day ? PKS[sp].url + (PKS[sp].url.includes('?') ? '&' : '?') + 'dates=' + pkYmd(PK.day) : PKS[sp].url;
+function pickDay(off) { PK.day = Math.max(-30, Math.min(60, off)); openPicker(); }
 async function openPicker() {
   tvTitle().then(() => { if ($('picker').classList.contains('on')) renderPicker(); }).catch(() => {});
   PK.sport ||= PKS[SPORT] ? SPORT : 'bb';
   $('picker').classList.add('on');
-  const sp = PK.sport;
-  if (!PK.data[sp] || Date.now() - PK.t[sp] > 60000) { PK.t[sp] = Date.now(); renderPicker(); try { PK.data[sp] = await getJ(PKS[sp].url); } catch (e) { console.warn(e); } }
-  if (!PK.filter[sp]) PK.filter[sp] = PK.data[sp]?.events?.some(e => e.competitions?.[0]?.status?.type?.state === 'in') ? 'live' : 'all';
-  if (PKS[sp].college) await confNames(sp);
-  if (sp === PK.sport) renderPicker();
+  const sp = PK.sport, k = pkKey(sp);
+  if (!PK.data[k] || Date.now() - PK.t[k] > 60000) { PK.t[k] = Date.now(); renderPicker(); try { PK.data[k] = await getJ(pkUrl(sp)); } catch (e) { console.warn(e); } }
+  if (!PK.filter[sp]) PK.filter[sp] = PK.data[k]?.events?.some(e => e.competitions?.[0]?.status?.type?.state === 'in') ? 'live' : 'all';
+  if (PKS[sp].college) await confNames(sp, PK.data[k]);
+  if (sp === PK.sport && k === pkKey(PK.sport)) renderPicker();
 }
 function pickSport(sp) { PK.sport = sp; openPicker(); }
 function choose(ev, team, sp = 'bb', fromTV = false) {
@@ -2405,11 +2433,11 @@ function choose(ev, team, sp = 'bb', fromTV = false) {
   location.replace(location.pathname + '?' + u.toString() + (location.hash || ''));
 }
 // UFC and F1 have no in-page view: open ESPN's page for the event
-function chooseExt(sp, id) { const e = (PK.data[sp]?.events || []).find(x => x.id == id); const l = (e?.links || []).find(x => /gamecast|summary|event|fight|race/i.test((x.rel || []).join(' ') + ' ' + (x.text || ''))) || e?.links?.[0]; if (l?.href) window.open(l.href, '_blank'); }
+function chooseExt(sp, id) { const e = (PK.data[pkKey(sp)]?.events || []).find(x => x.id == id); const l = (e?.links || []).find(x => /gamecast|summary|event|fight|race/i.test((x.rel || []).join(' ') + ' ' + (x.text || ''))) || e?.links?.[0]; if (l?.href) window.open(l.href, '_blank'); }
 // conference names (ESPN core API, cached), logos by id, then by abbreviation, then initials
-async function confNames(sp) {
+async function confNames(sp, D) {
   const C = PK.conf[sp] ||= (() => { try { return JSON.parse(localStorage.getItem('gd_conf_' + sp)) || {}; } catch (e) { return {}; } })();
-  const ids = new Set(); (PK.data[sp]?.events || []).forEach(e => e.competitions[0].competitors.forEach(c => c.team.conferenceId && ids.add(String(c.team.conferenceId))));
+  const ids = new Set(); (D?.events || []).forEach(e => e.competitions[0].competitors.forEach(c => c.team.conferenceId && ids.add(String(c.team.conferenceId))));
   const miss = [...ids].filter(i => !C[i]);
   await Promise.all(miss.map(i => getJ(`https://sports.core.api.espn.com/v2/sports/${PKS[sp].core}/groups/${i}?lang=en`).then(g => { C[i] = { n: g.shortName || g.name || '', a: g.abbreviation || '' }; }).catch(() => { C[i] = { n: '', a: '' }; })));
   if (miss.length) try { localStorage.setItem('gd_conf_' + sp, JSON.stringify(C)); } catch (e) {}
@@ -2428,9 +2456,9 @@ function confImg(sp, id) {
   const first = a ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${a}.png` : slug ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png` : tlSvg(ini, '#3a3f47');
   return `<img src="${esc(first)}" alt="" data-i="${esc(ini)}" data-c="#3a3f47" data-alt="${a && slug ? esc(`https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${slug}.png`) : ''}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else noLogo(this)">`;
 }
-function pkRow(id, html, n) { return `<section class="yr"><div class="yr-h">${html}<span class="yr-n">${n}</span><span class="yr-nav"><button aria-label="Scroll left" onclick="document.getElementById('${id}').scrollBy({left:-innerWidth*.7,behavior:'smooth'})">‹</button><button aria-label="Scroll right" onclick="document.getElementById('${id}').scrollBy({left:innerWidth*.7,behavior:'smooth'})">›</button></span></div><div class="yr-s" id="${id}">`; }
+function pkRow(id, html, n) { return `<section class="yr${n > 3 ? ' wide' : ''}" style="--n:${Math.min(n, 3)}"><div class="yr-h">${html}<span class="yr-n">${n}</span><span class="yr-nav"${n > 3 ? '' : ' hidden'}><button aria-label="Scroll left" onclick="document.getElementById('${id}').scrollBy({left:-innerWidth*.7,behavior:'smooth'})">‹</button><button aria-label="Scroll right" onclick="document.getElementById('${id}').scrollBy({left:innerWidth*.7,behavior:'smooth'})">›</button></span></div><div class="yr-s" id="${id}">`; }
 function renderPicker() {
-  const sp = PK.sport, P = PKS[sp], D = PK.data[sp], evs = D?.events || [], f = PK.filter[sp] || 'all', q = norm(PK.q[sp] || '');
+  const sp = PK.sport, P = PKS[sp], D = PK.data[pkKey(sp)], evs = D?.events || [], f = PK.filter[sp] || 'all', q = norm(PK.q[sp] || '');
   const st = e => e.competitions?.[0]?.status?.type?.state || e.status?.type?.state || 'pre';
   const live = evs.filter(e => st(e) === 'in').length;
   const rank = c => (c.curatedRank?.current || 99) <= 25;
@@ -2474,16 +2502,21 @@ function renderPicker() {
       [['in', 'Live now'], ['pre', 'Coming up'], ['post', 'Final']].forEach(([k, lab]) => { const g = list.filter(e => st(e) === k); if (g.length) rows.push(pkRow('yr-' + k, `${k === 'in' ? '<i class="tvdot live"></i>' : ''}<b>${lab}</b>`, g.length) + g.map(card).join('') + '</div></section>'); });
     }
   }
+  if (PK.day && f === 'live') PK.filter[sp] = 'all';
+  const days = Array.from({ length: 7 }, (_, i) => PK.day - 3 + i).map(o => { const d = new Date(); d.setDate(d.getDate() + o);
+    return `<button class="${o === PK.day ? 'on' : ''}${o === 0 ? ' td' : ''}" onclick="pickDay(${o})"><small>${o === 0 ? 'Today' : o === -1 ? 'Yesterday' : o === 1 ? 'Tomorrow' : esc(d.toLocaleDateString([], { weekday: 'short' }))}</small><b>${esc(d.toLocaleDateString([], { month: 'short', day: 'numeric' }))}</b></button>`; }).join('');
+  const dayBar = `<div class="yt-days"><button class="dn" aria-label="Previous day" onclick="pickDay(PK.day-1)">‹</button><div class="dl">${days}</div><button class="dn" aria-label="Next day" onclick="pickDay(PK.day+1)">›</button>${PK.day ? '<button class="dt" onclick="pickDay(0)">Back to today</button>' : ''}</div>`;
   const body = !D ? `<div class="pk-empty">Loading games</div>` : !rows.length ? `<div class="pk-empty">${q ? 'No games for that school' : f === 'live' ? 'Nothing live right now' : 'No games here right now'}</div>` : rows.join('');
-  const filt = P.ext ? [] : [['live', `<i class="tvdot live"></i>Live <span>${live}</span>`], ['all', P.all || 'All games']].concat(P.college ? [['top25', 'AP Top 25']] : []).concat(FX && sp === 'bb' ? [['league', 'Fantasy CBB']] : []);
+  const filt = P.ext ? [] : (PK.day ? [] : [['live', `<i class="tvdot live"></i>Live <span>${live}</span>`], ]).concat([['all', P.all || 'All games']]).concat(P.college ? [['top25', 'AP Top 25']] : []).concat(FX && sp === 'bb' ? [['league', 'Fantasy CBB']] : []);
   const seg = Object.entries(PKS).map(([k, v]) => `<button class="${sp === k ? 'on' : ''}" onclick="pickSport('${k}')"><img src="${v.icon || SP[k]?.icon || ''}" alt="" onerror="this.remove()">${v.label}</button>`).join('');
   const schools = P.college ? [...new Set(evs.flatMap(e => e.competitions[0].competitors.map(c => c.team.shortDisplayName || c.team.location)))].sort() : [];
   const tvSrc = TV.src === 'yt' ? 'YouTube TV (this computer)' : 'Office TV';
   $('picker').innerHTML = `<div class="pk-head"><button class="x" onclick="$('picker').classList.remove('on')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="ttl"><h1>What are we watching?</h1><div class="hint">${esc(new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }))} · tap a game to watch it</div></div>
+    <div class="ttl"><h1>What are we watching?</h1><div class="hint">${esc((() => { const d = new Date(); d.setDate(d.getDate() + PK.day); return d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); })())} · tap a game to watch it</div></div>
     <button class="tvf${TV.on ? ' on' : ''}" onclick="PK.tvOpen=!PK.tvOpen;renderPicker()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2"/></svg><span><b>${esc(tvSrc)}</b><small>${esc(TV.src === 'yt' ? 'Tap the bookmark on YouTube TV' : !TV.on ? 'Off' : TV.title ? TV.title : TV.noAccess && !parentHass() ? 'Can\'t see the TV from here' : TV.state && TV.state !== 'playing' ? 'TV ' + TV.state : 'Nothing playing')}</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
     ${PK.tvOpen ? tvPanel() : ''}
     <nav class="yt-sp">${seg}</nav>
+    ${dayBar}
     ${P.ext ? '' : `<div class="yt-f"><div class="yt-seg">${filt.map(([k, lab]) => `<button class="${f === k ? 'on' : ''}" onclick="PK.filter['${sp}']='${k}';renderPicker()">${lab}</button>`).join('')}</div>${P.college ? `<label class="yt-q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pkq" list="pkql" placeholder="School" value="${esc(PK.q[sp] || '')}" oninput="PK.q['${sp}']=this.value;clearTimeout(PK.qt);PK.qt=setTimeout(()=>{renderPicker();const i=$('pkq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">${PK.q[sp] ? `<button aria-label="Clear" onclick="PK.q['${sp}']='';renderPicker()">×</button>` : ''}<datalist id="pkql">${schools.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>` : ''}</div>`}
     <div class="pk-grid yt-g">${body}</div>`;
 }
