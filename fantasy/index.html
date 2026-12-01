@@ -5261,8 +5261,8 @@ html[data-theme="dark"]:not([data-skin]) .gc-tb td{ border-top: 1px solid var(--
 html[data-theme="dark"]:not([data-skin]) .gc-j{ color: var(--muted); }
 html[data-theme="dark"]:not([data-skin]) .gc-none{ color: var(--muted); }
 /* the dark looks' shared contrast rules (v240), reused for dark mode */
-html[data-theme="dark"]:not([data-skin]) [style*="--mc:"]{ --mcl: oklch(from var(--mc) max(l, 0.7) c h); }
-html[data-theme="dark"]:not([data-skin]) [style*="--tf:"]{ --tfl: oklch(from var(--tf) max(l, 0.7) c h); }
+html[data-theme="dark"]:not([data-skin]) [style*="--mc"]{ --mcl: oklch(from var(--mc) max(l, 0.7) c h); }
+html[data-theme="dark"]:not([data-skin]) [style*="--tf"]{ --tfl: oklch(from var(--tf) max(l, 0.7) c h); }
 html[data-theme="dark"]:not([data-skin]) .pcard.uc.bx,html[data-theme="dark"]:not([data-skin]) .pcard.uc.bx [style]{ --tfl: initial; --mcl: initial; }
 html[data-theme="dark"]:not([data-skin]) .sb-d.neg,html[data-theme="dark"]:not([data-skin]) .lv b.lv-sc.dn,html[data-theme="dark"]:not([data-skin]) .num.dn,html[data-theme="dark"]:not([data-skin]) .st-v.neg,html[data-theme="dark"]:not([data-skin]) .fb2-r.neg b,html[data-theme="dark"]:not([data-skin]) .fb2-t .neg b,html[data-theme="dark"]:not([data-skin]) .wr-mx b.hot,html[data-theme="dark"]:not([data-skin]) .wr-gt b.hot,html[data-theme="dark"]:not([data-skin]) .ar-live,html[data-theme="dark"]:not([data-skin]) .np-btn.armed,html[data-theme="dark"]:not([data-skin]) .mgr-x:hover,html[data-theme="dark"]:not([data-skin]) .loss{ color: var(--danger) !important; }
 html[data-theme="dark"]:not([data-skin]) .sin.blue{ color: #8AB4FF; }
@@ -5275,6 +5275,19 @@ html[data-theme="dark"]:not([data-skin]) .ws-tv.logo img,html[data-theme="dark"]
 html[data-theme="dark"]:not([data-skin]) .chart svg text{ fill: var(--muted); }
 html[data-theme="dark"]:not([data-skin]) .chart svg line[stroke="#E3E3E3" i],html[data-theme="dark"]:not([data-skin]) .chart svg line[stroke="#eee" i],html[data-theme="dark"]:not([data-skin]) .chart svg line[stroke="#EEEEEE" i]{ stroke: var(--line); }
 /* hand fixes */
+
+/* segmented controls: the selected one reads as a light pill */
+html[data-theme="dark"]:not([data-skin]) .segb[aria-selected="true"]{ background: var(--ink) !important; color: var(--on-ink) !important; }
+/* logos: no white tile, soft white edge glow */
+html[data-theme="dark"]:not([data-skin]) #root .tm:has(img), html[data-theme="dark"]:not([data-skin]) .pcard .tm:has(img), html[data-theme="dark"]:not([data-skin]) .ws-pop .tm:has(img){ background: transparent !important; box-shadow: none !important; }
+html[data-theme="dark"]:not([data-skin]) #root .tm img, html[data-theme="dark"]:not([data-skin]) .pcard .tm img, html[data-theme="dark"]:not([data-skin]) .ws-pop .tm img{ background: transparent !important; filter: drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(255,255,255,.16)); }
+/* headshots: no white circle, faint glow behind the cutout (initials keep their color circle) */
+html[data-theme="dark"]:not([data-skin]) #root .av:has(> img), html[data-theme="dark"]:not([data-skin]) .pcard .av:has(> img), html[data-theme="dark"]:not([data-skin]) .ws-pop .av:has(> img){ background: transparent !important; box-shadow: none !important; border-color: transparent !important; overflow: visible; }
+html[data-theme="dark"]:not([data-skin]) #root .av > img, html[data-theme="dark"]:not([data-skin]) .pcard .av > img, html[data-theme="dark"]:not([data-skin]) .ws-pop .av > img{ background: transparent !important; border-radius: 0; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 0 8px rgba(255,255,255,.12)); }
+html[data-theme="dark"]:not([data-skin]) .tr-face{ box-shadow: none !important; }
+html[data-theme="dark"]:not([data-skin]) .tr-face.sq{ background: transparent !important; }
+html[data-theme="dark"]:not([data-skin]) .tr-face.ini{ background: var(--sf4) !important; }
+html[data-theme="dark"]:not([data-skin]) .tr-face img{ filter: drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 0 8px rgba(255,255,255,.12)); }
 html[data-theme="dark"]:not([data-skin]) .brand small{ color: var(--muted) !important; }
 html[data-theme="dark"]:not([data-skin]) .rl-v.nil{ color: var(--faint); }
 /* page + header (the default look forces these with !important) */
@@ -9799,7 +9812,7 @@ function PageJump({ tab }) {
 /* dark mode toggle (Max, 2026-11-30): remembered on this device */
 function ThemeBtn() {
   const [dark, setDark] = useState(() => document.documentElement.getAttribute("data-theme") === "dark");
-  const flip = () => { const d = !dark; setDark(d); if (d) document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem("fcbb-theme", d ? "dark" : "light"); } catch (e) { } window.dispatchEvent(new Event("cbb-theme")); };
+  const flip = () => { const d = !dark; setDark(d); if (d) document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem("fcbb-theme", d ? "dark" : "light"); } catch (e) { } window.dispatchEvent(new Event("cbb-theme")); setTimeout(() => (isDarkUI() ? DARK_LIFT.on() : DARK_LIFT.off()), 60); };
   return html`<button type="button" className="thm" onClick=${flip} title=${dark ? "Light mode" : "Dark mode"} aria-label=${dark ? "Switch to light mode" : "Switch to dark mode"}>${dark
     ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>`
     : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>`}</button>`;
@@ -11461,6 +11474,11 @@ const SKINS = [
 ];
 /** v240: on dark skins, lift a dark manager/school color so text, lines and bars stay readable (fills under white text keep the true color) */
 const DARK_SKINS = ["spotify", "netflix", "letterboxd"];
+/* dark mode: inline text colors (manager / school colors) that are too dark to read get lifted, like liftC; restored in light */
+const DARK_LIFT = (() => { let mo = null, raf = 0; const lift = root => { (root.querySelectorAll ? root.querySelectorAll('[style*="color"]') : []).forEach(el => { const c = el.style.color; if (!c || el.dataset.c0 || el.style.background || el.style.backgroundColor) return; const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(c); if (!m) return; const hx = "#" + [m[1], m[2], m[3]].map(v => (+v).toString(16).padStart(2, "0")).join(""); const up = liftC(hx); if (up && up.toLowerCase() !== hx) { el.dataset.c0 = c; el.style.color = up; } }); };
+  const run = () => { raf = 0; const r = document.getElementById("root"); if (r) lift(r); document.querySelectorAll(".pcard, .ws-pop, .nw-ov").forEach(lift); };
+  return { on() { if (!mo) { mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(run); }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] }); } run(); },
+    off() { if (mo) { mo.disconnect(); mo = null; } document.querySelectorAll("[data-c0]").forEach(el => { el.style.color = el.dataset.c0; delete el.dataset.c0; }); } }; })();
 const isDarkUI = () => { const h = document.documentElement, sk = h.getAttribute("data-skin"); return DARK_SKINS.includes(sk) || (!sk && h.getAttribute("data-theme") === "dark"); };
 function liftC(c) {
   try { if (!isDarkUI()) return c; } catch (e) { return c; }
@@ -12057,7 +12075,8 @@ function ApTeam({ t, rows, S, C, hist, onBack, onClose }) {
 }
 function App() {
   const store = useLeagueStore();
-  const [, setThm] = useState(0); useEffect(() => { const f = () => setThm(x => x + 1); window.addEventListener("cbb-theme", f); return () => window.removeEventListener("cbb-theme", f); }, []);   // dark mode toggle: redraw lifted colors
+  const [, setThm] = useState(0); useEffect(() => { const f = () => setThm(x => x + 1); window.addEventListener("cbb-theme", f); return () => window.removeEventListener("cbb-theme", f); }, []);
+  useEffect(() => { if (isDarkUI()) DARK_LIFT.on(); }, []);   // dark mode toggle: redraw lifted colors
   const { settings, current, history, games, media, heads, dbPlayers, mode, saveState, readOnly, api } = store;
   Object.values(games || {}).forEach(g => (g.teams || []).forEach(t => { const id = t.espn && t.espn.id; if (id) ESPN_IDS[teamCanon(t.team)] = String(id); }));
   applyBadges(settings); MEDIA = media; HEADS = heads; TVG = store.tv || {}; GRES = games || {}; LVD = store.liveDoc || null; CURW = { s: settings, w: current.week };
