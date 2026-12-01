@@ -604,7 +604,7 @@
   .yt-mg { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u)*.6); display: flex; z-index: 4; }
   .yt-mg i { flex: 1; }
   /* v3: conferences stack side by side and fill the screen; day picker */
-  .pk-grid.yt-g { display: flex; flex-wrap: wrap; align-items: stretch; align-content: flex-start; gap: calc(var(--u)*2); padding: calc(var(--u)*1) calc(var(--u)*3.2) calc(var(--u)*4); }
+  .pk-grid.yt-g { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: calc(var(--u)*2); padding: calc(var(--u)*1) calc(var(--u)*3.2) calc(var(--u)*4); }
   .yr { margin: 0; flex: 0 1 calc(var(--n) * var(--cw) + (var(--n) - 1) * calc(var(--u)*1.6) + calc(var(--u)*3.4)); --cw: calc(var(--u)*46); min-width: 0; padding: calc(var(--u)*1.6) calc(var(--u)*1.6) calc(var(--u)*1.2);
     background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.07); border-radius: calc(var(--u)*1.8); animation: yrIn .4s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes yrIn { from { opacity: 0; transform: translateY(calc(var(--u)*1.5)); } }
