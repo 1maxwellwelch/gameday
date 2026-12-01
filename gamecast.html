@@ -797,7 +797,7 @@ async function poll() {
   render();
 }
 async function pollSb() {
-  try { lastSb = await getJ(GROUP ? `${BASE}/scoreboard?groups=${GROUP}&limit=100` : `${BASE}/scoreboard`); renderTicker(lastSb); } catch (e) { console.warn(e); }
+  try { lastSb = await getJ(GROUP ? `${BASE}/scoreboard?groups=${GROUP}&limit=100&dates=${pkYmd(0)}` : `${BASE}/scoreboard?dates=${pkYmd(0)}`); renderTicker(lastSb); } catch (e) { console.warn(e); }
 }
 
 function pickSnap() {
@@ -2518,7 +2518,7 @@ const PKS = {
 PK.q = {}; PK.conf = {}; PK.day = 0;
 const pkYmd = off => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 const pkKey = sp => PK.day ? sp + '@' + pkYmd(PK.day) : sp;          // today's slate stays at PK.data[sp] (the TV matcher reads it)
-const pkUrl = sp => PK.day ? PKS[sp].url + (PKS[sp].url.includes('?') ? '&' : '?') + 'dates=' + pkYmd(PK.day) : PKS[sp].url;
+const pkUrl = sp => PKS[sp].ext ? PKS[sp].url : PKS[sp].url + (PKS[sp].url.includes('?') ? '&' : '?') + 'dates=' + pkYmd(PK.day);   // always ask for the real local date: ESPN's default scoreboard still shows last night's games in the morning
 function pickDay(off) { PK.day = Math.max(-30, Math.min(60, off)); openPicker(); }
 async function openPicker() {
   tvTitle().then(() => { if ($('picker').classList.contains('on')) renderPicker(); }).catch(() => {});
@@ -2886,7 +2886,7 @@ function fxAlert(word, l, S, gold) {
 async function fxTrack() {
   if (!FX || SPORT !== 'bb') return;
   try {
-    const sb = await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400');
+    const sb = await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=' + pkYmd(0));
     const evs = (sb.events || []).filter(e => e.competitions?.[0]?.competitors?.some(c => fxTeamHit(c.team)));
     FXT.events = evs;
     for (const e of evs) { const st = e.competitions[0].status.type.state; if (st === 'pre') continue;
@@ -2929,7 +2929,7 @@ function fxTicker() {
 if (FX) { setTimeout(fxTrack, 2500); setInterval(fxTrack, 30000); }
 // ---- ?q=<school>: open that school's game today (live, else next, else last)
 async function fxFind(q) {
-  try { const sb = await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400'); const t = FX ? FX.tk : (s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+  try { const sb = await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=' + pkYmd(0)); const t = FX ? FX.tk : (s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
     const want = t(q), hits = (sb.events || []).filter(e => e.competitions[0].competitors.some(c => [c.team.location, c.team.shortDisplayName, c.team.displayName].some(x => t(x) === want)));
     const o = { in: 0, pre: 1, post: 2 }, e = hits.sort((a, b) => o[a.competitions[0].status.type.state] - o[b.competitions[0].status.type.state])[0];
     return e ? e.id : null; } catch (e) { return null; }
