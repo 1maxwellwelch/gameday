@@ -5144,6 +5144,8 @@ html[data-theme="dark"]:not([data-skin]) .sgt-c.win{ color: oklch(from var(--mc)
 html[data-theme="dark"]:not([data-skin]) .sgt-bar{ background: var(--sf3); }
 html[data-theme="dark"]:not([data-skin]) .sgt-bar em{ background: oklch(from var(--mc) max(l, .6) c h); }
 @media (max-width: 640px){ .sgt td.sgt-mg{ min-width: 0; } .sgt-bar{ display: none; } }
+.sgt td.sgt-back span{ display: inline-block; padding: 6px 9px; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font: 800 20px/1 var(--cond); }
+html[data-theme="dark"]:not([data-skin]) .sgt td.sgt-back span{ background: rgba(230,70,80,.16); color: #F08A92; }
 /* Draft Room top: compact best/worst picks */
 .bw-sm{ margin-bottom: 14px; }
 .bw-sm .bw-hd{ margin-bottom: 5px; }
@@ -8916,8 +8918,8 @@ function StandingsBody({ S, sw }) {
           <tbody>${rows.map(r => { const lv = liveW ? liveW.scores[r.m.id] || 0 : 0, st = stats[r.m.id];
             return html`<tr key=${r.m.id} className=${r.rank === 1 && r.total ? "lead" : ""} style=${{ "--mc": r.m.color }}>
               <td className="sgt-mg"><button type="button" onClick=${() => go({ t: "m", id: r.m.id })} aria-label=${`${r.m.name}: ${sgOrd(r.rank)}, ${fmtN(r.total)} FPTS. Open season`}><span className="sgt-rk">${r.rank}</span><${SgMono} m=${r.m} /><b>${r.m.short}</b><span className="sgt-bar" aria-hidden="true"><em style=${{ width: (r.total > 0 ? Math.max(2, (r.total / max) * 100) : 0) + "%" }}></em></span><i aria-hidden="true">›</i></button></td>
-              <td className="sgt-n sgt-tot"><b>${fmtN(r.total)}</b>${lv > 0 && doneN ? html`<small>+${fmtN(lv)} live</small>` : null}</td>
-              <td className="sgt-n sgt-back">${r.rank > 1 && r.gap > 0 ? "−" + fmtN(r.gap) : "—"}</td>
+              <td className="sgt-n sgt-tot"><b>${fmtN(r.total)}</b>${lv > 0 && doneN ? html`<small>+${fmtN(lv)} this week</small>` : null}</td>
+              <td className="sgt-n sgt-back">${r.rank > 1 && r.gap > 0 ? html`<span>−${fmtN(r.gap)}</span>` : "—"}</td>
               <td className="sgt-n">${doneN ? st.won : "—"}</td>
               <td className="sgt-n">${r.s70 || 0}</td>
               ${strip.map(w => { const pl = w.places[r.m.id]; return html`<td key=${w.week} className="sgt-w"><button type="button" className=${"sgt-c" + (pl === 1 && !w.live ? " win" : "") + (w.live ? " live" : "")} onClick=${() => go({ t: "w", week: w.week })} title=${`${wkName(w.week)}: ${fmtN(w.scores[r.m.id])} FPTS, ${ordinal(pl)}${w.live ? " so far" : ""}`}>${fmtN(Math.round(w.scores[r.m.id] || 0))}</button></td>`; })}
@@ -8930,7 +8932,7 @@ function StandingsBody({ S, sw }) {
 
     ${!S.past && (eventNow() || {}).id === "conf" ? html`<${ConfWeek} S=${S} rows=${rows} liveW=${liveW} />` : null}
     ${S.past ? html`<${S1Madness} S=${S} />` : !liveW ? null : html`<section className="sgw">
-      <div className="sec-head"><div><h2>${liveW ? wkName(liveW.week) + " live" : "This week"}</h2><p className="sub">${weekLabel(settings, liveW ? liveW.week : current.week)}${liveW ? " | FPTS so far" : ""}</p></div><div className="sgw-act">${liveW ? html`<button type="button" className="btn sm" onClick=${() => go({ t: "w", week: liveW.week })}>${wkName(liveW.week)} details</button>` : null}</div></div>
+      <div className="sec-head"><div><h2>This week</h2><p className="sub">${weekLabel(settings, liveW ? liveW.week : current.week)}${liveW ? " | FPTS so far" : ""}</p></div><div className="sgw-act">${liveW ? html`<button type="button" className="btn sm" onClick=${() => go({ t: "w", week: liveW.week })}>Details</button>` : null}</div></div>
       ${liveW ? html`<div className="sgw-row">${[...ms].sort((a, b) => (liveW.scores[b.id] || 0) - (liveW.scores[a.id] || 0)).map((m, i) => html`<button type="button" key=${m.id} className="sgw-c" style=${{ "--mc": m.color }} onClick=${() => go({ t: "w", week: liveW.week })}><span className="sgw-p">${sgOrd(i + 1)}</span><${SgMono} m=${m} sm=${true} /><span className="sgw-n">${m.short}</span><b>${fmtN(liveW.scores[m.id] || 0)}</b></button>`)}</div>` : null}
     </section>`}
 
