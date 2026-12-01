@@ -494,6 +494,7 @@
   #tick .tseg.fxg { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 55%, #111), #1d1f24); border-left: calc(var(--u)*.5) solid var(--mc); margin-left: calc(var(--u)*.6); }
   #tick .tseg.fxg em { color: #fff; font-size: calc(var(--u)*1.7); }
   #tick .ts.ap i { color: #ffd84a; }
+  #ticker .tl.fx img.fxlogo { width: calc(var(--u)*4.4); height: calc(var(--u)*4.4); object-fit: cover; border-radius: calc(var(--u)*.8); }
   #ticker .tl.two { gap: calc(var(--u)*.6); padding: 0 calc(var(--u)*1.2); }
   #ticker .tl.two img { width: calc(var(--u)*4.6); height: calc(var(--u)*4.6); object-fit: contain; }
   #field { position: relative; }
@@ -818,7 +819,7 @@ function render() {
   const cf = home.team.groups?.id;   // the ticker follows the home team's conference (ESPN's designated home on a neutral court)
   if (TK.home !== home.id) { TK.home = home.id; TK.homeTeam = home.team; TK.t = {}; tickExtras(); }
   if (SP[SPORT].college && renderTicker.lab !== eventId) { renderTicker.lab = eventId; const g = [away, home].map(c => String(c.team.groups?.id || c.team.conferenceId || '')).filter(Boolean), u = [...new Set(g)], el = $('tlabel');
-    if (el && u.length) { el.classList.toggle('two', u.length > 1); el.innerHTML = u.map(i => confImg(SPORT === 'bb' ? 'bb' : 'fb', i)).join(''); } }
+    if (el && u.length) { el.classList.toggle('two', u.length > 1); el.innerHTML = TK.confLab = u.map(i => confImg(SPORT === 'bb' ? 'bb' : 'fb', i)).join(''); TK.confTwo = u.length > 1; } }
   if (SP[SPORT].college && cf && cf != GROUP) { if (SPORT === 'fb') CONF = cf; else CONFB = cf; GROUP = cf; renderTicker.last = null; pollSb(); const im = document.querySelector('#tlabel img'); }
   const sbEv = snap.sb?.events?.find(e => e.id == eventId);
   const sit = FB ? situation(S, sbEv, home) : null;
@@ -2425,6 +2426,8 @@ function tickCycle() {
   let k = 0, seg; do { TK.seg = (TK.seg + 1) % TK_ORDER.length; seg = TK_ORDER[TK.seg]; k++; } while (!TK.data[seg[0]] && k <= TK_ORDER.length);
   if (!TK.data[seg[0]]) { TK.seg = -1; el.innerHTML = ''; return; }
   const lab = (seg[0] === 'standings' || seg[0] === 'league') && TK.label[seg[0]] ? `${seg[1]} <em>${esc(TK.label[seg[0]])}</em>` : seg[1];
+  { const L = $('tlabel'); if (L) { if (seg[0] === 'league') { if (!L.classList.contains('fx')) { L.dataset.prev = L.innerHTML; L.classList.add('fx'); L.classList.remove('two'); L.innerHTML = '<img class="fxlogo" src="https://fantasycbb.web.app/icon-192.png" alt="Fantasy CBB">'; } }
+      else if (L.classList.contains('fx')) { L.classList.remove('fx'); L.innerHTML = TK.confLab || L.dataset.prev || ''; L.classList.toggle('two', !!TK.confTwo); } } }
   el.innerHTML = `<span class="tseg">${lab}</span>${TK.data[seg[0]]}`;
   el.style.transform = 'translateX(0)';
   const box = el.parentElement.clientWidth, w = el.scrollWidth, u = ($('bug').getBoundingClientRect().height || 130) / 13;
@@ -2824,7 +2827,7 @@ const FX = (() => {
   const key = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv)$/, '');
   const tk = s => String(s || '').toLowerCase().replace(/&/g, '').replace(/\bstate\b/g, 'st').replace(/\bst\.?/g, 'st').replace(/[^a-z0-9]/g, '');
   const M = d.m.map(([id, a, c, n, base]) => ({ id, a, c, n, base: +base || 0 }));
-  const P = d.p.map(([n, mi, sch, dates, wfp]) => ({ n, k: key(n), m: M[mi], sch, t: tk(sch), dates: dates || [], wfp: +wfp || 0 }));
+  const P = d.p.map(([n, mi, sch, dates, wfp]) => ({ n, k: key(n), m: M[mi], sch, t: tk(sch), dates: dates || [], wfp: wfp == null ? null : +wfp || 0 }));
   const byK = new Map(P.map(p => [p.k, p])), schools = new Set(P.map(p => p.t));
   const sc = { pts: 1, tpm: 1, fgMiss: -1, ftMiss: -1, reb: 1, ast: 2, stl: 3, blk: 3, to: -2, dd: 3, td: 5, win: 3, ...(d.sc || {}) };   // league scoring; defaults if the link left it out
   return { ...d, sc, M, P, byK, schools, key, tk };
@@ -2892,8 +2895,8 @@ function fxTicker() {
   const stand = rows.map((r, i) => `<span class="ts${i === 0 ? ' me' : ''}"><i>${i + 1}</i>${fxChip(r.m)}<span class="tm">${esc(r.m.n)}</span><b class="num">${fxN(r.t)}</b>${r.live ? `<small>+${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`).join('');
   // every league player's week: finished games (from the app) plus today's games, grouped by manager in standings order
   const now = {}; for (const l of today) { const x = (now[l.p.k] ||= { fp: 0, live: null }); x.fp += l.fp; if (l.state === 'in') x.live = l.clock; else if (!x.live) x.fin = true; }
-  const pl = rows.map(r => { const ps = FX.P.filter(p => p.m === r.m).map(p => ({ p, t: Math.round((p.wfp + (now[p.k]?.fp || 0)) * 100) / 100, x: now[p.k] })).sort((a, b) => b.t - a.t);
-    return `<span class="tseg fxg" style="--mc:${esc(r.m.c)}">${fxChip(r.m)}<em>${esc(r.m.n)}</em></span>` + ps.map(({ p, t, x }) => `<span class="ts fxp${x?.live ? ' on' : ''}"><span class="tm">${esc(p.n.split(' ').slice(-1)[0])}</span><b class="num">${fxN(t)}</b><small>${x?.live ? esc(x.live) : x ? '+' + fxN(Math.round(x.fp * 100) / 100) + ' today' : 'wk'}</small></span>`).join(''); }).join('');
+  const pl = rows.map(r => { const ps = FX.P.filter(p => p.m === r.m).map(p => ({ p, t: p.wfp == null && !now[p.k] ? null : Math.round(((p.wfp || 0) + (now[p.k]?.fp || 0)) * 100) / 100, x: now[p.k] })).sort((a, b) => (b.t ?? -1) - (a.t ?? -1));
+    return `<span class="tseg fxg" style="--mc:${esc(r.m.c)}">${fxChip(r.m)}<em>${esc(r.m.n)}</em></span>` + ps.map(({ p, t, x }) => `<span class="ts fxp${x?.live ? ' on' : ''}"><span class="tm">${esc(p.n.split(' ').slice(-1)[0])}</span>${t == null ? '' : `<b class="num">${fxN(t)}</b>`}${x?.live ? `<small>${esc(x.live)}</small>` : x ? `<small>+${fxN(Math.round(x.fp * 100) / 100)} today</small>` : ''}</span>`).join(''); }).join('');
   TK.data.league = stand + pl; TK.label.league = `Wk ${FX.wk}`;
   if (TK.seg < 0) tickCycle();
 }
