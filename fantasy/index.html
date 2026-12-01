@@ -5333,6 +5333,7 @@ html[data-theme="dark"]:not([data-skin]) .tr-v{ color: oklch(from var(--c) max(l
 @media (max-width: 640px){ html[data-theme="dark"]:not([data-skin]) .wr .dx-grid .dx-cell.now *{ color: oklch(from var(--mc) max(l, 0.72) c h) !important; } }
 @media (max-width: 640px){ html[data-theme="dark"]:not([data-skin]) .wr .dx-colh .wr-cn{ color: oklch(from var(--mc) max(l, 0.72) c h) !important; } }
 /* hand fixes */
+html[data-theme="dark"]:not([data-skin]) .ws-badge{ box-shadow: none !important; background: transparent !important; }
 html[data-theme="dark"]:not([data-skin]) .seg button.on{ background: var(--sf4); color: var(--ink); box-shadow: none; }
 html[data-theme="dark"]:not([data-skin]) .st-nav button.on b, html[data-theme="dark"]:not([data-skin]) .ff-x{ color: var(--on-ink) !important; }
 html[data-theme="dark"]:not([data-skin]) .dx-pos{ background: var(--sf4); color: var(--ink); }
@@ -5348,7 +5349,7 @@ html[data-theme="dark"]:not([data-skin]) #root .tm:has(img), html[data-theme="da
 html[data-theme="dark"]:not([data-skin]) #root .tm img, html[data-theme="dark"]:not([data-skin]) .pcard .tm img, html[data-theme="dark"]:not([data-skin]) .ws-pop .tm img{ background: transparent !important; filter: drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(255,255,255,.16)); }
 /* headshots: no white circle, faint glow behind the cutout (initials keep their color circle) */
 html[data-theme="dark"]:not([data-skin]) #root .av:has(> img), html[data-theme="dark"]:not([data-skin]) .pcard .av:has(> img), html[data-theme="dark"]:not([data-skin]) .ws-pop .av:has(> img){ background: transparent !important; box-shadow: none !important; border-color: transparent !important; overflow: visible; }
-html[data-theme="dark"]:not([data-skin]) #root .av > img, html[data-theme="dark"]:not([data-skin]) .pcard .av > img, html[data-theme="dark"]:not([data-skin]) .ws-pop .av > img{ background: transparent !important; border-radius: 0; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 0 8px rgba(255,255,255,.12)); }
+html[data-theme="dark"]:not([data-skin]) #root .av > img, html[data-theme="dark"]:not([data-skin]) .pcard .av > img, html[data-theme="dark"]:not([data-skin]) .ws-pop .av > img{ background: transparent !important; border-radius: 0; filter: drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 0 8px rgba(255,255,255,.12)); }
 html[data-theme="dark"]:not([data-skin]) .tr-face{ box-shadow: none !important; }
 html[data-theme="dark"]:not([data-skin]) .tr-face.sq{ background: transparent !important; }
 html[data-theme="dark"]:not([data-skin]) .tr-face.ini{ background: var(--sf4) !important; }
