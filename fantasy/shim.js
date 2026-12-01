@@ -3,6 +3,8 @@
    assets -> small inline images, mcp (built-in browser) -> plain fetch of the page. */
 (function () {
   const SDK = "https://www.gstatic.com/firebasejs/11.0.2/";
+  // league images stay on GitHub Pages (Firebase Hosting's free plan has a small daily transfer limit)
+  const IMG = /github\.io$/.test(location.hostname) ? "" : "https://1maxwellwelch.github.io/gameday/fantasy/";
   let ready = null, F = null, U = null, authUser = undefined, authWait = [];
 
   function boot() {
@@ -14,7 +16,7 @@
       const au = auth.getAuth(a);
       const db = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
       F = { fs, db, cfg, auth, au };
-      try { const r = await fetch("blobs.json", { cache: "no-cache" }); if (r.ok) F.blobs = await r.json(); } catch (e) { }
+      try { const r = await fetch(IMG + "blobs.json", { cache: "no-cache" }); if (r.ok) F.blobs = await r.json(); } catch (e) { }
       // headless sync runner (GitHub Actions) signs in with a short-lived custom token
       try { const ct = sessionStorage.getItem("fcbb-ct"); if (ct) { sessionStorage.removeItem("fcbb-ct"); await auth.signInWithCustomToken(au, ct); } } catch (e) { console.warn("custom token sign-in failed", e && e.code); }
       auth.onAuthStateChanged(au, u => { authUser = u || null; gate(); if (u) { authWait.splice(0).forEach(f => f(u)); } });
@@ -42,7 +44,7 @@
 
   /* ---- db ---- */
   const enc = d => F.cfg.encode(d);
-  const fixBlobs = s => !F.blobs ? s : s.replace(/\/_blob\/([A-Za-z0-9_\-]+)/g, (m, id) => F.blobs[id] ? "blob/" + F.blobs[id] : m);
+  const fixBlobs = s => !F.blobs ? s : s.replace(/\/_blob\/([A-Za-z0-9_\-]+)/g, (m, id) => F.blobs[id] ? IMG + "blob/" + F.blobs[id] : m);
   const dec = raw => { if (!raw) return raw; if (typeof raw._j === "string") { try { return JSON.parse(fixBlobs(raw._j)); } catch (e) { } } const { _j, ...r } = raw; return r; };
   const docSnap = s => ({ id: s.id, exists: s.exists(), data: () => (s.exists() ? dec(s.data()) : undefined), ref: docRef(s.ref.path) });
   const qSnap = q => { const docs = q.docs.map(docSnap); return { docs, empty: docs.length === 0, size: docs.length, forEach: f => docs.forEach(f) }; };

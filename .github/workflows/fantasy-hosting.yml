@@ -1,0 +1,48 @@
+name: Fantasy CBB hosting (fantasycbb.web.app)
+
+# Publishes the league app and Gamecast to Firebase Hosting on every change.
+# Big league images stay on GitHub Pages; only the pages, arena and event photos go to Firebase.
+on:
+  push:
+    branches: [main]
+    paths: ["fantasy/**", "gamecast.html", "gamecast-icon*", ".github/workflows/fantasy-hosting.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: fantasy-hosting
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            fantasy
+            gamecast.html
+            gamecast-icon.svg
+            gamecast-icon-180.png
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build site
+        run: |
+          mkdir -p site
+          rsync -a --exclude blob --exclude import.html fantasy/ site/
+          cp gamecast.html gamecast-icon.svg gamecast-icon-180.png site/
+          cat > firebase.json <<'EOF'
+          { "hosting": { "site": "fantasycbb", "public": "site", "cleanUrls": true,
+            "headers": [ { "source": "**/*.@(html|js|json)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ] } }
+          EOF
+          du -sh site
+      - name: Deploy
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx -y firebase-tools@13 hosting:sites:get fantasycbb --project fantasy-cbb-c4769 >/dev/null 2>&1 || npx -y firebase-tools@13 hosting:sites:create fantasycbb --project fantasy-cbb-c4769 --non-interactive
+          npx -y firebase-tools@13 deploy --only hosting --project fantasy-cbb-c4769 --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"

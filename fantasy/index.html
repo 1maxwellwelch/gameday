@@ -5053,7 +5053,7 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
 </style>
-<script src="shim.js?v=4"></script>
+<script src="shim.js?v=5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
@@ -9301,7 +9301,7 @@ const GC_POLL = 8000;
 /* v (Max): Gamecast opens his own game-day board (GitHub Pages), which reads ESPN live in any browser.
    The link carries the league after # (never sent to GitHub): managers + colors, this week's rosters with schools, scoring, and
    each manager's FPTS from finished games, so the board can tag league players, show FPTS and keep live standings. No ESPN id: the in-app view. */
-const GC_BASE = "https://1maxwellwelch.github.io/gameday/gamecast.html"; // gameday.html stays the untouched original
+const GC_BASE = /github\.io$|web\.app$|firebaseapp\.com$/.test(location.hostname) ? new URL("../gamecast.html", location.href).href : "https://1maxwellwelch.github.io/gameday/gamecast.html"; // gameday.html stays the untouched original
 const gcEspnName = app => { try { const k = typeof ESPN_TO_KP === "object" ? Object.keys(ESPN_TO_KP).find(x => ESPN_TO_KP[x] === app) : null; if (k) return k; } catch (e) { } return String(app || "").replace(/ St\.$/, " State"); };
 function gcFx() {
   const S = window.__cbbS; if (!S || !S.settings || !S.current) return "";
