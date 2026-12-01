@@ -5159,6 +5159,22 @@ html[data-theme="dark"]:not([data-skin]) .sgt-bar em{ background: oklch(from var
 .bw-sm .bw2-n small{ font-size: 10.5px; }
 .bw-sm .bw2-n small .tm.xs{ width: 13px; height: 13px; }
 .bw-sm .bw2 .bw-f{ font-size: 16px; }
+/* aligned bars: fixed name column */
+.sgt td.sgt-mg b{ min-width: 128px; }
+/* compact picks: best and worst side by side, green / red fill */
+.bw-sm .bw-c{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 8px; }
+.bw-sm .bw-h{ grid-column: 1 / -1; margin: 0 2px; }
+.bw-sm .bw2{ border: 0 !important; border-radius: 8px; padding: 6px 8px; grid-template-columns: 28px minmax(0, 1fr) auto; }
+.bw-sm .bw2.up{ background: var(--win-bg); }
+.bw-sm .bw2.dn{ background: var(--danger-bg); }
+.bw-sm .bw2-n{ flex-direction: column; align-items: flex-start; gap: 3px; }
+.bw-sm .bw2-n small em, .bw-sm .bw2-sep{ display: none; }
+html[data-theme="dark"]:not([data-skin]) .bw-sm .bw2.up{ background: rgba(60,170,100,.16); }
+html[data-theme="dark"]:not([data-skin]) .bw-sm .bw2.dn{ background: rgba(230,70,80,.16); }
+html[data-theme="dark"]:not([data-skin]) .bw-sm .bw2.up .bw-f{ color: #6FD39A; }
+html[data-theme="dark"]:not([data-skin]) .bw-sm .bw2.dn .bw-f{ color: #F08A92; }
+.bw-sm .bw2.up .bw-f{ color: var(--win); }
+.bw-sm .bw2.dn .bw-f{ color: var(--danger); }
 /* section chips: solid, never see-through */
 .pj{ background: var(--sf) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 @media (max-width: 640px){ .sgt td.sgt-mg b{ font-size: 15px; } .sgt td.sgt-mg i{ display: none; } .sgt td.sgt-tot b{ font-size: 20px; } }
@@ -8649,7 +8665,7 @@ function RcEnvelopes({ S, week, left, sm }) {
   if (!dr) return null;
   const ms = [...settings.managers].sort((a, b) => ((S.weeks || []).find(w => w.week === week)?.scores[b.id] || 0) - ((S.weeks || []).find(w => w.week === week)?.scores[a.id] || 0));
   // 2026-12-01 (Max): headshot + school logo per pick, plain Best / Worst labels
-  const line = (x, k) => html`<div className=${"bw-l bw2 " + k} data-player=${x.p.name} data-team=${x.p.team || ""}><span className="bw2-ph"><${Avatar} name=${x.p.name} team=${x.p.team} size="sm" /></span><span className="bw2-n"><b>${lastName(x.p.name)}</b><small><${TeamMark} team=${x.p.team} size="xs" /><em className=${k}>${k === "up" ? "Best" : "Worst"}</em> | ${x.prot ? "Protect" : "Rd " + x.rd}</small></span><b className="bw-f">${fmtN(x.fp)}</b></div>`;
+  const line = (x, k) => html`<div className=${"bw-l bw2 " + k} data-player=${x.p.name} data-team=${x.p.team || ""}><span className="bw2-ph"><${Avatar} name=${x.p.name} team=${x.p.team} size="sm" /></span><span className="bw2-n"><b>${lastName(x.p.name)}</b><small><${TeamMark} team=${x.p.team} size="xs" /><em className=${k}>${k === "up" ? "Best" : "Worst"}</em><span className="bw2-sep">|</span>${x.prot ? "Protect" : "Rd " + x.rd}</small></span><b className="bw-f">${fmtN(x.fp)}</b></div>`;
   return html`<div className=${"bw" + (sm ? " bw-sm" : "")}>
     <div className="bw-hd"><b>Best and worst picks</b><span>${wkName(week)}</span><em>Weighted by draft slot</em></div>
     <div className="bw-row">${ms.map(m => { const r = dr.by[m.id]; if (!r || !r.items.length) return null; const s = [...r.items].sort((a, b) => b.z - a.z), hi = s[0], lo = s[s.length - 1];
