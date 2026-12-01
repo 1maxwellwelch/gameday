@@ -12339,7 +12339,7 @@ function App() {
       <nav id="tabs" ref=${navRef} className=${"chips" + (lens ? " lensing" : "")} role="tablist" aria-label="Pages"><span className="chip-ind" aria-hidden="true" style=${{ transform: `translateX(${ind.x}px)`, width: ind.w + "px", opacity: ind.w ? 1 : 0 }}><i></i></span>${TABS.filter(t => (t[0] !== "board" || store.isOwner === true) && tabSeason(t[0])).map(t => html`<button key=${t[0]} role="tab" data-tab=${t[0]} className="chip" aria-selected=${(tab === "boxscores" ? "players" : tab) === t[0]} onClick=${() => go(t[0])}>${t[1]}${t[0] === "lineups" && myPick ? html`<i className="tab-dot" title="Your pick"></i>` : null}</button>`)}</nav>
       <${SkinTop} S=${S} skin=${skin} tab=${tab} />
     </div></header>
-    <main className="wrap"><${EventRibbon} ev=${EV} /><${ClockBar} S=${S} tab=${tab} go=${go} />${tab === "standings" ? html`<${PageJump} tab=${tab} />` : null}<${Page} S=${S} /></main>
+    <main className="wrap"><${EventRibbon} ev=${EV} /><${ClockBar} S=${S} tab=${tab} go=${go} /><${Page} S=${S} /></main>
     <${SkinBottom} S=${S} skin=${skin} />
     <${PlayerCardHost} S=${S} />
     <${GcHost} S=${S} />
