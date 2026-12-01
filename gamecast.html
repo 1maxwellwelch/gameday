@@ -594,7 +594,10 @@
   .yt-t { overflow: visible; }
   .yt-tr .tn { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .yt-tr .tn ~ .fxd:first-of-type { margin-left: auto; }
-  .yt-fxr { display: flex; align-items: flex-end; gap: calc(var(--u)*1.2); margin-top: calc(var(--u)*1); min-height: calc(var(--u)*6); }
+  .yc:has(.yt-fxr) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--u)*1); align-content: start; }
+  .yc:has(.yt-fxr) > .yt-th { grid-column: 1 / -1; }
+  .yc:has(.yt-fxr) > .yt-m, .yc:has(.yt-fxr) > .yt-t { grid-column: 1; }
+  .yt-fxr { grid-column: 2; grid-row: 2 / span 2; align-self: end; display: flex; align-items: flex-end; justify-content: flex-end; gap: calc(var(--u)*.4); }
   .fxh { flex: none; position: relative; height: calc(var(--u)*6); display: flex; align-items: flex-end; justify-content: center; font-style: normal; }
   .fxh img { height: 100%; width: auto; display: block; filter: drop-shadow(0 0 calc(var(--u)*.3) var(--mc)) drop-shadow(0 0 calc(var(--u)*1) var(--mc)); }
   .fxh b { font: italic 900 calc(var(--u)*1.8)/1 var(--disp); color: #fff; text-shadow: 0 0 calc(var(--u)*.8) var(--mc), 0 0 calc(var(--u)*1.6) var(--mc); padding: 0 calc(var(--u)*.6) calc(var(--u)*.8); }
