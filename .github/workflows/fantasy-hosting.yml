@@ -21,8 +21,7 @@ jobs:
           sparse-checkout: |
             fantasy
             gamecast.html
-            gamecast-icon.svg
-            gamecast-icon-180.png
+            gamecast-icon*
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -31,7 +30,7 @@ jobs:
         run: |
           mkdir -p site
           rsync -a --exclude blob --exclude import.html fantasy/ site/
-          cp gamecast.html gamecast-icon.svg gamecast-icon-180.png site/
+          cp gamecast.html gamecast-icon* site/ && cp fantasy/icon-32.png site/favicon.png
           cat > firebase.json <<'EOF'
           { "hosting": { "site": "fantasycbb", "public": "site", "cleanUrls": true,
             "headers": [ { "source": "**/*.@(html|js|json)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ] } }
