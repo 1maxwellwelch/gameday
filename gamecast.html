@@ -2312,6 +2312,7 @@ function renderRail(S, comp, me, opp, sit) {
   if (KIND === 'soc') { const f = c => { const r = rec(c); return `${esc(r[0] || '')}${r[1] ? ` · ${esc(r[1])} pts` : ''}`; }
     items.push(`<span class="k">Records</span><b>${esc(me.team.abbreviation)}</b> ${f(me)}<span class="sep">|</span><b>${esc(opp.team.abbreviation)}</b> ${f(opp)}`); }
   const recT = c => { const R = c.record || c.records || [], f = t => R.find(r => (r.type || '').toLowerCase() === t || (r.name || '').toLowerCase() === t); const tot = (f('total') || f('overall') || R[0] || {}); const cf = f('vsconf') || f('vs. conf.'); const cs = cf && (cf.summary || cf.displayValue); return [tot.summary || tot.displayValue || '', cs && cs !== '0-0' ? cs : '']; };
+  if (BOTH || SPORT === 'bb') { const aw = comp.competitors.find(c => c.homeAway === 'away'), hm = comp.competitors.find(c => c.homeAway === 'home'); if (aw && hm) { me = aw; opp = hm; } }   // records read left to right like the scorebug: away | home
   const mr = recT(me), or = recT(opp), confName = lastSb?.events?.find(e => e.id == eventId)?.competitions?.[0]?.groups?.shortName || 'conf';
   if (KIND !== 'soc') items.push(`<span class="k">Records</span><b>${me.rank && me.rank <= 25 ? 'No. ' + me.rank + ' ' : ''}${esc(me.team.abbreviation)}</b> ${esc(mr[0] || '')}${mr[1] ? ` (${esc(mr[1])} ${esc(confName)})` : ''}<span class="sep">|</span><b>${esc(opp.team.abbreviation)}</b> ${esc(or[0] || '')}${or[1] ? ` (${esc(or[1])} ${esc(confName)})` : ''}`);
   { const v = S.gameInfo?.venue, cp = S.header?.competitions?.[0];
