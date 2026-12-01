@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>if(/github\.io$/.test(location.hostname)&&!/[?&]runner=/.test(location.search))location.replace("https://fantasycbb.web.app/"+location.search+location.hash)</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=5"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5"><link rel="apple-touch-icon" href="icon-180.png?v=5"><meta name="robots" content="noindex, nofollow"></head><body>
+<!doctype html><html><head><script>try{if(localStorage.getItem("fcbb-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script><script>if(/github\.io$/.test(location.hostname)&&!/[?&]runner=/.test(location.search))location.replace("https://fantasycbb.web.app/"+location.search+location.hash)</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=5"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5"><link rel="apple-touch-icon" href="icon-180.png?v=5"><meta name="robots" content="noindex, nofollow"></head><body>
 <title>Fantasy CBB</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Fantasy CBB -->
@@ -5050,6 +5050,218 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
 </style>
+<style id="theme-dark">
+/* ==== Dark mode (default look only; special-week skins keep their own colors) ==== */
+html[data-theme="dark"]:not([data-skin]){
+  color-scheme: dark;
+  --bg: #0E0F11; --panel: #1A1C20; --panel-2: #23262B;
+  --ink: #F1F2F4; --muted: #A2A7AF; --faint: #6E747C;
+  --line: #2A2D33; --line2: #202328;
+  --accent: #7B97F5; --accent-ink: #0E0F11; --navy: #9DBBE6;
+  --win: #3DD68C; --win-bg: rgba(61,214,140,.14);
+  --danger: #FF6B6B; --danger-bg: rgba(255,107,107,.14);
+  --hl: #1B2433; --gold-2: #5C4A12; --silver-2: #3A3F46; --bronze-2: #4D3523;
+  --sf: #16181B; --sf2: #1B1E22; --sf3: #22252A; --sf4: #2B2F35; --on-ink: #0E0F11; --hdr: rgba(14,15,17,.88);
+}
+html[data-theme="dark"]:not([data-skin]) body{ background: var(--bg); color: var(--ink); }
+/* the toggle */
+.thm{ flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--sf); color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; padding: 0; transition: background .15s, border-color .15s; }
+.thm:hover{ border-color: var(--muted); }
+.thm svg{ width: 16px; height: 16px; }
+
+/* generated: light literals -> dark surfaces */
+html[data-theme="dark"]:not([data-skin]) .drop{ border: 2px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) body::before{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .top{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) #tabs.chips{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .db-x{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .sgr-row:hover{ border-color: var(--line); }
+html[data-theme="dark"]:not([data-skin]) .env-back{ background: var(--sf3); }
+html[data-theme="dark"]:not([data-skin]) .env-front{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .env-flap{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .rcm-eb{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .rcm-flap{ background: var(--sf3); }
+html[data-theme="dark"]:not([data-skin]) .bx-drop{ border: 2px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) kbd{ border: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .ws-pop .ws-x{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .ws-tv{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .ws-lockbtn{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .uc .pc-x{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .md::after{ border: 1px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) .wxh-bar .wxh-prev{ border: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .wxh-seg{ border: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .wxh-seg button{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .wxh-seg button.on{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .wxh-play{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .wxs-play{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .ar-truss{ border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .ar-bn.ghost{ border: 1.5px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) .ar-silh{ background: var(--sf3); }
+html[data-theme="dark"]:not([data-skin]) .yt-tape{ border-top: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .yt-i b{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .yt-i span{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .yt-i em.fl{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .xl-fx{ border-top: 1px solid var(--line); background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .xl-nm{ border-right: 1px solid var(--line); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .xl-ic{ color: var(--muted); border-right: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .xl-f{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .xl-cols{ background: var(--sf2); border-top: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .xl-cols span{ color: var(--muted); border-right: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .es-i em{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .wi-bar{ border-top: 3px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .wi-mid{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .sp-ctl .pp{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .sp-trk span{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .bt-top small[style]{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gr-nl{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .gr-nt b{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gr-line.gr-pro span{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .ff-r.me .ff-stub b::after{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .al-nl{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .al-x{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .ac-sub{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .ac-tally span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .ac-editb.on{ background: var(--sf2); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"]:not([data-skin]) .ac-rk{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .ac-game{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .ac-line span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .ac-nl{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .ac-nt{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .ac-note{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .ac-empty{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .nw-meta .nw-lg{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .hm-nl{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .hm-ap:hover{ border-color: var(--line); }
+html[data-theme="dark"]:not([data-skin]) .nw-badge{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) em.nu{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-card{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-bar{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .rd-kick{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .rd-btn{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .rd-btn:hover:not(:disabled){ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .rd-ht h2{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-dek{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .rd-by{ border-bottom: 1px solid var(--line); color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .rd-by b{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-ph{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .rd-body{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-body p.lead{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-end a{ background: var(--sf2); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-end a:hover{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .rd-next{ border: 1px solid var(--line); background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .rd-next:hover{ border-color: var(--line); }
+html[data-theme="dark"]:not([data-skin]) .rd-next small{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .rd-next b{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-next i{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .rd-bar{ border-bottom: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-kick{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-next{ border-color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .rd-next:hover{ border-color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bf-sw span::after{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .sc-prev i{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .home .tc .sb-t .sb-rk{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .sb-gap.up{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) /* v223 tip-off clock (Home, html[data-theme="dark"]:not([data-skin]) beside the headline) */
+.tipc{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .tipc-orb{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) /* v225 (Max: too much): calmer tip clock and timeline */
+.tipc{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .apb-lg{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .apb-mv.nu{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bxp-live i{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .bxp-lg{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .bxp-lg b{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bxp .bxp-grab{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .bx-nm{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bx-col.sel .bx-bar{ outline: 1.5px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .bx-avgln{ border-top: 1.5px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) .hs-lab{ background: var(--sf2); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .hs-lt span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .hs-gr{ border-left: 1.5px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .hs-gr b{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .hs-gr span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .bx-wkc.fa{ border: 1.5px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) .bx-dash{ border: 1.5px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) .bc-bar{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bc-n span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .bc-n small{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .bc-tick{ border-bottom: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bc-fa{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .bc-stats{ border-bottom: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bc-stats > div + div{ border-left: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bc-stats span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .pcard.uc.bx:not(.tq) .bx-tabs{ border-bottom: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .pcard.uc.bx:not(.tq) .bx-tabs button{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .pcard.uc.bx:not(.tq) .bx-foot{ border-top: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bx-avgk{ border-top: 1.5px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) .gc-c.sel .gc-b{ outline: 1.5px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .bx-wt.own.cur::after{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) /* v313 player card: bio strip, html[data-theme="dark"]:not([data-skin]) this/next week switch, html[data-theme="dark"]:not([data-skin]) next week lineup */
+.bc-bio{ border-bottom: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .bc-bi em{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .hm3-nl{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .hm3-nl b{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .hm3-chip .nw-badge{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .home .hx-nm .sb-gap.up{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) /* v270 event sticker (Home headshot + draft placard corner); v269 ribbon styles kept below for EvRib */
+.ev-st{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .otc-pk{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .otc-dot{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .otc-go{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .tr-head > span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-raft{ border-bottom: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .tr-bn .cloth:before{ border: 2.5px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .tr-bn .cloth:after{ border: 1px dashed var(--line); }
+html[data-theme="dark"]:not([data-skin]) .tr-h em{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-seg{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .tr-seg button{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-seg button.on{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .tr-row.tr-top{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .tr-who small{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-empty{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-face.sq{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .tr-mem .ft{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-lore{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .tr-lh span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-x{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .tr-lt{ border-bottom: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .tr-lt button{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-sec{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-rb{ border-bottom: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .tr-rb em{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-mx div{ background: var(--sf2); }
+html[data-theme="dark"]:not([data-skin]) .tr-mx .hd{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-note{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .tr-tb td, html[data-theme="dark"]:not([data-skin]) .tr-tb th{ border-bottom: 1px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .tr-tb th{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gcp:hover .gcp-ic{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .gcp-dot{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .clk-dot{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .gc-bn{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-pill{ border: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-mid small{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-rail{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-panel{ border: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-ph span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-cap{ border-top: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-ck.brk{ background: var(--sf2); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"]:not([data-skin]) .gc-cpl span{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-ph-photo .av.xl{ border: 3px solid var(--line); }
+html[data-theme="dark"]:not([data-skin]) .gc-sp1{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-potg{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-stats small{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-sm{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-fh span{ background: var(--sf); color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-final th{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-final td{ border-top: 1px solid var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .gc-final td:first-child small{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-ln small{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-tb th{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-tb td{ border-top: 1px solid var(--ink); color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-j{ color: var(--muted); }
+html[data-theme="dark"]:not([data-skin]) .gc-none{ color: var(--muted); }
+/* hand fixes */
+</style>
 <script src="shim.js?v=8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -9556,6 +9768,14 @@ function PageJump({ tab }) {
   return html`<nav className="pj" aria-label="Sections">${secs.map(x => html`<button key=${x.id} type="button" onClick=${() => { const el = document.getElementById(x.id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 150, behavior: "smooth" }); }}>${x.t}</button>`)}</nav>`;
 }
 /* v (Max): Gamecast in the header, on every page. Live: red dot + how many league games are on; else a play button. Opens the game-day board on the league's games */
+/* dark mode toggle (Max, 2026-11-30): remembered on this device */
+function ThemeBtn() {
+  const [dark, setDark] = useState(() => document.documentElement.getAttribute("data-theme") === "dark");
+  const flip = () => { const d = !dark; setDark(d); if (d) document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem("fcbb-theme", d ? "dark" : "light"); } catch (e) { } };
+  return html`<button type="button" className="thm" onClick=${flip} title=${dark ? "Light mode" : "Dark mode"} aria-label=${dark ? "Switch to light mode" : "Switch to dark mode"}>${dark
+    ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>`
+    : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>`}</button>`;
+}
 function GcPill({ S }) {
   const ld = S.liveDoc, n = ld && liveFresh(ld) ? Object.values(ld.games || {}).filter(g => g && !g.final).length : 0;
   return html`<button type="button" className=${"gcp" + (n ? " on" : "")} onClick=${gcOpenBoard} title="Open the game-day board: live court, plays, box scores with FPTS">${n ? html`<i className="gcp-dot"></i>` : html`<span className="gcp-ic"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg></span>`}<b>Gamecast</b>${n ? html`<em>${n} live</em>` : null}</button>`;
@@ -11873,7 +12093,7 @@ function App() {
   return html`<div>
     <header className=${"top" + (scrolled ? " scrolled" : "")}><div className="top-in">
       <div className="brand-row"><h1 className="brand">Fantasy CBB<small>2026–27</small></h1>
-        <div className="when">${["1maxwellwelch@gmail.com", "scottvalentine2004@gmail.com", "welchparker22@gmail.com", "parker@parkerwelch.com"].includes(window.FCBB_EMAIL || "") && meNow ? null : html`<div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div>`}<${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}</div></div>
+        <div className="when">${["1maxwellwelch@gmail.com", "scottvalentine2004@gmail.com", "welchparker22@gmail.com", "parker@parkerwelch.com"].includes(window.FCBB_EMAIL || "") && meNow ? null : html`<div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div>`}<${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}<${ThemeBtn} /></div></div>
       <nav id="tabs" ref=${navRef} className=${"chips" + (lens ? " lensing" : "")} role="tablist" aria-label="Pages"><span className="chip-ind" aria-hidden="true" style=${{ transform: `translateX(${ind.x}px)`, width: ind.w + "px", opacity: ind.w ? 1 : 0 }}><i></i></span>${TABS.filter(t => (t[0] !== "board" || store.isOwner === true) && tabSeason(t[0])).map(t => html`<button key=${t[0]} role="tab" data-tab=${t[0]} className="chip" aria-selected=${(tab === "boxscores" ? "players" : tab) === t[0]} onClick=${() => go(t[0])}>${t[1]}${t[0] === "lineups" && myPick ? html`<i className="tab-dot" title="Your pick"></i>` : null}</button>`)}</nav>
       <${SkinTop} S=${S} skin=${skin} tab=${tab} />
     </div></header>
