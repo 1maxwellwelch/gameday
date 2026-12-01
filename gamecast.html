@@ -2780,7 +2780,8 @@ const FX = (() => {
   const M = d.m.map(([id, a, c, n, base]) => ({ id, a, c, n, base: +base || 0 }));
   const P = d.p.map(([n, mi, sch, dates, wfp]) => ({ n, k: key(n), m: M[mi], sch, t: tk(sch), dates: dates || [], wfp: +wfp || 0 }));
   const byK = new Map(P.map(p => [p.k, p])), schools = new Set(P.map(p => p.t));
-  return { ...d, M, P, byK, schools, key, tk };
+  const sc = { pts: 1, tpm: 1, fgMiss: -1, ftMiss: -1, reb: 1, ast: 2, stl: 3, blk: 3, to: -2, dd: 3, td: 5, win: 3, ...(d.sc || {}) };   // league scoring; defaults if the link left it out
+  return { ...d, sc, M, P, byK, schools, key, tk };
 })();
 if (FX) document.documentElement.classList.add('fx');
 const fxOwner = name => (FX ? FX.byK.get(FX.key(name)) || null : null);
