@@ -9303,7 +9303,7 @@ function gcFx() {
     const st = S.settings, cur = S.current, wr = weekRange(st, cur.week), fin = S.live || {}, ms = st.managers;
     const o = { v: 1, at: Date.now(), wk: cur.week, ws: wr.start, we: wr.end, sc: st.scoring || DEFAULT_SCORING, s70: st.seventy || 70, cap: st.maxGames || 4,
       m: ms.map(m => [m.id, m.abbr || m.short, m.color, m.short || m.name, (fin[m.id] || {}).fp || 0]),
-      p: ms.flatMap((m, mi) => (((fin[m.id] || {}).players) || (cur.rosters[m.id] || [])).map(p => [p.name, mi, gcEspnName(p.team || ""), (p.lines || []).filter(l => !l.live).map(l => l.date)])) };
+      p: ms.flatMap((m, mi) => (((fin[m.id] || {}).players) || (cur.rosters[m.id] || [])).map(p => [p.name, mi, gcEspnName(p.team || ""), (p.lines || []).filter(l => !l.live).map(l => l.date), round2((p.lines || []).filter(l => !l.live).reduce((a, l) => a + (+l.fp || 0), 0))])) };
     const b = new TextEncoder().encode(JSON.stringify(o)); let bin = ""; b.forEach(c => (bin += String.fromCharCode(c)));
     return "#fx=" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   } catch (e) { return ""; }

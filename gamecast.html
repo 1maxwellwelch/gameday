@@ -488,6 +488,28 @@
   /* Fantasy CBB mode */
   em.fxm { display: inline-block; font: 800 calc(var(--u)*1.25)/1 var(--ui); font-style: normal; color: #fff; padding: calc(var(--u)*.25) calc(var(--u)*.55); border-radius: calc(var(--u)*.35); margin-left: calc(var(--u)*.6); letter-spacing: .04em; vertical-align: middle; }
   #tick .ts em.fxm { margin: 0; font-size: calc(var(--u)*1.5); }
+  #tick .ts .lg { background: #fff; border-radius: calc(var(--u)*.7); padding: calc(var(--u)*.35); box-sizing: border-box; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+  #tick .tseg.fxg { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 55%, #111), #1d1f24); border-left: calc(var(--u)*.5) solid var(--mc); margin-left: calc(var(--u)*.6); }
+  #tick .tseg.fxg em { color: #fff; font-size: calc(var(--u)*1.7); }
+  #tick .ts.ap i { color: #ffd84a; }
+  #ticker .tl.two { gap: calc(var(--u)*.6); padding: 0 calc(var(--u)*1.2); }
+  #ticker .tl.two img { width: calc(var(--u)*4.6); height: calc(var(--u)*4.6); object-fit: contain; }
+  .ct { position: relative; }
+  .hts { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto auto; gap: calc(var(--u)*1); padding: calc(var(--u)*1.4) calc(var(--u)*2); background: linear-gradient(180deg, rgba(8,8,10,.93), rgba(14,14,18,.96)); border-radius: calc(var(--u)*1.2); animation: htsIn .6s cubic-bezier(.2,.8,.2,1) both; color: #fff; }
+  @keyframes htsIn { from { opacity: 0; transform: scale(.97); } }
+  .hts-h { display: flex; align-items: baseline; justify-content: space-between; } .hts-h span { font: 800 calc(var(--u)*1.6)/1 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: #ffd84a; } .hts-h b { font: italic 900 calc(var(--u)*3)/1 var(--disp); }
+  .hts-g { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u)*.7); }
+  .hts-r { display: grid; grid-template-columns: calc(var(--u)*6) 1fr calc(var(--u)*6) calc(var(--u)*9); align-items: center; gap: calc(var(--u)*1); }
+  .hts-r b { font: italic 800 calc(var(--u)*2.2)/1 var(--disp); color: #9a9a9a; text-align: center; } .hts-r b.w { color: #fff; }
+  .hts-r span { font: 700 calc(var(--u)*1.4)/1 var(--ui); color: #8a8a8a; letter-spacing: .06em; text-transform: uppercase; }
+  .hts-bar { display: flex; height: calc(var(--u)*1); border-radius: 99px; overflow: hidden; background: #222; gap: 2px; } .hts-bar i { display: block; height: 100%; }
+  .hts-ls { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*1); }
+  .hts-l { border-left: calc(var(--u)*.5) solid var(--c); padding-left: calc(var(--u)*1); display: flex; flex-direction: column; gap: calc(var(--u)*.3); } .hts-l small { font: 700 calc(var(--u)*1.2)/1 var(--ui); color: #8a8a8a; text-transform: uppercase; letter-spacing: .1em; } .hts-l b { font: italic 800 calc(var(--u)*2.2)/1 var(--disp); } .hts-l span { font: 600 calc(var(--u)*1.5)/1 var(--ui); color: #cfcfcf; }
+  .hts-fx { display: flex; align-items: center; gap: calc(var(--u)*1.2); flex-wrap: wrap; } .hts-fx small { font: 800 calc(var(--u)*1.2)/1 var(--ui); color: #ffd84a; letter-spacing: .14em; text-transform: uppercase; }
+  .hts-f { display: flex; align-items: center; gap: calc(var(--u)*.5); } .hts-f b { font: 700 calc(var(--u)*1.6)/1 var(--ui); } .hts-f em { font: italic 900 calc(var(--u)*2)/1 var(--disp); color: #ffd84a; font-style: normal; }
+  .sp-play b.poh { color: #ffd84a; }
+  #tick .ts small.up { color: #4cd07d; } #tick .ts small.dn { color: #ff6b6b; }
+  .tg .tm small.rk { font: 800 calc(var(--u)*1.5)/1 var(--ui); color: #ffd84a; }
   #tick .ts.fxp.on { background: linear-gradient(180deg, #2a2326, #1c1a1c); box-shadow: inset 0 -3px 0 #e5322d; }
   .bx th.fxh { color: #ffd84a; }
   .bx tr td.fxf { color: #ffd84a; font: italic 800 calc(var(--fs, calc(var(--u)*2.05)) * 1.4)/1 var(--disp); }
@@ -770,7 +792,9 @@ function render() {
   const me = comp.competitors.find(c => c.id == TEAM) || home, opp = comp.competitors.find(c => c.id != TEAM) || away;
   const cf = home.team.groups?.id;   // the ticker follows the home team's conference (ESPN's designated home on a neutral court)
   if (TK.home !== home.id) { TK.home = home.id; TK.homeTeam = home.team; TK.t = {}; tickExtras(); }
-  if (SP[SPORT].college && cf && cf != GROUP) { if (SPORT === 'fb') CONF = cf; else CONFB = cf; GROUP = cf; renderTicker.last = null; pollSb(); const im = document.querySelector('#tlabel img'); if (im) im.src = confLogo(cf); }
+  if (SP[SPORT].college && renderTicker.lab !== eventId) { renderTicker.lab = eventId; const g = [away, home].map(c => String(c.team.groups?.id || c.team.conferenceId || '')).filter(Boolean), u = [...new Set(g)], el = $('tlabel');
+    if (el && u.length) { el.classList.toggle('two', u.length > 1); el.innerHTML = u.map(i => confImg(SPORT === 'bb' ? 'bb' : 'fb', i)).join(''); } }
+  if (SP[SPORT].college && cf && cf != GROUP) { if (SPORT === 'fb') CONF = cf; else CONFB = cf; GROUP = cf; renderTicker.last = null; pollSb(); const im = document.querySelector('#tlabel img'); }
   const sbEv = snap.sb?.events?.find(e => e.id == eventId);
   const sit = FB ? situation(S, sbEv, home) : null;
 
@@ -1519,6 +1543,19 @@ function renderCourt(S, home, away) {
       <div class="cpl"><b>${esc(say)}</b><span>${brk ? `${esc(away.team.abbreviation)} ${esc(last?.awayScore ?? away.score)} · ${esc(home.team.abbreviation)} ${esc(last?.homeScore ?? home.score)}` : `${when}${lt ? ` · ${esc(lt.team.shortDisplayName || lt.team.abbreviation)}` : ''}${ast ? ` · ${esc(ast)}` : ''}`}</span></div>
       ${run ? `<div class="crun" style="--c:${run.c === home ? ch : ca}"><span>${esc(run.c.team.abbreviation)}</span><b>${run.pts}-0</b><span>run</span></div>` : ''}</div>`;
   if (renderCourt.anim) playShot(renderCourt.anim);
+  if (/HALFTIME/.test(S.header?.competitions?.[0]?.status?.type?.name || '')) halftimeShow(S, home, away, ca, ch);
+}
+/** halftime show: the first half side by side, the leaders, and (with the league) who's carrying the fantasy week */
+function halftimeShow(S, home, away, ca, ch) {
+  const ts = c => { const t = (S.boxscore?.teams || []).find(x => x.team.id == c.id); const g = n => t?.statistics?.find(x => x.name === n || x.abbreviation === n); return { fg: g('fieldGoalPct')?.displayValue, tp: g('threePointFieldGoalPct')?.displayValue, reb: g('totalRebounds')?.displayValue, ast: g('assists')?.displayValue, to: g('turnovers')?.displayValue || g('totalTurnovers')?.displayValue, pip: g('pointsInPaint')?.displayValue }; };
+  const A = ts(away), H = ts(home), rowsDef = [['FG%', 'fg', 1], ['3PT%', 'tp', 1], ['Rebounds', 'reb', 1], ['Assists', 'ast', 1], ['Turnovers', 'to', -1], ['Paint pts', 'pip', 1]];
+  const rows = rowsDef.filter(([, k]) => A[k] != null && H[k] != null).map(([l, k, dir]) => { const a = parseFloat(A[k]) || 0, h = parseFloat(H[k]) || 0, tot = a + h || 1, wa = dir * (a - h) > 0, wh = dir * (h - a) > 0;
+    return `<div class="hts-r"><b class="${wa ? 'w' : ''}">${esc(A[k])}</b><div class="hts-bar"><i style="width:${(a / tot * 100).toFixed(1)}%;background:${ca}"></i><i style="width:${(h / tot * 100).toFixed(1)}%;background:${ch}"></i></div><b class="${wh ? 'w' : ''}">${esc(H[k])}</b><span>${l}</span></div>`; }).join('');
+  const box = boxMap(S), best = c => { let b = null; for (const [id, x] of Object.entries(box)) { if (roster.byId[id]?.teamId !== String(c.id)) continue; const v = n0(x.PTS); if (!b || v > b.v) b = { id, v, x }; } return b; };
+  const ld = [away, home].map(c => { const b = best(c); if (!b) return ''; const a = roster.byId[b.id]; return `<div class="hts-l" style="--c:${c === home ? ch : ca}"><small>${esc(c.team.abbreviation)} leader</small><b>${esc(a?.shortName || a?.displayName || '')}</b><span>${n0(b.x.PTS)} pts · ${n0(b.x.REB)} reb · ${n0(b.x.AST)} ast</span></div>`; }).join('');
+  const fx = FX ? fxAll(S).slice(0, 3).map(x => { const o = fxOwner(roster.byId[x.id]?.displayName || ''); return `<div class="hts-f">${o ? fxChip(o.m) : ''}<b>${esc(roster.byId[x.id]?.shortName || '')}</b><em>${fxN(x.fp)}</em></div>`; }).join('') : '';
+  const el = $('field').querySelector('.ct'); if (!el) return;
+  el.insertAdjacentHTML('beforeend', `<div class="hts"><div class="hts-h"><span>Halftime show</span><b>${esc(away.team.abbreviation)} ${esc(away.score)} · ${esc(home.team.abbreviation)} ${esc(home.score)}</b></div><div class="hts-g">${rows}</div><div class="hts-ls">${ld}</div>${fx ? `<div class="hts-fx"><small>FPTS so far</small>${fx}</div>` : ''}</div>`);
 }
 
 // ---------------------------------------------------------------- self-update and self-report
@@ -1985,8 +2022,11 @@ function pickOther(S) {
 }
 function renderSpotlightOther(S) {
   const el = $('spot'), st = S.header?.competitions?.[0]?.status?.type?.state, final = st === 'post';
-  const box = boxMap(S);
-  if (final) { let best = null; const comps = S.header.competitions[0].competitors; const win = comps.find(c => c.winner) || [...comps].sort((x, y) => +y.score - +x.score)[0];
+  const box = boxMap(S), half = /HALFTIME/.test(S.header?.competitions?.[0]?.status?.type?.name || '');
+  if (half && !final) { let best = null; for (const [id, b] of Object.entries(box)) { const sc = otherScore(b); if (!best || sc > best.sc) best = { id, sc }; }
+    if (FX && KIND === 'bb') { const all = fxAll(S); if (all.length) best = { id: all[0].id, sc: all[0].fp }; }
+    if (best) { spotlightId = best.id; spotlightPlay = null; } }
+  else if (final) { let best = null; const comps = S.header.competitions[0].competitors; const win = comps.find(c => c.winner) || [...comps].sort((x, y) => +y.score - +x.score)[0];
     const side = BOTH ? String(win.id) : String(TEAM);
     for (const [id, b] of Object.entries(box)) if (roster.byId[id]?.teamId === side) { const sc = otherScore(b); if (!best || sc > best.sc) best = { id, sc }; }
     if (FX && KIND === 'bb') { const all = fxAll(S); if (all.length) best = { id: all[0].id, sc: all[0].fp }; }
@@ -1997,13 +2037,13 @@ function renderSpotlightOther(S) {
   const a = roster.byId[spotlightId], P = pdata[spotlightId] || {}, pos = a.position?.abbreviation || '';
   const lines = otherLines(box[spotlightId]).filter(Boolean);
   const bio = KIND === 'soc' ? [a.displayHeight?.replace(/\s/g, ''), a.displayWeight, a.citizenship].filter(Boolean) : [a.experience?.displayValue, a.displayHeight?.replace(/\s/g, ''), a.displayWeight, SPORT === 'nba' ? a.college?.name : SP[SPORT].college ? a.birthPlace?.displayText : a.birthPlace?.displayText].filter(Boolean);   // pros: college played at, not hometown
-  const key = spotlightId + '|' + (spotlightPlay?.id || 'final'), fresh = key !== spotlightKey; spotlightKey = key;
+  const key = spotlightId + '|' + (spotlightPlay?.id || (half ? 'half' : 'final')), fresh = key !== spotlightKey; spotlightKey = key;
   el.innerHTML = `
     <div class="sp-photo"><div class="sp-plate" style="--tc:${TEAMCOL[a.teamId] || '#5a5a5a'}">${a.headshot?.href ? `<img src="${esc(a.headshot.href)}" onerror="this.outerHTML=kitShirt(${esc(JSON.stringify(a.teamId))}, ${esc(JSON.stringify(a.jersey || ''))}, ${esc(JSON.stringify(a.lastName || ''))})">` : KIND === 'soc' ? kitShirt(a.teamId, a.jersey, a.lastName) : ''}</div></div>
     <div class="sp-main" style="--tc:${TEAMCOL[a.teamId] || '#777'}">
       <div class="sp-meta">${spId(a, final)}</div>
       <div class="sp-name">${esc(a.displayName)}</div>
-      <div class="sp-play">${final ? finalLine(S) : `<b>${esc(niceType(spotlightPlay?.type?.text))}</b><span>${esc(KIND === 'soc' ? (spotlightPlay?.text || '').replace(/^Goal!\s*[^.]*\.\s*/, '').replace(/\s*\([^)]*\)/, '') : spotlightPlay?.text || '')}</span>`}</div>
+      <div class="sp-play">${final ? finalLine(S) : half && !spotlightPlay ? `<b class="poh">Player of the half</b><span>${esc(S.header.competitions[0].competitors.map(c => `${c.team.abbreviation} ${c.score}`).join(' · '))}</span>` : `<b>${esc(niceType(spotlightPlay?.type?.text))}</b><span>${esc(KIND === 'soc' ? (spotlightPlay?.text || '').replace(/^Goal!\s*[^.]*\.\s*/, '').replace(/\s*\([^)]*\)/, '') : spotlightPlay?.text || '')}</span>`}</div>
       <div class="sp-today">${(() => { if (!lines.length) return '<span class="dim">No stats yet today</span>'; const sb = statBlocks(lines[0], lines[1], P.summary, P.pct);
         return sb ? sb.html + (!sb.used2 && lines[1] ? `<span class="dim2">${esc(lines[1])}</span>` : '') : `<span>${esc(lines[0])}</span>${lines[1] ? `<span class="dim2">${esc(lines[1])}</span>` : ''}`; })()}</div>
       <div class="sp-foot"><div class="sp-bio">${bio.map(esc).join('<i>·</i>')}</div>${P.summary?.length && !statBlocks.avg ? `<div class="sp-season">Season <b>${esc((KIND === 'soc' ? P.summary.map(x => x.replace(/START \(SUB\)/i, 'starts').replace(/\(\d+\)\s*starts/, m => m).replace(/ G$/, ' goals').replace(/ A$/, ' assists').replace(/ SHOT$/i, ' shots')) : P.summary).slice(0, 4).join(' · '))}</b></div>` : ''}</div>
@@ -2285,8 +2325,8 @@ function renderTicker(sb) {
 // ---------------------------------------------------------------- ticker rotation: scores, standings, up next
 // ESPN leaves logo out of some future events: build it from the team
 const tLogo = t => t?.logo || t?.logos?.[0]?.href || (SP[SPORT].college ? (t?.id ? `https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png` : '') : (t?.abbreviation ? `https://a.espncdn.com/i/teamlogos/${SPORT}/500/${t.abbreviation.toLowerCase()}.png` : ''));
-const TK = { seg: -1, data: { league: '', scores: '', standings: '', next: '' }, label: {}, t: {}, home: null, homeTeam: null };
-const TK_ORDER = [['league', 'Fantasy CBB'], ['scores', 'Scores'], ['standings', 'Standings'], ['next', 'Up next']];
+const TK = { seg: -1, data: { league: '', scores: '', top25: '', standings: '', poll: '', next: '' }, label: {}, t: {}, home: null, homeTeam: null };
+const TK_ORDER = [['league', 'Fantasy CBB'], ['scores', 'Scores'], ['top25', 'AP Top 25 games'], ['standings', 'Standings'], ['poll', 'AP Poll'], ['next', 'Up next']];
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 async function tickExtras() {
   const home = TK.home; if (!home) return;
@@ -2334,6 +2374,21 @@ async function tickExtras() {
       return `<span class="tg${mine ? ' me' : ''}">${lg(a)}<span class="tm">${esc(a.team.shortDisplayName || a.team.abbreviation)}</span><span class="at">${c.neutralSite ? 'vs' : 'at'}</span><span class="tm">${esc(h.team.shortDisplayName || h.team.abbreviation)}</span>${lg(h)}<span class="st">${esc(when)}${tv ? ' · ' + esc(tv) : ''}</span></span>`;
     }).join('');
   } catch (e) { console.warn('schedule', e); } }
+  // AP poll and today's Top 25 games (college)
+  if (college && (!TK.t.ap || now - TK.t.ap > 15 * 60000)) { TK.t.ap = now; try {
+    const r = await getJ(`${BASE}/rankings`), ap = (r.rankings || []).find(x => /^ap/i.test(x.type || x.name || x.shortName || '')) || (r.rankings || [])[0];
+    if (ap) { TK.data.poll = (ap.ranks || []).slice(0, 25).map(x => { const d = x.current - (x.previous || x.current), mv = !x.previous ? '<small>new</small>' : d < 0 ? `<small class="up">▲${-d}</small>` : d > 0 ? `<small class="dn">▼${d}</small>` : '';
+      return `<span class="ts ap${x.team?.id == home ? ' me' : ''}"><i>${x.current}</i><span class="lg">${tl({ ...x.team, logo: tLogo(x.team) })}</span><span class="tm">${esc(x.team?.shortDisplayName || x.team?.nickname || x.team?.location || x.team?.abbreviation || '')}</span><b class="num">${esc(x.recordSummary || '')}</b>${mv}</span>`; }).join(''); }
+  } catch (e) { console.warn('poll', e); } }
+  if (college && (!TK.t.t25 || now - TK.t.t25 > 2 * 60000)) { TK.t.t25 = now; try {
+    const d = new Date(), dd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const sb = await getJ(`${BASE}/scoreboard?dates=${dd}&limit=300${SPORT === 'bb' ? '&groups=50' : ''}`), rk = c => { const r = c.curatedRank?.current; return r && r <= 25 ? r : 0; };
+    const ev = (sb.events || []).filter(e => e.id != eventId && e.competitions[0].competitors.some(rk)).sort((a, b) => { const o = { in: 0, pre: 1, post: 2 }, sa = a.competitions[0].status.type.state, sbb = b.competitions[0].status.type.state; return o[sa] - o[sbb] || Date.parse(a.date) - Date.parse(b.date); });
+    TK.data.top25 = ev.map(e => { const c = e.competitions[0], a = c.competitors.find(x => x.homeAway === 'away'), h = c.competitors.find(x => x.homeAway === 'home'), st = c.status.type, pre = st.state === 'pre', fin = st.state === 'post';
+      const lg = x => `<span class="lg">${tl({ ...x.team, logo: tLogo(x.team) })}</span>`, tm = (x, o) => `<span class="tm${fin && +x.score < +o.score ? ' lose' : ''}">${rk(x) ? `<small class="rk">${rk(x)}</small> ` : ''}${esc(x.team.shortDisplayName || x.team.abbreviation)}${pre ? '' : ` <b class="num">${esc(x.score)}</b>`}</span>`;
+      const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '', when = pre ? new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (tv ? ' · ' + tv : '') : fin ? 'Final' : st.shortDetail;
+      return `<span class="tg">${lg(a)}${tm(a, h)}<span class="at">${c.neutralSite ? 'vs' : 'at'}</span>${tm(h, a)}${lg(h)}<span class="st">${esc(when)}</span></span>`; }).join('');
+  } catch (e) { console.warn('top25', e); } }
   if (TK.seg < 0) tickCycle();
 }
 setInterval(tickExtras, 60000);
@@ -2723,7 +2778,7 @@ const FX = (() => {
   const key = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv)$/, '');
   const tk = s => String(s || '').toLowerCase().replace(/&/g, '').replace(/\bstate\b/g, 'st').replace(/\bst\.?/g, 'st').replace(/[^a-z0-9]/g, '');
   const M = d.m.map(([id, a, c, n, base]) => ({ id, a, c, n, base: +base || 0 }));
-  const P = d.p.map(([n, mi, sch, dates]) => ({ n, k: key(n), m: M[mi], sch, t: tk(sch), dates: dates || [] }));
+  const P = d.p.map(([n, mi, sch, dates, wfp]) => ({ n, k: key(n), m: M[mi], sch, t: tk(sch), dates: dates || [], wfp: +wfp || 0 }));
   const byK = new Map(P.map(p => [p.k, p])), schools = new Set(P.map(p => p.t));
   return { ...d, M, P, byK, schools, key, tk };
 })();
@@ -2788,7 +2843,10 @@ function fxTicker() {
   for (const l of today.sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) { const c = (cnt[l.p.k] = (cnt[l.p.k] || 0) + 1); if (l.p.dates.length + c <= (FX.cap || 4)) add[l.p.m.id] += l.fp; }
   const rows = FX.M.map(m => ({ m, t: Math.round((m.base + add[m.id]) * 100) / 100, live: add[m.id] })).sort((a, b) => b.t - a.t);
   const stand = rows.map((r, i) => `<span class="ts${i === 0 ? ' me' : ''}"><i>${i + 1}</i>${fxChip(r.m)}<span class="tm">${esc(r.m.n)}</span><b class="num">${fxN(r.t)}</b>${r.live ? `<small>+${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`).join('');
-  const pl = today.sort((a, b) => (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1) || b.fp - a.fp).map(l => `<span class="ts fxp${l.state === 'in' ? ' on' : ''}">${fxChip(l.p.m)}<span class="tm">${esc(l.p.n.split(' ').slice(-1)[0])}</span><b class="num">${fxN(l.fp)}</b><small>${esc(l.state === 'in' ? l.clock : 'Final')}</small></span>`).join('');
+  // every league player's week: finished games (from the app) plus today's games, grouped by manager in standings order
+  const now = {}; for (const l of today) { const x = (now[l.p.k] ||= { fp: 0, live: null }); x.fp += l.fp; if (l.state === 'in') x.live = l.clock; else if (!x.live) x.fin = true; }
+  const pl = rows.map(r => { const ps = FX.P.filter(p => p.m === r.m).map(p => ({ p, t: Math.round((p.wfp + (now[p.k]?.fp || 0)) * 100) / 100, x: now[p.k] })).sort((a, b) => b.t - a.t);
+    return `<span class="tseg fxg" style="--mc:${esc(r.m.c)}">${fxChip(r.m)}<em>${esc(r.m.n)}</em></span>` + ps.map(({ p, t, x }) => `<span class="ts fxp${x?.live ? ' on' : ''}"><span class="tm">${esc(p.n.split(' ').slice(-1)[0])}</span><b class="num">${fxN(t)}</b><small>${x?.live ? esc(x.live) : x ? '+' + fxN(Math.round(x.fp * 100) / 100) + ' today' : 'wk'}</small></span>`).join(''); }).join('');
   TK.data.league = stand + pl; TK.label.league = `Wk ${FX.wk}`;
   if (TK.seg < 0) tickCycle();
 }
