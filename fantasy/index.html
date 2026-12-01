@@ -5050,6 +5050,73 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
 </style>
+<style id="sg-v2">
+/* Standings facelift (Max, 2026-12-01): table first, slim live week, one season chart, head-to-head grid */
+.sgt-scroll{ margin: 6px -4px 0; padding: 0 4px 2px; }
+.sgt{ width: 100%; border-collapse: separate; border-spacing: 0 6px; font-variant-numeric: tabular-nums; }
+.sgt th{ font: 700 10.5px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 8px 2px; text-align: right; white-space: nowrap; }
+.sgt th.sgt-mg{ text-align: left; padding-left: 10px; }
+.sgt th.sgt-wh{ text-align: center; padding: 0 3px 2px; }
+.sgt th.sgt-wh button{ border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.sgt th.sgt-wh button:hover{ color: var(--ink); background: var(--sf2); }
+.sgt th.sgt-wh button.cur{ color: var(--accent); }
+.sgt td{ padding: 0 8px; height: 56px; background: var(--sf2); white-space: nowrap; }
+.sgt td:first-child{ border-radius: 12px 0 0 12px; }
+.sgt td:last-child{ border-radius: 0 12px 12px 0; }
+.sgt tr.lead td{ background: color-mix(in srgb, var(--mc) 7%, var(--sf2)); }
+.sgt .sgt-mg{ position: sticky; left: 0; z-index: 1; }
+.sgt td.sgt-mg{ padding: 0; box-shadow: inset 4px 0 0 var(--mc); }
+.sgt td.sgt-mg button{ display: flex; align-items: center; gap: 10px; width: 100%; height: 56px; border: 0; background: none; padding: 0 12px 0 16px; cursor: pointer; color: var(--ink); text-align: left; }
+.sgt td.sgt-mg b{ font: 800 17px/1 var(--cond); letter-spacing: .01em; text-transform: uppercase; }
+.sgt td.sgt-mg i{ font-style: normal; color: var(--faint); margin-left: auto; padding-left: 8px; font-size: 16px; }
+.sgt td.sgt-mg button:hover i{ color: var(--ink); }
+.sgt .sgt-rk{ font: 800 18px/1 var(--cond); color: var(--muted); width: 16px; text-align: center; }
+.sgt tr.lead .sgt-rk{ color: var(--ink); }
+.sgt td.sgt-n{ text-align: right; font: 700 15px/1 var(--cond); color: var(--muted); }
+.sgt td.sgt-tot b{ display: block; font: 800 24px/1 var(--cond); color: var(--ink); }
+.sgt td.sgt-tot small{ display: block; margin-top: 3px; font: 600 10.5px/1 var(--font); color: var(--muted); }
+.sgt td.sgt-back{ color: var(--ink); }
+.sgt td.sgt-w{ padding: 0 3px; width: 58px; }
+.sgt td.sgt-w:nth-child(6){ padding-left: 12px; }
+.sgt td.sgt-w:last-child{ padding-right: 8px; }
+.sgt td.sgt-w .sg-c{ width: 54px; height: 42px; border: 0; padding: 0; margin: 0 auto; cursor: pointer; font-size: 16px; transition: transform .12s; }
+.sgt td.sgt-w .sg-c:hover{ transform: translateY(-1px); }
+.sgt tr.sgt-mrow td{ background: none; height: 22px; }
+.sgt tr.sgt-mrow td.sgt-mg{ box-shadow: none; padding-left: 16px; }
+.sgt tr.sgt-mrow td.sgt-mg span{ font: 700 10.5px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sgt tr.sgt-mrow td.sgs-m{ text-align: center; font: 700 12px/1 var(--cond); }
+/* live week strip */
+.sgw .sgw-act{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.sgw-row{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.sgw-c{ display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--sf); color: var(--ink); cursor: pointer; box-shadow: inset 3px 0 0 var(--mc); text-align: left; }
+.sgw-c:hover{ border-color: var(--faint); }
+.sgw-p{ font: 700 12px/1 var(--cond); color: var(--muted); width: 26px; }
+.sgw-n{ font: 700 15px/1 var(--cond); text-transform: uppercase; letter-spacing: .02em; }
+.sgw-c b{ margin-left: auto; font: 800 22px/1 var(--cond); }
+/* head-to-head grid */
+.sgr-m{ display: grid; gap: 6px; align-items: stretch; padding: 14px; }
+.sgr-mh{ display: flex; justify-content: center; align-items: end; padding-bottom: 2px; }
+.sgr-mr{ display: flex; align-items: center; gap: 8px; padding-right: 6px; }
+.sgr-mr b{ font: 700 14px/1 var(--cond); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+.sgr-x{ border-radius: 10px; background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line2) 6px 7px); min-height: 58px; }
+.sgr-cell{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; border: 0; border-radius: 10px; background: var(--sf2); color: var(--ink); cursor: pointer; transition: transform .12s; }
+.sgr-cell:hover{ transform: translateY(-1px); }
+.sgr-cell b{ font: 800 20px/1 var(--cond); }
+.sgr-cell small{ font: 600 10.5px/1 var(--font); color: var(--muted); }
+.sgr-cell.up{ background: color-mix(in srgb, var(--mc) 13%, var(--sf)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mc) 45%, transparent); }
+.sgr-cell.dn b{ color: var(--muted); }
+/* desktop: season story and rivalries side by side */
+.sg-duo{ display: block; }
+@media (min-width: 1100px){ .sg-duo{ display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 24px; align-items: start; } .sg-duo > section{ min-width: 0; } }
+/* section chips: solid, never see-through */
+.pj{ background: var(--sf) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+@media (max-width: 640px){ .sgt td.sgt-mg b{ font-size: 15px; } .sgt td.sgt-mg i{ display: none; } .sgt td.sgt-tot b{ font-size: 20px; } }
+.sgt th.sgt-mg{ background: var(--sf); }
+html[data-theme="dark"]:not([data-skin]) .sgr-cell.up{ background: color-mix(in srgb, var(--mc) 26%, var(--sf2)); box-shadow: inset 0 0 0 1.5px oklch(from var(--mc) max(l, .62) c h); }
+html[data-theme="dark"]:not([data-skin]) .sgt tr.lead td{ background: color-mix(in srgb, var(--mc) 16%, var(--sf2)); }
+html[data-theme="dark"]:not([data-skin]) .sgt td.sgt-mg{ box-shadow: inset 4px 0 0 oklch(from var(--mc) max(l, .6) c h); }
+html[data-theme="dark"]:not([data-skin]) .sgw-c{ box-shadow: inset 3px 0 0 oklch(from var(--mc) max(l, .6) c h); }
+</style>
 <style id="theme-dark">
 /* ==== Dark mode (default look only; special-week skins keep their own colors) ==== */
 html[data-theme="dark"]:not([data-skin]){
@@ -8426,8 +8493,9 @@ function GapChart({ settings, md, onWeek }) {
   const pts = useMemo(() => sgDaily(settings, md), [settings, md]);
   const gaps = pts.map(p => { const top = Math.max(...ms.map(m => p.tot[m.id] || 0)); return Object.fromEntries(ms.map(m => [m.id, round2((p.tot[m.id] || 0) - top)])); });
   // v227 (Max): each line is points above or below the league average that night, so the leader keeps climbing and the gaps still read
-  const rel = pts.map(p => { const avg = ms.reduce((a, m) => a + (p.tot[m.id] || 0), 0) / Math.max(1, ms.length); return Object.fromEntries(ms.map(m => [m.id, round2((p.tot[m.id] || 0) - avg)])); });
-  const hiV = Math.max(10, ...rel.flatMap(r => Object.values(r))), loV = Math.min(-10, ...rel.flatMap(r => Object.values(r)));
+  // 2026-12-01 (Max, Standings facelift): back to gap to 1st, so the chart agrees with the lead-change count
+  const rel = gaps;
+  const hiV = 0, loV = Math.min(-10, ...rel.flatMap(r => Object.values(r)));
   const step = (() => { const raw = (hiV - loV) / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; })();
   const topV = Math.ceil(hiV / step) * step, botV = Math.floor(loV / step) * step, ticks = []; for (let v = botV; v <= topV + 1e-9; v += step) ticks.push(round2(v));
   const [box, bw] = useBoxW(720); const W = Math.max(300, bw), H = W < 520 ? 240 : 290, L = 50, R = 18, T = 26, B = 28;
@@ -8438,8 +8506,8 @@ function GapChart({ settings, md, onWeek }) {
   const near = e => { const rc = e.currentTarget.getBoundingClientRect(), px = ((e.clientX - rc.left) / rc.width) * W; let bi = 1, bd = 1e9; pts.forEach((p, i) => { if (!i) return; const d = Math.abs(x(i) - px); if (d < bd) { bd = d; bi = i; } }); return { i: bi, left: (x(bi) / W) * rc.width }; };
   const liveFrom = pts.findIndex(p => p.live), solidN = liveFrom > 0 ? liveFrom : n;
   return html`<div className="cwrap sgg" ref=${box}>
-    <svg viewBox=${`0 0 ${W} ${H}`} onMouseMove=${e => setHov(near(e))} onMouseLeave=${() => setHov(null)} onClick=${e => { const h = near(e); if (pts[h.i] && pts[h.i].week) onWeek(pts[h.i].week); }} role="img" aria-label="Season points vs the league average, night by night">
-      ${ticks.map(v => html`<g key=${v}><line className=${"sgc-grid" + (v === 0 ? " zero" : "")} x1=${L} x2=${W - R} y1=${y(v)} y2=${y(v)} /><text className="sgc-t" x=${L - 8} y=${y(v) + 4} textAnchor="end">${v === 0 ? "Avg" : (v > 0 ? "+" : "−") + fmtN(Math.abs(v))}</text></g>`)}
+    <svg viewBox=${`0 0 ${W} ${H}`} onMouseMove=${e => setHov(near(e))} onMouseLeave=${() => setHov(null)} onClick=${e => { const h = near(e); if (pts[h.i] && pts[h.i].week) onWeek(pts[h.i].week); }} role="img" aria-label="Gap to 1st place, night by night">
+      ${ticks.map(v => html`<g key=${v}><line className=${"sgc-grid" + (v === 0 ? " zero" : "")} x1=${L} x2=${W - R} y1=${y(v)} y2=${y(v)} /><text className="sgc-t" x=${L - 8} y=${y(v) + 4} textAnchor="end">${v === 0 ? "1st" : (v > 0 ? "+" : "−") + fmtN(Math.abs(v))}</text></g>`)}
       ${ends.map((i, k) => html`<g key=${"e" + i}><line className="sgg-wk" x1=${x(i)} x2=${x(i)} y1=${T} y2=${H - B} />${(k + 1) % every === 0 || k === ends.length - 1 ? html`<text className=${"sgc-t" + (pts[i].live ? " now" : "")} x=${x(i)} y=${H - 8} textAnchor="middle">${pts[i].live ? "Live" : "W" + pts[i].week}</text>` : null}</g>`)}
       <text className="sgc-t" x=${x(0)} y=${H - 8} textAnchor="middle">Start</text>
       ${hov ? html`<line className="sgc-hov" x1=${x(hov.i)} x2=${x(hov.i)} y1=${T - 8} y2=${H - B} />` : null}
@@ -8775,40 +8843,34 @@ function StandingsBody({ S, sw }) {
         <div className="sg-rh"><div><div className="eyebrow">${S.past ? `Final | ${S.past.replace("-", "–")}` : liveW ? (doneN ? `Through ${wkName(doneN)} | ${wkName(liveW.week)} live` : `Week ${liveW.week} of ${settings.weeks}`) : `After ${doneN} week${doneN === 1 ? "" : "s"} | ${left} to go`}</div><div className="sg-hl">${head}</div></div>
           <div className="sg-meta">${liveW ? html`<span className="sg-live"><i></i>${wkName(liveW.week)} live</span>` : null}
             </div></div>
-        <div className="sg-lanes">${rows.map(r => { const lv = liveW ? liveW.scores[r.m.id] || 0 : 0, base = round2(r.total - lv), st = stats[r.m.id];
-          const pc = v => (v > 0 ? (v / max) * 100 : 0), segs = md.done.map(w => ({ wk: w.week, v: w.scores[r.m.id] || 0 })).filter(x => x.v > 0);
-          const rest = round2(base - segs.reduce((a, x) => a + x.v, 0)); if (rest > 0.5) segs.push({ wk: 0, v: rest });
-          const pEnd = pc(r.total), pLead = pc(rows[0].total), gap = r.rank > 1 && r.gap > 0 ? r.gap : 0;
-          return html`<button type="button" key=${r.m.id} className=${"sg-lane sgl" + (r.rank === 1 && r.total ? " lead" : "")} style=${{ "--mc": r.m.color }} onClick=${() => go({ t: "m", id: r.m.id })} aria-label=${`${r.m.name}: ${sgOrd(r.rank)}, ${fmtN(r.total)} FPTS. Open season`}>
-            <span className="sg-rk">${r.rank}</span>
-            <span className="sg-who"><${SgMono} m=${r.m} /><span className="sgl-nm"><b>${r.m.short}</b>${doneN || r.s70 ? html`<small>${[doneN ? `${st.won} week${st.won === 1 ? "" : "s"} won` : "", r.s70 ? `${r.s70}× ${settings.seventy}` : ""].filter(Boolean).join(" | ")}</small>` : null}</span></span>
-            <span className="sg-track rln">
-              ${r.total > 0 ? html`<span className="rln-fill" style=${{ width: pEnd + "%" }}>${segs.map(x => html`<span key=${x.wk} className="rln-wk" style=${{ flexBasis: (100 * x.v / r.total) + "%" }}>${x.wk && segs.length <= 10 && pc(x.v) >= 7 ? html`<i>W${x.wk}</i>` : null}</span>`)}
-              ${lv > 0 ? html`<span className="rln-wk rln-now" style=${{ flexBasis: (100 * lv / r.total) + "%" }}>${pc(lv) >= 7 ? html`<i>W${liveW.week}</i>` : null}</span>` : null}</span>` : null}
-              ${r.total > 0 ? html`<span className=${"rln-run" + (inGame ? " on" : "")} style=${{ left: pEnd + "%" }}></span>` : null}
-              ${gap ? html`<span className=${"rln-ghost" + (pLead - pEnd < 10 ? " sm" : "")} style=${{ left: pEnd + "%", width: Math.max(0, pLead - pEnd) + "%" }}><b>−${fmtN(gap)}</b></span>` : null}
-            </span>
-            <span className="sgl-val">${fmtN(r.total)}${lv > 0 && doneN ? html`<small>+${fmtN(lv)} Wk ${liveW.week}</small>` : null}</span>
-            <span className="sgl-go" aria-hidden="true">›</span>
-          </button>`; })}</div>
+        <div className="strip-scroll sgt-scroll"><table className="sgt">
+          <thead><tr><th className="sgt-mg">Manager</th><th className="sgt-n">FPTS</th><th className="sgt-n">Back</th><th className="sgt-n">Wks won</th><th className="sgt-n">${settings.seventy}</th>${strip.map(w => html`<th key=${w.week} className="sgt-wh"><button type="button" className=${w.live ? "cur" : ""} onClick=${() => go({ t: "w", week: w.week })}>${w.live ? "Live" : "Wk " + w.week}</button></th>`)}</tr></thead>
+          <tbody>${rows.map(r => { const lv = liveW ? liveW.scores[r.m.id] || 0 : 0, st = stats[r.m.id];
+            return html`<tr key=${r.m.id} className=${r.rank === 1 && r.total ? "lead" : ""} style=${{ "--mc": r.m.color }}>
+              <td className="sgt-mg"><button type="button" onClick=${() => go({ t: "m", id: r.m.id })} aria-label=${`${r.m.name}: ${sgOrd(r.rank)}, ${fmtN(r.total)} FPTS. Open season`}><span className="sgt-rk">${r.rank}</span><${SgMono} m=${r.m} /><b>${r.m.short}</b><i aria-hidden="true">›</i></button></td>
+              <td className="sgt-n sgt-tot"><b>${fmtN(r.total)}</b>${lv > 0 && doneN ? html`<small>+${fmtN(lv)} live</small>` : null}</td>
+              <td className="sgt-n sgt-back">${r.rank > 1 && r.gap > 0 ? "−" + fmtN(r.gap) : "—"}</td>
+              <td className="sgt-n">${doneN ? st.won : "—"}</td>
+              <td className="sgt-n">${r.s70 || 0}</td>
+              ${strip.map(w => { const pl = w.places[r.m.id]; return html`<td key=${w.week} className="sgt-w"><button type="button" className=${"sg-c p" + (pl || 0) + (w.live ? " live" : "")} onClick=${() => go({ t: "w", week: w.week })} title=${`${wkName(w.week)}: ${fmtN(w.scores[r.m.id])} FPTS, ${ordinal(pl)}${w.live ? " so far" : ""}`}>${fmtN(Math.round(w.scores[r.m.id] || 0))}<small>${w.live ? "live" : ordinal(pl)}</small></button></td>`; })}
+            </tr>`; })}
+            ${md.done.length ? html`<tr className="sgt-mrow"><td className="sgt-mg"><span>Winning margin</span></td><td colSpan="4"></td>${strip.map(w => html`<td key=${w.week} className="sgs-m" style=${{ color: w.live ? "inherit" : sgTop(settings, w).color }}>${w.live ? "" : "+" + fmtN(Math.round(sgMargin(settings, w)))}</td>`)}</tr>` : null}
+          </tbody></table></div>
         <div className="sgl-foot">${tied ? html`<span>Tied on FPTS: ${settings.seventy} Club games break it.</span>` : null}<span className="sgl-hint">Tap a manager for their season</span></div>
       </div>
     </section>
 
     ${!S.past && (eventNow() || {}).id === "conf" ? html`<${ConfWeek} S=${S} rows=${rows} liveW=${liveW} />` : null}
-    ${S.past ? html`<${S1Madness} S=${S} />` : html`<${ThisWeekExtras} S=${S} />`}
+    ${S.past ? html`<${S1Madness} S=${S} />` : html`<section className="sgw">
+      <div className="sec-head"><div><h2>${liveW ? wkName(liveW.week) + " live" : "This week"}</h2><p className="sub">${weekLabel(settings, liveW ? liveW.week : current.week)}${liveW ? " | FPTS so far" : ""}</p></div><div className="sgw-act"><${RecapButton} S=${S} />${liveW ? html`<button type="button" className="btn sm" onClick=${() => go({ t: "w", week: liveW.week })}>${wkName(liveW.week)} details</button>` : null}</div></div>
+      ${liveW ? html`<div className="sgw-row">${[...ms].sort((a, b) => (liveW.scores[b.id] || 0) - (liveW.scores[a.id] || 0)).map((m, i) => html`<button type="button" key=${m.id} className="sgw-c" style=${{ "--mc": m.color }} onClick=${() => go({ t: "w", week: liveW.week })}><span className="sgw-p">${sgOrd(i + 1)}</span><${SgMono} m=${m} sm=${true} /><span className="sgw-n">${m.short}</span><b>${fmtN(liveW.scores[m.id] || 0)}</b></button>`)}</div>` : null}
+    </section>`}
 
-    ${liveW ? html`<section>
-      <div className="sec-head"><div><h2>${wkName(liveW.week)}, night by night</h2><p className="sub">${weekLabel(settings, liveW.week)} | FPTS added each night</p></div><button type="button" className="btn sm" onClick=${() => go({ t: "w", week: liveW.week })}>${wkName(liveW.week)} details</button></div>
-      <div className="sg-panel sg-night">
-        <div className="sgn-board">${[...ms].sort((a, b) => (liveW.scores[b.id] || 0) - (liveW.scores[a.id] || 0)).map((m, i) => html`<div key=${m.id} style=${{ "--mc": m.color }}><span className="sgn-p">${sgOrd(i + 1)}</span><${SgMono} m=${m} sm=${true} /><b>${fmtN(liveW.scores[m.id] || 0)}</b></div>`)}</div>
-        <${NightRace} settings=${settings} w=${liveW} />
-      </div>
-    </section>` : null}
+
 
     ${!doneN ? html`<section><div className="sg-panel sg-soon"><b>Season story and rivalries</b><span>Lead changes, week-by-week margins and head-to-head records start once ${wkName(current.week)} is final.</span></div></section>` : null}
-    ${doneN ? html`<section>
-      <div className="sec-head"><div><h2>Season story</h2><p className="sub">Points above or below the league average, night by night. Tap to open that week.</p></div></div>
+    ${doneN ? html`<div className="sg-duo"><section>
+      <div className="sec-head"><div><h2>Season story</h2><p className="sub">Gap to 1st, night by night. Tap to open that week.</p></div></div>
       <div className="sg-panel">
         ${strip.length ? html`
           <div className="sgs-facts">
@@ -8818,25 +8880,18 @@ function StandingsBody({ S, sw }) {
             <div><b style=${{ color: md.inFirst[most.id] ? most.color : "inherit" }}>${md.inFirst[most.id] ? most.abbr + " | " + md.inFirst[most.id] : "—"}</b><span>Most weeks in 1st</span></div>
           </div>
           ${md.steps.length || liveW ? html`<div className="ckey sgs-key">${ms.map(m => html`<span key=${m.id}><i style=${{ background: m.color }}></i>${m.short}</span>`)}${liveW ? html`<span><i className="dash"></i>Live week</span>` : null}</div><${GapChart} settings=${settings} md=${md} onWeek=${wk => go({ t: "w", week: wk })} />` : null}
-          <div className="strip-scroll sgs-strip"><div className="strip sg-strip" style=${{ gridTemplateColumns: `110px repeat(${strip.length}, minmax(54px, 64px))`, minWidth: 110 + strip.length * 60 + "px" }}>
-            <span></span>${strip.map(w => html`<button type="button" key=${w.week} className=${"wk sgs-wk" + (w.live ? " cur" : "")} onClick=${() => go({ t: "w", week: w.week })}>${w.live ? "Live" : "Wk " + w.week}</button>`)}
-            ${rows.map(r => html`<${React.Fragment} key=${r.m.id}><span className="rl"><${SgMono} m=${r.m} sm=${true} />${r.m.short}</span>
-              ${strip.map(w => { const pl = w.places[r.m.id]; return html`<button type="button" key=${w.week} className=${"sg-c p" + (pl || 0) + (w.live ? " live" : "")} style=${{ "--mc": r.m.color }} onClick=${() => go({ t: "w", week: w.week })} title=${`${wkName(w.week)}: ${fmtN(w.scores[r.m.id])} FPTS, ${ordinal(pl)}${w.live ? " so far" : ""}`}>${fmtN(Math.round(w.scores[r.m.id] || 0))}<small>${w.live ? "live" : ordinal(pl)}</small></button>`; })}<//>`)}
-            <span className="rl sgs-ml">Margin</span>${strip.map(w => html`<span key=${w.week} className="sgs-m" style=${{ color: sgTop(settings, w).color }}>${w.live ? "" : "+" + fmtN(Math.round(sgMargin(settings, w)))}</span>`)}
-          </div></div>` : html`<div className="empty-state">${wkName(current.week)} shows up here once box scores are in.</div>`}
+` : html`<div className="empty-state">${wkName(current.week)} shows up here once box scores are in.</div>`}
       </div>
-    </section>` : null}
-
-    ${n >= 2 && doneN ? html`<section>
-      <div className="sec-head"><div><h2>Rivalries</h2><p className="sub">Week-by-week head to head, finished weeks only. Tap a matchup.</p></div></div>
-      <div className="sgr">${pairs.map(([a, b]) => { const pr = sgPair(md, a, b); const lead = pr.w > pr.l ? a : pr.l > pr.w ? b : null;
-        return html`<button type="button" key=${a.id + b.id} className="sgr-row" onClick=${() => go({ t: "p", a: a.id, b: b.id })}>
-          <span className="sgr-side" style=${{ "--mc": a.color }}><${SgMono} m=${a} /><b>${a.short}</b></span>
-          <span className="sgr-rec"><b style=${{ color: pr.w > pr.l ? a.color : "inherit" }}>${pr.w}</b><i>–</i><b style=${{ color: pr.l > pr.w ? b.color : "inherit" }}>${pr.l}</b></span>
-          <span className="sgr-side r" style=${{ "--mc": b.color }}><b>${b.short}</b><${SgMono} m=${b} /></span>
-          <span className="sgr-facts">${pr.rows.length ? html`<span>Avg <b style=${{ color: pr.avg ? (pr.avg > 0 ? a : b).color : "inherit" }}>${pr.avg ? (pr.avg > 0 ? a : b).abbr + " +" + fmtN(Math.abs(pr.avg)) : "even"}</b></span><span>Closest <b>${fmtN(Math.abs(pr.closest.d))}</b> | Wk ${pr.closest.week}</span><span>Biggest <b>${fmtN(Math.abs(pr.biggest.d))}</b> | Wk ${pr.biggest.week}</span>` : html`<span>No finished weeks yet</span>`}${lead && pr.rows.length ? null : null}</span>
-        </button>`; })}</div>
-    </section>` : null}
+    </section>
+    ${n >= 2 ? html`<section>
+      <div className="sec-head"><div><h2>Rivalries</h2><p className="sub">Row vs column, finished weeks. Tap a matchup.</p></div></div>
+      <div className="sg-panel sgr-m" style=${{ gridTemplateColumns: `minmax(110px, auto) repeat(${n}, minmax(0, 1fr))` }}>
+        <span></span>${ms.map(m => html`<span key=${m.id} className="sgr-mh"><${SgMono} m=${m} sm=${true} /></span>`)}
+        ${ms.map(a => html`<${React.Fragment} key=${a.id}><span className="sgr-mr"><${SgMono} m=${a} sm=${true} /><b>${a.short}</b></span>
+          ${ms.map(b => { if (a.id === b.id) return html`<span key=${b.id} className="sgr-x"></span>`; const pr = sgPair(md, a, b);
+            return html`<button type="button" key=${b.id} className=${"sgr-cell" + (pr.w > pr.l ? " up" : pr.l > pr.w ? " dn" : "")} style=${{ "--mc": a.color }} onClick=${() => go({ t: "p", a: a.id, b: b.id })} aria-label=${`${a.short} vs ${b.short}: ${pr.w}–${pr.l}`}><b>${pr.w}–${pr.l}${pr.t ? "–" + pr.t : ""}</b><small>${pr.rows.length ? (pr.avg ? (pr.avg > 0 ? "+" : "−") + fmtN(Math.abs(pr.avg)) + " avg" : "Even") : "—"}</small></button>`; })}<//>`)}
+      </div>
+    </section>` : null}</div>` : null}
     ${sheetEl}
   </div>`;
 }
@@ -9869,7 +9924,7 @@ function ClockBar({ S, tab, go }) {
 /* v (Max, desktop pass): long pages get a sticky row of section chips (built from the page's own headings) */
 function PageJump({ tab }) {
   const [secs, setSecs] = useState([]);
-  useEffect(() => { let t = setTimeout(function f() { const hs = [...document.querySelectorAll("main.wrap section h2, main.wrap .sec-head h2")].filter(h => h.offsetParent && h.textContent.trim()); if (!hs.length) { t = setTimeout(f, 400); return; }
+  useEffect(() => { let t = setTimeout(function f() { const hs = [...document.querySelectorAll("main.wrap section h2, main.wrap .sec-head h2")].filter(h => h.offsetParent && h.textContent.trim()).filter((h, i, a) => !(i === 0 && a.length > 1 && h.getBoundingClientRect().top + window.scrollY < 320)); if (!hs.length) { t = setTimeout(f, 400); return; }
       setSecs(hs.map((h, i) => { if (!h.id) h.id = "pj-" + tab + "-" + i; return { id: h.id, t: h.textContent.replace(/\s+/g, " ").trim().slice(0, 32) }; })); }, 300); return () => clearTimeout(t); }, [tab]);
   if (secs.length < 3) return null;
   return html`<nav className="pj" aria-label="Sections">${secs.map(x => html`<button key=${x.id} type="button" onClick=${() => { const el = document.getElementById(x.id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 150, behavior: "smooth" }); }}>${x.t}</button>`)}</nav>`;
