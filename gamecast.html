@@ -2642,7 +2642,7 @@ addEventListener('message', async ev => {
   if (TV.src !== 'yt' || !TV.on || !TV.yt || ss.get('gd_yt_seen') === TV.yt) return;
   ss.set('gd_yt_seen', TV.yt);
   for (const t of TV.yt.split(' | ').map(x => x.trim()).filter(Boolean)) {
-    try { const g = await tvGame(t, ''); if (g) { ss.set('gd_tv_ev', g.ev); if (String(g.ev) !== String(eventId)) choose(g.ev, 'both', g.sp, true); return; } } catch (e) {}
+    try { const g = await tvGame(t, ''); if (g && g.sp === 'bb') { ss.set('gd_tv_ev', g.ev); if (String(g.ev) !== String(eventId)) choose(g.ev, 'both', g.sp, true); return; } } catch (e) {}
   }
 });
 function tvSet(s) { TV.src = s; try { localStorage.setItem('gd_tv_src', s); } catch (e) {} renderPicker(); }
@@ -2732,9 +2732,9 @@ async function openDefault() {
     const g = title ? await tvGame(title, TV.artist) : null;
     ss.set('gd_tv_seen', title + '|' + (TV.artist || '')); ss.set('gd_tv_ev', g ? g.ev : '');
     if (g?.via === 'net') haTrack(g);
-    if (g) { choose(g.ev, g.team, g.sp, true); return true; }
+    if (g && g.sp === 'bb') { choose(g.ev, g.team, g.sp, true); return true; }   // the TV only picks the game when it's college hoops
   } catch (e) { console.warn(e); }
-  openPicker(); return false;
+  PK.sport = 'bb'; openPicker(); return false;
 }
 async function watchTV() {
   if (!TV.on || watchTV.busy || TV.src === 'yt') return;   // YouTube TV comes from the extension instead
@@ -2745,7 +2745,7 @@ async function watchTV() {
     const g = await tvGame(title, TV.artist);
     ss.set('gd_tv_seen', seen); ss.set('gd_tv_ev', g ? g.ev : '');
     if (g?.via === 'net') haTrack(g);
-    if (g && g.ev != eventId) choose(g.ev, g.team, g.sp, true);
+    if (g && g.sp === 'bb' && g.ev != eventId) choose(g.ev, g.team, g.sp, true);
   } catch (e) { console.warn('tv', e); } finally { watchTV.busy = false; }
 }
 function tvToggle() { TV.on = !TV.on; try { localStorage.setItem('gd_tvfollow', TV.on ? 'on' : 'off'); } catch (e) {} if (TV.on) { ss.set('gd_tv_seen', ''); watchTV(); } renderPicker(); }
@@ -2896,7 +2896,7 @@ async function fxFind(q) {
   if (!Q.get('event') && Q.get('q')) { const id = await fxFind(Q.get('q')); if (id) { choose(id, 'both', 'bb'); return; } }
   if (Q.get('tv') && !Q.get('event')) {       // sent from the YouTube TV bookmark: the page title and headings, " | " between
     for (const t of Q.get('tv').split(' | ').map(x => x.replace(/\s*[-|]\s*YouTube TV\s*$/i, '').trim()).filter(Boolean)) {
-      try { const g = await tvGame(t, ''); if (g) { choose(g.ev, 'both', g.sp, true); return; } } catch (e) {}
+      try { const g = await tvGame(t, ''); if (g && g.sp === 'bb') { choose(g.ev, 'both', g.sp, true); return; } } catch (e) {}
     }
   }
   if (!Q.get('event')) { if (await openDefault()) return; } else setTimeout(watchTV, 800);
