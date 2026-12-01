@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Fantasy CBB 2026–27</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><title>Fantasy CBB 2026–27</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Fantasy CBB -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4909,7 +4909,7 @@ button.tkr-k{ border: 0; font: inherit; cursor: pointer; }
 .pj button{ border: 0; background: none; font: 700 11.5px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 7px 11px; border-radius: 999px; cursor: pointer; }
 .pj button:hover{ background: var(--sf3); color: var(--ink); }
 @media (max-width: 760px){ .pj{ display: none; } }
-@media (min-width: 900px){ .pl-tw .tscroll{ overflow: visible; } .pl-t thead th{ position: sticky; top: 124px; z-index: 3; background: var(--sf); box-shadow: 0 1px 0 var(--line); } }
+@media (min-width: 900px){ .pl-tw{ overflow: clip; } .pl-tw .tscroll{ overflow: visible; } .pl-t thead th{ position: sticky; top: 115px; z-index: 3; background: var(--sf); box-shadow: 0 1px 0 var(--line); } }
 .ws-side.ws-gb{ flex-direction: row; align-items: center; gap: 14px; padding: 10px 40px 10px 16px; }
 .ws-gb .gb-n{ font: 800 40px/.9 var(--cond); color: #E5322D; min-width: 26px; text-align: center; font-size: 40px; }
 .ws-gb .gb-tx{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -5053,7 +5053,7 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
 </style>
-<script src="shim.js?v=3"></script>
+<script src="shim.js?v=4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
@@ -6093,11 +6093,17 @@ function TeamMark({ team, size, card }) {
   if (t.logo) return html`<span className=${cls} title=${t.name} data-tcard=${card ? t.name : null}><img src=${t.logo} alt="" /></span>`;
   return html`<span className=${cls} style=${{ background: t.fill, color: t.text }} title=${t.name} data-tcard=${card ? t.name : null} aria-hidden="true">${teamAbbr(t.name)}</span>`;
 }
+/* ESPN headshots first (any player with an ESPN box score), Max's own photos as the backup */
+const EID = { n: -1, m: new Map() };
+const espnEid = name => { const G = (window.__cbbS && window.__cbbS.games) || null; if (!G || !name) return null; const ks = Object.keys(G);
+  if (ks.length !== EID.n) { EID.n = ks.length; EID.m = new Map(); ks.forEach(k => ((G[k] && G[k].teams) || []).forEach(t => (t.players || []).forEach(p => { if (p && p.eid && p.name) EID.m.set(headKey(p.name), p.eid); }))); }
+  return EID.m.get(headKey(name)) || null; };
 function Avatar({ name, team, size }) {
-  const h = name ? headFor(name) : null, [bad, setBad] = useState("");
+  const h = name ? headFor(name) : null, [bad, setBad] = useState({});
   const t = teamLook(team);
   const cls = "av" + (size ? " " + size : "");
-  if (h && bad !== h.url) return html`<span className=${cls}><img src=${h.url} alt="" decoding="async" onError=${() => setBad(h.url)} /></span>`;
+  const eid = espnEid(name), src = [eid ? `https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/${eid}.png` : null, h && h.url].filter(u => u && !bad[u])[0];
+  if (src) return html`<span className=${cls}><img src=${src} alt="" decoding="async" onError=${() => setBad(b => ({ ...b, [src]: 1 }))} /></span>`;
   const ini = String(name || "").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   return html`<span className=${cls} style=${t ? { background: t.fill, color: t.text } : null} aria-hidden="true">${ini}</span>`;
 }

@@ -48,7 +48,9 @@
   const qSnap = q => { const docs = q.docs.map(docSnap); return { docs, empty: docs.length === 0, size: docs.length, forEach: f => docs.forEach(f) }; };
   const cb2 = (next, err) => typeof next === "function" ? [next, err] : [next && next.next, next && next.error];
 
+  const fixPath = p => authUser && /^data\/users\/me(\/|$)/.test(p) ? p.replace(/^data\/users\/me/, 'data/users/' + authUser.uid) : p;   // 'me' = the signed-in person
   function docRef(path) {
+    path = fixPath(path);
     const r = () => F.fs.doc(F.db, path);
     return {
       id: path.split("/").pop(), path,
@@ -61,6 +63,7 @@
     };
   }
   function collRef(path, cons) {
+    path = fixPath(path);
     cons = cons || [];
     const q = () => cons.length ? F.fs.query(F.fs.collection(F.db, path), ...cons.map(c => F.fs[c[0]](...c.slice(1)))) : F.fs.collection(F.db, path);
     const self = {
