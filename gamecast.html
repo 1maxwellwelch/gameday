@@ -490,7 +490,8 @@
   /* Fantasy CBB mode */
   em.fxm { display: inline-block; font: 800 calc(var(--u)*1.25)/1 var(--ui); font-style: normal; color: #fff; padding: calc(var(--u)*.25) calc(var(--u)*.55); border-radius: calc(var(--u)*.35); margin-left: calc(var(--u)*.6); letter-spacing: .04em; vertical-align: middle; }
   #tick .ts em.fxm { margin: 0; font-size: calc(var(--u)*1.5); }
-  #tick .ts .lg { background: #fff; border-radius: calc(var(--u)*.7); padding: calc(var(--u)*.35); box-sizing: border-box; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+  #tick .ts .lg, .tg .lg { background: none !important; padding: 0; box-shadow: none; }
+  #tick .ts .lg img, .tg .lg img { filter: drop-shadow(0 0 calc(var(--u)*.2) rgba(255,255,255,.9)) drop-shadow(0 0 calc(var(--u)*.9) rgba(255,255,255,.18)); }   /* same light edge as the chooser's conference logos */
   #tick .tseg.fxg { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 55%, #111), #1d1f24); border-left: calc(var(--u)*.5) solid var(--mc); margin-left: calc(var(--u)*.6); }
   #tick .tseg.fxg em { color: #fff; font-size: calc(var(--u)*1.7); }
   #tick .ts.ap i { color: #ffd84a; }
