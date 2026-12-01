@@ -519,8 +519,8 @@
   .sp-play b.poh { color: #ffd84a; }
   #tick .ts.fxmh { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 38%, #121214), #121214); border-left: calc(var(--u)*.45) solid var(--mc); }
   #tick .ts.fxp2 { gap: calc(var(--u)*.7); padding: 0 calc(var(--u)*1.4); }
-  #tick .ts.fxp2 img { height: calc(var(--u)*4.2); width: auto; align-self: flex-end; filter: drop-shadow(0 0 calc(var(--u)*.3) var(--mc)) drop-shadow(0 0 calc(var(--u)*.8) var(--mc)); }
-  #tick .ts.fxp2 em { font: 800 calc(var(--u)*1.4)/1 var(--ui); font-style: normal; color: #fff; width: calc(var(--u)*3.4); height: calc(var(--u)*3.4); display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--mc) 60%, #111); box-shadow: 0 0 calc(var(--u)*.8) var(--mc); }
+  #tick .ts.fxp2 img { height: calc(var(--u)*4.2); width: calc(var(--u)*5.8); object-fit: cover; object-position: 50% 0; flex: none; align-self: flex-end; filter: drop-shadow(0 0 calc(var(--u)*.3) var(--mc)) drop-shadow(0 0 calc(var(--u)*.8) var(--mc)); }
+  #tick .ts.fxp2 em { flex: none; margin: 0 calc(var(--u)*1.2); font: 800 calc(var(--u)*1.4)/1 var(--ui); font-style: normal; color: #fff; width: calc(var(--u)*3.4); height: calc(var(--u)*3.4); display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--mc) 60%, #111); box-shadow: 0 0 calc(var(--u)*.8) var(--mc); }
   #tick .ts.fxp2.on { box-shadow: inset 0 calc(var(--u)*-.35) 0 #e5322d; }
   #tick .ts.fxp2.on small { color: #ff6b6b; }
   #tick .ts small.up { color: #4cd07d; } #tick .ts small.dn { color: #ff6b6b; }
@@ -2438,6 +2438,9 @@ function tickCycle() {
         L.innerHTML = want === 'fx' ? '<img class="fxlogo" src="https://fantasycbb.web.app/icon-192.png" alt="Fantasy CBB">' : want === 'ncaa' ? `<img src="${esc(SP[SPORT].icon)}" alt="" style="object-fit:contain">` : confImg(sp, cf); } } }
   el.innerHTML = `<span class="tseg">${lab}</span>${TK.data[seg[0]]}`;
   el.style.transform = 'translateX(0)';
+  const imgs = [...el.querySelectorAll('img')].filter(i => !i.complete);
+  if (imgs.length && !tickCycle.waited) { tickCycle.waited = true; TK.seg = (TK.seg - 1 + TK_ORDER.length) % TK_ORDER.length; Promise.race([Promise.all(imgs.map(i => new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))), new Promise(r => setTimeout(r, 1500))]).then(() => tickCycle()); return; }
+  tickCycle.waited = false;
   const box = el.parentElement.clientWidth, w = el.scrollWidth, u = ($('bug').getBoundingClientRect().height || 130) / 13;
   if (w <= box + 4) { tickCycle.t = setTimeout(tickCycle, 9000); return; }
   const dist = w - box, ms = dist / (7.5 * u) * 1000;
