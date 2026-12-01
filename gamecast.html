@@ -594,10 +594,8 @@
   .yt-t { overflow: visible; }
   .yt-tr .tn { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .yt-tr .tn ~ .fxd:first-of-type { margin-left: auto; }
-  .yt-fx { position: absolute; bottom: 0; height: 46%; display: flex; align-items: flex-end; z-index: 3; pointer-events: none; }
-  .yt-fx.a { left: 3%; } .yt-fx.h { right: 3%; flex-direction: row-reverse; }
-  .fxh { flex: none; position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; font-style: normal; }
-  .yt-fx.a .fxh + .fxh { margin-left: -9%; } .yt-fx.h .fxh + .fxh { margin-right: -9%; }
+  .yt-fxr { display: flex; align-items: flex-end; gap: calc(var(--u)*1.2); margin-top: calc(var(--u)*1); min-height: calc(var(--u)*6); }
+  .fxh { flex: none; position: relative; height: calc(var(--u)*6); display: flex; align-items: flex-end; justify-content: center; font-style: normal; }
   .fxh img { height: 100%; width: auto; display: block; filter: drop-shadow(0 0 calc(var(--u)*.3) var(--mc)) drop-shadow(0 0 calc(var(--u)*1) var(--mc)); }
   .fxh b { font: italic 900 calc(var(--u)*1.8)/1 var(--disp); color: #fff; text-shadow: 0 0 calc(var(--u)*.8) var(--mc), 0 0 calc(var(--u)*1.6) var(--mc); padding: 0 calc(var(--u)*.6) calc(var(--u)*.8); }
   .fxh.ok b { display: none; }
@@ -607,7 +605,7 @@
   .yt-mg i { flex: 1; }
   /* v3: conferences stack side by side and fill the screen; day picker */
   .pk-grid.yt-g { display: flex; flex-wrap: wrap; align-items: stretch; align-content: flex-start; gap: calc(var(--u)*2); padding: calc(var(--u)*1) calc(var(--u)*3.2) calc(var(--u)*4); }
-  .yr { margin: 0; flex: 1 1 calc(var(--n) * var(--cw) + (var(--n) - 1) * calc(var(--u)*1.6) + calc(var(--u)*3.4)); --cw: calc(var(--u)*34); min-width: 0; padding: calc(var(--u)*1.6) calc(var(--u)*1.6) calc(var(--u)*1.2);
+  .yr { margin: 0; flex: 0 1 calc(var(--n) * var(--cw) + (var(--n) - 1) * calc(var(--u)*1.6) + calc(var(--u)*3.4)); --cw: calc(var(--u)*46); min-width: 0; padding: calc(var(--u)*1.6) calc(var(--u)*1.6) calc(var(--u)*1.2);
     background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.07); border-radius: calc(var(--u)*1.8); animation: yrIn .4s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes yrIn { from { opacity: 0; transform: translateY(calc(var(--u)*1.5)); } }
   .yr.wide { flex-basis: 100%; }
@@ -2574,9 +2572,9 @@ function renderPicker() {
       const fx = FX && sp === 'bb' ? FX.P.filter(p => cs.some(x => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t))) : [];
       const sc = s !== 'pre' ? `<span class="yt-sc"><b class="${s === 'post' && +cs[0].score < +cs[1].score ? 'lose' : ''}">${esc(cs[0].score)}</b><b class="${s === 'post' && +cs[1].score < +cs[0].score ? 'lose' : ''}">${esc(cs[1].score)}</b></span>` : '';
       const badge = s === 'in' ? `<span class="yt-b live">LIVE · ${esc(c.status.type.shortDetail || '')}</span>` : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span>`;
-      return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${[0, 1].map(i => { const x = cs[i], mine = fx.filter(p => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t)); return mine.length ? `<span class="yt-fx ${i ? 'h' : 'a'}">${mine.map(p => `<i class="fxh" style="--mc:${esc(p.m.c)}" data-t="${esc(x.team.id)}" data-k="${esc(p.k)}" title="${esc(p.n)} · ${esc(p.m.n || p.m.a)}"><b>${esc(p.m.a)}</b></i>`).join('')}</span>` : ''; }).join('')}${sc}${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}${fx.length ? `<span class="yt-mg">${[...new Map(fx.map(p => [p.m.a, p.m])).values()].map(m => `<i style="background:${esc(m.c)}"></i>`).join('')}</span>` : ''}</div>
+      return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${sc}${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}${fx.length ? `<span class="yt-mg">${[...new Map(fx.map(p => [p.m.a, p.m])).values()].map(m => `<i style="background:${esc(m.c)}"></i>`).join('')}</span>` : ''}</div>
         <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t">${cs.map(x => { const mine = fx.filter(p => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t));
-          return `<span class="yt-tr"><span class="tn">${rk(x)}${esc(nm(x))}</span></span>`; }).join('')}</div></button>`;
+          return `<span class="yt-tr"><span class="tn">${rk(x)}${esc(nm(x))}</span></span>`; }).join('')}</div>${fx.length ? `<div class="yt-fxr">${fx.map(p => { const x = cs.find(c => [c.team.location, c.team.shortDisplayName, c.team.displayName].some(n => FX.tk(n) === p.t)) || cs[0]; return `<i class="fxh" style="--mc:${esc(p.m.c)}" data-t="${esc(x.team.id)}" data-k="${esc(p.k)}" title="${esc(p.n)} · ${esc(p.m.n || p.m.a)}"><b>${esc(p.m.a)}</b></i>`; }).join('')}</div>` : ''}</button>`;
     };
     if (P.college) {
       const C = PK.conf[sp] || {}, by = new Map();
