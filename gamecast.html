@@ -2509,7 +2509,8 @@ function renderPicker() {
     if (P.college) {
       const C = PK.conf[sp] || {}, by = new Map();
       list.forEach(e => { let ids = new Set(e.competitions[0].competitors.map(c => String(c.team.conferenceId || '')).filter(Boolean)); if (!ids.size) ids.add('x');
-        if (st(e) === 'in' && ids.size > 1) { const best = [...ids].sort((a, b) => sp === 'bb' ? kpConf(C[b]?.n) - kpConf(C[a]?.n) : ((POWER[sp] || []).indexOf(a) + 1 || 99) - ((POWER[sp] || []).indexOf(b) + 1 || 99))[0]; ids = new Set([best]); }   // a live game shows once, under the stronger conference ids.forEach(i => { if (!by.has(i)) by.set(i, []); by.get(i).push(e); }); });
+        if (st(e) === 'in' && ids.size > 1) { const best = [...ids].sort((a, b) => sp === 'bb' ? kpConf(C[b]?.n) - kpConf(C[a]?.n) : ((POWER[sp] || []).indexOf(a) + 1 || 99) - ((POWER[sp] || []).indexOf(b) + 1 || 99))[0]; ids = new Set([best]); }
+        ids.forEach(i => { if (!by.has(i)) by.set(i, []); by.get(i).push(e); }); });
       const pw = POWER[sp] || [], name = i => (C[i]?.n || (i === 'x' ? 'Other' : 'Conference ' + i)).replace(/ Conference$/, '');
       [...by.keys()].sort((a, b) => sp === 'bb' ? (kpConf(C[b]?.n) - kpConf(C[a]?.n)) || name(a).localeCompare(name(b)) : ((pw.indexOf(a) + 1 || 99) - (pw.indexOf(b) + 1 || 99)) || name(a).localeCompare(name(b))).forEach(i => {
         const g = by.get(i); rows.push(pkRow('yr-' + sp + i, `${i === 'x' ? '' : confImg(sp, i)}<b>${esc(name(i))}</b>${g.some(e => st(e) === 'in') ? '<i class="tvdot live"></i>' : ''}`, g.length) + g.map(card).join('') + '</div></section>'); });
