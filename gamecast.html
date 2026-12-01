@@ -2527,7 +2527,10 @@ async function openPicker() {
   const sp = PK.sport, k = pkKey(sp);
   if (!PK.data[k] || Date.now() - PK.t[k] > 60000) { PK.t[k] = Date.now(); renderPicker(); try { PK.data[k] = await getJ(pkUrl(sp)); } catch (e) { console.warn(e); } }
   if (PK.filter[sp] === 'top25') PK.filter[sp] = '';
-  if (!PK.filter[sp]) PK.filter[sp] = PK.data[k]?.events?.some(e => e.competitions?.[0]?.status?.type?.state === 'in') ? 'live' : 'all';
+  // Max (2026-12-01): nothing live (same test as the Live tab) → open on Fantasy CBB
+  if (!PK.filter[sp]) { const PWd = { bb: ['2', '7', '8', '23', '4', '21'], fb: ['1', '4', '5', '8'] }[sp];
+    const anyLive = (PK.data[k]?.events || []).some(e => e.competitions?.[0]?.status?.type?.state === 'in' && (!PWd || e.competitions[0].competitors.some(c => PWd.includes(String(c.team?.conferenceId || '')))));
+    PK.filter[sp] = anyLive && !PK.day ? 'live' : sp === 'bb' && (() => { try { return !!FX; } catch (e) { return false; } })() ? 'league' : 'all'; }
   if (PKS[sp].college) await confNames(sp, PK.data[k]);
   if (sp === PK.sport && k === pkKey(PK.sport)) renderPicker();
 }
