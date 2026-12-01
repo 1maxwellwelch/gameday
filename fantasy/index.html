@@ -7811,7 +7811,7 @@ function Lineups({ S }) {
       ${tickGo ? html`<button type="button" className="wr-go wr-tgo" style=${{ "--mc": clock.color }} disabled=${S.readOnly} onClick=${() => draft(tickGo)} title=${own ? "Top of your board you can take" : "Top of your queue you can take"}>Draft ${tickGo.n}</button>` : null}
       ${!done && (undoOk || !mine) ? html`<div className="wr-acts">
         ${undoOk ? html`<button type="button" className="wr-btn" onClick=${undo}>↶ Undo</button>` : null}
-        ${!mine ? html`<button type="button" className="wr-btn" onClick=${copyNudge} title=${nudge}>Nudge</button>` : null}
+        
       </div>` : null}
     </div>
 
