@@ -6638,7 +6638,7 @@ function Home({ S }) {
             ${open > 0 ? html`<button type="button" className="rl-open" onClick=${() => go("lineups")}><span>+ ${open} open</span><small>Draft →</small></button>` : null}</div>
         </div>`; })}</div>
     </section>
-    ${(() => { if (new Date().getDay() !== 1) return null; const lw = (S.weeks || []).filter(w => !w.live).pop(); return lw ? html`<div className="hm-rpc"><${RcEnvelopes} S=${S} week=${lw.week} /></div>` : null; })()}
+
     ${(() => { const rw = recordChase(settings, S.weeksLive || S.weeks || []).filter(c => c.gap / c.rec <= 0.1).slice(0, 2); return rw.length ? html`<div className="hm-rw"><span className="hm-rw-k"><i></i>Record watch</span>${rw.map((c, i) => html`<span key=${i} className="hm-rw-l" style=${{ "--mc": c.m.color }}><b>${c.who ? lastName(c.who) : c.m.short}</b> ${c.gap > 0 ? html`is <b>${fmtN(c.gap)}</b> from` : html`passed`} the ${c.k.toLowerCase()} record (${c.holder})</span>`)}</div>` : null; })()}
     ${evPop ? html`<${EvWhy} x=${evPop.x} ev=${evPop.ev} t0=${t0} onClose=${() => setEvPop(null)} onCard=${() => { const x = evPop.x; setEvPop(null); window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: x.p.name, team: x.tm } })); }} />` : null}
     ${(() => { const ox = openKey ? settings.managers.flatMap(m => roster[m.id] || []).find(x => x.key === openKey) : null; return ox ? html`<div className="ws-ov" onClick=${() => flip("", false)}>
