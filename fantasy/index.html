@@ -5124,7 +5124,7 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 .bw2-n small em.dn{ color: var(--danger); }
 .bw2 .bw-f{ font-size: 20px; }
 /* standings table: no colored edge (Max) */
-.sgt td.sgt-mg, html[data-theme="dark"]:not([data-skin]) .sgt td.sgt-mg{ box-shadow: none; }
+.sgt td.sgt-mg, html[data-theme="dark"]:not([data-skin]) .sgt td.sgt-mg, .sgw-c, html[data-theme="dark"]:not([data-skin]) .sgw-c{ box-shadow: none; }
 /* section chips: solid, never see-through */
 .pj{ background: var(--sf) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 @media (max-width: 640px){ .sgt td.sgt-mg b{ font-size: 15px; } .sgt td.sgt-mg i{ display: none; } .sgt td.sgt-tot b{ font-size: 20px; } }
@@ -8862,7 +8862,7 @@ function StandingsBody({ S, sw }) {
           <div className="sg-meta">${liveW ? html`<span className="sg-live"><i></i>${wkName(liveW.week)} live</span>` : null}
             </div></div>
         <div className="strip-scroll sgt-scroll"><table className="sgt">
-          <thead><tr><th className="sgt-mg">Manager</th><th className="sgt-n">FPTS</th><th className="sgt-n">Back</th><th className="sgt-n">Wks won</th><th className="sgt-n">${settings.seventy}</th>${strip.map(w => html`<th key=${w.week} className="sgt-wh"><button type="button" className=${w.live ? "cur" : ""} onClick=${() => go({ t: "w", week: w.week })}>${w.live ? "Live" : "Wk " + w.week}</button></th>`)}</tr></thead>
+          <thead><tr><th className="sgt-mg">Manager</th><th className="sgt-n">FPTS</th><th className="sgt-n">Back</th><th className="sgt-n">Wks won</th><th className="sgt-n">${settings.seventy} Club</th>${strip.map(w => html`<th key=${w.week} className="sgt-wh"><button type="button" className=${w.live ? "cur" : ""} onClick=${() => go({ t: "w", week: w.week })}>${w.live ? "Live" : "Wk " + w.week}</button></th>`)}</tr></thead>
           <tbody>${rows.map(r => { const lv = liveW ? liveW.scores[r.m.id] || 0 : 0, st = stats[r.m.id];
             return html`<tr key=${r.m.id} className=${r.rank === 1 && r.total ? "lead" : ""} style=${{ "--mc": r.m.color }}>
               <td className="sgt-mg"><button type="button" onClick=${() => go({ t: "m", id: r.m.id })} aria-label=${`${r.m.name}: ${sgOrd(r.rank)}, ${fmtN(r.total)} FPTS. Open season`}><span className="sgt-rk">${r.rank}</span><${SgMono} m=${r.m} /><b>${r.m.short}</b><i aria-hidden="true">›</i></button></td>
@@ -8888,7 +8888,7 @@ function StandingsBody({ S, sw }) {
 
     ${!doneN ? html`<section><div className="sg-panel sg-soon"><b>Season story and rivalries</b><span>Lead changes, week-by-week margins and head-to-head records start once ${wkName(current.week)} is final.</span></div></section>` : null}
     ${doneN ? html`<div className="sg-duo"><section>
-      <div className="sec-head"><div><h2>Season story</h2><p className="sub">Gap to 1st, night by night. Tap to open that week.</p></div></div>
+      <div className="sec-head"><div><h2>Season story</h2><p className="sub">Gap to 1st, night by night. Lead changes count at the end of a week. Tap to open that week.</p></div></div>
       <div className="sg-panel">
         ${strip.length ? html`
           <div className="sgs-facts">
