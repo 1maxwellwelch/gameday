@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Fantasy CBB · Backup</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#16181d;font:15px/1.5 system-ui,-apple-system,sans-serif;padding:28px 18px}
+  main{max-width:620px;margin:7vh auto;background:#fff;border:1px solid #e2e5e9;border-radius:18px;padding:26px;box-shadow:0 16px 38px -28px #5b6474}
+  h1{font-size:24px;line-height:1.15;margin:0 0 8px}.sub{color:#606775;margin:0 0 20px}.who{font-size:13px;color:#526071;background:#f3f5f8;border-radius:9px;padding:10px 12px;margin:16px 0}
+  button{font:700 15px system-ui;border:0;border-radius:10px;padding:11px 16px;background:#3458df;color:#fff;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+  #status{margin:16px 0 0;padding:12px;border-radius:10px;background:#f4f5f7;color:#454c57;white-space:pre-wrap;font-size:13px}
+  .note{margin-top:20px;border-top:1px solid #e8eaee;padding-top:16px;color:#626a76;font-size:13px}.note b{color:#20242b}.links{display:flex;gap:14px;margin-top:14px;font-size:13px}.links a{color:#3458df;font-weight:650}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fantasy CBB data backup</h1>
+  <p class="sub">Download a copy of the league database to your device. It stays in your control.</p>
+  <div id="who" class="who">Checking sign-in…</div>
+  <button id="backup" type="button" disabled>Download backup</button>
+  <div id="status" role="status">Sign in with the commissioner Google account to continue.</div>
+  <div class="note"><b>Suggested rhythm:</b> once a week during the season, and right before a draft, End Week, or any major league reset. Keep the downloaded JSON somewhere separate from this site, such as iCloud Drive or an external drive. To restore it, use the <a href="import.html">Import page</a>.</div>
+  <div class="links"><a href="/">Back to Fantasy CBB</a><a href="import.html">Restore a backup</a></div>
+</main>
+<script src="shim.js?v=1"></script>
+<script>
+(() => {
+  const who = document.getElementById("who"), button = document.getElementById("backup"), status = document.getElementById("status");
+  let seen = null;
+  async function refresh() {
+    const email = window.FCBB_EMAIL;
+    if (email === undefined) { setTimeout(refresh, 250); return; }
+    if (email === seen) { setTimeout(refresh, 1000); return; }
+    seen = email;
+    if (!email) { who.textContent = "Not signed in"; status.textContent = "Use the Google sign-in prompt to continue."; button.disabled = true; setTimeout(refresh, 1000); return; }
+    try {
+      const user = await window.claude.use("user"), ok = await user.isOwner();
+      who.textContent = ok ? "Commissioner signed in · " + email : "Signed in as " + email + " · commissioner access required";
+      status.textContent = ok ? "Ready. Your data will be read and packaged into one JSON file." : "This account cannot create a commissioner backup.";
+      button.disabled = !ok;
+    } catch (e) { who.textContent = "Could not verify account"; status.textContent = "Refresh this page and try again."; button.disabled = true; }
+    setTimeout(refresh, 1000);
+  }
+  refresh();
+  button.addEventListener("click", async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    const collections = ["league", "games", "players", "pstats", "sync", "mm", "news", "log", "heads", "draft", "bios"];
+    try {
+      const db = await window.claude.use("db"), user = await window.claude.use("user"), uid = await user.id();
+      const out = { v: 1, at: Date.now(), uid, docs: {} };
+      for (const name of collections) {
+        status.textContent = "Reading " + name + "…";
+        const q = await db.collection(name).get();
+        q.docs.forEach(d => { out.docs[name + "/" + d.id] = d.data(); });
+      }
+      for (const name of ["board", "boardcache", "kenpom", "cbb"]) {
+        status.textContent = "Reading your saved settings…";
+        const path = "data/users/" + uid + "/" + name, snap = await db.doc(path).get();
+        if (snap.exists) out.docs[path] = snap.data();
+      }
+      if (!out.docs["league/settings"]) throw new Error("The required league/settings document is missing. No backup was downloaded.");
+      const json = JSON.stringify(out), blob = new Blob([json], { type: "application/json" });
+      const date = new Date().toLocaleDateString("en-CA");
+      const downloads = await window.claude.use("downloads");
+      await downloads.save({ filename: "fantasy-cbb-backup-" + date + ".json", data: blob });
+      status.textContent = "Backup downloaded: " + Object.keys(out.docs).length + " documents · " + (blob.size / 1048576).toFixed(2) + " MB. Keep this file somewhere separate from the site.";
+    } catch (e) {
+      status.textContent = "Backup not created. " + (e && e.message ? e.message : "A database read failed.") + " Refresh and retry; if it keeps happening, tell Max before making league changes.";
+    } finally { button.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
