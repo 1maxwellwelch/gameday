@@ -33,7 +33,8 @@ jobs:
           cp gamecast.html gamecast-icon* site/ && cp fantasy/icon-32.png site/favicon.png
           cat > firebase.json <<'EOF'
           { "hosting": { "site": "fantasycbb", "public": "site", "cleanUrls": true,
-            "headers": [ { "source": "**/*.@(html|js|json)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ] } }
+            "headers": [ { "source": "**", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+                         { "source": "**/*.@(jpg|jpeg|webp)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800" } ] } ] } }
           EOF
           du -sh site
       - name: Deploy
