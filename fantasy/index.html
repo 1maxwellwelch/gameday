@@ -7018,7 +7018,7 @@ function Home({ S }) {
 
       
       ${weekDone && miss.length ? html`<div className="ws-bar end wait"><${EndWeekWait} S=${S} miss=${miss} /></div>` : null}
-      ${weekDone && !miss.length ? html`<div className="ws-bar end">${!endAsk ? html`<b>${wkName(current.week)} is final</b><span>Save it to Standings and start ${wkName(current.week + 1)}</span><button type="button" className="btn sm dark" disabled=${S.readOnly} onClick=${() => setEndAsk(true)}>End ${wkName(current.week)}</button>`
+      ${weekDone && !miss.length ? html`<div className="ws-bar end">${!endAsk ? html`<b>${wkName(current.week)} is final</b><span>Save it to Standings and start ${wkName(current.week + 1)}</span><a className="btn sm" href="backup.html" target="_blank" rel="noopener">Backup</a><button type="button" className="btn sm dark" disabled=${S.readOnly} onClick=${() => setEndAsk(true)}>End ${wkName(current.week)}</button>`
         : html`<b>End ${wkName(current.week)}?</b><span>${wkName(current.week + 1)} picks and protects carry over.</span><button type="button" className="btn sm primary" disabled=${busy} onClick=${async () => { await doEnd(); setEndAsk(false); }}>${busy ? "Saving…" : "Save and start next week"}</button><button type="button" className="btn sm" disabled=${busy} onClick=${() => setEndAsk(false)}>Cancel</button>`}</div>` : null}
       ${(() => {
         // one card (v232): draft, news or best game
@@ -11469,7 +11469,7 @@ function CommishTools({ S }) {
       <div className="st-wkn"><span>Week</span><div className="st-wkc"><button type="button" className="btn sm" aria-label="Previous week" disabled=${current.week <= 1} onClick=${() => setWk(current.week - 1)}>−</button><b>${current.week}</b><button type="button" className="btn sm" aria-label="Next week" disabled=${current.week >= settings.weeks} onClick=${() => setWk(current.week + 1)}>+</button></div><em>of ${settings.weeks} | ${weekLabel(settings, current.week)}</em></div>
       <div className="st-wke">
         ${miss.length ? html`<${EndWeekWait} S=${S} miss=${miss} />` : null}
-        ${!confirm ? html`<button className="btn dark" disabled=${S.readOnly || current.week > settings.weeks || miss.length > 0} onClick=${() => setConfirm(true)}>End ${wkName(current.week)}</button>`
+        ${!confirm ? html`<div className="row"><a className="btn" href="backup.html" target="_blank" rel="noopener">Backup</a><button className="btn dark" disabled=${S.readOnly || current.week > settings.weeks || miss.length > 0} onClick=${() => setConfirm(true)}>End ${wkName(current.week)}</button></div>`
           : html`<div className="confirm"><p><b>End ${wkName(current.week)}?</b> ${already ? html`<span className="loss">${wkName(current.week)} is already saved and will be replaced.</span>` : null}</p>
             <div className="row"><button className="btn primary" disabled=${busy} onClick=${doEnd}>${busy ? "Saving…" : "Save and start next week"}</button><button className="btn" disabled=${busy} onClick=${() => setConfirm(false)}>Cancel</button></div></div>`}
       </div>
