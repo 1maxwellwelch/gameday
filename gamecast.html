@@ -2554,7 +2554,7 @@ function renderPicker() {
     const keep = e => { const cs = e.competitions[0].competitors, s = st(e);
       if (q && !cs.some(c => teamNames(c.team).some(n => n.includes(q)))) return false;
       return f === 'live' ? s === 'in' : f === 'top25' ? cs.some(rank) : f === 'league' ? cs.some(c => fxTeamHit(c.team)) : true; };
-    const list = evs.filter(keep).sort((a, b) => ord[st(a)] - ord[st(b)] || Date.parse(a.date) - Date.parse(b.date));
+    const list = [...new Map(evs.filter(keep).map(e => [String(e.id), e])).values()].sort((a, b) => ord[st(a)] - ord[st(b)] || Date.parse(a.date) - Date.parse(b.date));
     const card = e => {
       const c = e.competitions[0], s = st(e), cs = [c.competitors.find(x => x.homeAway === 'away'), c.competitors.find(x => x.homeAway === 'home')];
       const nm = x => (P.college ? x.team.shortDisplayName || x.team.location : x.team.shortDisplayName) || x.team.displayName;
@@ -2569,7 +2569,7 @@ function renderPicker() {
     if (P.college) {
       const C = PK.conf[sp] || {}, by = new Map();
       list.forEach(e => { let ids = new Set(e.competitions[0].competitors.map(c => String(c.team.conferenceId || '')).filter(Boolean)); if (!ids.size) ids.add('x');
-        if (st(e) === 'in' && ids.size > 1) { const best = [...ids].sort((a, b) => sp === 'bb' ? kpConf(C[b]?.n) - kpConf(C[a]?.n) : ((POWER[sp] || []).indexOf(a) + 1 || 99) - ((POWER[sp] || []).indexOf(b) + 1 || 99))[0]; ids = new Set([best]); }
+        if (ids.size > 1) { const best = [...ids].sort((a, b) => sp === 'bb' ? kpConf(C[b]?.n) - kpConf(C[a]?.n) : ((POWER[sp] || []).indexOf(a) + 1 || 99) - ((POWER[sp] || []).indexOf(b) + 1 || 99))[0]; ids = new Set([best]); }
         ids.forEach(i => { if (!by.has(i)) by.set(i, []); by.get(i).push(e); }); });
       const pw = POWER[sp] || [], name = i => (C[i]?.n || (i === 'x' ? 'Other' : 'Conference ' + i)).replace(/ Conference$/, '');
       [...by.keys()].sort((a, b) => sp === 'bb' ? (kpConf(C[b]?.n) - kpConf(C[a]?.n)) || name(a).localeCompare(name(b)) : ((pw.indexOf(a) + 1 || 99) - (pw.indexOf(b) + 1 || 99)) || name(a).localeCompare(name(b))).forEach(i => {
