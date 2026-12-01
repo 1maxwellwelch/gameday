@@ -4910,9 +4910,10 @@ button.tkr-k{ border: 0; font: inherit; cursor: pointer; }
 .pj button:hover{ background: var(--sf3); color: var(--ink); }
 @media (max-width: 760px){ .pj{ display: none; } }
 @media (min-width: 900px){ .pl-tw{ overflow: clip; } .pl-tw .tscroll{ overflow: visible; } .pl-t thead th{ position: sticky; top: 115px; z-index: 3; background: var(--sf); box-shadow: 0 1px 0 var(--line); } }
-.ws-side.ws-gb{ gap: 4px; }
-.ws-gb > b{ font-size: 15px; font-weight: 800; color: var(--ink, inherit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ws-gb .gb-sub{ font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-side.ws-gb{ flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 40px 0 18px; }
+.ws-gb > b{ font-size: 16px; font-weight: 800; white-space: nowrap; }
+.ws-gb .gb-sub{ font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ws-gb .ws-pulse{ flex: none; }
 .ws-gb{ cursor: pointer; } .ws-gb:hover{ filter: brightness(.97); box-shadow: 0 0 0 2px #E5322D inset; }
 /* ==== Gamecast (gc-) ==== */
 html.gc-lock, html.gc-lock body{ overflow: hidden; }
@@ -5049,7 +5050,7 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
 </style>
-<script src="shim.js?v=6"></script>
+<script src="shim.js?v=7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
@@ -6579,7 +6580,7 @@ function Home({ S }) {
         const tips = all.map(({ x }) => x.next && x.next.date === t0 && x.next.tv && x.next.tv.tip ? new Date(x.next.tv.tip).getTime() : 0).filter(v => v && v > Date.now()).sort((a, b) => a - b);
         const dayW = tips.length && new Date(tips[0]).getHours() < 17 ? "today" : "tonight"; // v302
         const side = onClock ? html`<button type="button" className="ws-side clock otc" style=${{ "--mc": settings.managers.find(m => m.id === meId).color }} onClick=${() => go("lineups")} aria-label=${`You're on the clock: ${wkName(onClock.w)} draft, round ${onClock.rd}, pick ${onClock.no}`}><span className="otc-sh" aria-hidden="true"></span><span className="otc-pk" aria-hidden="true"><small>Pick</small><b>${onClock.no}</b></span><span className="otc-tx"><span className="otc-k"><span className="otc-dot"></span>You're on the clock</span><b>${wkName(onClock.w)} draft</b><span>Round ${onClock.rd}</span></span><span className="otc-go" aria-hidden="true"><span className="otc-gt">Pick</span><em>→</em></span></button>`
-          : liveN || tonightN ? html`<div className="ws-side ws-gb" role="button" tabIndex="0" title="Open the game-day board" onClick=${gcOpenBoard} onKeyDown=${e => { if (e.key === "Enter") gcOpenBoard(); }}><span className="ws-side-k">${liveN ? html`<span className="ws-pulse"></span>Live now` : dayW === "today" ? "Today" : "Tonight"}</span><b>${liveN ? `${liveN} league player${liveN === 1 ? "" : "s"} playing` : `${tonightN} league player${tonightN === 1 ? "" : "s"} ${dayW}`}</b><span className="gb-sub">${[liveN && tonightN ? `${tonightN} more later` : "", tips.length ? `Next tip ${tipTxt(new Date(tips[0]).toISOString())}` : ""].filter(Boolean).join(" · ") || "Scores update on their own"}</span><i>›</i></div>`
+          : liveN || tonightN ? html`<div className="ws-side ws-gb" role="button" tabIndex="0" title="Open the game-day board" onClick=${gcOpenBoard} onKeyDown=${e => { if (e.key === "Enter") gcOpenBoard(); }}>${liveN ? html`<span className="ws-pulse"></span>` : null}<b>${liveN ? `${liveN} live` : `${tonightN} ${dayW}`}</b><span className="gb-sub">${[liveN ? `league player${liveN === 1 ? "" : "s"} playing` : `league player${tonightN === 1 ? "" : "s"}`, tips.length ? `next tip ${tipTxt(new Date(tips[0]).toISOString())}` : ""].filter(Boolean).join(" · ")}</span><i>›</i></div>`
           : (() => { // nothing on tonight: the next night with league games this week (schedule facts only)
             const nd = all.map(({ x }) => x.next && x.next.date).filter(d => d && d > t0).sort()[0]; if (!nd) return null;
             const on = all.filter(({ x }) => x.next && x.next.date === nd), tp = on.map(({ x }) => x.next.tv && x.next.tv.tip ? new Date(x.next.tv.tip).getTime() : 0).filter(Boolean).sort((a, b) => a - b);
@@ -11872,7 +11873,7 @@ function App() {
   return html`<div>
     <header className=${"top" + (scrolled ? " scrolled" : "")}><div className="top-in">
       <div className="brand-row"><h1 className="brand">Fantasy CBB<small>2026–27</small></h1>
-        <div className="when"><div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div><${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}</div></div>
+        <div className="when">${["1maxwellwelch@gmail.com", "scottvalentine2004@gmail.com", "welchparker22@gmail.com"].includes(window.FCBB_EMAIL || "") && meNow ? null : html`<div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div>`}<${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}</div></div>
       <nav id="tabs" ref=${navRef} className=${"chips" + (lens ? " lensing" : "")} role="tablist" aria-label="Pages"><span className="chip-ind" aria-hidden="true" style=${{ transform: `translateX(${ind.x}px)`, width: ind.w + "px", opacity: ind.w ? 1 : 0 }}><i></i></span>${TABS.filter(t => (t[0] !== "board" || store.isOwner === true) && tabSeason(t[0])).map(t => html`<button key=${t[0]} role="tab" data-tab=${t[0]} className="chip" aria-selected=${(tab === "boxscores" ? "players" : tab) === t[0]} onClick=${() => go(t[0])}>${t[1]}${t[0] === "lineups" && myPick ? html`<i className="tab-dot" title="Your pick"></i>` : null}</button>`)}</nav>
       <${SkinTop} S=${S} skin=${skin} tab=${tab} />
     </div></header>
