@@ -590,12 +590,14 @@
   .yt-t small { font: 600 calc(var(--u)*1.7)/1.2 var(--ui); color: #8d8d8d; margin-top: calc(var(--u)*.3); }
   /* league players sit on their team's line: manager badge + last name, never wrapping */
   .yt-tr { display: flex; align-items: center; gap: calc(var(--u)*.8); min-width: 0; }
-  .yt-tr .tn { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .yt-tr .tn { flex: none; white-space: nowrap; }
+  .yt-tr:has(.fxh) { min-height: calc(var(--u)*6.2); }
+  .yt-t { overflow: visible; }
   .yt-tr .tn { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .yt-tr .tn ~ .fxd:first-of-type { margin-left: auto; }
-  .fxh { flex: none; height: calc(var(--u)*6.4); min-width: calc(var(--u)*3.4); display: inline-flex; align-items: flex-end; justify-content: center; color: var(--mc); font: italic 900 calc(var(--u)*2)/1 var(--disp); font-style: normal; letter-spacing: .02em; text-shadow: 0 0 calc(var(--u)*1) var(--mc); margin-top: calc(var(--u)*-1.6); }
-  .fxh img { height: calc(var(--u)*6.4); width: auto; max-width: calc(var(--u)*8.8); object-fit: contain; object-position: 50% 100%; display: block; filter: drop-shadow(0 0 calc(var(--u)*.35) var(--mc)) drop-shadow(0 0 calc(var(--u)*1.1) var(--mc)); }
-  .fxh:not(.ok) { align-self: center; margin-top: 0; height: auto; }
+  .fxh { flex: none; height: calc(var(--u)*5.6); min-width: calc(var(--u)*3.4); display: inline-flex; align-items: flex-end; justify-content: center; color: var(--mc); font: italic 900 calc(var(--u)*2)/1 var(--disp); font-style: normal; letter-spacing: .02em; text-shadow: 0 0 calc(var(--u)*1) var(--mc); }
+  .fxh img { height: calc(var(--u)*5.6); width: auto; max-width: calc(var(--u)*7); object-fit: contain; object-position: 50% 100%; display: block; filter: drop-shadow(0 0 calc(var(--u)*.35) var(--mc)) drop-shadow(0 0 calc(var(--u)*1.1) var(--mc)); }
+  .fxh:not(.ok) { align-self: center; height: auto; }
   .yt-tr .tn ~ .fxh:first-of-type { margin-left: auto; }
   .yt-tr .fxh + .fxh { margin-left: calc(var(--u)*.2); }
   .fxd { flex: none; display: inline-flex; align-items: center; gap: calc(var(--u)*.5); font: 700 calc(var(--u)*1.55)/1 var(--ui); font-style: normal; color: #e9e9e9; white-space: nowrap; }
@@ -624,7 +626,7 @@
   .yt-days .dn { flex: none; width: calc(var(--u)*5.6); height: calc(var(--u)*5.6); border-radius: 50%; border: 1px solid #333; background: #151515; color: #fff; font: 700 calc(var(--u)*3.2)/1 var(--ui); padding: 0 0 calc(var(--u)*.4); transition: background .15s, transform .15s; }
   .yt-days .dn:hover { background: #222; transform: scale(1.06); }
   .yt-days .dt { flex: none; border: 0; background: none; color: #9fc3ff; font: 800 calc(var(--u)*1.7)/1 var(--ui); padding: 0 calc(var(--u)*.6); }
-  @media (max-width: 700px) { .yt-days .dl button { flex-basis: calc(var(--u)*10); } .yr { flex-basis: 100%; } .yr:not(.wide) .yr-s { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*1.6); } .yr:not(.wide) .yc { width: auto; min-width: 0; max-width: none; } }
+  @media (max-width: 700px) { .yt-days .dl button { flex-basis: calc(var(--u)*10); } .yr { flex-basis: 100%; } .yr:not(.wide) .yr-s { display: grid; grid-template-columns: 1fr; gap: calc(var(--u)*2); } .yr:not(.wide) .yc { width: auto; min-width: 0; max-width: none; } }
 </style>
 
 </head><body>
