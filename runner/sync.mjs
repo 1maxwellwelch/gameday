@@ -4,7 +4,7 @@
 import admin from "firebase-admin";
 import puppeteer from "puppeteer";
 
-const URL = process.env.APP_URL || "https://1maxwellwelch.github.io/gameday/fantasy/?runner=1";
+const URL = process.env.APP_URL || "https://fantasycbb.web.app/?runner=1";
 const OWNER = "1maxwellwelch@gmail.com";
 const MINUTES = +(process.env.RUN_MINUTES || 55);
 
