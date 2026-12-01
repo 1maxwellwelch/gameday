@@ -495,7 +495,7 @@
   #ticker .tl.two { gap: calc(var(--u)*.6); padding: 0 calc(var(--u)*1.2); }
   #ticker .tl.two img { width: calc(var(--u)*4.6); height: calc(var(--u)*4.6); object-fit: contain; }
   #field { position: relative; }
-  .hts { position: absolute; inset: 0; z-index: 6; display: grid; grid-template-rows: auto 1fr auto auto; gap: calc(var(--u)*1.6); padding: calc(var(--u)*2) calc(var(--u)*2.4); background: #0d0d0f; border-radius: inherit; animation: htsIn .5s cubic-bezier(.2,.8,.2,1) both; color: #fff; }
+  .hts { position: absolute; inset: 0; z-index: 6; display: grid; grid-template-rows: auto 1fr auto auto; gap: calc(var(--u)*1.6); padding: calc(var(--u)*2) calc(var(--u)*2.4); background: #0d0d0f; border-radius: inherit; color: #fff; }
   @keyframes htsIn { from { opacity: 0; } }
   .hts-h { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--u)*2); }
   .hts-h span { font: 800 calc(var(--u)*1.5)/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: #9a9a9a; }
@@ -1576,8 +1576,9 @@ function halftimeShow(S, home, away, ca, ch) {
   const box = boxMap(S), best = c => { let b = null; for (const [id, x] of Object.entries(box)) { if (roster.byId[id]?.teamId !== String(c.id)) continue; const v = n0(x.PTS); if (!b || v > b.v) b = { id, v, x }; } return b; };
   const ld = c => { const b = best(c); if (!b) return '<div></div>'; const a = roster.byId[b.id]; return `<div class="hts-l" style="--c:${c === home ? ch : ca}"><small>${esc(c.team.abbreviation)} leader</small><b>${esc(a?.shortName || a?.displayName || '')}</b><span>${n0(b.x.PTS)} pts · ${n0(b.x.REB)} reb · ${n0(b.x.AST)} ast</span></div>`; };
   const fx = FX ? fxAll(S).slice(0, 3).map(x => { const o = fxOwner(roster.byId[x.id]?.displayName || ''); return `<span class="hts-f">${o ? fxChip(o.m) : ''}<b>${esc(roster.byId[x.id]?.shortName || '')}</b><em>${fxN(x.fp)}</em></span>`; }).join('') : '';
-  const f = $('field'); f.querySelector('.hts')?.remove();
-  f.insertAdjacentHTML('beforeend', `<div class="hts"><div class="hts-h"><span>First half</span><b>${esc(away.team.abbreviation)} ${esc(away.score)}<i>·</i>${esc(home.team.abbreviation)} ${esc(home.score)}</b></div><div class="hts-g">${rows}</div><div class="hts-ls">${ld(away)}${ld(home)}</div>${fx ? `<div class="hts-fx"><small>Top FPTS</small>${fx}</div>` : ''}</div>`);
+  const f = $('field'), cur = f.querySelector('.hts');
+  const inner = `<div class="hts-h"><span>First half</span><b>${esc(away.team.abbreviation)} ${esc(away.score)}<i>·</i>${esc(home.team.abbreviation)} ${esc(home.score)}</b></div><div class="hts-g">${rows}</div><div class="hts-ls">${ld(away)}${ld(home)}</div>${fx ? `<div class="hts-fx"><small>Top FPTS</small>${fx}</div>` : ''}`;
+  if (cur) { if (cur.innerHTML !== inner) cur.innerHTML = inner; } else f.insertAdjacentHTML('beforeend', `<div class="hts">${inner}</div>`);
 }
 
 // ---------------------------------------------------------------- self-update and self-report
