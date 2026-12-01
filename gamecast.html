@@ -818,8 +818,7 @@ function render() {
   const me = comp.competitors.find(c => c.id == TEAM) || home, opp = comp.competitors.find(c => c.id != TEAM) || away;
   const cf = home.team.groups?.id;   // the ticker follows the home team's conference (ESPN's designated home on a neutral court)
   if (TK.home !== home.id) { TK.home = home.id; TK.homeTeam = home.team; TK.t = {}; tickExtras(); }
-  if (SP[SPORT].college && renderTicker.lab !== eventId) { renderTicker.lab = eventId; const g = [away, home].map(c => String(c.team.groups?.id || c.team.conferenceId || '')).filter(Boolean), u = [...new Set(g)], el = $('tlabel');
-    if (el && u.length) { el.classList.toggle('two', u.length > 1); el.innerHTML = TK.confLab = u.map(i => confImg(SPORT === 'bb' ? 'bb' : 'fb', i)).join(''); TK.confTwo = u.length > 1; } }
+  if (SP[SPORT].college && renderTicker.lab !== eventId) { renderTicker.lab = eventId; const el = $('tlabel'); if (el) el.dataset.k = ''; }
   if (SP[SPORT].college && cf && cf != GROUP) { if (SPORT === 'fb') CONF = cf; else CONFB = cf; GROUP = cf; renderTicker.last = null; pollSb(); const im = document.querySelector('#tlabel img'); }
   const sbEv = snap.sb?.events?.find(e => e.id == eventId);
   const sit = FB ? situation(S, sbEv, home) : null;
@@ -2426,8 +2425,10 @@ function tickCycle() {
   let k = 0, seg; do { TK.seg = (TK.seg + 1) % TK_ORDER.length; seg = TK_ORDER[TK.seg]; k++; } while (!TK.data[seg[0]] && k <= TK_ORDER.length);
   if (!TK.data[seg[0]]) { TK.seg = -1; el.innerHTML = ''; return; }
   const lab = (seg[0] === 'standings' || seg[0] === 'league') && TK.label[seg[0]] ? `${seg[1]} <em>${esc(TK.label[seg[0]])}</em>` : seg[1];
-  { const L = $('tlabel'); if (L) { if (seg[0] === 'league') { if (!L.classList.contains('fx')) { L.dataset.prev = L.innerHTML; L.classList.add('fx'); L.classList.remove('two'); L.innerHTML = '<img class="fxlogo" src="https://fantasycbb.web.app/icon-192.png" alt="Fantasy CBB">'; } }
-      else if (L.classList.contains('fx')) { L.classList.remove('fx'); L.innerHTML = TK.confLab || L.dataset.prev || ''; L.classList.toggle('two', !!TK.confTwo); } } }
+  { const L = $('tlabel'); if (L && SP[SPORT].college) { const sp = SPORT === 'bb' ? 'bb' : 'fb', cf = String(TK.homeTeam?.groups?.id || GROUP || '');
+      const want = seg[0] === 'league' ? 'fx' : (seg[0] === 'top25' || seg[0] === 'poll') ? 'ncaa' : 'c' + cf;
+      if (L.dataset.k !== want) { L.dataset.k = want; L.classList.remove('two'); L.classList.toggle('fx', want === 'fx');
+        L.innerHTML = want === 'fx' ? '<img class="fxlogo" src="https://fantasycbb.web.app/icon-192.png" alt="Fantasy CBB">' : want === 'ncaa' ? `<img src="${esc(SP[SPORT].icon)}" alt="" style="object-fit:contain">` : confImg(sp, cf); } } }
   el.innerHTML = `<span class="tseg">${lab}</span>${TK.data[seg[0]]}`;
   el.style.transform = 'translateX(0)';
   const box = el.parentElement.clientWidth, w = el.scrollWidth, u = ($('bug').getBoundingClientRect().height || 130) / 13;
