@@ -5138,6 +5138,21 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 .sgt-c.win{ font-weight: 800; font-size: 17px; color: var(--mc); }
 .sgt-c.live{ color: var(--ink); font-weight: 700; }
 html[data-theme="dark"]:not([data-skin]) .sgt-c.win{ color: oklch(from var(--mc) max(l, .72) c h); }
+/* Draft Room top: compact best/worst picks */
+.bw-sm{ margin-bottom: 14px; }
+.bw-sm .bw-hd{ margin-bottom: 5px; }
+.bw-sm .bw-hd b{ font-size: 13px; }
+.bw-sm .bw-hd span{ font-size: 11px; }
+.bw-sm .bw-c{ padding: 8px 12px 4px; border-radius: 10px; }
+.bw-sm .bw-h{ margin-bottom: 2px; }
+.bw-sm .bw-h b{ font-size: 12px; }
+.bw-sm .bw2{ grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; }
+.bw-sm .bw2-ph, .bw-sm .bw2-ph .av{ width: 28px; height: 28px; }
+.bw-sm .bw2-n{ flex-direction: row; align-items: center; gap: 8px; }
+.bw-sm .bw2-n b{ font-size: 13.5px; }
+.bw-sm .bw2-n small{ font-size: 10.5px; }
+.bw-sm .bw2-n small .tm.xs{ width: 13px; height: 13px; }
+.bw-sm .bw2 .bw-f{ font-size: 16px; }
 /* section chips: solid, never see-through */
 .pj{ background: var(--sf) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 @media (max-width: 640px){ .sgt td.sgt-mg b{ font-size: 15px; } .sgt td.sgt-mg i{ display: none; } .sgt td.sgt-tot b{ font-size: 20px; } }
@@ -7751,6 +7766,7 @@ function Lineups({ S }) {
     fit(); const t = setTimeout(fit, 250); window.addEventListener("resize", fit); return () => { clearTimeout(t); window.removeEventListener("resize", fit); };
   });
   return html`<div className="wr">
+    ${(() => { const lw = (S.weeks || []).filter(w => w.week < current.week).sort((a, b) => b.week - a.week)[0]; return lw ? html`<${RcEnvelopes} S=${S} week=${lw.week} sm=${true} />` : null; })()}
     <div className=${"wr-tick" + (mine ? " mine" : "") + (done ? " done" : "")} ref=${tickRef} style=${{ "--mc": clr }}>
       ${(() => { // v264 one switcher: LIVE draft(s) | ARCHIVE dropdown of finished drafts
         const lives = [...(curSt.clock ? [[current.week, curSt]] : []), ...(nextOpen && nextSt && nextSt.clock ? [[nextWk, nextSt]] : [])];
@@ -8622,13 +8638,13 @@ const gpaTxt = v => (v == null ? "—" : Math.min(4, v).toFixed(2));
 const rcSeen = () => { try { return JSON.parse(localStorage.getItem(RC_SEEN) || "[]"); } catch (e) { return []; } };
 /* one envelope per manager; anyone can open any. New ones stay sealed (per browser) until you open them */
 /* v241: report cards removed. Each manager's best and worst pick of the week (value-aware: FPTS vs the average drafted player, plus where he went) */
-function RcEnvelopes({ S, week, left }) {
+function RcEnvelopes({ S, week, left, sm }) {
   const { settings } = S; const rc = useRc(S), dr = rc.byWeek[week];
   if (!dr) return null;
   const ms = [...settings.managers].sort((a, b) => ((S.weeks || []).find(w => w.week === week)?.scores[b.id] || 0) - ((S.weeks || []).find(w => w.week === week)?.scores[a.id] || 0));
   // 2026-12-01 (Max): headshot + school logo per pick, plain Best / Worst labels
   const line = (x, k) => html`<div className=${"bw-l bw2 " + k} data-player=${x.p.name} data-team=${x.p.team || ""}><span className="bw2-ph"><${Avatar} name=${x.p.name} team=${x.p.team} size="sm" /></span><span className="bw2-n"><b>${lastName(x.p.name)}</b><small><${TeamMark} team=${x.p.team} size="xs" /><em className=${k}>${k === "up" ? "Best" : "Worst"}</em> | ${x.prot ? "Protect" : "Rd " + x.rd}</small></span><b className="bw-f">${fmtN(x.fp)}</b></div>`;
-  return html`<div className="bw">
+  return html`<div className=${"bw" + (sm ? " bw-sm" : "")}>
     <div className="bw-hd"><b>Best and worst picks</b><span>${wkName(week)}</span><em>Weighted by draft slot</em></div>
     <div className="bw-row">${ms.map(m => { const r = dr.by[m.id]; if (!r || !r.items.length) return null; const s = [...r.items].sort((a, b) => b.z - a.z), hi = s[0], lo = s[s.length - 1];
       return html`<div key=${m.id} className="bw-c" style=${{ "--mc": m.color }}><div className="bw-h"><${SgMono} m=${m} sm=${true} /><b>${m.short}</b></div>${line(hi, "up")}${lo !== hi ? line(lo, "dn") : null}</div>`; })}</div>
@@ -8869,7 +8885,6 @@ function StandingsBody({ S, sw }) {
   return html`<div className="sg">
     <section>
       <div className="sec-head"><div><h2>Standings</h2><p className="sub">${S.past ? `Final | ${settings.weeks} weeks | that year steals and blocks were +4, a win +2` : ""}</p></div>${sw}</div>
-      ${(() => { const lw = S.past ? null : md.done[md.done.length - 1]; return lw ? html`<${RcEnvelopes} S=${S} week=${lw.week} />` : null; })()}
       <div className="sg-race">
         <div className="sg-rh"><div><div className="eyebrow">${S.past ? `Final | ${S.past.replace("-", "–")}` : liveW ? (doneN ? `Through ${wkName(doneN)} | ${wkName(liveW.week)} live` : `Week ${liveW.week} of ${settings.weeks}`) : `After ${doneN} week${doneN === 1 ? "" : "s"} | ${left} to go`}</div><div className="sg-hl">${head}</div></div>
           <div className="sg-meta">${liveW ? html`<span className="sg-live"><i></i>${wkName(liveW.week)} live</span>` : null}
