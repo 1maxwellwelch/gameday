@@ -5108,6 +5108,23 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* desktop: season story and rivalries side by side */
 .sg-duo{ display: block; }
 @media (min-width: 1100px){ .sg-duo{ display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 24px; align-items: start; } .sg-duo > section{ min-width: 0; } }
+.bw-c{ padding: 12px 14px 8px; }
+.bw-c::before{ display: none; }
+.bw-h{ margin-bottom: 6px; }
+.bw-h b{ color: var(--ink); }
+.bw2{ grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 7px 0; }
+.bw2-ph{ display: flex; width: 40px; height: 40px; }
+.bw2-ph .av{ width: 40px; height: 40px; }
+.bw2-n{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bw2-n b{ font: 700 15px/1.05 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw2-n small{ display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+.bw2-n small .tm.xs{ width: 15px; height: 15px; }
+.bw2-n small em{ font-style: normal; font-weight: 700; }
+.bw2-n small em.up{ color: var(--win); }
+.bw2-n small em.dn{ color: var(--danger); }
+.bw2 .bw-f{ font-size: 20px; }
+/* standings table: no colored edge (Max) */
+.sgt td.sgt-mg, html[data-theme="dark"]:not([data-skin]) .sgt td.sgt-mg{ box-shadow: none; }
 /* section chips: solid, never see-through */
 .pj{ background: var(--sf) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 @media (max-width: 640px){ .sgt td.sgt-mg b{ font-size: 15px; } .sgt td.sgt-mg i{ display: none; } .sgt td.sgt-tot b{ font-size: 20px; } }
@@ -8596,9 +8613,10 @@ function RcEnvelopes({ S, week, left }) {
   const { settings } = S; const rc = useRc(S), dr = rc.byWeek[week];
   if (!dr) return null;
   const ms = [...settings.managers].sort((a, b) => ((S.weeks || []).find(w => w.week === week)?.scores[b.id] || 0) - ((S.weeks || []).find(w => w.week === week)?.scores[a.id] || 0));
-  const line = (x, k) => html`<div className=${"bw-l " + k} data-player=${x.p.name} data-team=${x.p.team || ""}><span className="bw-i" aria-label=${k === "up" ? "Best" : "Worst"}>${k === "up" ? "▲" : "▼"}</span><span className="bw-n"><b>${lastName(x.p.name)}</b><small>${x.prot ? "Prot" : "Rd " + x.rd}</small></span><b className="bw-f">${fmtN(x.fp)}</b></div>`;
+  // 2026-12-01 (Max): headshot + school logo per pick, plain Best / Worst labels
+  const line = (x, k) => html`<div className=${"bw-l bw2 " + k} data-player=${x.p.name} data-team=${x.p.team || ""}><span className="bw2-ph"><${Avatar} name=${x.p.name} team=${x.p.team} size="sm" /></span><span className="bw2-n"><b>${lastName(x.p.name)}</b><small><${TeamMark} team=${x.p.team} size="xs" /><em className=${k}>${k === "up" ? "Best" : "Worst"}</em> | ${x.prot ? "Protect" : "Rd " + x.rd}</small></span><b className="bw-f">${fmtN(x.fp)}</b></div>`;
   return html`<div className="bw">
-    <div className="bw-hd"><b>Best and worst picks</b><span>${wkName(week)}</span><em>FPTS, weighted by where he was drafted</em></div>
+    <div className="bw-hd"><b>Best and worst picks</b><span>${wkName(week)}</span><em>Weighted by draft slot</em></div>
     <div className="bw-row">${ms.map(m => { const r = dr.by[m.id]; if (!r || !r.items.length) return null; const s = [...r.items].sort((a, b) => b.z - a.z), hi = s[0], lo = s[s.length - 1];
       return html`<div key=${m.id} className="bw-c" style=${{ "--mc": m.color }}><div className="bw-h"><${SgMono} m=${m} sm=${true} /><b>${m.short}</b></div>${line(hi, "up")}${lo !== hi ? line(lo, "dn") : null}</div>`; })}</div>
     ${left && dr.left.length ? html`<div className="dr2-left"><span>Left on the board</span>${dr.left.map(x => html`<span key=${x.n} className="dr2-lp" data-player=${x.n} data-team=${x.t}><${TeamMark} team=${x.t} size="xs" /><b>${x.n}</b>${fmtN(x.f)}</span>`)}</div>` : null}
