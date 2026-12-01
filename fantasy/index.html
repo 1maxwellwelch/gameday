@@ -8861,8 +8861,8 @@ function StandingsBody({ S, sw }) {
     </section>
 
     ${!S.past && (eventNow() || {}).id === "conf" ? html`<${ConfWeek} S=${S} rows=${rows} liveW=${liveW} />` : null}
-    ${S.past ? html`<${S1Madness} S=${S} />` : html`<section className="sgw">
-      <div className="sec-head"><div><h2>${liveW ? wkName(liveW.week) + " live" : "This week"}</h2><p className="sub">${weekLabel(settings, liveW ? liveW.week : current.week)}${liveW ? " | FPTS so far" : ""}</p></div><div className="sgw-act"><${RecapButton} S=${S} />${liveW ? html`<button type="button" className="btn sm" onClick=${() => go({ t: "w", week: liveW.week })}>${wkName(liveW.week)} details</button>` : null}</div></div>
+    ${S.past ? html`<${S1Madness} S=${S} />` : !liveW ? null : html`<section className="sgw">
+      <div className="sec-head"><div><h2>${liveW ? wkName(liveW.week) + " live" : "This week"}</h2><p className="sub">${weekLabel(settings, liveW ? liveW.week : current.week)}${liveW ? " | FPTS so far" : ""}</p></div><div className="sgw-act">${liveW ? html`<button type="button" className="btn sm" onClick=${() => go({ t: "w", week: liveW.week })}>${wkName(liveW.week)} details</button>` : null}</div></div>
       ${liveW ? html`<div className="sgw-row">${[...ms].sort((a, b) => (liveW.scores[b.id] || 0) - (liveW.scores[a.id] || 0)).map((m, i) => html`<button type="button" key=${m.id} className="sgw-c" style=${{ "--mc": m.color }} onClick=${() => go({ t: "w", week: liveW.week })}><span className="sgw-p">${sgOrd(i + 1)}</span><${SgMono} m=${m} sm=${true} /><span className="sgw-n">${m.short}</span><b>${fmtN(liveW.scores[m.id] || 0)}</b></button>`)}</div>` : null}
     </section>`}
 
