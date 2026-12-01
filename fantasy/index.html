@@ -5125,6 +5125,19 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 .bw2 .bw-f{ font-size: 20px; }
 /* standings table: no colored edge (Max) */
 .sgt td.sgt-mg, html[data-theme="dark"]:not([data-skin]) .sgt td.sgt-mg, .sgw-c, html[data-theme="dark"]:not([data-skin]) .sgw-c{ box-shadow: none; }
+/* table v2 (Max: "jumbled"): flat rows with hairlines, plain numbers, the week's winner bold in his color. No colored edges anywhere. */
+.sgt{ border-spacing: 0; }
+.sgt td{ background: none !important; height: 58px; border-top: 1px solid var(--line); border-radius: 0 !important; box-shadow: none !important; }
+.sgt thead th{ padding-bottom: 10px; }
+.sgt tr.sgt-mrow td{ border-top: 1px solid var(--line); height: 34px; }
+.sgt td.sgt-mg{ background: var(--sf) !important; }
+.sgt td.sgt-mg button{ padding-left: 6px; }
+.sgt td.sgt-w{ width: 64px; text-align: center; }
+.sgt-c{ border: 0; background: none; padding: 8px 6px; border-radius: 8px; font: 600 16px/1 var(--cond); color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
+.sgt-c:hover{ background: var(--sf2); color: var(--ink); }
+.sgt-c.win{ font-weight: 800; font-size: 17px; color: var(--mc); }
+.sgt-c.live{ color: var(--ink); font-weight: 700; }
+html[data-theme="dark"]:not([data-skin]) .sgt-c.win{ color: oklch(from var(--mc) max(l, .72) c h); }
 /* section chips: solid, never see-through */
 .pj{ background: var(--sf) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 @media (max-width: 640px){ .sgt td.sgt-mg b{ font-size: 15px; } .sgt td.sgt-mg i{ display: none; } .sgt td.sgt-tot b{ font-size: 20px; } }
@@ -8870,7 +8883,7 @@ function StandingsBody({ S, sw }) {
               <td className="sgt-n sgt-back">${r.rank > 1 && r.gap > 0 ? "−" + fmtN(r.gap) : "—"}</td>
               <td className="sgt-n">${doneN ? st.won : "—"}</td>
               <td className="sgt-n">${r.s70 || 0}</td>
-              ${strip.map(w => { const pl = w.places[r.m.id]; return html`<td key=${w.week} className="sgt-w"><button type="button" className=${"sg-c p" + (pl || 0) + (w.live ? " live" : "")} onClick=${() => go({ t: "w", week: w.week })} title=${`${wkName(w.week)}: ${fmtN(w.scores[r.m.id])} FPTS, ${ordinal(pl)}${w.live ? " so far" : ""}`}>${fmtN(Math.round(w.scores[r.m.id] || 0))}<small>${w.live ? "live" : ordinal(pl)}</small></button></td>`; })}
+              ${strip.map(w => { const pl = w.places[r.m.id]; return html`<td key=${w.week} className="sgt-w"><button type="button" className=${"sgt-c" + (pl === 1 && !w.live ? " win" : "") + (w.live ? " live" : "")} onClick=${() => go({ t: "w", week: w.week })} title=${`${wkName(w.week)}: ${fmtN(w.scores[r.m.id])} FPTS, ${ordinal(pl)}${w.live ? " so far" : ""}`}>${fmtN(Math.round(w.scores[r.m.id] || 0))}</button></td>`; })}
             </tr>`; })}
             ${md.done.length ? html`<tr className="sgt-mrow"><td className="sgt-mg"><span>Winning margin</span></td><td colSpan="4"></td>${strip.map(w => html`<td key=${w.week} className="sgs-m" style=${{ color: w.live ? "inherit" : sgTop(settings, w).color }}>${w.live ? "" : "+" + fmtN(Math.round(sgMargin(settings, w)))}</td>`)}</tr>` : null}
           </tbody></table></div>
