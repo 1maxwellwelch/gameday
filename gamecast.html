@@ -682,6 +682,8 @@ function niceType(t) {
   return (t || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/\bLay Up\b/gi, 'Layup').replace(/\bTV Time Out\b/i, 'TV Timeout').replace(/\bTime Out\b/i, 'Timeout').replace(/\bLayup Shot\b/i, 'Layup').replace(/\s+/g, ' ').trim();
 }
 const WEB = () => `https://site.web.api.espn.com/apis/common/v3/sports/${SP[SPORT].path}`;
+// a non-CBB game the TV picked doesn't stick: reload / reopen goes back to the CBB chooser (games tapped by hand stay)
+if (Q.get('event') && (Q.get('sport') || 'bb') !== 'bb' && Q.get('hand') !== '1') { location.replace(location.pathname + '?sport=bb' + (location.hash || '')); throw new Error('to CBB'); }
 setSport(SP[Q.get('sport')] ? Q.get('sport') : 'bb');
 const POLL_MS = 1500, SB_MS = 10000, SCHED_MS = 5 * 60000;
 
@@ -2506,7 +2508,7 @@ function pickSport(sp) { PK.sport = sp; openPicker(); }
 function choose(ev, team, sp = 'bb', fromTV = false) {
   if (!fromTV) ss.set('gd_tv_seen', TV.title ? TV.title + '|' + (TV.artist || '') : ss.get('gd_tv_seen') || '');
   const u = new URLSearchParams(location.search);
-  u.set('pin', '1'); u.set('picked', Date.now()); u.delete('tv');
+  u.set('pin', '1'); u.set('picked', Date.now()); u.delete('tv'); if (fromTV) u.delete('hand'); else u.set('hand', '1');
   if (ev) { u.set('sport', sp); u.set('event', ev); u.set('team', 'both'); } else { u.set('sport', 'bb'); u.delete('event'); u.delete('team'); u.delete('picked'); }
   location.replace(location.pathname + '?' + u.toString() + (location.hash || ''));
 }
