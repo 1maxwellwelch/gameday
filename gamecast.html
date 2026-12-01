@@ -617,7 +617,7 @@
   .yt-days .dn { flex: none; width: calc(var(--u)*5.6); height: calc(var(--u)*5.6); border-radius: 50%; border: 1px solid #333; background: #151515; color: #fff; font: 700 calc(var(--u)*3.2)/1 var(--ui); padding: 0 0 calc(var(--u)*.4); transition: background .15s, transform .15s; }
   .yt-days .dn:hover { background: #222; transform: scale(1.06); }
   .yt-days .dt { flex: none; border: 0; background: none; color: #9fc3ff; font: 800 calc(var(--u)*1.7)/1 var(--ui); padding: 0 calc(var(--u)*.6); }
-  @media (max-width: 700px) { .yt-days .dl button { flex-basis: calc(var(--u)*10); } .yr:not(.wide) .yr-s { flex-wrap: wrap; } .yr:not(.wide) .yc { flex: 0 0 100%; width: 100%; max-width: none; } }
+  @media (max-width: 700px) { .yt-days .dl button { flex-basis: calc(var(--u)*10); } .yr { flex-basis: 100%; } .yr:not(.wide) .yr-s { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*1.6); } .yr:not(.wide) .yc { width: auto; min-width: 0; max-width: none; } }
 </style>
 
 </head><body>
