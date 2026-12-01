@@ -516,6 +516,12 @@
   .hts-fx small { font: 800 calc(var(--u)*1.2)/1 var(--ui); color: #ffd84a; letter-spacing: .14em; text-transform: uppercase; }
   .hts-f { display: inline-flex; align-items: center; gap: calc(var(--u)*.6); } .hts-f b { font: 700 calc(var(--u)*1.6)/1 var(--ui); } .hts-f em { font: italic 900 calc(var(--u)*2)/1 var(--disp); color: #ffd84a; font-style: normal; }
   .sp-play b.poh { color: #ffd84a; }
+  #tick .ts.fxmh { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 38%, #121214), #121214); border-left: calc(var(--u)*.45) solid var(--mc); }
+  #tick .ts.fxp2 { gap: calc(var(--u)*.7); padding: 0 calc(var(--u)*1.4); }
+  #tick .ts.fxp2 img { height: calc(var(--u)*4.2); width: auto; align-self: flex-end; filter: drop-shadow(0 0 calc(var(--u)*.3) var(--mc)) drop-shadow(0 0 calc(var(--u)*.8) var(--mc)); }
+  #tick .ts.fxp2 em { font: 800 calc(var(--u)*1.4)/1 var(--ui); font-style: normal; color: #fff; width: calc(var(--u)*3.4); height: calc(var(--u)*3.4); display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--mc) 60%, #111); box-shadow: 0 0 calc(var(--u)*.8) var(--mc); }
+  #tick .ts.fxp2.on { box-shadow: inset 0 calc(var(--u)*-.35) 0 #e5322d; }
+  #tick .ts.fxp2.on small { color: #ff6b6b; }
   #tick .ts small.up { color: #4cd07d; } #tick .ts small.dn { color: #ff6b6b; }
   .tg .tm small.rk { font: 800 calc(var(--u)*1.5)/1 var(--ui); color: #ffd84a; }
   #tick .ts.fxp.on { background: linear-gradient(180deg, #2a2326, #1c1a1c); box-shadow: inset 0 -3px 0 #e5322d; }
@@ -2887,17 +2893,32 @@ async function fxTrack() {
   } catch (err) { console.warn('fx', err); }
 }
 /** ticker segment: live league standings, then each league player on the floor today */
+const FXHS = (() => { try { return JSON.parse(localStorage.getItem('gd_fxhs') || '{}'); } catch (e) { return {}; } })(), FXHQ = new Set();
+function fxHeadURL(p) {
+  if (p.k in FXHS) return FXHS[p.k];
+  if (!FXHQ.has(p.k)) { FXHQ.add(p.k);
+    getJ(`https://site.web.api.espn.com/apis/search/v2?query=${encodeURIComponent(p.n)}&limit=8&type=player`).then(d => {
+      const hits = (d.results || []).flatMap(r => r.contents || []).filter(c => /~l:41~/.test(c.uid || ''));
+      const m = /a:(\d+)/.exec((hits[0] || {}).uid || ''); FXHS[p.k] = m ? `https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/${m[1]}.png` : null;
+      try { localStorage.setItem('gd_fxhs', JSON.stringify(FXHS)); } catch (e) {}
+      clearTimeout(fxHeadURL.t); fxHeadURL.t = setTimeout(fxTicker, 400);
+    }).catch(() => { FXHS[p.k] = null; });
+  }
+  return null;
+}
 function fxTicker() {
   if (!FX) return;
   const add = Object.fromEntries(FX.M.map(m => [m.id, 0])), cnt = {};
   const today = Object.values(FXT.lines).flat().filter(l => { const dt = fxLocalDate(l.date); return dt >= FX.ws && dt <= FX.we && !l.p.dates.includes(dt); });
   for (const l of today.sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) { const c = (cnt[l.p.k] = (cnt[l.p.k] || 0) + 1); if (l.p.dates.length + c <= (FX.cap || 4)) add[l.p.m.id] += l.fp; }
   const rows = FX.M.map(m => ({ m, t: Math.round((m.base + add[m.id]) * 100) / 100, live: add[m.id] })).sort((a, b) => b.t - a.t);
-  const stand = rows.map((r, i) => `<span class="ts${i === 0 ? ' me' : ''}"><i>${i + 1}</i>${fxChip(r.m)}<span class="tm">${esc(r.m.n)}</span><b class="num">${fxN(r.t)}</b>${r.live ? `<small>+${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`).join('');
-  // every league player's week: finished games (from the app) plus today's games, grouped by manager in standings order
-  const now = {}; for (const l of today) { const x = (now[l.p.k] ||= { fp: 0, live: null }); x.fp += l.fp; if (l.state === 'in') x.live = l.clock; else if (!x.live) x.fin = true; }
-  const pl = rows.map(r => { const ps = FX.P.filter(p => p.m === r.m).map(p => ({ p, t: p.wfp == null && !now[p.k] ? null : Math.round(((p.wfp || 0) + (now[p.k]?.fp || 0)) * 100) / 100, x: now[p.k] })).sort((a, b) => (b.t ?? -1) - (a.t ?? -1));
-    return `<span class="tseg fxg" style="--mc:${esc(r.m.c)}">${fxChip(r.m)}<em>${esc(r.m.n)}</em></span>` + ps.map(({ p, t, x }) => `<span class="ts fxp${x?.live ? ' on' : ''}"><span class="tm">${esc(p.n.split(' ').slice(-1)[0])}</span>${t == null ? '' : `<b class="num">${fxN(t)}</b>`}${x?.live ? `<small>${esc(x.live)}</small>` : x ? `<small>+${fxN(Math.round(x.fp * 100) / 100)} today</small>` : ''}</span>`).join(''); }).join('');
+  // one run per manager, in standings order: rank, chip, total, then each of his players as a headshot with FPTS
+  const now = {}; for (const l of today) { const x = (now[l.p.k] ||= { fp: 0, live: null }); x.fp += l.fp; if (l.state === 'in') x.live = l.clock; }
+  const ini = n => String(n || '').replace(/\b(jr|sr|ii|iii|iv)\.?$/i, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const pl = rows.map((r, i) => { const ps = FX.P.filter(p => p.m === r.m).map(p => ({ p, t: p.wfp == null && !now[p.k] ? null : Math.round(((p.wfp || 0) + (now[p.k]?.fp || 0)) * 100) / 100, x: now[p.k] })).sort((a, b) => (b.x?.live ? 1 : 0) - (a.x?.live ? 1 : 0) || (b.t ?? -1) - (a.t ?? -1));
+    return `<span class="ts fxmh" style="--mc:${esc(r.m.c)}"><i>${i + 1}</i>${fxChip(r.m)}<b class="num">${fxN(r.t)}</b>${r.live ? `<small>+${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`
+      + ps.map(({ p, t, x }) => { const h = fxHeadURL(p); return `<span class="ts fxp2${x?.live ? ' on' : ''}" style="--mc:${esc(r.m.c)}" title="${esc(p.n)}">${h ? `<img src="${esc(h)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('em'),{textContent:'${esc(ini(p.n))}'}))">` : `<em>${esc(ini(p.n))}</em>`}${t == null ? '' : `<b class="num">${fxN(t)}</b>`}${x?.live ? `<small>${esc(x.live)}</small>` : ''}</span>`; }).join(''); }).join('');
+  const stand = '';
   TK.data.league = stand + pl; TK.label.league = `Wk ${FX.wk}`;
   if (TK.seg < 0) tickCycle();
 }
