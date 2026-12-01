@@ -5261,6 +5261,18 @@ html[data-theme="dark"]:not([data-skin]) .gc-tb td{ border-top: 1px solid var(--
 html[data-theme="dark"]:not([data-skin]) .gc-j{ color: var(--muted); }
 html[data-theme="dark"]:not([data-skin]) .gc-none{ color: var(--muted); }
 /* hand fixes */
+/* page + header (the default look forces these with !important) */
+html[data-theme="dark"]:not([data-skin]), html[data-theme="dark"]:not([data-skin]) body{ background-color: var(--bg) !important; }
+html[data-theme="dark"]:not([data-skin]) body{ background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 504 474" fill="none" stroke="%23FFFFFF" stroke-opacity=".045" stroke-width="1.4"%3E%3Crect x="0" y="0" width="500" height="470"/%3E%3Crect x="190" y="0" width="120" height="190"/%3E%3Ccircle cx="250" cy="190" r="60"/%3E%3Cpath d="M220 40h60"/%3E%3Ccircle cx="250" cy="52.5" r="7.5"/%3E%3Cpath d="M210 52.5a40 40 0 0 0 80 0"/%3E%3Cpath d="M30 0v141.9A237.5 237.5 0 0 0 470 141.9V0"/%3E%3Cpath d="M190 470a60 60 0 0 1 120 0"/%3E%3C/svg%3E') !important; }
+html[data-theme="dark"]:not([data-skin]) .top, html[data-theme="dark"]:not([data-skin]) body::before{ background: rgba(14,15,17,.86) !important; }
+html[data-theme="dark"]:not([data-skin]) .top.scrolled{ background: rgba(14,15,17,.92) !important; }
+html[data-theme="dark"].sw:not([data-skin]) body{ background: var(--bg) !important; }
+/* draft room grid */
+html[data-theme="dark"]:not([data-skin]) .wr .dx-grid .dx-cell:not(.full):not(.now):not(.skip){ background: rgba(255,255,255,.035) !important; color: #5d636b !important; }
+html[data-theme="dark"]:not([data-skin]) .wr .dx-grid .dx-cell.now{ background: linear-gradient(135deg, color-mix(in srgb, var(--mc) 28%, var(--sf)), var(--sf)) !important; }
+html[data-theme="dark"]:not([data-skin]) .wr .dx-gut b{ color: #5d636b !important; }
+html[data-theme="dark"]:not([data-skin]) .wr .wr-acts .wr-btn{ border-color: rgba(255,255,255,.14) !important; }
+html[data-theme="dark"]:not([data-skin]) .wr .wr-clock > b{ color: var(--mcl, var(--ink)) !important; }
 </style>
 <script src="shim.js?v=8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
