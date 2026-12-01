@@ -490,7 +490,8 @@
   #tick .ts em.fxm { margin: 0; font-size: calc(var(--u)*1.5); }
   #tick .ts.fxp.on { background: linear-gradient(180deg, #2a2326, #1c1a1c); box-shadow: inset 0 -3px 0 #e5322d; }
   .bx th.fxh { color: #ffd84a; }
-  .bx tr td.fxf { color: #ffd84a; font-weight: 800; }
+  .bx tr td.fxf { color: #ffd84a; font: italic 800 calc(var(--fs, calc(var(--u)*2.05)) * 1.4)/1 var(--disp); }
+  .bx th.fxh { font-size: calc(var(--u)*1.6); }
   .bx tr.fxo td { background: color-mix(in srgb, var(--mc) 18%, transparent); }
   .bx tr.fxo td:first-child { box-shadow: inset 3px 0 0 var(--mc); }
   .sp-main { position: relative; }
@@ -578,7 +579,7 @@
   .yr-s { padding: calc(var(--u)*1.2) calc(var(--u)*.8) calc(var(--u)*.6); margin: calc(var(--u)*-.8) calc(var(--u)*-.8) 0; scroll-padding: 0 calc(var(--u)*.8); -webkit-mask-image: none; mask-image: none; }   /* room for the hover lift + ring so the scroller doesn't clip it */
   .yr.wide .yr-s { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - calc(var(--u)*6)), transparent 100%); }
   .yr:not(.wide) .yr-s { overflow: visible; }
-  .yr:not(.wide) .yc { flex: 1 1 var(--cw); width: auto; max-width: calc(var(--u)*64); }
+  .yr:not(.wide) .yc { flex: none; width: var(--cw); max-width: none; }   /* every card the same size */
   .yt-days { display: flex; align-items: center; gap: calc(var(--u)*1); padding: calc(var(--u)*1.6) calc(var(--u)*3.2) 0; }
   .yt-days .dl { display: flex; gap: calc(var(--u)*.8); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .yt-days .dl button { flex: 1 0 calc(var(--u)*12); border: 1px solid #262626; background: #111; color: #cfcfcf; border-radius: calc(var(--u)*1.4); padding: calc(var(--u)*1) calc(var(--u)*1.2); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*.5); transition: background .15s, transform .15s, border-color .15s; }
@@ -732,6 +733,7 @@ async function poll() {
   try {
     if (!eventId) { renderPre(); return; }
     const sum = await getJ(`${BASE}/summary?event=${eventId}`);
+    (sum?.plays || []).forEach(p => { if (typeof p.text === 'string' && /^[a-z]/.test(p.text)) p.text = p.text[0].toUpperCase() + p.text.slice(1); });
     snaps.push({ t: Date.now(), sum, sb: lastSb });
     pushScore(sum); feedSample(sum);
     while (snaps.length > 2 && snaps[1].t < Date.now() - (delayS + 30) * 1000) snaps.shift();
@@ -1095,7 +1097,9 @@ function rosterFromBox(S) {
 function loadPlayer(id) {
   if (!id || pdata[id]) return;
   const P = pdata[id] = { loading: true };
-  if (!FB) { getJ(`${WEB()}/athletes/${id}`).then(d => { const f = d.athlete || d; P.summary = (f.statsSummary?.statistics || []).map(x => `${x.displayValue} ${x.abbreviation || x.shortDisplayName || ''}`.trim()); P.loading = false; }).catch(() => { P.loading = false; }); return; }
+  if (!FB) { getJ(`${WEB()}/athletes/${id}`).then(d => { const f = d.athlete || d; P.summary = (f.statsSummary?.statistics || []).map(x => `${x.displayValue} ${x.abbreviation || x.shortDisplayName || ''}`.trim()); P.loading = false; }).catch(() => { P.loading = false; });
+    if (KIND === 'bb') getJ(`${WEB()}/athletes/${id}/stats`).then(d => { const c = (d.categories || []).find(x => x.name === 'averages'); if (!c) return; const L = c.labels || [], R = (c.statistics || []).find(r => String(r.season?.year) === String(seasonYear())) || (c.statistics || []).slice(-1)[0]; if (!R) return; const g = k => R.stats?.[L.indexOf(k)]; P.pct = { FG: g('FG%'), '3PT': g('3P%'), FT: g('FT%') }; }).catch(() => {});
+    return; }
   const W = `${WEB()}/athletes/${id}`;
   Promise.allSettled([getJ(`${W}/gamelog`), getJ(`${W}/stats`)]).then(([g, s]) => {
     if (g.status === 'fulfilled') {
@@ -1648,12 +1652,12 @@ function tokens(line) {
     return null; });
 }
 // football passes no second line: its receiving 'yds' would read as the same yards as the rushing block
-function statBlocks(line, line2, season) {
+function statBlocks(line, line2, season, pct) {
   statBlocks.avg = false;
   const main = tokens(line); if (!main.length || main.some(t => !t) || main.length > 5) return null;
   const sub = tokens(line2), subOk = line2 && sub.length && !sub.some(t => !t) && sub.length <= 4;
   const avg = {}; if (KIND !== 'soc') for (const x of season || []) { const m = String(x).match(/^([\d.]+)\s+(.+)$/); if (m) avg[m[2].toUpperCase()] = m[1]; }
-  const blk = (t, cls) => { const a = avg[t.l.toUpperCase()]; return `<div class="spb ${cls}"><b>${esc(t.v)}</b><small>${esc(t.l)}</small>${cls ? '' : a ? `<em>${KIND === 'soc' ? 'season' : 'avg'} ${esc(a)}</em>` : ''}</div>`; };
+  const blk = (t, cls) => { const a = avg[t.l.toUpperCase()]; return `<div class="spb ${cls}"><b>${esc(t.v)}</b><small>${esc(t.l)}</small>${cls ? (pct && pct[t.l.toUpperCase()] && pct[t.l.toUpperCase()] !== '-' ? `<em>avg ${esc(Math.round(+pct[t.l.toUpperCase()]))}%</em>` : '') : a ? `<em>${KIND === 'soc' ? 'season' : 'avg'} ${esc(a)}</em>` : ''}</div>`; };
   statBlocks.avg = main.some(t => avg[t.l.toUpperCase()]);   // averages shown under the stats: the season line below is redundant
   return { html: `<div class="sp-blocks">${main.map(t => blk(t, '')).join('')}${subOk ? `<span class="spdiv"></span>${sub.map(t => blk(t, 'sub')).join('')}` : ''}</div>`, used2: !!subOk };
 }
@@ -1914,7 +1918,7 @@ function renderBoxHoops(S, home, away) {
   }
   const rh = Math.max(MIN_R, Math.min(MAX_R, (H - over) / Math.max(n, 1)));
   const fs = Math.max(1.85 * u, Math.min(2.7 * u, rh * .52));
-  const tbl = ({ c, rows, v }) => `<div class="bxt" style="--c:${hoopColor(c.team)}"><div class="bxh">${tl(c.team)}<b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b><span>${esc(c.score)}</span></div>
+  const tbl = ({ c, rows, v }) => `<div class="bxt" style="--c:${hoopColor(c.team)}"><div class="bxh">${tl(c.team)}<b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b></div>
       <table><tr><th></th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG</th><th>3PT</th>${FX ? '<th class="fxh">FPTS</th>' : ''}</tr>${rows.map(a => { const o = fxOwner(a.athlete.displayName), f = FX ? fxFp(a.stats, L0(c), resOf(c)) : null; return `<tr class="${a.starter ? 'st' : ''}${a.athlete.id === on ? ' on' : ''}${o ? ' fxo' : ''}"${o ? ` style="--mc:${esc(o.m.c)}"` : ''}><td><i>${esc(a.athlete.jersey || '')}</i>${esc(a.athlete.shortName || a.athlete.displayName)}${o ? fxChip(o.m) : ''}</td><td>${v(a, 'MIN')}</td><td class="pt">${v(a, 'PTS')}</td><td>${v(a, 'REB')}</td><td>${v(a, 'AST')}</td><td>${v(a, 'FG')}</td><td>${v(a, '3PT')}</td>${f ? `<td class="fxf">${fxN(f.fp)}</td>` : ''}</tr>`; }).join('')}</table></div>`;
   
   $('stats').innerHTML = `<div class="bx" style="--rh:${rh.toFixed(1)}px;--fs:${fs.toFixed(1)}px">${T.map(tbl).join('')}</div>`;
@@ -2000,7 +2004,7 @@ function renderSpotlightOther(S) {
       <div class="sp-meta">${spId(a, final)}</div>
       <div class="sp-name">${esc(a.displayName)}</div>
       <div class="sp-play">${final ? finalLine(S) : `<b>${esc(niceType(spotlightPlay?.type?.text))}</b><span>${esc(KIND === 'soc' ? (spotlightPlay?.text || '').replace(/^Goal!\s*[^.]*\.\s*/, '').replace(/\s*\([^)]*\)/, '') : spotlightPlay?.text || '')}</span>`}</div>
-      <div class="sp-today">${(() => { if (!lines.length) return '<span class="dim">No stats yet today</span>'; const sb = statBlocks(lines[0], lines[1], P.summary);
+      <div class="sp-today">${(() => { if (!lines.length) return '<span class="dim">No stats yet today</span>'; const sb = statBlocks(lines[0], lines[1], P.summary, P.pct);
         return sb ? sb.html + (!sb.used2 && lines[1] ? `<span class="dim2">${esc(lines[1])}</span>` : '') : `<span>${esc(lines[0])}</span>${lines[1] ? `<span class="dim2">${esc(lines[1])}</span>` : ''}`; })()}</div>
       <div class="sp-foot"><div class="sp-bio">${bio.map(esc).join('<i>·</i>')}</div>${P.summary?.length && !statBlocks.avg ? `<div class="sp-season">Season <b>${esc((KIND === 'soc' ? P.summary.map(x => x.replace(/START \(SUB\)/i, 'starts').replace(/\(\d+\)\s*starts/, m => m).replace(/ G$/, ' goals').replace(/ A$/, ' assists').replace(/ SHOT$/i, ' shots')) : P.summary).slice(0, 4).join(' · '))}</b></div>` : ''}</div>
     </div>`;
@@ -2241,7 +2245,8 @@ function renderRail(S, comp, me, opp, sit) {
   const items = [];
   if (KIND === 'soc') { const f = c => { const r = rec(c); return `${esc(r[0] || '')}${r[1] ? ` · ${esc(r[1])} pts` : ''}`; }
     items.push(`<span class="k">Records</span><b>${esc(me.team.abbreviation)}</b> ${f(me)}<span class="sep">|</span><b>${esc(opp.team.abbreviation)}</b> ${f(opp)}`); }
-  const mr = rec(me), or = rec(opp), confName = lastSb?.events?.find(e => e.id == eventId)?.competitions?.[0]?.groups?.shortName || 'conf';
+  const recT = c => { const R = c.record || c.records || [], f = t => R.find(r => (r.type || '').toLowerCase() === t || (r.name || '').toLowerCase() === t); const tot = (f('total') || f('overall') || R[0] || {}); const cf = f('vsconf') || f('vs. conf.'); const cs = cf && (cf.summary || cf.displayValue); return [tot.summary || tot.displayValue || '', cs && cs !== '0-0' ? cs : '']; };
+  const mr = recT(me), or = recT(opp), confName = lastSb?.events?.find(e => e.id == eventId)?.competitions?.[0]?.groups?.shortName || 'conf';
   if (KIND !== 'soc') items.push(`<span class="k">Records</span><b>${me.rank && me.rank <= 25 ? 'No. ' + me.rank + ' ' : ''}${esc(me.team.abbreviation)}</b> ${esc(mr[0] || '')}${mr[1] ? ` (${esc(mr[1])} ${esc(confName)})` : ''}<span class="sep">|</span><b>${esc(opp.team.abbreviation)}</b> ${esc(or[0] || '')}${or[1] ? ` (${esc(or[1])} ${esc(confName)})` : ''}`);
   { const v = S.gameInfo?.venue, cp = S.header?.competitions?.[0];
     if (cp?.neutralSite) items.push(`<span class="k">Neutral site</span><b>${esc(v?.fullName || '')}</b>${v?.address?.city ? ` ${esc(v.address.city)}${v.address.state ? ', ' + esc(v.address.state) : ''}` : ''}${S.header?.gameNote ? `<span class="sep">|</span>${esc(S.header.gameNote)}` : ''}`); }
@@ -2390,7 +2395,7 @@ function renderPre(S) {
   const home = comp.competitors.find(c => c.homeAway === 'home'), away = comp.competitors.find(c => c.homeAway === 'away');
   const d = new Date(comp.date || schedEvent?.date);
   const mins = Math.round((d - Date.now()) / 60000);
-  const cd = mins < 0 ? 'Kickoff soon' : mins < 120 ? `${FB ? 'Kickoff' : 'Tip'} in ${mins} min` : d.toLocaleString([], { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const cd = mins < 0 ? (FB ? 'Kickoff soon' : 'Tip-off soon') : mins < 120 ? `${FB ? 'Kickoff' : 'Tip-off'} in ${mins} min` : d.toLocaleString([], { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const pk = S?.pickcenter?.[0];
   const tv = (comp.broadcasts || []).map(b => b.media?.shortName || b.names?.[0]).filter(Boolean)[0] || '';
   const rec = c => (c.record || [])[0]?.summary || (c.records || [])[0]?.summary || '';
@@ -2503,7 +2508,8 @@ function renderPicker() {
     };
     if (P.college) {
       const C = PK.conf[sp] || {}, by = new Map();
-      list.forEach(e => { const ids = new Set(e.competitions[0].competitors.map(c => String(c.team.conferenceId || '')).filter(Boolean)); if (!ids.size) ids.add('x'); ids.forEach(i => { if (!by.has(i)) by.set(i, []); by.get(i).push(e); }); });
+      list.forEach(e => { let ids = new Set(e.competitions[0].competitors.map(c => String(c.team.conferenceId || '')).filter(Boolean)); if (!ids.size) ids.add('x');
+        if (st(e) === 'in' && ids.size > 1) { const best = [...ids].sort((a, b) => sp === 'bb' ? kpConf(C[b]?.n) - kpConf(C[a]?.n) : ((POWER[sp] || []).indexOf(a) + 1 || 99) - ((POWER[sp] || []).indexOf(b) + 1 || 99))[0]; ids = new Set([best]); }   // a live game shows once, under the stronger conference ids.forEach(i => { if (!by.has(i)) by.set(i, []); by.get(i).push(e); }); });
       const pw = POWER[sp] || [], name = i => (C[i]?.n || (i === 'x' ? 'Other' : 'Conference ' + i)).replace(/ Conference$/, '');
       [...by.keys()].sort((a, b) => sp === 'bb' ? (kpConf(C[b]?.n) - kpConf(C[a]?.n)) || name(a).localeCompare(name(b)) : ((pw.indexOf(a) + 1 || 99) - (pw.indexOf(b) + 1 || 99)) || name(a).localeCompare(name(b))).forEach(i => {
         const g = by.get(i); rows.push(pkRow('yr-' + sp + i, `${i === 'x' ? '' : confImg(sp, i)}<b>${esc(name(i))}</b>${g.some(e => st(e) === 'in') ? '<i class="tvdot live"></i>' : ''}`, g.length) + g.map(card).join('') + '</div></section>'); });

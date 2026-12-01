@@ -4910,6 +4910,13 @@ button.tkr-k{ border: 0; font: inherit; cursor: pointer; }
 .pj button:hover{ background: var(--sf3); color: var(--ink); }
 @media (max-width: 760px){ .pj{ display: none; } }
 @media (min-width: 900px){ .pl-tw .tscroll{ overflow: visible; } .pl-t thead th{ position: sticky; top: 124px; z-index: 3; background: var(--sf); box-shadow: 0 1px 0 var(--line); } }
+.ws-side.ws-gb{ flex-direction: row; align-items: center; gap: 14px; padding: 10px 40px 10px 16px; }
+.ws-gb .gb-n{ font: 800 40px/.9 var(--cond); color: #E5322D; min-width: 26px; text-align: center; font-size: 40px; }
+.ws-gb .gb-tx{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ws-gb .gb-tx > b{ font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-gb .gb-sub{ display: flex; flex-wrap: wrap; gap: 4px; }
+.ws-gb .gb-sub:empty{ display: none; }
+.ws-gb .gb-sub em{ font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); background: color-mix(in srgb, var(--muted) 12%, transparent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .ws-gb{ cursor: pointer; } .ws-gb:hover{ filter: brightness(.97); box-shadow: 0 0 0 2px #E5322D inset; }
 /* ==== Gamecast (gc-) ==== */
 html.gc-lock, html.gc-lock body{ overflow: hidden; }
@@ -6568,7 +6575,7 @@ function Home({ S }) {
         const tips = all.map(({ x }) => x.next && x.next.date === t0 && x.next.tv && x.next.tv.tip ? new Date(x.next.tv.tip).getTime() : 0).filter(v => v && v > Date.now()).sort((a, b) => a - b);
         const dayW = tips.length && new Date(tips[0]).getHours() < 17 ? "today" : "tonight"; // v302
         const side = onClock ? html`<button type="button" className="ws-side clock otc" style=${{ "--mc": settings.managers.find(m => m.id === meId).color }} onClick=${() => go("lineups")} aria-label=${`You're on the clock: ${wkName(onClock.w)} draft, round ${onClock.rd}, pick ${onClock.no}`}><span className="otc-sh" aria-hidden="true"></span><span className="otc-pk" aria-hidden="true"><small>Pick</small><b>${onClock.no}</b></span><span className="otc-tx"><span className="otc-k"><span className="otc-dot"></span>You're on the clock</span><b>${wkName(onClock.w)} draft</b><span>Round ${onClock.rd}</span></span><span className="otc-go" aria-hidden="true"><span className="otc-gt">Pick</span><em>→</em></span></button>`
-          : liveN || tonightN ? html`<div className="ws-side ws-gb" role="button" tabIndex="0" title="Open the game-day board" onClick=${gcOpenBoard} onKeyDown=${e => { if (e.key === "Enter") gcOpenBoard(); }}><span className="ws-side-k">${liveN ? html`<span className="ws-pulse"></span>Live now` : dayW === "today" ? "Today" : "Tonight"}</span><b>${liveN ? `${liveN} league player${liveN === 1 ? "" : "s"} playing` : `${tonightN} league player${tonightN === 1 ? "" : "s"} ${dayW}`}</b><span>${[liveN && tonightN ? `${tonightN} more ${dayW}` : "", tips.length ? `next tip ${tipTxt(new Date(tips[0]).toISOString())}` : ""].filter(Boolean).join(" | ") || "Scores update on their own"}</span></div>`
+          : liveN || tonightN ? html`<div className="ws-side ws-gb" role="button" tabIndex="0" title="Open the game-day board" onClick=${gcOpenBoard} onKeyDown=${e => { if (e.key === "Enter") gcOpenBoard(); }}><b className="gb-n">${liveN || tonightN}</b><span className="gb-tx"><span className="ws-side-k">${liveN ? html`<span className="ws-pulse"></span>Live now` : dayW === "today" ? "Today" : "Tonight"}</span><b>${liveN ? `league player${liveN === 1 ? "" : "s"} playing` : `league player${tonightN === 1 ? "" : "s"} ${dayW}`}</b><span className="gb-sub">${[liveN && tonightN ? `+${tonightN} later` : "", tips.length ? `Next tip ${tipTxt(new Date(tips[0]).toISOString())}` : ""].filter(Boolean).map((t, i) => html`<em key=${i}>${t}</em>`)}</span></span><i>›</i></div>`
           : (() => { // nothing on tonight: the next night with league games this week (schedule facts only)
             const nd = all.map(({ x }) => x.next && x.next.date).filter(d => d && d > t0).sort()[0]; if (!nd) return null;
             const on = all.filter(({ x }) => x.next && x.next.date === nd), tp = on.map(({ x }) => x.next.tv && x.next.tv.tip ? new Date(x.next.tv.tip).getTime() : 0).filter(Boolean).sort((a, b) => a - b);
@@ -9301,7 +9308,7 @@ function gcFx() {
     return "#fx=" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   } catch (e) { return ""; }
 }
-const gcGo = q => { let w = null; try { w = window.open(GC_BASE + "?sport=bb" + q + gcFx(), "_blank"); if (w) w.opener = null; } catch (e) { } return !!w; };
+const gcGo = q => { const u = GC_BASE + "?sport=bb" + q + gcFx(); let w = null; try { w = window.open(u, "_blank"); if (w) w.opener = null; } catch (e) { } if (!w) { try { location.assign(u); return true; } catch (e) { } } return !!w; };
 const gcOpen = g => { const id = gcEspnId(g); if (id && gcGo("&team=both&pin=1&event=" + encodeURIComponent(id))) return; window.dispatchEvent(new CustomEvent("cbb-gc", { detail: g })); };
 /** a school's game today (live first) on the board; the board's own game picker with the league filter */
 const gcOpenSchool = school => gcGo("&pin=1&q=" + encodeURIComponent(gcEspnName(school)));
