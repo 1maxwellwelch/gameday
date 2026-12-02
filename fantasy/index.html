@@ -5329,6 +5329,26 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 .r3-next > i{ font-style: normal; color: var(--muted); font-size: 20px; }
 @media (max-width: 760px){ .r3-ht{ padding: 22px 18px 18px; } .r3-meta{ padding: 14px 18px 0; } .r3-body{ padding: 4px 18px 28px !important; } .r3-hero.ph{ aspect-ratio: 4 / 3.4; } .r3-body p{ font-size: 16.5px !important; } .r3-q{ font-size: 22px; } .r3-watch{ padding: 12px; margin-left: -6px; margin-right: -6px; } .r3-watch .hl-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } .r3-next{ grid-template-columns: 96px minmax(0, 1fr) 14px; } .r3-next > img, .r3-nl{ width: 96px; } }
 </style>
+<style id="tq-fix">
+/* season strip v2: one tile per game, opponent logo, W/L, score */
+.tq-strip{ display: flex !important; align-items: stretch !important; gap: 6px !important; height: auto !important; margin: 12px 0 6px !important; overflow-x: auto; padding: 2px 0 4px !important; }
+.tq-strip::-webkit-scrollbar{ height: 0; }
+.tq-sb{ flex: 0 0 56px !important; max-width: none !important; height: auto !important; align-self: auto !important; display: flex !important; flex-direction: column; align-items: center !important; gap: 4px; padding: 8px 0 7px; border-radius: 10px; background: rgba(255,255,255,.05); position: relative; }
+.tq-sb.w{ box-shadow: inset 0 -3px 0 #43c07a; } .tq-sb.l{ box-shadow: inset 0 -3px 0 #e5484d; }
+.tq-so{ position: relative; width: 26px; height: 26px; display: grid; place-items: center; }
+.tq-so img{ max-width: 26px; max-height: 26px; object-fit: contain; filter: drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(255,255,255,.14)); }
+.tq-so b{ font: 800 9px/1 var(--cond); color: rgba(255,255,255,.6); }
+.tq-so em{ position: absolute; right: -9px; top: -6px; font: 800 9.5px/1 var(--cond); font-style: normal; color: #fff; background: rgba(255,255,255,.16); padding: 2px 3px; border-radius: 4px; }
+.tq-sb i{ width: auto !important; height: auto !important; background: none !important; font: 800 12px/1 var(--cond); font-style: normal; }
+.tq-sb.w i{ color: #6FD39A; } .tq-sb.l i{ color: #F08A92; }
+.tq-sb small{ font: 600 10px/1 var(--font); color: rgba(255,255,255,.5); }
+.tq-sb u{ display: none; }
+/* hero logo: no white tile, a glow instead */
+.tq-logo{ background: transparent !important; box-shadow: none !important; }
+.tq-logo img{ width: 92% !important; height: 92% !important; filter: drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 10px rgba(255,255,255,.28)) drop-shadow(0 10px 22px rgba(0,0,0,.5)); }
+/* name bar stays light: dark ink on it in dark mode too */
+html[data-theme="dark"]:not([data-skin]) .pcard .bx-chy .bx-n{ color: #121212 !important; }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -9999,7 +10019,10 @@ function BoxPop({ g, name, sc, own, rk, onClose, onPlayer }) {
 function TqStrip({ res, rk, oName }) {
   const mx = Math.max(10, ...res.map(r => Math.abs((r.a || 0) - (r.b || 0))));
   return html`<div className="tq-strip" role="img" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0), h = Math.max(14, Math.round(Math.abs(m) / mx * 100));
-    return html`<span key=${r.k} className=${"tq-sb " + (r.r === "W" ? "w" : "l")} title=${`${fmtD(r.d)} ${r.site === "A" ? "at" : "vs"} ${oName(r.o)}: ${r.r} ${r.a}-${r.b}`}><i style=${{ height: h + "%" }}></i>${rk(r.o) ? html`<u></u>` : null}</span>`; })}</div>`;
+    const tl = teamLook(r.o) || {};
+    return html`<span key=${r.k} className=${"tq-sb " + (r.r === "W" ? "w" : "l")} title=${`${fmtD(r.d)} ${r.site === "A" ? "at" : "vs"} ${oName(r.o)}: ${r.r} ${r.a}-${r.b}`}>
+      <span className="tq-so">${tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(oName(r.o))}</b>`}${rk(r.o) ? html`<em>${rk(r.o)}</em>` : null}</span>
+      <i>${r.r}</i><small>${r.a}-${r.b}</small></span>`; })}</div>`;
 }
 /* team card: conference standings from ESPN (team highlighted) */
 const TQ_CONF = { ACC: 2, B10: 7, B12: 8, SEC: 23, BE: 4, P12: 21 }, TQC = {};
