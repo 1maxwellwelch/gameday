@@ -5141,6 +5141,36 @@ html[data-theme="dark"]:not([data-skin]) .apr-mv.up{ color: #6FD39A; } html[data
 .apr-mv{ font-size: 10px; }
 @media (max-width: 760px){ .hl2 .hn-c.lead{ grid-template-columns: 88px minmax(0, 1fr); } .hl2 .hn-c.lead b{ font-size: 14px; } .hl2-all span{ display: none; } }
 </style>
+<style id="apl-v1">
+/* AP Top 25 pop-out, redone (Max): a clean ranked list, logos only, tap a team for its card */
+.apb.apl{ background: var(--bg) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-radius: 20px !important; width: min(980px, calc(100vw - 32px)) !important; max-height: 88vh; overflow-y: auto; padding: 20px 24px 22px !important; box-shadow: 0 40px 90px -30px rgba(0,0,0,.55) !important; }
+.apl-h{ display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.apl-h b{ display: block; font: 800 26px/1 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
+.apl-h span{ display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.apl-x{ flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--sf2); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.apl-g{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.apl-col{ display: flex; flex-direction: column; }
+.apl-r{ display: grid; grid-template-columns: 26px 34px minmax(0, 1fr) auto 44px 10px; align-items: center; gap: 10px; height: 52px; padding: 0 6px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; cursor: pointer; border-radius: 0; }
+.apl-r:hover{ background: var(--sf2); }
+.apl-rk{ font: 800 18px/1 var(--cond); color: var(--muted); text-align: right; }
+.apl-lg{ width: 34px; height: 34px; display: grid; place-items: center; }
+.apl-lg img{ max-width: 32px; max-height: 32px; object-fit: contain; }
+.apl-lg b{ font: 800 11px/1 var(--cond); color: var(--muted); }
+.apl-nm{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.apl-nm b{ font: 800 16px/1 var(--cond); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apl-nm small{ font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.apl-own{ display: flex; gap: 3px; }
+.apl-own i{ font-style: normal; font: 800 8.5px/1 var(--cond); color: #fff; padding: 3px 4px; border-radius: 4px; }
+.apl-mv{ font: 700 12px/1 var(--font); color: var(--faint); text-align: right; white-space: nowrap; }
+.apl-mv.up{ color: var(--win); } .apl-mv.dn{ color: var(--danger); } .apl-mv.nu{ color: var(--accent); }
+.apl-go{ font-style: normal; color: var(--faint); }
+.apl-r:hover .apl-go{ color: var(--ink); }
+.apl-o{ margin: 14px 2px 0 !important; font-size: 12.5px !important; color: var(--muted) !important; }
+.apl-o b{ color: var(--ink) !important; }
+html[data-theme="dark"]:not([data-skin]) .apl-lg img{ filter: drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(255,255,255,.16)); }
+html[data-theme="dark"]:not([data-skin]) .apl-mv.up{ color: #6FD39A; } html[data-theme="dark"]:not([data-skin]) .apl-mv.dn{ color: #F08A92; }
+@media (max-width: 760px){ .apb.apl{ padding: 16px 14px 18px !important; } .apl-g{ grid-template-columns: minmax(0, 1fr); } .apl-r{ grid-template-columns: 24px 30px minmax(0, 1fr) auto 40px; } .apl-go{ display: none; } }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -12500,17 +12530,20 @@ function ApSheet({ ap, cpt, onClose, S, hist }) {
   const mvz = x => x.nu ? html`<span className="nu">NEW</span>` : x.d > 0 ? html`<span className="up">▲${x.d}</span>` : x.d < 0 ? html`<span className="dn">▼${-x.d}</span>` : html`<span className="eq">–</span>`;
   const n = v => (v == null ? "" : Number(v).toLocaleString("en-US"));
   // v258 draft-board grid: 5 x 5 school-color rectangles (rank, logo, name + record, move)
-  return html`<div className="nw-ov" onClick=${onClose}><div className="apb" role="dialog" aria-label="AP Top 25" onClick=${stopProp}>
-    <div className="apb-h"><b className="apb-t">AP Top 25</b><span className="apb-s">${[ap.label, dt].filter(Boolean).join(" · ")}</span>
-      ${voters && one ? html`<span className="apb-fv"><b>${one.fv || 0}</b>of ${voters} first-place<span className="apb-fvb">${fvT.map(x => html`<i key=${x.t} style=${{ flex: x.fv, background: (teamLook(x.t) || {}).fill || "#9AA3AD" }} title=${`${x.t} ${x.fv}`}></i>`)}</span></span>` : null}
-      <button type="button" className="apb-x" aria-label="Close" onClick=${onClose}>✕</button></div>
-    <div className="apb-g">${rows.map((x, i) => { const l = teamLook(x.t) || {}, own = ownOf(x.t);
-      return html`<button type="button" key=${x.r + x.t} className=${"apb-c" + (x.r === 1 ? " no1" : "")} style=${{ "--tf": l.fill || "#5f6670", "--i": i }} onClick=${() => go(x)} title=${`${x.t} · ${x.rec || ""}${x.pts ? ` · ${n(x.pts)} pts` : ""}`}>
-        <span className="apb-rk">${x.r}</span>
-        <span className="apb-lg">${l.logo ? html`<img src=${l.logo} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>
-        <span className="apb-nm"><b className="lf">${nwShort(x.t)}</b><b className="ab">${espnAbbr(x.t)}</b><small><span className="apb-rec">${x.rec || ""}</span>${x.nu ? html`<span className="apb-mv nu">NEW</span>` : x.d > 0 ? html`<span className="apb-mv up">▲${x.d}</span>` : x.d < 0 ? html`<span className="apb-mv dn">▼${-x.d}</span>` : null}</small></span></button>`; })}</div>
-    ${ap.others && ap.others.length ? html`<p className="apb-o"><b>Others receiving votes</b> ${ap.others.slice(0, 12).map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t} <i>${x.pts}</i></span>`)}</p>` : null}
-    ${ap.drop && ap.drop.length ? html`<p className="apb-o"><b>Dropped out</b> ${ap.drop.map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t}${x.pv ? html` <i>(${x.pv})</i>` : null}</span>`)}</p>` : null}
+  return html`<div className="nw-ov" onClick=${onClose}><div className="apb apl" role="dialog" aria-label="AP Top 25" onClick=${stopProp}>
+    <div className="apl-h"><div><b>AP Top 25</b><span>${[ap.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
+      <button type="button" className="apl-x" aria-label="Close" onClick=${onClose}>×</button></div>
+    <div className="apl-g">${[rows.slice(0, 13), rows.slice(13)].map((col, ci) => html`<div key=${ci} className="apl-col">${col.map(x => { const l = teamLook(x.t) || {}, own = ownOf(x.t);
+      return html`<button type="button" key=${x.r + x.t} className="apl-r" onClick=${() => go(x)} title=${`Open ${l.name || x.t}`}>
+        <span className="apl-rk">${x.r}</span>
+        <span className="apl-lg">${l.logo ? html`<img src=${l.logo} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>
+        <span className="apl-nm"><b>${l.name || x.t}</b><small>${x.rec || ""}${x.pts ? ` · ${n(x.pts)} pts` : ""}</small></span>
+        ${own.length ? html`<span className="apl-own" title="Players on league rosters">${[...new Set(own.map(m => m && m.id))].filter(Boolean).map(id => { const m = (S.settings.managers || []).find(q => q.id === id); return m ? html`<i key=${id} style=${{ background: m.color }}>${m.abbr}</i>` : null; })}</span>` : null}
+        <span className=${"apl-mv" + (x.nu ? " nu" : x.d > 0 ? " up" : x.d < 0 ? " dn" : "")}>${x.nu ? "New" : x.d > 0 ? "▲ " + x.d : x.d < 0 ? "▼ " + -x.d : "–"}</span>
+        <i className="apl-go" aria-hidden="true">›</i>
+      </button>`; })}</div>`)}</div>
+    ${ap.others && ap.others.length ? html`<p className="apb-o apl-o"><b>Others receiving votes</b> ${ap.others.slice(0, 12).map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t} <i>${x.pts}</i></span>`)}</p>` : null}
+    ${ap.drop && ap.drop.length ? html`<p className="apb-o apl-o"><b>Dropped out</b> ${ap.drop.map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t}${x.pv ? html` <i>(${x.pv})</i>` : null}</span>`)}</p>` : null}
   </div></div>`;
 }
 /* v207 team card: poll path, results, next games (with opponents' AP rank), the school's top fantasy players, league rosters, ballots */
