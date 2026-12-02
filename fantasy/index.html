@@ -5287,6 +5287,48 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 .hn-ph img{ width: 34% !important; height: 58% !important; object-fit: contain; filter: drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
 .hn-ph.two{ display: flex !important; align-items: center; justify-content: center; gap: 12%; } .hn-ph.two img{ width: 28% !important; }
 </style>
+<style id="r3-v1">
+/* news reader v3 */
+.rd3 .rd-card.r3{ position: relative; padding: 0 !important; overflow: hidden; max-width: 860px; }
+.r3-nav{ position: absolute; right: 16px; top: 16px; z-index: 5; display: flex; gap: 8px; }
+.r3-nav .rd-btn{ background: rgba(0,0,0,.45) !important; color: #fff !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 0 !important; }
+.r3-hero{ position: relative; min-height: 260px; display: flex; align-items: flex-end; background: linear-gradient(135deg, color-mix(in srgb, var(--tf) 70%, #0d0e10), #0d0e10); overflow: hidden; }
+.r3-hero.ph{ min-height: 0; aspect-ratio: 16 / 8.2; }
+.r3-img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(1.02); animation: r3z 14s ease-out forwards; }
+@keyframes r3z{ to{ transform: scale(1.08); } }
+.r3-hero::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 25%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.88)); pointer-events: none; }
+.r3-wash{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; gap: 28px; padding-right: 8%; opacity: .22; }
+.r3-wash img{ width: 150px; height: 150px; object-fit: contain; filter: grayscale(.2); }
+.r3-ht{ position: relative; z-index: 2; padding: 28px 40px 26px; color: #fff; max-width: 780px; }
+.r3-k{ display: inline-block; margin-bottom: 10px; font: 700 11.5px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.r3-ht h2{ margin: 0; font: 800 clamp(26px, 4vw, 40px)/1.04 var(--cond); letter-spacing: .005em; text-wrap: balance; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.r3-dek{ margin: 12px 0 0; font-size: 15.5px; line-height: 1.45; color: rgba(255,255,255,.82); max-width: 640px; }
+.r3-meta{ display: flex; flex-direction: column; gap: 12px; padding: 18px 40px 0; }
+.r3-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.r3-c{ display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--sf2); color: var(--ink); font: 600 13px/1 var(--font); cursor: pointer; transition: border-color .15s, transform .15s; }
+.r3-c:hover{ border-color: var(--faint); transform: translateY(-1px); }
+.r3-c img{ width: 20px; height: 20px; object-fit: contain; }
+.r3-c.pl{ padding-left: 3px; } .r3-c .av{ width: 26px; height: 26px; }
+.r3-body{ padding: 8px 40px 36px !important; }
+.r3-body p{ font-size: 17.5px !important; line-height: 1.72 !important; max-width: 680px; }
+.r3-body p.lead{ font-size: 19px !important; }
+.r3-lede{ font-size: 20px !important; line-height: 1.5 !important; font-weight: 600; color: var(--ink); }
+.r3-q{ margin: 28px 0; padding: 0 0 0 0; max-width: 640px; font: 800 26px/1.2 var(--cond); letter-spacing: .005em; color: var(--ink); text-wrap: balance; }
+.r3-q::before{ content: ""; display: block; width: 44px; height: 3px; margin-bottom: 14px; border-radius: 2px; background: var(--tf); filter: brightness(1.4); }
+.r3-watch{ margin: 30px 0 8px; padding: 18px; border-radius: 16px; background: #0f0f12; }
+.r3-sh{ display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; color: #fff; }
+.r3-sh b{ font: 800 18px/1 var(--cond); letter-spacing: .04em; text-transform: uppercase; }
+.r3-sh span{ font-size: 12px; color: rgba(255,255,255,.5); }
+.r3-watch .hl-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.r3-next{ display: grid; grid-template-columns: 140px minmax(0, 1fr) 18px; gap: 16px; align-items: center; width: 100%; margin-top: 26px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--sf); color: var(--ink); text-align: left; cursor: pointer; }
+.r3-next:hover{ border-color: var(--faint); }
+.r3-next > img{ width: 140px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.r3-nl{ width: 140px; aspect-ratio: 16 / 9; display: grid; place-items: center; border-radius: 10px; background: var(--sf3); } .r3-nl img{ width: 40%; height: 60%; object-fit: contain; }
+.r3-next small{ display: block; margin-bottom: 5px; font: 700 10.5px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.r3-next b{ font: 800 18px/1.15 var(--cond); }
+.r3-next > i{ font-style: normal; color: var(--muted); font-size: 20px; }
+@media (max-width: 760px){ .r3-ht{ padding: 22px 18px 18px; } .r3-meta{ padding: 14px 18px 0; } .r3-body{ padding: 4px 18px 28px !important; } .r3-hero.ph{ aspect-ratio: 4 / 3.4; } .r3-body p{ font-size: 16.5px !important; } .r3-q{ font-size: 22px; } .r3-watch{ padding: 12px; margin-left: -6px; margin-right: -6px; } .r3-watch .hl-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } .r3-next{ grid-template-columns: 96px minmax(0, 1fr) 14px; } .r3-next > img, .r3-nl{ width: 96px; } }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -12545,24 +12587,45 @@ function NwReader({ it, S, db, list, onMove, onClose }) {
   const dek0 = all.length > 2 && all[0].length < 240 && !/[.!?"\u201d']$/.test(all[0]) ? all[0] : "";
   const bodyPs = dek0 ? all.slice(1) : all, dek = dek0 || (!ps && it.d ? "" : "");
   const ntl = nx && nx.team ? teamLook(nx.team) : null;
-  return html`<div className="nw-ov rd2" ref=${ov} onClick=${onClose}><div className="rd-prog" style=${{ "--tf": (tl && tl.fill) || "#16181c", transform: `scaleX(${pct})` }}></div>
-  <article className="rd-card" onClick=${stopProp} aria-label=${it.h} style=${{ "--tf": (tl && tl.fill) || "#16181c" }}>
-    <div className="rd-bar">
-      <span className="rd-kick">${it.team ? html`<span className="rd-badge">${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(it.team)}</b>`}</span>` : null}${it.team || "College basketball"}</span>
-      <span className="grow"></span>
+  // 2026-12-01 (Max: "redo the format, blow me away"): photo hero with the headline on it, the story's schools and players as tappable chips,
+  // their latest ESPN clips playing right in the story, a pull quote, and the next story with its picture
+  const imgOf = useNwImgs(), hero = !bad ? imgOf(it) : "", nxImg = nx ? imgOf(nx) : "";
+  const txt = [it.h, it.d, ...(bodyPs || []).slice(0, 6)].join(" . ");
+  const schools = useMemo(() => { const out = [], t = " " + txt + " "; try { nwSchools().forEach(([re, , k]) => { if (out.length < 4 && !out.includes(k) && re.test(t) && !nwSurname(t, k)) out.push(k); }); } catch (e) { } if (it.team && !out.some(k => sameTeam(k, it.team))) out.unshift(it.team); return out.slice(0, 4); }, [it.id, ps]);
+  const people = useMemo(() => { const nt = " " + normName(txt) + " ", out = []; for (const p of (S.index || [])) { if (out.length >= 6) break; const k = normName(p.n || ""); if (k && k.includes(" ") && nt.includes(" " + k + " ")) out.push(p); } return out; }, [it.id, ps]);
+  const [clips, setClips] = useState({ load: true, items: [] });
+  useEffect(() => { let on = true; setClips({ load: true, items: [] }); const tm = schools[0]; if (!tm) { setClips({ load: false, items: [] }); return; }
+    hlTeam(tm).then(all => { if (!on) return; const nm = people.map(p => new RegExp("\\b" + normName(lastName(p.n)) + "\\b"));
+      const mine = all.filter(v => nm.some(re => re.test(normName(v.h)))), rest = all.filter(v => v.game);
+      const seen = new Set(); setClips({ load: false, items: [...mine, ...rest, ...all].filter(v => !seen.has(v.id) && seen.add(v.id)).slice(0, 6) }); }).catch(() => on && setClips({ load: false, items: [] }));
+    return () => { on = false; }; }, [it.id, schools.join("|")]);
+  const qi = bodyPs.findIndex((t, k) => k > 1 && /^["“]/.test(t) && t.length > 70 && t.length < 320);
+  const goTeam = k => window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: (teamLook(k) || {}).name || k } }));
+  const src = NW_SRC[it.src] || it.src || "";
+  return html`<div className="nw-ov rd2 rd3" ref=${ov} onClick=${onClose}><div className="rd-prog" style=${{ "--tf": (tl && tl.fill) || "#16181c", transform: `scaleX(${pct})` }}></div>
+  <article className="rd-card r3" onClick=${stopProp} aria-label=${it.h} style=${{ "--tf": (tl && tl.fill) || "#2a2d33" }}>
+    <div className="r3-nav">
       <button type="button" className="rd-btn" aria-label="Previous story" disabled=${i <= 0} onClick=${() => onMove(-1)}>‹</button><button type="button" className="rd-btn" aria-label="Next story" disabled=${i >= list.length - 1} onClick=${() => onMove(1)}>›</button><button type="button" className="rd-btn" aria-label="Close" onClick=${onClose}>✕</button>
     </div>
-    <header className="rd-ht">
-      <h2>${clean(it.h)}</h2>
-      ${dek ? html`<p className="rd-dek">${dek}</p>` : null}
-      <div className="rd-by">${by ? html`<span>By <b>${clean(by)}</b></span>` : null}${when ? html`<span>${when}</span>` : null}${bodyPs.length ? html`<span>${mins} min read</span>` : null}</div>
+    <header className=${"r3-hero" + (hero ? " ph" : "")}>
+      ${hero ? html`<img className="r3-img" src=${hero} alt="" referrerpolicy="no-referrer" onError=${() => setBad(true)} />` : html`<span className="r3-wash">${schools.slice(0, 2).map(k => { const l = teamLook(k); return l && l.logo ? html`<img key=${k} src=${l.logo} alt="" />` : null; })}</span>`}
+      <div className="r3-ht">
+        <span className="r3-k">${src}${it.at ? " · " + nwAgo(it.at) + " ago" : ""}</span>
+        <h2>${clean(it.h)}</h2>
+        ${dek || (it.d && !bodyPs.length) ? null : it.d ? html`<p className="r3-dek">${clean(it.d)}</p>` : null}
+      </div>
     </header>
-    ${it.img && !bad ? html`<img className="rd-ph" src=${it.img} alt="" referrerpolicy="no-referrer" onError=${() => setBad(true)} />` : null}
-    <div className="rd-body">
+    <div className="r3-meta">
+      <div className="rd-by">${by ? html`<span>By <b>${clean(by)}</b></span>` : null}${when ? html`<span>${when}</span>` : null}${bodyPs.length ? html`<span>${mins} min read</span>` : null}</div>
+      ${schools.length || people.length ? html`<div className="r3-chips">${schools.map(k => { const l = teamLook(k) || {}; return html`<button type="button" key=${k} className="r3-c" onClick=${() => goTeam(k)}>${l.logo ? html`<img src=${l.logo} alt="" />` : null}${l.name || k}</button>`; })}${people.map(p => html`<button type="button" key=${p.n} className="r3-c pl" data-player=${p.n} data-team=${p.t || ""}><${Avatar} name=${p.n} team=${p.t} size="sm" />${p.n}</button>`)}</div>` : null}
+    </div>
+    <div className="rd-body r3-body">
+      ${dek ? html`<p className="r3-lede">${dek}</p>` : null}
       ${doc === undefined || doc === "load" ? html`<div className="rd-skel"><i></i><i></i><i></i><i></i></div>`
-        : bodyPs.length ? bodyPs.map((t, k) => html`<p key=${k} className=${k === 0 ? "lead" : ""}>${t}</p>`) : html`<p className="lead">${clean(it.d)}</p>`}
-      ${it.u ? html`<div className="rd-end"><a href=${it.u} target="_blank" rel="noopener">Read the original<i aria-hidden="true">↗</i></a></div>` : null}
-      ${nx ? html`<button type="button" className="rd-next" onClick=${() => onMove(1)}><span className="rd-nl">${ntl && ntl.logo ? html`<img src=${ntl.logo} alt="" />` : html`<b>${nx.team ? teamAbbr(nx.team) : "CBB"}</b>`}</span><span><small>Up next</small><b>${clean(nx.h)}</b></span><i aria-hidden="true">›</i></button>` : null}
+        : bodyPs.length ? bodyPs.map((t, k) => k === qi ? html`<blockquote key=${k} className="r3-q">${t}</blockquote>` : html`<p key=${k} className=${k === 0 ? "lead" : ""}>${t}</p>`) : html`<p className="lead">${clean(it.d)}</p>`}
+      ${clips.items.length ? html`<section className="r3-watch"><div className="r3-sh"><b>Watch</b><span>${(teamLook(schools[0]) || {}).name || schools[0]} on ESPN</span></div><${Highlights} hl=${clips} empty="" /></section>` : null}
+      ${it.u ? html`<div className="rd-end"><a href=${it.u} target="_blank" rel="noopener">Read it on ${src || "the original site"}<i aria-hidden="true">↗</i></a></div>` : null}
+      ${nx ? html`<button type="button" className="r3-next" onClick=${() => onMove(1)}>${nxImg ? html`<img src=${nxImg} alt="" />` : html`<span className="r3-nl">${ntl && ntl.logo ? html`<img src=${ntl.logo} alt="" />` : html`<b>CBB</b>`}</span>`}<span><small>Up next</small><b>${clean(nx.h)}</b></span><i aria-hidden="true">›</i></button>` : null}
     </div>
   </article></div>`;
 }
