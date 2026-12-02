@@ -5050,6 +5050,19 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
 </style>
+<style id="pl-v2">
+/* Stats: slim leaders strip instead of the podium + tiles (Max: too chunky) */
+.pl-ld{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 4px; }
+.pl-li{ display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sf); cursor: pointer; min-width: 0; }
+.pl-li:hover{ border-color: var(--faint); }
+.pl-li .av{ width: 34px; height: 34px; flex: none; }
+.pl-lt{ display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.pl-lt .k{ font: 700 10px/1.1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-lt b{ font: 700 14px/1.1 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-lt small{ font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-lv{ font: 800 20px/1 var(--cond); flex: none; }
+@media (max-width: 640px){ .pl-ld{ grid-template-columns: 1fr 1fr; } .pl-li{ padding: 7px 10px; gap: 8px; } .pl-li .av{ width: 28px; height: 28px; } .pl-lv{ font-size: 17px; } }
+</style>
 <style id="sg-v2">
 /* Standings facelift (Max, 2026-12-01): table first, slim live week, one season chart, head-to-head grid */
 .sgt-scroll{ margin: 6px -4px 0; padding: 0 4px 2px; }
@@ -9031,18 +9044,9 @@ function Players({ S }) {
   const pageBtns = (() => { const out = []; for (let i = 0; i < pages; i++) if (i === 0 || i === pages - 1 || Math.abs(i - pg) <= 1) out.push(i); else if (out[out.length - 1] !== "…") out.push("…"); return out; })();
   return html`<div className="pl">
     <section>
-      <div className="sec-head"><div><h2>Players</h2><p className="sub">Every Power-conference player, with stats from every game in the box score files${nGames ? ` (${fmtN(nGames)} games so far)` : ""}. FPTS use league scoring.</p></div></div>
-      ${anyStats ? html`<div className="pl-pod">${podium.map((r, k) => html`<div key=${r.key} className=${"pl-pc " + medal[k]} data-player=${r.name} data-team=${r.team || ""}>
-          <span className="pl-rk">${k + 1}</span>
-          <${Avatar} name=${r.name} team=${r.team} size="xl" />
-          <div className="pl-pn">${r.name}</div>
-          <div className="pl-ps"><${TeamMark} team=${r.team} size="xs" /><span>${(teamLook(r.team) || {}).name || r.team}${r.pos ? " | " + r.pos : ""}</span></div>
-          <div className="pl-pv">${fmtN(r.fp)}<small>FPTS</small></div>
-          <div className="pl-pm">${r.gp} G | ${fmtN(r.fpg)} FPTS/G</div>
-        </div>`)}</div>
-        <div className="pl-cats">${cats.map(([k, r, v, n], i) => html`<div key=${i} className="pl-cat" data-player=${r ? r.name : null} data-team=${r ? r.team || "" : null}>
-          <span className="k">${k}</span>
-          ${r ? html`<div className="pl-cv"><b>${v(r)}</b><${Avatar} name=${r.name} team=${r.team} size="sm" /></div><span className="pl-cn">${r.name}</span><span className="n">${typeof n === "function" ? n(r) : n}</span>` : html`<div className="pl-cv"><b>—</b></div><span className="n">${["Needs 3+ games", "None yet", `No ${settings.seventy}+ game yet`, "None yet", "No picks yet"][i] || "None yet"}</span>`}
+      <div className="sec-head"><div><h2>Players</h2><p className="sub">Every Power-conference player${nGames ? `, ${fmtN(nGames)} games so far` : ""}. League scoring.</p></div></div>
+      ${anyStats ? html`<div className="pl-ld">${[["Total FPTS", podium[0], r => fmtN(r.fp), r => `${r.gp} G | ${fmtN(r.fpg)}/G`], ...cats].map(([k, r, v, n], i) => html`<div key=${i} className="pl-li" data-player=${r ? r.name : null} data-team=${r ? r.team || "" : null}>
+          ${r ? html`<${Avatar} name=${r.name} team=${r.team} size="sm" /><span className="pl-lt"><span className="k">${k}</span><b>${lastName(r.name)}</b><small>${typeof n === "function" ? n(r) : n}</small></span><span className="pl-lv">${v(r)}</span>` : html`<span className="pl-lt"><span className="k">${k}</span><b>—</b><small>None yet</small></span>`}
         </div>`)}</div>` : html`<div className="panel empty-state">Season leaders show up here once the first box scores are in.</div>`}
     </section>
     <section>
