@@ -5171,6 +5171,17 @@ html[data-theme="dark"]:not([data-skin]) .apl-lg img{ filter: drop-shadow(0 0 .6
 html[data-theme="dark"]:not([data-skin]) .apl-mv.up{ color: #6FD39A; } html[data-theme="dark"]:not([data-skin]) .apl-mv.dn{ color: #F08A92; }
 @media (max-width: 760px){ .apb.apl{ padding: 16px 14px 18px !important; } .apl-g{ grid-template-columns: minmax(0, 1fr); } .apl-r{ grid-template-columns: 24px 30px minmax(0, 1fr) auto 40px; } .apl-go{ display: none; } }
 </style>
+<style id="top-v3">
+/* Home top: news | AP side by side (Max) */
+.home .hm3s.nw2.n2{ grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) !important; align-items: stretch; }
+.home .hm3s.nw2 > *{ min-width: 0; }
+.home .hm3s.nw2 .hm3-ap{ height: 100%; }
+@media (max-width: 640px){ .home .hm3s.nw2 > :not(:first-child){ display: flex !important; } }
+/* Gamecast pill: a very slight pulse when the league has games today */
+.gcp.pulse{ animation: gcpP 2.8s ease-in-out infinite; }
+@keyframes gcpP{ 0%, 100%{ box-shadow: 0 0 0 0 rgba(229,50,45,0); } 50%{ box-shadow: 0 0 0 4px rgba(229,50,45,.16); } }
+@media (prefers-reduced-motion: reduce){ .gcp.pulse{ animation: none; } }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -7232,10 +7243,9 @@ function Home({ S }) {
         const am = new Date().getHours() < 12;
         // 2026-12-01 (Max): the top story leads in a big box (tap: read it; "All news" pops out the rest); the live/tonight card sits beside it; AP is its own logo rail below
         const lead = html`<${HmLead} list=${NWS.all} onOpen=${id => setNwOpen(id)} onAll=${() => setNwAll(true)} />`;
-        const sideEl = onClock || liveN || tonightN ? side : best || side;
-        return html`<div className=${"hm3s nw2" + (sideEl ? " n2" : " n1")}>${lead}${sideEl}</div>`;
+        // 2026-12-01 (Max): just news and the AP poll, side by side; tonight's games live in the Gamecast pill's pulse
+        return html`<div className=${"hm3s nw2" + (apEl ? " n2" : " n1")}>${lead}${apEl}</div>`;
       })()}
-      ${NWS.ap ? html`<${ApRail} ap=${NWS.ap} cpt=${NWS.cpt} onAll=${() => setApOpen(true)} />` : null}
       ${nwAll ? html`<${NewsSheet} list=${NWS.all} onOpen=${id => { setNwAll(false); setNwOpen(id); }} onClose=${() => setNwAll(false)} />` : null}
       ${apOpen && NWS.ap ? html`<${ApSheet} ap=${NWS.ap} cpt=${NWS.cpt} hist=${NWS.hist} S=${S} onClose=${apClose} />` : null}
       ${nwOpen && NWS.all.some(x => x.id === nwOpen) ? html`<${NwReader} it=${NWS.all.find(x => x.id === nwOpen)} S=${S} db=${NWS.db} list=${NWS.all} onMove=${nwMove} onClose=${nwClose} />` : null}
@@ -10275,7 +10285,8 @@ function ThemeBtn() {
 }
 function GcPill({ S }) {
   const ld = S.liveDoc, n = ld && liveFresh(ld) ? Object.values(ld.games || {}).filter(g => g && !g.final).length : 0;
-  return html`<button type="button" className=${"gcp" + (n ? " on" : "")} onClick=${gcOpenBoard} title="Open the game-day board: live court, plays, box scores with FPTS">${n ? html`<i className="gcp-dot"></i>` : html`<span className="gcp-ic"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg></span>`}<b>Gamecast</b>${n ? html`<em>${n} live</em>` : null}</button>`;
+  const t0 = todayISO(), soon = !n && (() => { try { return S.settings.managers.some(m => (S.current.rosters[m.id] || []).some(p => p && p.team && schedOf(p.team).some(g => g[0] === t0) && !deadTxt(tvFor(t0, p.team, (schedOf(p.team).find(g => g[0] === t0) || [])[1]), t0, p.team, (schedOf(p.team).find(g => g[0] === t0) || [])[1]))); } catch (e) { return false; } })();
+  return html`<button type="button" className=${"gcp" + (n ? " on pulse" : soon ? " pulse" : "")} onClick=${gcOpenBoard} title="Open the game-day board: live court, plays, box scores with FPTS">${n ? html`<i className="gcp-dot"></i>` : html`<span className="gcp-ic"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg></span>`}<b>Gamecast</b>${n ? html`<em>${n} live</em>` : null}</button>`;
 }
 /* v (Max: very clean Home on phones): one team per screen, yours first; swipe for the others. This row of manager chips shows which one you're on and jumps to a team */
 function TcSwitch({ ms }) {
