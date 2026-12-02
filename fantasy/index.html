@@ -7361,7 +7361,8 @@ function Home({ S }) {
       <div className="tc" style=${{ "--n": ranked.length }}>${ranked.map(m => {
         const isLv = x => [...(x.p.lines || []), ...(x.p.extra || [])].some(l => l.live); // v233: players on the floor go to the top
         const xs = [...roster[m.id]].sort((a, b) => isLv(b) - isLv(a) || b.fp - a.fp || ((a.next && a.next.date) || "9").localeCompare((b.next && b.next.date) || "9"));
-        const left = xs.reduce((a, x) => a + x.left, 0), tonight = xs.filter(x => x.next && x.next.date === t0 && !x.gone).length;
+        const dd = x => x.next && deadTxt(x.next.tv, x.next.date, x.tm, x.next.opp); // canceled / postponed games don't count as left or tonight
+        const left = xs.reduce((a, x) => a + Math.max(0, x.left - (dd(x) ? 1 : 0)), 0), tonight = xs.filter(x => x.next && x.next.date === t0 && !x.gone && !dd(x)).length;
         // v160: what each team added on the league's latest game day (today once anyone has played, else last night)
         const allR = settings.managers.flatMap(mm => roster[mm.id] || []);
         const dD = allR.some(x => x.rows.some(r => r.date === t0 && r.line)) ? t0 : allR.flatMap(x => x.rows.filter(r => r.line && r.date < t0 && r.date >= wr.start).map(r => r.date)).sort().pop() || "";
