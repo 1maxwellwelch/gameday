@@ -5232,6 +5232,17 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 .hx-hl:hover{ background: rgba(255,255,255,.24) !important; transform: translateY(-1px); }
 .ths-h .mono{ flex: none; width: 36px !important; height: 36px !important; border-radius: 10px !important; display: grid !important; place-items: center !important; padding: 0 !important; font: 800 12.5px/1 var(--cond) !important; color: #fff !important; }
 </style>
+<style id="fix-1133">
+.hl2 .hn-c.lead{ grid-template-columns: 150px minmax(0, 1fr) !important; }
+.hl2 .hn-c.lead .hn-img > img, .ns .hn-img > img{ object-position: 50% 28%; }
+.hl2-all{ padding: 10px 16px !important; font-size: 13px !important; }
+.home .hm3s.nw2{ align-items: stretch !important; }
+.home .hm3s.nw2 > .hl2, .home .hm3s.nw2 > .hap{ height: auto !important; min-height: 100%; margin: 0 !important; box-sizing: border-box; align-self: stretch; }
+.apl-o, .apl-o span{ color: var(--muted) !important; }
+.apl-o i{ color: var(--faint) !important; font-style: normal; }
+.apl-o b{ color: var(--ink) !important; }
+@media (max-width: 760px){ .hl2 .hn-c.lead{ grid-template-columns: 112px minmax(0, 1fr) !important; } }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -12545,7 +12556,7 @@ function HmLead({ list, onOpen, onAll }) {
   const unread = nwReadGet(), lead = fresh.slice(0, 8).find(x => imgOf(x) && !unread.has(x.id)) || fresh.find(x => imgOf(x)) || fresh[0];
   return html`<div className="hl2">
     <${NwCard} x=${lead} im=${imgOf(lead)} onOpen=${onOpen} cls="lead" />
-    ${fresh.length > 1 ? html`<button type="button" className="hl2-all" onClick=${onAll}>All news <span>${fresh.length}</span> ›</button>` : null}
+    ${fresh.length > 1 ? html`<button type="button" className="hl2-all" onClick=${onAll}>All news ›</button>` : null}
   </div>`;
 }
 /* "All news": pops out over the page, every fresh story with its picture */
