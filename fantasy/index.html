@@ -10048,7 +10048,7 @@ function useCoach(team) {
 function TqStrip({ res, rk, oName }) {
   const ref = useRef(null);
   useEffect(() => { const el = ref.current; if (el) el.scrollLeft = el.scrollWidth; }, [res.length]); // open on the latest game
-  return html`<div className="tq-strip" ref=${ref} role="list" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0), h = Math.max(14, Math.round(Math.abs(m) / mx * 100));
+  return html`<div className="tq-strip" ref=${ref} role="list" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0);
     const tl = teamLook(r.o) || {};
     return html`<span key=${r.k} className=${"tq-sb " + (r.r === "W" ? "w" : "l")} title=${`${fmtD(r.d)} ${r.site === "A" ? "at" : "vs"} ${oName(r.o)}: ${r.r} ${r.a}-${r.b}`}>
       <span className="tq-so">${tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(oName(r.o))}</b>`}${rk(r.o) ? html`<em>${rk(r.o)}</em>` : null}</span>
