@@ -5182,6 +5182,19 @@ html[data-theme="dark"]:not([data-skin]) .apl-mv.up{ color: #6FD39A; } html[data
 @keyframes gcpP{ 0%, 100%{ box-shadow: 0 0 0 0 rgba(229,50,45,0); } 50%{ box-shadow: 0 0 0 4px rgba(229,50,45,.16); } }
 @media (prefers-reduced-motion: reduce){ .gcp.pulse{ animation: none; } }
 </style>
+<style id="ths-v1">
+.hx-hl{ display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 0; border: 0; background: none; color: inherit; opacity: .72; font: 700 10.5px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.hx-hl svg{ width: 9px; height: 9px; }
+.hx-hl:hover{ opacity: 1; }
+.ths{ width: min(760px, 100%); max-height: min(88vh, 900px); overflow-y: auto; overscroll-behavior: contain; background: #0f0f12; color: #fff; border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 16px 20px 20px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.7); animation: nsU .28s cubic-bezier(.2,.8,.2,1); }
+.ths-h{ display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ths-h > div{ flex: 1; min-width: 0; }
+.ths-h b{ display: block; font: 800 20px/1 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
+.ths-h span{ display: block; margin-top: 4px; font-size: 12px; color: rgba(255,255,255,.5); }
+.ths .ns-x{ background: rgba(255,255,255,.08); color: #fff; }
+.ths .hl-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px){ .ths{ border-radius: 20px 20px 0 0; padding: 14px 14px 24px; } .ths .hl-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -6943,6 +6956,7 @@ function Home({ S }) {
   const { settings, current, live: finals, table, api, history, games, go, weeks } = S;
   const [, setClk] = useState(0); useEffect(() => { const t = setInterval(() => setClk(x => x + 1), 30e3); return () => clearInterval(t); }, []); // v306: 'Live as of' turns 'Live paused at' on time
   const live = S.liveNow || finals; // finals + games in progress (provisional)
+  const [teamHl, setTeamHl] = useState(null);
   const NWS = useNewsDocs(S), [nwAll, setNwAll] = useState(false), [nwOpen, setNwOpen] = useState(""), [apOpen, setApOpen] = useState(false), nwHead = nwTop(NWS.list); // v202: breaking headline + AP
   const nwClose = useCallback(() => setNwOpen(""), []), apClose = useCallback(() => setApOpen(false), []);
   const nwMove = useCallback(d => setNwOpen(id => { const L = NWS.list, i = L.findIndex(x => x.id === id), j = i + d; return j >= 0 && j < L.length ? L[j].id : id; }), [NWS.list]);
@@ -7246,6 +7260,7 @@ function Home({ S }) {
         // 2026-12-01 (Max): just news and the AP poll, side by side; tonight's games live in the Gamecast pill's pulse
         return html`<div className=${"hm3s nw2" + (apEl ? " n2" : " n1")}>${lead}${apEl}</div>`;
       })()}
+      ${teamHl ? (() => { const tm = settings.managers.find(q => q.id === teamHl); return tm ? html`<${TeamHlSheet} m=${tm} mine=${tm.id === meId} players=${(current.rosters[tm.id] || []).filter(p => p && p.name && p.team)} range=${weekRange(settings, current.week)} wk=${wkName(current.week)} onClose=${() => setTeamHl(null)} />` : null; })() : null}
       ${nwAll ? html`<${NewsSheet} list=${NWS.all} onOpen=${id => { setNwAll(false); setNwOpen(id); }} onClose=${() => setNwAll(false)} />` : null}
       ${apOpen && NWS.ap ? html`<${ApSheet} ap=${NWS.ap} cpt=${NWS.cpt} hist=${NWS.hist} S=${S} onClose=${apClose} />` : null}
       ${nwOpen && NWS.all.some(x => x.id === nwOpen) ? html`<${NwReader} it=${NWS.all.find(x => x.id === nwOpen)} S=${S} db=${NWS.db} list=${NWS.all} onMove=${nwMove} onClose=${nwClose} />` : null}
@@ -7269,7 +7284,8 @@ function Home({ S }) {
           <div className=${"sb-t hx" + (anyGames && pl[m.id] === 1 ? " lead" : "")}>
             <span className="hx-rk">${anyGames ? pl[m.id] : ""}</span>
             <span className="hx-nm"><b><span className="hx-full">${mine ? "You" : m.short}</span><span className="hx-ab">${mine ? "You" : m.abbr}</span></b>
-              <small>${gapEl}<span className="hx-lf">${xs.length ? (phase === "final" || (!left && anyGames) ? "Final" : html`${left} left${tonight ? html` <span className="sb-tn">${tonight} tonight</span>` : ""}`) : "No picks"}</span></small></span>
+              <small>${gapEl}<span className="hx-lf">${xs.length ? (phase === "final" || (!left && anyGames) ? "Final" : html`${left} left${tonight ? html` <span className="sb-tn">${tonight} tonight</span>` : ""}`) : "No picks"}</span></small>
+              ${xs.length ? html`<button type="button" className="hx-hl" onClick=${e => { e.stopPropagation(); setTeamHl(m.id); }}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L10 6z" fill="currentColor"/></svg>Highlights</button>` : null}</span>
             <span className="hx-v"><b><${CountUp} value=${scores[m.id] || 0} k=${"w" + current.week + m.id} /></b><small>FPTS</small>${dChip}</span>
           </div>
           ${canNext ? (np ? html`<div className="rl-prot" title=${`Protecting ${np.name} for ${wkName(nextWk)}`}><${Lock} /><span className="grow"><span className="rp-k">Protecting </span><b className="rp-f">${np.name}</b><b className="rp-s">${lastName(np.name)}</b></span>${mine ? html`<button type="button" className="ws-undo" disabled=${S.readOnly} aria-label=${`Unprotect ${np.name}`} onClick=${() => { api.updateCurrent(c => { setNextProt(c, settings, m.id, null); return c; }, 0); S.toast(`${np.name} unprotected for ${wkName(nextWk)}`); }}>Undo</button>` : null}</div>`
@@ -12471,6 +12487,20 @@ function NwCard({ x, im, onOpen, cls }) { const tl = x.team ? teamLook(x.team) :
     <span className="hn-img">${im ? html`<img src=${im} alt="" loading="lazy" />` : html`<span className="hn-ph">${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>CBB</b>`}</span>`}</span>
     <span className="hn-tx"><span className="hn-k">${NW_SRC[x.src] || x.src || "News"} · ${nwAgo(x.at)}</span><b>${x.h}</b>${cls === "lead" && x.d ? html`<span className="hn-d">${x.d}</span>` : null}</span>
   </button>`; }
+/* Home: "Highlights" under a manager's name: ESPN clips of his players from this week (Max, 2026-12-01: sleek, not dramatic) */
+function TeamHlSheet({ m, mine, players, range, wk, onClose }) {
+  const [st, setSt] = useState({ load: true, items: [] });
+  useEffect(() => { let on = true;
+    Promise.all(players.map(p => hlTeam(p.team).then(all => { const ln = normName(lastName(p.name)), re = ln ? new RegExp("\\b" + ln + "\\b") : null;
+      return re ? all.filter(v => !v.game && v.date >= range.start && v.date <= range.end && re.test(normName(v.h + " " + v.d))) : []; }).catch(() => [])))
+      .then(r => { if (!on) return; const seen = new Set(); setSt({ load: false, items: r.flat().filter(v => !seen.has(v.id) && seen.add(v.id)).sort((a, b) => b.at - a.at) }); });
+    return () => { on = false; }; }, [m.id]);
+  useEffect(() => { const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, []);
+  return html`<div className="ns-back" onClick=${onClose}><div className="ths" role="dialog" aria-label=${`${m.short} highlights`} onClick=${e => e.stopPropagation()}>
+    <div className="ths-h"><${SgMono} m=${m} sm=${true} /><div><b>${mine ? "Your" : m.short + "'s"} highlights</b><span>${wk} · ${fmtD(range.start)} – ${fmtD(range.end)}</span></div><button type="button" className="ns-x" aria-label="Close" onClick=${onClose}>×</button></div>
+    <${Highlights} hl=${st} empty=${`No ESPN clips of ${mine ? "your" : "his"} players from ${wk} yet. They show up here as ESPN posts them.`} />
+  </div></div>`;
+}
 /* Home: the top story, big */
 function HmLead({ list, onOpen, onAll }) {
   const imgOf = useNwImgs(), fresh = nwFresh(list, 48);
