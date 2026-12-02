@@ -5050,6 +5050,74 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
 </style>
+<style id="prs-v1">
+/* presence pill, top right */
+.prs{ display: inline-flex; align-items: center; gap: 0; height: 30px; padding: 0 10px 0 4px; margin-right: 8px; border-radius: 999px; background: var(--sf2); box-shadow: inset 0 0 0 1px var(--line); vertical-align: middle; cursor: default; animation: prsIn .35s ease; }
+.prs-a{ position: relative; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-left: -6px; background: var(--pc); color: #fff; font: 800 8.5px/1 var(--cond); letter-spacing: .02em; box-shadow: 0 0 0 2px var(--sf2); }
+.prs-a:first-child{ margin-left: 0; }
+.prs-t{ margin-left: 7px; font: 700 12px/1 var(--font); color: var(--ink); white-space: nowrap; }
+.prs-dot{ width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.55); animation: prsP 2s infinite; }
+@keyframes prsP{ 0%{ box-shadow: 0 0 0 0 rgba(34,197,94,.5); } 70%{ box-shadow: 0 0 0 7px rgba(34,197,94,0); } 100%{ box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+@keyframes prsIn{ from{ opacity: 0; transform: translateY(-3px); } to{ opacity: 1; transform: none; } }
+@media (max-width: 640px){ .prs{ padding-right: 7px; margin-right: 6px; } .prs-t{ display: none; } }
+</style>
+<style id="hn-v1">
+/* Home news with pictures */
+.hn{ margin: 18px 0 8px; }
+.hn-h h3{ margin: 0 0 10px; font: 800 19px/1 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
+.hn-g{ display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+.hn-r{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+.hn-c{ display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: center; border: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; min-width: 0; }
+.hn-c.big{ grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; }
+.hn-img{ position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--sf3); }
+.hn-c.big .hn-img{ border-radius: 14px; }
+.hn-img img{ display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.hn-c:hover .hn-img > img{ transform: scale(1.035); }
+.hn-ph{ position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(135deg, var(--sf3), var(--sf2)); }
+.hn-ph img{ width: 38% !important; height: auto !important; object-fit: contain !important; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); transform: none !important; }
+.hn-ph b{ font: 800 18px/1 var(--cond); color: var(--muted); }
+.hn-tx{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.hn-k{ display: flex; align-items: center; gap: 5px; font: 700 10.5px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hn-k img{ width: 14px; height: 14px; object-fit: contain; }
+.hn-c b{ font: 700 14px/1.28 var(--font); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hn-c.big b{ font: 800 21px/1.15 var(--cond); letter-spacing: .005em; -webkit-line-clamp: 3; }
+.hn-d{ font-size: 13px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hn-c:hover b{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (max-width: 760px){ .hn-g{ grid-template-columns: minmax(0, 1fr); } .hn-c{ grid-template-columns: 112px minmax(0, 1fr); } .hn-c.big b{ font-size: 19px; } }
+</style>
+<style id="hl-v1">
+/* Highlights tab (player + team cards; the cards are always dark) */
+.hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
+.hl-feat{ position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 18px 40px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); }
+.hl-feat video{ display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.hl-cap{ display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
+.hl-cap b{ font: 700 16px/1.25 var(--font); letter-spacing: .005em; }
+.hl-cap span{ font-size: 12px; color: rgba(255,255,255,.55); }
+.hl-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 4px; }
+.hl-th{ display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.hl-img{ position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1b1c20; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+.hl-img img{ display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.hl-th:hover .hl-img img{ transform: scale(1.04); }
+.hl-th.on .hl-img{ box-shadow: 0 0 0 2px #fff; }
+.hl-play{ position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); transition: transform .2s, background .2s; }
+.hl-play svg{ width: 16px; height: 16px; margin-left: 2px; }
+.hl-th:hover .hl-play{ transform: scale(1.08); background: rgba(0,0,0,.75); }
+.hl-img em{ position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: 5px; background: rgba(0,0,0,.78); font: 700 11px/1.3 var(--font); font-style: normal; color: #fff; }
+.hl-img u{ position: absolute; left: 6px; top: 6px; padding: 2px 6px; border-radius: 5px; background: #fff; color: #111; text-decoration: none; font: 800 10px/1.3 var(--cond); letter-spacing: .08em; text-transform: uppercase; }
+.hl-l1{ font: 600 13px/1.3 var(--font); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hl-l2{ font-size: 11.5px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl-src{ font-size: 11px; color: rgba(255,255,255,.35); text-align: right; }
+.hl-empty{ display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 16px; text-align: center; color: rgba(255,255,255,.55); }
+.hl-empty svg{ color: rgba(255,255,255,.4); margin-bottom: 4px; }
+.hl-empty b{ color: #fff; font: 700 15px/1.2 var(--font); }
+.hl-empty span{ font-size: 12.5px; max-width: 300px; }
+.hl .sk{ position: relative; overflow: hidden; background: #1b1c20; }
+.hl .hl-feat.sk{ box-shadow: none; }
+.hl .hl-th.sk{ cursor: default; background: none; } .hl .hl-th.sk .hl-img{ background: #1b1c20; } .hl .hl-th.sk .hl-l1, .hl .hl-th.sk .hl-l2{ height: 10px; border-radius: 5px; background: #1b1c20; } .hl .hl-th.sk .hl-l2{ width: 55%; }
+.hl .sk::after, .hl .hl-th.sk .hl-img::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); animation: hlsk 1.3s infinite; }
+@keyframes hlsk{ from{ transform: translateX(-100%); } to{ transform: translateX(100%); } }
+@media (min-width: 900px){ .tq .hl-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
 <style id="pl-v2">
 /* Stats leaders (Max: chunky, then boring): one band, six columns, big number, headshot on the right edge */
 .pl-ld{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--sf); overflow: hidden; }
@@ -7080,6 +7148,7 @@ function Home({ S }) {
         if (!items.length) return null;
         return html`<div className=${"hm3s n" + items.length}>${items}</div>`;
       })()}
+      <${HmNews} list=${NWS.list} onOpen=${id => setNwOpen(id)} />
       ${apOpen && NWS.ap ? html`<${ApSheet} ap=${NWS.ap} cpt=${NWS.cpt} hist=${NWS.hist} S=${S} onClose=${apClose} />` : null}
       ${nwOpen && NWS.list.some(x => x.id === nwOpen) ? html`<${NwReader} it=${NWS.list.find(x => x.id === nwOpen)} S=${S} db=${NWS.db} list=${NWS.list} onMove=${nwMove} onClose=${nwClose} />` : null}
 
@@ -9168,6 +9237,59 @@ const bioHt = h => String(h || "").replace(/(\d+)\s*'\s*(\d+)\s*"?/, "$1\u2032$2
 const bioWt = w => { const n = parseInt(String(w || ""), 10); return n > 0 ? n + " lbs" : ""; };
 const kpNetRank = kp => { if (!kp || !kp.t) return null; if (KPN.has(kp)) return KPN.get(kp); const m = {}; Object.entries(kp.t).sort((a, b) => (b[1][0] - b[1][1]) - (a[1][0] - a[1][1])).forEach(([n], i) => (m[n] = i + 1)); KPN.set(kp, m); return m; };
 const KPN = new WeakMap();
+/* ---------- Highlights (Max, 2026-12-01): ESPN's own clips from each school's recent games, played in the card ---------- */
+const HLC = {};
+async function hlTeam(team) {
+  const id = espnTeamId(team); if (!id) return [];
+  const c = HLC[id]; if (c && Date.now() - c.at < 15 * 60e3) return c.p;
+  const p = (async () => {
+    const B = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/";
+    const sch = await (await fetch(B + "teams/" + id + "/schedule")).json();
+    const done = (sch.events || []).filter(e => (((e.competitions || [])[0] || {}).status || {}).type && e.competitions[0].status.type.completed).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 6);
+    const out = await Promise.all(done.map(async e => { try {
+      const j = await (await fetch(B + "summary?event=" + e.id)).json();
+      const cs = ((e.competitions || [])[0] || {}).competitors || [], me = cs.find(x => String((x.team || {}).id) === String(id)) || {}, op = cs.find(x => x !== me) || {};
+      const opp = ((op.team || {}).location) || ((op.team || {}).shortDisplayName) || "", won = me.winner === true;
+      const sc = (me.score && me.score.displayValue) && (op.score && op.score.displayValue) ? `${won ? "W" : "L"} ${me.score.displayValue}-${op.score.displayValue}` : "";
+      return (j.videos || []).map(v => { const L = v.links || {}, so = L.source || {}; const src = (so.HD && so.HD.href) || so.href || ""; if (!src) return null;
+        return { id: String(v.id), h: v.headline || "", d: v.description || "", dur: v.duration || 0, img: v.thumbnail || "", src, at: Date.parse(v.originalPublishDate || e.date) || 0, date: (e.date || "").slice(0, 10), opp, site: me.homeAway === "away" ? "at" : "vs", sc, game: /game highlights/i.test(v.headline || "") }; }).filter(Boolean);
+    } catch (x) { return []; } }));
+    return out.flat();
+  })();
+  HLC[id] = { at: Date.now(), p }; p.catch(() => { delete HLC[id]; });
+  return p;
+}
+function useHighlights(team, player) {
+  const [st, setSt] = useState({ load: true, items: [] });
+  useEffect(() => { let live = true; setSt({ load: true, items: [] });
+    const t = setTimeout(() => hlTeam(team).then(all => { if (!live) return;
+      let items = all;
+      if (player) { const ln = normName(lastName(player));
+        const re = ln ? new RegExp("\\b" + ln + "\\b") : null, mine = re ? all.filter(v => !v.game && re.test(normName(v.h + " " + v.d))) : [];
+        items = [...mine.sort((a, b) => b.at - a.at), ...all.filter(v => v.game).sort((a, b) => b.at - a.at)]; }
+      else items = [...all.filter(v => v.game), ...all.filter(v => !v.game)].sort((a, b) => (b.game - a.game) || (b.at - a.at));
+      const seen = new Set(); items = items.filter(v => !seen.has(v.id) && seen.add(v.id)).slice(0, 12);
+      setSt({ load: false, items, mine: player ? items.filter(v => !v.game).length : 0 }); }).catch(() => live && setSt({ load: false, items: [] })), 250);
+    return () => { live = false; clearTimeout(t); }; }, [team, player]);
+  return st;
+}
+const hlDur = s => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "");
+function Highlights({ hl, empty }) {
+  const [cur, setCur] = useState(null), [auto, setAuto] = useState(false), vref = useRef(null);
+  const items = hl.items || [], v = items.find(x => x.id === cur) || items[0];
+  useEffect(() => { if (auto && vref.current) { vref.current.play().catch(() => {}); } }, [cur, auto]);
+  if (hl.load) return html`<div className="hl"><div className="hl-feat sk"></div><div className="hl-grid">${[0, 1, 2, 3].map(i => html`<div key=${i} className="hl-th sk"><span className="hl-img"></span><span className="hl-l1"></span><span className="hl-l2"></span></div>`)}</div></div>`;
+  if (!v) return html`<div className="hl-empty"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg><b>No clips yet</b><span>${empty}</span></div>`;
+  const meta = x => [`${x.site} ${x.opp}`, x.sc, fmtD(x.date)].filter(Boolean).join(" · ");
+  return html`<div className="hl">
+    <div className="hl-feat"><video key=${v.id} ref=${vref} src=${v.src} poster=${v.img} controls playsInline preload="none"></video></div>
+    <div className="hl-cap"><b>${v.h}</b><span>${meta(v)}${v.dur ? " · " + hlDur(v.dur) : ""}</span></div>
+    ${items.length > 1 ? html`<div className="hl-grid">${items.map(x => html`<button type="button" key=${x.id} className=${"hl-th" + (x.id === v.id ? " on" : "")} onClick=${() => { setCur(x.id); setAuto(true); }}>
+      <span className="hl-img"><img src=${x.img} alt="" loading="lazy" /><i className="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>${x.dur ? html`<em>${hlDur(x.dur)}</em>` : null}${x.game ? html`<u>Game</u>` : null}</span>
+      <span className="hl-l1">${x.h}</span><span className="hl-l2">${meta(x)}</span></button>`)}</div>` : null}
+    <div className="hl-src">Clips from ESPN</div>
+  </div>`;
+}
 function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const { settings, current, weeks, index, live, history } = S;
   const key = normName(who.name);
@@ -9327,7 +9449,8 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       raf = requestAnimationFrame(loop); };
     window.addEventListener("pointermove", pm); window.addEventListener("deviceorientation", dor); raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", pm); window.removeEventListener("deviceorientation", dor); }; }, []);
-  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Now" : `Wk ${W}`], ["form", "Games"], ["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]];
+  const hl = useHighlights(team, who.name);
+  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Now" : `Wk ${W}`], ["hl", hl.mine ? `Highlights ${hl.mine}` : "Highlights"], ["form", "Games"], ["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]];
   const shortOpp = o => (teamLook(o) || {}).name || o;
   return html`<div className="pc-back" onClick=${onClose}>
     <div ref=${cardRef} className=${"pcard uc bx" + (who.dir ? (who.dir > 0 ? " fromR" : " fromL") : "")} role="dialog" aria-label=${who.name} onClick=${e => { e.stopPropagation(); const tc = e.target.closest && !e.target.closest("button, a, .bx-ghost") && e.target.closest("[data-tcard]"); if (tc) window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: tc.getAttribute("data-tcard") } })); }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--aci": accInk, "--mc": owner ? owner.color : "#9AA3AD" }}>
@@ -9404,6 +9527,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
               </div>
               ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
+        : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
         : tab === "anat" ? (anat ? html`<div>
             <div className="bx-net"><span className="bx-lbl">Where his ${fmtN(seasonFp)} come from</span><b>${fmtN(seasonFp)}</b></div>
             <div className="bx-stack">${anat.plus.map((r, i) => html`<i key=${r[0]} style=${{ flex: r[1], background: ANC[i] || ANC[5] }}></i>`)}</div>
@@ -9693,7 +9817,8 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const onTE = e => { const s0 = tch.current; tch.current = null; if (!s0 || !s0.head) return; const x = e.changedTouches[0]; if (x.clientY - s0.y > 90 && Math.abs(x.clientY - s0.y) > 1.6 * Math.abs(x.clientX - s0.x)) onClose(); };
   const oName = o => (teamLook(o) || {}).name || o;
   const vsAt = s => (s === "A" ? "at" : "vs");
-  const TABS = [["team", "Team"], ["players", "Players"], ["league", "League"], ...(news.length ? [["news", "News"]] : [])];
+  const hl = useHighlights(name, "");
+  const TABS = [["team", "Team"], ["hl", "Highlights"], ["players", "Players"], ["league", "League"], ...(news.length ? [["news", "News"]] : [])];
   const conf = t.conf || "";
   return html`<div className="pc-back tq-back" onClick=${onClose}>
     <div className="pcard uc bx tq" role="dialog" aria-label=${name} onClick=${e => { e.stopPropagation(); const c = e.target; if (!c.closest || c.closest("button, a, select, input")) return;
@@ -9745,6 +9870,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
               <span className="tq-pn"><b>${p.n}</b><small>${p.gp} GP | ${fmtN(round2(p.pts / p.gp))} PPG | ${fmtN(round2(p.reb / p.gp))} RPG | ${fmtN(round2(p.ast / p.gp))} APG</small></span>
               <span className="tq-pf">${o ? html`<span className="mono sm" style=${{ background: o.color }}>${o.abbr}</span>` : null}<b>${fmtN(round2(p.fp / p.gp))}<small>/G</small></b><em>${fmtN(round2(p.fp))}</em></span></div>`; })}
           </div>` : html`<p className="uc-empty">No player stats yet.</p>`)
+        : tab === "hl" ? html`<${Highlights} hl=${hl} empty="ESPN hasn't posted clips from this school's last few games." />`
         : tab === "league" ? html`<div>
             <div className="uc-k"><span>Picks from ${name}</span><em>${lg.n} this season</em></div>
             ${lg.n ? html`<div className="tq-split">${lg.rows.map(r => html`<i key=${r.m.id} style=${{ flex: r.n, background: r.m.color }} title=${`${r.m.short}: ${r.n}`}></i>`)}</div>
@@ -10024,6 +10150,33 @@ function PageJump({ tab }) {
 }
 /* v (Max): Gamecast in the header, on every page. Live: red dot + how many league games are on; else a play button. Opens the game-day board on the league's games */
 /* dark mode toggle (Max, 2026-11-30): remembered on this device */
+/* who's on the site right now (Max, 2026-12-01): each signed-in browser checks in every 30 s while it's on screen; others show top right */
+const PR_MGR = { "1maxwellwelch@gmail.com": "mw", "scottvalentine2004@gmail.com": "sv", "welchparker22@gmail.com": "pw", "parker@parkerwelch.com": "pw" };
+function Presence({ api, settings, tab, toast }) {
+  const db = api && api.syncDb && api.syncDb(), runner = /[?&]runner=/.test(location.search);
+  const em = String(window.FCBB_EMAIL || "").toLowerCase(), meId = PR_MGR[em] || (em ? "u_" + em.replace(/[^a-z0-9]/g, "_") : "");
+  const [rows, setRows] = useState(null), [, tick] = useState(0), seen = useRef(null), tabRef = useRef(tab); tabRef.current = tab;
+  useEffect(() => { if (!db || runner || !meId) return;
+    const ref = db.doc("presence/" + meId), beat = () => { if (!document.hidden) ref.set({ at: Date.now(), tab: tabRef.current || "" }).catch(() => {}); };
+    const gone = () => ref.set({ at: 0, tab: "" }).catch(() => {});
+    beat(); const iv = setInterval(beat, 30e3), vis = () => (document.hidden ? gone() : beat());
+    document.addEventListener("visibilitychange", vis); window.addEventListener("pagehide", gone);
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vis); window.removeEventListener("pagehide", gone); }; }, [db, meId]);
+  useEffect(() => { if (db && !runner && meId) db.doc("presence/" + meId).set({ at: Date.now(), tab: tab || "" }).catch(() => {}); }, [tab]);
+  useEffect(() => { if (!db || runner) return; const u = db.collection("presence").onSnapshot(q => setRows(q.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))), () => {}); const iv = setInterval(() => tick(x => x + 1), 15e3); return () => { u && u(); clearInterval(iv); }; }, [db]);
+  const now = Date.now(), here = (rows || []).filter(r => r.id !== meId && now - (r.at || 0) < 75e3);
+  const who = r => { const m = settings.managers.find(x => x.id === r.id); return m ? { m, first: String(m.name || m.short || "").split(/\s+/)[0] } : { m: { id: r.id, color: "#6b7078", abbr: "?" }, first: "A guest" }; };
+  useEffect(() => { if (!rows) return; const ids = here.map(r => r.id).sort().join(","); if (seen.current === null) { seen.current = ids; return; }
+    const prev = new Set(seen.current.split(",").filter(Boolean)), fresh = here.filter(r => !prev.has(r.id)); seen.current = ids;
+    if (fresh.length && toast) toast(`${who(fresh[0]).first} just got on`); });
+  if (runner || !here.length) return null;
+  const tabName = k => (TABS.find(t => t[0] === k) || [, ""])[1];
+  const label = here.map(r => `${who(r).first}${r.tab && tabName(r.tab) ? " · " + tabName(r.tab) : ""}`).join(", ");
+  return html`<span className="prs" title=${label + " · here now"} aria-label=${label + " here now"}>
+    ${here.slice(0, 3).map((r, i) => { const w = who(r); return html`<span key=${r.id} className="prs-a" style=${{ "--pc": w.m.color, zIndex: 5 - i }}>${w.m.abbr}</span>`; })}
+    <span className="prs-t">${here.length === 1 ? `${who(here[0]).first}'s here` : `${here.length} here`}</span><i className="prs-dot" aria-hidden="true"></i>
+  </span>`;
+}
 function ThemeBtn() {
   const [dark, setDark] = useState(() => document.documentElement.getAttribute("data-theme") === "dark");
   /* adaptive (Max, 2026-12-01): follows the device's light/dark setting; tapping overrides it, and tapping back to match the device returns to auto */
@@ -12203,6 +12356,27 @@ const nwAgoLong = ms => { if (!ms) return ""; const m = Math.max(0, Math.round((
 /* v301 (Max: this story keeps showing): Home's headline is the newest story you haven't opened from the last 36 hours; once you've read it the next one
    takes its place, and with nothing new it steps aside for the night's best game instead of repeating an old story */
 const nwTop = list => { const now = Date.now(), seen = nwReadGet(), fresh = (list || []).filter(x => now - (x.at || 0) < 36 * 3600e3).sort((a, b) => (b.at || 0) - (a.at || 0)); return fresh.find(x => !seen.has(x.id)) || null; };
+/* Home: latest stories with pictures (Max, 2026-12-01). ESPN's feed has no images, so ESPN stories borrow theirs from ESPN's news API by story id */
+const NWIMG = { at: 0, map: {}, p: null };
+function nwImgs() { if (NWIMG.p && Date.now() - NWIMG.at < 20 * 60e3) return NWIMG.p; NWIMG.at = Date.now();
+  NWIMG.p = fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news?limit=100").then(r => r.json()).then(j => { (j.articles || []).forEach(a => { const im = (a.images || []).find(x => x.url) || null; if (im) { NWIMG.map[String(a.id)] = im.url; if (a.links && a.links.web && a.links.web.href) NWIMG.map[a.links.web.href.split("?")[0]] = im.url; } }); return NWIMG.map; }).catch(() => NWIMG.map);
+  return NWIMG.p; }
+const nwAgo = t => { const m = Math.max(1, Math.round((Date.now() - (t || 0)) / 60e3)); return m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+const NW_SRC = { espn: "ESPN", cbs: "CBS Sports", yahoo: "Yahoo" };
+function HmNews({ list, onOpen }) {
+  const [imgs, setImgs] = useState(NWIMG.map);
+  useEffect(() => { let on = true; nwImgs().then(m => on && setImgs({ ...m })); return () => { on = false; }; }, []);
+  const imgOf = x => x.img || (x.eid && imgs[String(x.eid)]) || (x.u && imgs[x.u.split("?")[0]]) || "";
+  const items = (list || []).filter(x => Date.now() - (x.at || 0) < 48 * 3600e3).sort((a, b) => (!!imgOf(b) - !!imgOf(a)) || (b.at || 0) - (a.at || 0)).slice(0, 6).sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (!items.length) return null;
+  const [lead, ...rest] = items;
+  const card = (x, big) => { const tl = x.team ? teamLook(x.team) : null, im = imgOf(x);
+    return html`<button type="button" key=${x.id} className=${"hn-c" + (big ? " big" : "")} onClick=${() => onOpen(x.id)} title=${x.h}>
+      <span className="hn-img">${im ? html`<img src=${im} alt="" loading="lazy" />` : html`<span className="hn-ph">${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>CBB</b>`}</span>`}</span>
+      <span className="hn-tx"><span className="hn-k">${tl && tl.logo && im ? html`<img src=${tl.logo} alt="" />` : null}${NW_SRC[x.src] || x.src || "News"} · ${nwAgo(x.at)}</span><b>${x.h}</b>${big && x.d ? html`<span className="hn-d">${x.d}</span>` : null}</span>
+    </button>`; };
+  return html`<section className="hn"><div className="hn-h"><h3>Latest</h3></div><div className="hn-g">${card(lead, true)}<div className="hn-r">${rest.map(x => card(x, false))}</div></div></section>`;
+}
 function HmHeadline({ it, onOpen }) {
   const tl = it.team ? teamLook(it.team) : null;
   return html`<button type="button" className="hm3 hm3-news" title=${it.h} onClick=${onOpen}>
@@ -12360,7 +12534,7 @@ function App() {
   return html`<div>
     <header className=${"top" + (scrolled ? " scrolled" : "")}><div className="top-in">
       <div className="brand-row"><h1 className="brand">Fantasy CBB<small>2026–27</small></h1>
-        <div className="when">${["1maxwellwelch@gmail.com", "scottvalentine2004@gmail.com", "welchparker22@gmail.com", "parker@parkerwelch.com"].includes(window.FCBB_EMAIL || "") && meNow ? null : html`<div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div>`}<${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}<${ThemeBtn} /></div></div>
+        <div className="when">${["1maxwellwelch@gmail.com", "scottvalentine2004@gmail.com", "welchparker22@gmail.com", "parker@parkerwelch.com"].includes(window.FCBB_EMAIL || "") && meNow ? null : html`<div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div>`}<${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}<${Presence} api=${api} settings=${settings} tab=${tab} toast=${toast} /><${ThemeBtn} /></div></div>
       <nav id="tabs" ref=${navRef} className=${"chips" + (lens ? " lensing" : "")} role="tablist" aria-label="Pages"><span className="chip-ind" aria-hidden="true" style=${{ transform: `translateX(${ind.x}px)`, width: ind.w + "px", opacity: ind.w ? 1 : 0 }}><i></i></span>${TABS.filter(t => (t[0] !== "board" || store.isOwner === true) && tabSeason(t[0])).map(t => html`<button key=${t[0]} role="tab" data-tab=${t[0]} className="chip" aria-selected=${(tab === "boxscores" ? "players" : tab) === t[0]} onClick=${() => go(t[0])}>${t[1]}${t[0] === "lineups" && myPick ? html`<i className="tab-dot" title="Your pick"></i>` : null}</button>`)}</nav>
       <${SkinTop} S=${S} skin=${skin} tab=${tab} />
     </div></header>
