@@ -5225,6 +5225,13 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 @media (max-width: 1000px){ .ns-g{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 @media (max-width: 760px){ .ns-g{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 </style>
+<style id="hl-pill">
+.hx-hl{ display: inline-flex !important; align-items: center; gap: 6px; margin-top: 7px; padding: 4px 10px 4px 4px !important; border-radius: 999px !important; background: rgba(255,255,255,.14) !important; color: #fff !important; opacity: 1 !important; font: 700 11px/1 var(--cond) !important; letter-spacing: .07em; transition: background .15s, transform .15s; }
+.hx-hl i{ width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #111; }
+.hx-hl i svg{ width: 8px; height: 8px; margin-left: 1px; }
+.hx-hl:hover{ background: rgba(255,255,255,.24) !important; transform: translateY(-1px); }
+.ths-h .mono{ flex: none; width: 36px !important; height: 36px !important; border-radius: 10px !important; display: grid !important; place-items: center !important; padding: 0 !important; font: 800 12.5px/1 var(--cond) !important; color: #fff !important; }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -7315,7 +7322,7 @@ function Home({ S }) {
             <span className="hx-rk">${anyGames ? pl[m.id] : ""}</span>
             <span className="hx-nm"><b><span className="hx-full">${mine ? "You" : m.short}</span><span className="hx-ab">${mine ? "You" : m.abbr}</span></b>
               <small>${gapEl}<span className="hx-lf">${xs.length ? (phase === "final" || (!left && anyGames) ? "Final" : html`${left} left${tonight ? html` <span className="sb-tn">${tonight} tonight</span>` : ""}`) : "No picks"}</span></small>
-              ${xs.length ? html`<button type="button" className="hx-hl" onClick=${e => { e.stopPropagation(); setTeamHl(m.id); }}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L10 6z" fill="currentColor"/></svg>Highlights</button>` : null}</span>
+              ${xs.length ? html`<button type="button" className="hx-hl" onClick=${e => { e.stopPropagation(); setTeamHl(m.id); }}><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></i>Team highlights</button>` : null}</span>
             <span className="hx-v"><b><${CountUp} value=${scores[m.id] || 0} k=${"w" + current.week + m.id} /></b><small>FPTS</small>${dChip}</span>
           </div>
           ${canNext ? (np ? html`<div className="rl-prot" title=${`Protecting ${np.name} for ${wkName(nextWk)}`}><${Lock} /><span className="grow"><span className="rp-k">Protecting </span><b className="rp-f">${np.name}</b><b className="rp-s">${lastName(np.name)}</b></span>${mine ? html`<button type="button" className="ws-undo" disabled=${S.readOnly} aria-label=${`Unprotect ${np.name}`} onClick=${() => { api.updateCurrent(c => { setNextProt(c, settings, m.id, null); return c; }, 0); S.toast(`${np.name} unprotected for ${wkName(nextWk)}`); }}>Undo</button>` : null}</div>`
