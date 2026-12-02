@@ -6605,7 +6605,14 @@ const tvGameKey = (d, a, b) => d + "|" + [teamKey(teamCanon(a)), teamKey(teamCan
 let TVG = {};
 const tvFor = (date, team, opp) => TVG[tvGameKey(date, team, opp)] || null;
 /* Max (2026-12-01): canceled / postponed games, from ESPN's status via the sync (league/tv .st) */
-const deadTxt = tv => { const v = tv && tv.st; return v ? ({ POSTPONED: "Postponed", CANCELED: "Canceled", CANCELLED: "Canceled", SUSPENDED: "Suspended", FORFEIT: "Forfeit", DELAYED: "Delayed" })[v] || "" : ""; };
+/* each browser also reads today's ESPN scoreboard itself, so a canceled game shows even when the sync is down */
+const DEADG = {};
+async function deadPoll() { try { const d = todayISO(), j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=${d.replace(/-/g, "")}&groups=50&limit=400`)).json(); let ch = false;
+  (j.events || []).forEach(ev => { const c = (ev.competitions || [])[0] || {}, cs = c.competitors || []; if (cs.length !== 2) return; const m = /POSTPONED|CANCELED|CANCELLED|SUSPENDED|FORFEIT/.exec((((c.status || ev.status || {}).type) || {}).name || ""); if (!m) return;
+    const k = tvGameKey(d, espnKp(cs[0].team), espnKp(cs[1].team)); if (DEADG[k] !== m[0]) { DEADG[k] = m[0]; ch = true; } });
+  if (ch) window.dispatchEvent(new Event("cbb-theme")); } catch (e) { } }
+setTimeout(deadPoll, 1500); setInterval(() => { if (!document.hidden) deadPoll(); }, 10 * 60e3);
+const deadTxt = (tv, d, a, b) => { const v = (tv && tv.st) || (d && a && b ? DEADG[tvGameKey(d, a, b)] : ""); return v ? ({ POSTPONED: "Postponed", CANCELED: "Canceled", CANCELLED: "Canceled", SUSPENDED: "Suspended", FORFEIT: "Forfeit", DELAYED: "Delayed" })[v] || "" : ""; };
 /* v277: bracket events list later rounds as TBD; once ESPN posts the matchup (league/tv), use the real opponent */
 let TVX = { src: null, m: {} };
 /* v283: saved finals by date|team, so bracket rounds can be paired from results when ESPN still lists TBD */
@@ -6965,7 +6972,7 @@ function Home({ S }) {
     const hot = today && tms && Date.now() >= tms - 2 * 3600e3; // within 2 hours of tip, or under way
     const ij = NWS.injOf ? NWS.injOf(x.p.name, x.tm) : null, ijT = ij ? `${ij.s}${ij.why ? " · " + ij.why : ""} (${ij.src}${ij.h ? ": " + ij.h : ""})` : "";
     if (today && tms && Date.now() >= tms && brkFinal(r.date, x.tm)) return html`<span className="rl-tdy dnp" title=${ij ? ijT : "His team's final is in and he has no line"}>${ij ? `Did not play · ${ij.why || ij.s}` : "Did not play"}</span>`; // v283 / v302: with the injury when one is reported
-    if (deadTxt(r.tv)) return html`<span className="rl-tdy dnp" title="ESPN status">Game ${deadTxt(r.tv).toLowerCase()}</span>`;
+    if (deadTxt(r.tv, r.date, x.tm, r.opp)) return html`<span className="rl-tdy dnp" title="ESPN status">Game ${deadTxt(r.tv, r.date, x.tm, r.opp).toLowerCase()}</span>`;
     if (today && liveNoShow(r.date, x.tm)) return html`<span className="rl-tdy dnp" title=${ij ? ijT : "His game is 5+ minutes in and he hasn't checked in"}>${ij ? `${ij.s === "Injury news" ? "Not playing" : ij.s}${ij.why ? " · " + ij.why : ""}` : "Not playing"}</span>`; // v288
     if (today) return html`<button type="button" className=${"rl-tdy rl-gc" + (hot ? " hot" : "")} title="Open on the game-day board" onClick=${e => { e.stopPropagation(); gcOpenSchool(x.tm); }}>${hot && Date.now() >= tms ? "Live now ›" : "Today" + (tip ? " " + tip : "") + " ›"}</button>`; // v159: today's games stand out; tap: game-day board
     return html`<span>${dow(r.date) + (tip ? " " + tip : "")}</span>`;
@@ -9559,7 +9566,7 @@ function TickerTonight({ S }) {
     const g = weekGames(p.team, settings, current.week).find(x => x[0] === t0); if (!g) return;
     const lp = ((live[m.id] || {}).players || []).find(x => normName(x.name) === normName(p.name)), ln = lp && [...(lp.lines || []), ...(lp.extra || [])].find(l => l.date === t0);
     const tv = tvFor(t0, p.team, g[1]), tip = tv && tv.tip ? new Date(tv.tip).getTime() : 0;
-    items.push({ m, p, opp: (teamLook(g[1]) || {}).name || g[1], at: g[2] === "A", tip, tv: tv && tv.tv && tv.tv[0], ln, dead: deadTxt(tv) }); }));
+    items.push({ m, p, opp: (teamLook(g[1]) || {}).name || g[1], at: g[2] === "A", tip, tv: tv && tv.tv && tv.tv[0], ln, dead: deadTxt(tv, t0, p.team, g[1]) }); }));
   if (!items.length) return null;
   items.sort((a, b) => (a.ln && !a.ln.live) - (b.ln && !b.ln.live) || (a.tip || 9e15) - (b.tip || 9e15));
   const one = items.map((x, i) => html`<span key=${i} className="tkr-i" data-player=${x.p.name} data-team=${x.p.team}><i style=${{ background: liftC(x.m.color) }}></i><b>${lastName(x.p.name)}</b>${x.at ? "at" : "vs"} ${x.opp} · ${x.dead && !x.ln ? html`<em>${x.dead.toUpperCase()}</em>` : x.ln ? (x.ln.live ? html`<em className="lv">LIVE ${fmtN(x.ln.fp)}</em>` : html`<em>FINAL ${fmtN(x.ln.fp)}</em>`) : x.tip ? tipTxt(new Date(x.tip).toISOString()) : "TBA"}${!x.ln && !x.dead && x.tv ? ` · ${x.tv}` : ""}</span>`);
