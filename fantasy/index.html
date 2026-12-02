@@ -5195,6 +5195,36 @@ html[data-theme="dark"]:not([data-skin]) .apl-mv.up{ color: #6FD39A; } html[data
 .ths .hl-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 760px){ .ths{ border-radius: 20px 20px 0 0; padding: 14px 14px 24px; } .ths .hl-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
+<style id="pol-v1">
+/* Home AP button (Max: has to be better): label, top five logos, Full poll */
+.hap{ display: flex !important; align-items: center; gap: 14px; padding: 10px 14px !important; border: 1px solid var(--line); border-radius: 14px; background: var(--sf); color: var(--ink); cursor: pointer; text-align: left; min-width: 0; }
+.hap:hover{ border-color: var(--faint); }
+.hap-k{ display: flex; flex-direction: column; gap: 3px; flex: none; }
+.hap-k b{ font: 800 14px/1 var(--cond); letter-spacing: .05em; text-transform: uppercase; }
+.hap-k small{ font-size: 11px; color: var(--muted); }
+.hap-t{ display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; justify-content: center; }
+.hap-i{ position: relative; display: grid; place-items: center; width: 34px; height: 34px; }
+.hap-i img{ max-width: 30px; max-height: 30px; object-fit: contain; }
+.hap-i b{ font: 800 10px/1 var(--cond); color: var(--muted); }
+.hap-i em{ position: absolute; left: -5px; top: -4px; font: 800 11px/1 var(--cond); font-style: normal; color: var(--muted); }
+.hap-go{ flex: none; font: 700 12px/1 var(--font); color: var(--muted); white-space: nowrap; }
+.hap:hover .hap-go{ color: var(--ink); }
+html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(255,255,255,.16)); }
+@media (max-width: 640px){ .hap-t{ gap: 8px; } .hap-i{ width: 28px; height: 28px; } .hap-i img{ max-width: 24px; max-height: 24px; } .hap-go{ display: none; } }
+/* AP pop-out: three columns, no scrolling */
+.apb.apl{ max-height: none !important; overflow: visible !important; width: min(1120px, calc(100vw - 32px)) !important; }
+.apl-g{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0 26px !important; }
+.apl-r{ height: 46px !important; grid-template-columns: 24px 30px minmax(0, 1fr) 44px 10px !important; }
+.apl-lg, .apl-lg img{ max-width: 28px; max-height: 28px; }
+@media (max-width: 900px){ .apl-g{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 760px){ .apb.apl{ max-height: 92vh !important; overflow-y: auto !important; } .apl-g{ gap: 0 14px !important; } .apl-r{ height: 40px !important; grid-template-columns: 18px 24px minmax(0, 1fr) 30px !important; gap: 6px !important; } .apl-nm small{ display: none; } .apl-nm b{ font-size: 14px; } .apl-lg img{ max-width: 22px; max-height: 22px; } }
+/* News pop-out: equal cards, no hero, no blank space */
+.ns{ width: min(1100px, 100%) !important; }
+.ns-g{ grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px 16px !important; }
+.ns-g .hn-c b{ font: 700 14px/1.3 var(--font) !important; }
+@media (max-width: 1000px){ .ns-g{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 760px){ .ns-g{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -12517,7 +12547,7 @@ function NewsSheet({ list, onOpen, onClose }) {
   useEffect(() => { const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, []);
   return html`<div className="ns-back" onClick=${onClose}><div className="ns" role="dialog" aria-label="News" onClick=${e => e.stopPropagation()}>
     <div className="ns-h"><h3>News</h3><button type="button" className="ns-x" aria-label="Close" onClick=${onClose}>×</button></div>
-    <div className="ns-g">${fresh.map((x, i) => html`<${NwCard} key=${x.id} x=${x} im=${imgOf(x)} onOpen=${onOpen} cls=${i === 0 ? "first" : ""} />`)}</div>
+    <div className="ns-g">${fresh.map((x, i) => html`<${NwCard} key=${x.id} x=${x} im=${imgOf(x)} onOpen=${onOpen} cls="" />`)}</div>
   </div></div>`;
 }
 /* AP Top 25 as a logo rail: every team opens its team card */
@@ -12543,12 +12573,11 @@ const nwApRows = (ap, cpt) => { const pre = /pre/i.test(ap.label || ""); return 
 function NwBadge({ team }) { const tl = teamLook(team); return html`<span className="nw-badge">${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b style=${{ color: (tl && tl.fill) || "#333" }}>${teamAbbr(team)}</b>`}</span>`; }
 /** one line: AP + the biggest movers (preseason: the top 5), tap → the full 25 */
 function HmAp({ ap, cpt, onOpen }) {
-  const rows = nwApRows(ap, cpt), mv = rows.filter(x => x.nu || x.d).sort((a, b) => (b.nu ? 30 : Math.abs(b.d)) - (a.nu ? 30 : Math.abs(a.d)) || a.r - b.r).slice(0, 6).sort((a, b) => a.r - b.r);
-  const show = mv.length ? mv : rows.slice(0, 6);
-  return html`<button type="button" className="hm3 hm3-ap" onClick=${onOpen} aria-label="AP Top 25">
-    <span className="hm3-k">AP${mv.length ? "" : html`<br/>Top 25`}</span>
-    <span className="hm3-chips">${show.map(x => html`<span key=${x.t} className="hm3-chip" title=${x.t}><b>${x.r}</b><${NwBadge} team=${x.t} />${x.nu ? html`<em className="nu">NEW</em>` : x.d > 0 ? html`<em className="up">▲${x.d}</em>` : x.d < 0 ? html`<em className="dn">▼${-x.d}</em>` : null}</span>`)}</span>
-    <i className="hm3-go" aria-hidden="true">›</i></button>`;
+  const rows = nwApRows(ap, cpt).slice(0, 5);
+  return html`<button type="button" className="hm3 hap" onClick=${onOpen} aria-label="AP Top 25">
+    <span className="hap-k"><b>AP Top 25</b><small>${ap.label || ""}</small></span>
+    <span className="hap-t">${rows.map(x => { const tl = teamLook(x.t) || {}; return html`<span key=${x.t} className="hap-i" title=${`${x.r}. ${tl.name || x.t}`}><em>${x.r}</em>${tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>`; })}</span>
+    <span className="hap-go">Full poll ›</span></button>`;
 }
 const NW_SHORT = { "Connecticut": "UConn", "Michigan St.": "Mich. St.", "North Carolina": "UNC", "Miami FL": "Miami", "Mississippi": "Ole Miss", "Mississippi St.": "Miss. St.", "Vanderbilt": "Vandy", "Saint Mary's": "St. Mary's", "San Diego St.": "SDSU", "Oklahoma St.": "Okla. St.", "Arizona St.": "ASU", "West Virginia": "WVU", "Wake Forest": "Wake", "Northwestern": "N'western", "Boston College": "BC", "Georgia Tech": "Ga. Tech", "Virginia Tech": "Va. Tech", "South Carolina": "S. Carolina", "Kansas St.": "K-State", "Florida St.": "FSU", "Saint Louis": "SLU", "Colorado St.": "Colo. St.", "Louisiana St.": "LSU", "Southern California": "USC", "Washington St.": "Wash. St." };
 const nwShort = t => NW_SHORT[t] || (t.length > 10 ? t.replace(/^North /, "N. ").replace(/^South /, "S. ").replace(/^West /, "W. ") : t);
@@ -12574,12 +12603,11 @@ function ApSheet({ ap, cpt, onClose, S, hist }) {
   return html`<div className="nw-ov" onClick=${onClose}><div className="apb apl" role="dialog" aria-label="AP Top 25" onClick=${stopProp}>
     <div className="apl-h"><div><b>AP Top 25</b><span>${[ap.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
       <button type="button" className="apl-x" aria-label="Close" onClick=${onClose}>×</button></div>
-    <div className="apl-g">${[rows.slice(0, 13), rows.slice(13)].map((col, ci) => html`<div key=${ci} className="apl-col">${col.map(x => { const l = teamLook(x.t) || {}, own = ownOf(x.t);
+    <div className="apl-g">${[rows.slice(0, 9), rows.slice(9, 18), rows.slice(18)].map((col, ci) => html`<div key=${ci} className="apl-col">${col.map(x => { const l = teamLook(x.t) || {}, own = ownOf(x.t);
       return html`<button type="button" key=${x.r + x.t} className="apl-r" onClick=${() => go(x)} title=${`Open ${l.name || x.t}`}>
         <span className="apl-rk">${x.r}</span>
         <span className="apl-lg">${l.logo ? html`<img src=${l.logo} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>
         <span className="apl-nm"><b>${l.name || x.t}</b><small>${x.rec || ""}${x.pts ? ` · ${n(x.pts)} pts` : ""}</small></span>
-        ${own.length ? html`<span className="apl-own" title="Players on league rosters">${[...new Set(own.map(m => m && m.id))].filter(Boolean).map(id => { const m = (S.settings.managers || []).find(q => q.id === id); return m ? html`<i key=${id} style=${{ background: m.color }}>${m.abbr}</i>` : null; })}</span>` : null}
         <span className=${"apl-mv" + (x.nu ? " nu" : x.d > 0 ? " up" : x.d < 0 ? " dn" : "")}>${x.nu ? "New" : x.d > 0 ? "▲ " + x.d : x.d < 0 ? "▼ " + -x.d : "–"}</span>
         <i className="apl-go" aria-hidden="true">›</i>
       </button>`; })}</div>`)}</div>
