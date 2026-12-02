@@ -5355,6 +5355,14 @@ html[data-theme="dark"]:not([data-skin]) .pcard .bx-chy .bx-n{ color: #121212 !i
 .wr-pt small{ display: flex; align-items: center; min-width: 0; }
 .wr-pt small > span{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
+<style id="strip-scroll">
+/* season strip: scrolls inside the card (latest game first in view), snaps, edges fade */
+.pcard.tq .uc-body, .pcard.tq .uc-body > div{ min-width: 0; max-width: 100%; overflow-x: hidden; }
+.tq-strip{ width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: auto !important; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-behavior: smooth; padding: 2px 10px 6px !important; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent); scrollbar-width: none; }
+.tq-sb{ scroll-snap-align: end; flex: 0 0 64px !important; }
+.tq-strip > .tq-sb:first-child{ margin-left: auto; }
+.tq-chips{ min-width: 0; }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -10023,8 +10031,9 @@ function BoxPop({ g, name, sc, own, rk, onClose, onPlayer }) {
 }
 /* team card: the season as a strip of bars (height = margin; ranked opponents dotted) */
 function TqStrip({ res, rk, oName }) {
-  const mx = Math.max(10, ...res.map(r => Math.abs((r.a || 0) - (r.b || 0))));
-  return html`<div className="tq-strip" role="img" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0), h = Math.max(14, Math.round(Math.abs(m) / mx * 100));
+  const ref = useRef(null);
+  useEffect(() => { const el = ref.current; if (el) el.scrollLeft = el.scrollWidth; }, [res.length]); // open on the latest game
+  return html`<div className="tq-strip" ref=${ref} role="list" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0), h = Math.max(14, Math.round(Math.abs(m) / mx * 100));
     const tl = teamLook(r.o) || {};
     return html`<span key=${r.k} className=${"tq-sb " + (r.r === "W" ? "w" : "l")} title=${`${fmtD(r.d)} ${r.site === "A" ? "at" : "vs"} ${oName(r.o)}: ${r.r} ${r.a}-${r.b}`}>
       <span className="tq-so">${tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(oName(r.o))}</b>`}${rk(r.o) ? html`<em>${rk(r.o)}</em>` : null}</span>
