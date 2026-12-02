@@ -5363,6 +5363,10 @@ html[data-theme="dark"]:not([data-skin]) .pcard .bx-chy .bx-n{ color: #121212 !i
 .tq-strip > .tq-sb:first-child{ margin-left: auto; }
 .tq-chips{ min-width: 0; }
 </style>
+<style id="hc-v1">
+.tq-hc{ flex-basis: 100%; background: none !important; padding: 2px 2px 4px !important; font-size: 12.5px !important; color: rgba(255,255,255,.6) !important; }
+.tq-hc b{ font: 700 14px/1 var(--font) !important; color: #fff; margin-right: 6px; }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -10029,6 +10033,17 @@ function BoxPop({ g, name, sc, own, rk, onClose, onPlayer }) {
     </div>
   </div>`;
 }
+/* team card: head coach + seasons as a head coach (ESPN) */
+const HCC = {};
+function useCoach(team) {
+  const [c, setC] = useState(null);
+  useEffect(() => { const id = espnTeamId(team); if (!id) return; let on = true; const d = new Date(), yr = d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear();
+    const p = HCC[id] || (HCC[id] = fetch(`https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/${yr}/teams/${id}/coaches`).then(r => r.json())
+      .then(j => { const ref = ((j.items || [])[0] || {}).$ref; return ref ? fetch(ref.replace(/^http:/, "https:")).then(r => r.json()) : null; })
+      .then(x => (x && x.lastName ? { n: `${x.firstName || ""} ${x.lastName}`.trim(), y: +x.experience || 0 } : null)).catch(() => null));
+    p.then(v => on && setC(v)); return () => { on = false; }; }, [team]);
+  return c;
+}
 /* team card: the season as a strip of bars (height = margin; ranked opponents dotted) */
 function TqStrip({ res, rk, oName }) {
   const ref = useRef(null);
@@ -10125,6 +10140,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const vsAt = s => (s === "A" ? "at" : "vs");
   const hl = useHighlights(name, "");
   const heroV = (hl.items || []).find(v => v.game) || null;
+  const coach = useCoach(name);
   // 2026-12-01 (Max: make team cards insane): season strip, quality record, this-week games, leaders, injuries, conference table
   const wkG = (() => { try { return weekGames(name, settings, S.current.week).length; } catch (e) { return 0; } })();
   const vsTop = res.filter(r => rk(r.o)), top25 = vsTop.length ? `${vsTop.filter(r => r.r === "W").length}-${vsTop.filter(r => r.r === "L").length}` : "";
@@ -10162,7 +10178,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
       <div className="uc-body bx-body" key=${tab}>
         ${tab === "team" ? html`<div>
             <div className="bx-wk" style=${{ "--n": 5 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
-            ${res.length || wkG ? html`<div className="tq-chips">${[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, split("A") && split("A") !== "–" && split("A") !== "-" ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b>${k}</span>`)}</div>` : null}
+            ${res.length || wkG ? html`<div className="tq-chips">${coach ? html`<span className="tq-hc"><b>${coach.n}</b>head coach${coach.y ? ` · ${coach.y} season${coach.y === 1 ? "" : "s"}` : ""}</span>` : null}${[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, split("A") && split("A") !== "–" && split("A") !== "-" ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b>${k}</span>`)}</div>` : null}
             ${res.length ? html`<${TqStrip} res=${res} rk=${rk} oName=${oName} />` : null}
             ${leaders.length ? html`<div className="tq-lead">${leaders.map(x => html`<div key=${x.k} className="tq-ld1" data-player=${x.p.n} data-team=${name}><${Avatar} name=${x.p.n} team=${name} size="sm" /><span><b>${fmtN(x.v)}</b><small>${x.k} · ${lastName(x.p.n)}</small></span></div>`)}</div>` : null}
             ${inj.length ? html`<div className="tq-inj">${inj.map(x => html`<span key=${x.p.n} data-player=${x.p.n} data-team=${name}><em>${x.i.s}</em>${x.p.n}${x.i.why ? html`<small>${x.i.why}</small>` : null}</span>`)}</div>` : null}
