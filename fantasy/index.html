@@ -7179,14 +7179,14 @@ function Home({ S }) {
         const newsEl = nwHead ? html`<${HmHeadline} it=${nwHead} onOpen=${() => setNwOpen(nwHead.id)} />` : null;
         const am = new Date().getHours() < 12;
         // 2026-12-01 (Max): the top story leads in a big box (tap: read it; "All news" pops out the rest); the live/tonight card sits beside it; AP is its own logo rail below
-        const lead = html`<${HmLead} list=${NWS.list} onOpen=${id => setNwOpen(id)} onAll=${() => setNwAll(true)} />`;
+        const lead = html`<${HmLead} list=${NWS.all} onOpen=${id => setNwOpen(id)} onAll=${() => setNwAll(true)} />`;
         const sideEl = onClock || liveN || tonightN ? side : best || side;
         return html`<div className=${"hm3s nw2" + (sideEl ? " n2" : " n1")}>${lead}${sideEl}</div>`;
       })()}
       ${NWS.ap ? html`<${ApRail} ap=${NWS.ap} cpt=${NWS.cpt} onAll=${() => setApOpen(true)} />` : null}
-      ${nwAll ? html`<${NewsSheet} list=${NWS.list} onOpen=${id => { setNwAll(false); setNwOpen(id); }} onClose=${() => setNwAll(false)} />` : null}
+      ${nwAll ? html`<${NewsSheet} list=${NWS.all} onOpen=${id => { setNwAll(false); setNwOpen(id); }} onClose=${() => setNwAll(false)} />` : null}
       ${apOpen && NWS.ap ? html`<${ApSheet} ap=${NWS.ap} cpt=${NWS.cpt} hist=${NWS.hist} S=${S} onClose=${apClose} />` : null}
-      ${nwOpen && NWS.list.some(x => x.id === nwOpen) ? html`<${NwReader} it=${NWS.list.find(x => x.id === nwOpen)} S=${S} db=${NWS.db} list=${NWS.list} onMove=${nwMove} onClose=${nwClose} />` : null}
+      ${nwOpen && NWS.all.some(x => x.id === nwOpen) ? html`<${NwReader} it=${NWS.all.find(x => x.id === nwOpen)} S=${S} db=${NWS.db} list=${NWS.all} onMove=${nwMove} onClose=${nwClose} />` : null}
 
       <${TcSwitch} ms=${meId ? [settings.managers.find(m => m.id === meId), ...ranked.filter(m => m.id !== meId)] : ranked} />
       <div className="tc" style=${{ "--n": ranked.length }}>${ranked.map(m => {
@@ -12367,7 +12367,8 @@ function useNewsDocs(S) {
   const list = useMemo(() => nwPick(((feed && feed.items) || []).filter(x => !nwWomen(x)), polls), [feed, polls]);
   const ap = ((polls && polls.polls) || []).find(p => /ap/i.test(p.type + " " + p.name)) || null;
   const injOf = useMemo(() => injIndex(inj, (feed && feed.items) || []), [inj, feed]);
-  return { db, list, ap, cpt: (polls && polls.cpt && polls.cpt.rows) || {}, hist: (polls && polls.hist) || {}, injOf };
+  const all = useMemo(() => { const seen = new Set(list.map(x => x.id)); return [...list, ...((feed && feed.items) || []).filter(x => !seen.has(x.id) && !nwWomen(x) && !NW_SKIP.test(x.h || ""))]; }, [list, feed]);
+  return { db, list, all, ap, cpt: (polls && polls.cpt && polls.cpt.rows) || {}, hist: (polls && polls.hist) || {}, injOf };
 }
 /* v302: a player's injury status: RotoWire's report first (official status), else a story from the last 3 days that names him with injury words
    (ESPN / CBS / Yahoo feed). Returns { s: short status, why, src, h } or null */
