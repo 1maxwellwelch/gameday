@@ -645,6 +645,7 @@
   .yt-days .dn:hover { background: #222; transform: scale(1.06); }
   .yt-days .dt { flex: none; border: 0; background: none; color: #9fc3ff; font: 800 calc(var(--u)*1.7)/1 var(--ui); padding: 0 calc(var(--u)*.6); }
   @media (max-width: 700px) { .yt-days .dl button { flex-basis: calc(var(--u)*10); } .yr { flex-basis: 100%; } .yr:not(.wide) .yr-s { display: grid; grid-template-columns: 1fr; gap: calc(var(--u)*2); } .yr:not(.wide) .yc { width: auto; min-width: 0; max-width: none; } }
+.yt-b.dead{ background: #6b7078; color: #fff; }
 </style>
 
 <meta name="robots" content="noindex, nofollow"></head><body>
@@ -843,7 +844,8 @@ function render() {
     return `<div class="sb ${side}${changed && changed.id === c.id ? ' flash' : ''}"><div class="n num">${esc(c.score)}</div><div class="tos">${side === 'home' ? ball : ''}${used == null ? '' : Array.from({ length: maxTo }, (_, i) => `<i class="${i < maxTo - used ? '' : 'used'}"></i>`).join('')}${side === 'away' ? ball : ''}</div></div>`;
   };
   let plate = '', red = false;
-  if (st.state === 'post') plate = !BOTH && +me.score > +opp.score ? `Final · ${me.team.shortDisplayName || me.team.abbreviation} wins` : 'Final';
+  if (st.state === 'post' && deadLbl(S.header)) plate = deadLbl(S.header);
+  else if (st.state === 'post') plate = !BOTH && +me.score > +opp.score ? `Final · ${me.team.shortDisplayName || me.team.abbreviation} wins` : 'Final';
   else if (brk) plate = /HALFTIME/.test(st.name) ? 'Halftime' : `End of ${ord(comp.status.period)}`;
   else if (FB && sit && sit.down > 0) { const goal = (sit.poss == home.id ? 100 - sit.yl : sit.yl) <= sit.dist; plate = `${ord(sit.down)} & ${goal ? 'Goal' : sit.dist}`; red = !!sit.red; }
   else if (!FB && st.state === 'in') plate = otherPlate(S, home, away, comp);
@@ -897,7 +899,7 @@ function renderFinal(S, home, away, comp) {
   const win = +home.score === +away.score ? null : +home.score > +away.score ? home : away;
   const row = c => `<div class="fb-row${win && win !== c ? ' lose' : ''}"><span class="fb-tm">${tl(c.team)}<b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b><small>${esc((c.record || [])[0]?.summary || (c.records || [])[0]?.summary || '')}</small></span>${Array.from({ length: per }, (_, i) => `<span class="fb-q">${esc(c.linescores?.[i]?.displayValue ?? c.linescores?.[i]?.value ?? '')}</span>`).join('')}<span class="fb-t">${esc(c.score)}</span>${xtra.map(([, k]) => `<span class="fb-q">${esc(c[k] ?? '')}</span>`).join('')}</div>`;
   $('field').className = 'panel final';
-  $('field').innerHTML = `<div id="sit"><span class="dd">Final</span>${win ? `<span class="spot">${esc(win.team.shortDisplayName || win.team.abbreviation)} win${(win.team.shortDisplayName || '').endsWith('s') ? '' : 's'}${comp.status.period > 4 ? ' in overtime' : ''}</span>` : ''}</div>
+  $('field').innerHTML = `<div id="sit"><span class="dd">${deadLbl(S.header) || 'Final'}</span>${win ? `<span class="spot">${esc(win.team.shortDisplayName || win.team.abbreviation)} win${(win.team.shortDisplayName || '').endsWith('s') ? '' : 's'}${comp.status.period > 4 ? ' in overtime' : ''}</span>` : ''}</div>
     <div class="fb${per > 6 ? ' many' : ''}${xtra.length ? ' x2' : ''}" style="--q:${per}"><div class="fb-row fb-h"><span class="fb-tm"></span>${Array.from({ length: per }, (_, i) => `<span class="fb-q">${lab(i)}</span>`).join('')}<span class="fb-t">${KIND === 'mlb' ? 'R' : 'T'}</span>${xtra.map(([h]) => `<span class="fb-q">${h}</span>`).join('')}</div>${row(away)}${row(home)}</div>`;
 }
 function renderField(S, sit, home, away, comp) {
@@ -2350,7 +2352,7 @@ function renderTicker(sb) {
     const pre = st.state === 'pre', fin = st.state === 'post';
     const lg = x => `<span class="lg">${tl(x.team)}</span>`;
     const tm = (x, o) => `<span class="tm${fin && +x.score < +o.score ? ' lose' : ''}">${esc(x.team.shortDisplayName || x.team.abbreviation)}${pre ? '' : ` <b class="num">${esc(x.score)}</b>`}</span>`;
-    const when = pre ? new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : fin ? 'Final' : st.shortDetail;
+    const when = deadLbl(e) || (pre ? new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : fin ? 'Final' : st.shortDetail);
     return `<span class="tg">${lg(a)}${tm(a, h)}<span class="at">at</span>${tm(h, a)}${lg(h)}<span class="st">${esc(when)}</span></span>`;
   };
   TK.data.scores = evs.map(item).join('');
@@ -2420,7 +2422,7 @@ async function tickExtras() {
     const ev = (sb.events || []).filter(e => e.id != eventId && e.competitions[0].competitors.some(rk)).sort((a, b) => { const o = { in: 0, pre: 1, post: 2 }, sa = a.competitions[0].status.type.state, sbb = b.competitions[0].status.type.state; return o[sa] - o[sbb] || Date.parse(a.date) - Date.parse(b.date); });
     TK.data.top25 = ev.map(e => { const c = e.competitions[0], a = c.competitors.find(x => x.homeAway === 'away'), h = c.competitors.find(x => x.homeAway === 'home'), st = c.status.type, pre = st.state === 'pre', fin = st.state === 'post';
       const lg = x => `<span class="lg">${tl({ ...x.team, logo: tLogo(x.team) })}</span>`, tm = (x, o) => `<span class="tm${fin && +x.score < +o.score ? ' lose' : ''}">${rk(x) ? `<small class="rk">${rk(x)}</small> ` : ''}${esc(x.team.shortDisplayName || x.team.abbreviation)}${pre ? '' : ` <b class="num">${esc(x.score)}</b>`}</span>`;
-      const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '', when = pre ? new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (tv ? ' · ' + tv : '') : fin ? 'Final' : st.shortDetail;
+      const tv = (c.broadcasts || []).flatMap(b => b.names || [])[0] || '', when = deadLbl(e) ? deadLbl(e) : pre ? new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (tv ? ' · ' + tv : '') : fin ? 'Final' : st.shortDetail;
       return `<span class="tg">${lg(a)}${tm(a, h)}<span class="at">${c.neutralSite ? 'vs' : 'at'}</span>${tm(h, a)}${lg(h)}<span class="st">${esc(when)}</span></span>`; }).join('');
   } catch (e) { console.warn('top25', e); } }
   if (TK.seg < 0) tickCycle();
@@ -2570,6 +2572,9 @@ function confImg(sp, id) {
 }
 const lastNm = n => { const w = String(n || '').replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i, '').trim().split(/\s+/); return w[w.length - 1] || n; };
 function pkRow(id, html, n) { return `<section class="yr${n > 3 ? ' wide' : ''}" style="--n:${Math.min(n, 3)}"><div class="yr-h">${html}<span class="yr-n">${n} ${n === 1 ? 'game' : 'games'}</span><span class="yr-nav"${n > 3 ? '' : ' hidden'}><button aria-label="Scroll left" onclick="document.getElementById('${id}').scrollBy({left:-innerWidth*.7,behavior:'smooth'})">‹</button><button aria-label="Scroll right" onclick="document.getElementById('${id}').scrollBy({left:innerWidth*.7,behavior:'smooth'})">›</button></span></div><div class="yr-s" id="${id}">`; }
+// Max (2026-12-01): canceled / postponed games say so instead of "Final" or a tip time
+function deadLbl(e) { const n = String(e?.competitions?.[0]?.status?.type?.name || e?.status?.type?.name || '');
+  const m = /POSTPONED|CANCELED|CANCELLED|SUSPENDED|FORFEIT/.exec(n); return m ? ({ POSTPONED: 'Postponed', CANCELED: 'Canceled', CANCELLED: 'Canceled', SUSPENDED: 'Suspended', FORFEIT: 'Forfeit' })[m[0]] : ''; }
 function renderPicker() {
   const sp = PK.sport, P = PKS[sp], D = PK.data[pkKey(sp)], evs = D?.events || [], f = PK.filter[sp] || 'all', q = norm(PK.q[sp] || '');
   const st = e => e.competitions?.[0]?.status?.type?.state || e.status?.type?.state || 'pre';
@@ -2581,6 +2586,7 @@ function renderPicker() {
   const ord = { in: 0, pre: 1, post: 2 };
   const tvEv = ss.get('gd_tv_ev');
   const when = e => { const s = st(e), d = new Date(e.date), today = d.toDateString() === new Date().toDateString();
+    const dl = deadLbl(e); if (dl) return dl;
     return s === 'in' ? 'LIVE' : s === 'post' ? 'Final' : (today ? 'Today' : d.toLocaleDateString([], { weekday: 'short' })) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   const tvOf = c => (c?.broadcasts || []).flatMap(b => b.names || [])[0] || (c?.broadcast || '');
   let rows = [];
@@ -2603,7 +2609,7 @@ function renderPicker() {
       const rk = x => rank(x) ? `<em>${x.curatedRank.current}</em>` : '';
       const fx = FX && sp === 'bb' ? FX.P.filter(p => cs.some(x => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t))) : [];
       const sc = s !== 'pre' ? `<span class="yt-sc"><b class="${s === 'post' && +cs[0].score < +cs[1].score ? 'lose' : ''}">${esc(cs[0].score)}</b><b class="${s === 'post' && +cs[1].score < +cs[0].score ? 'lose' : ''}">${esc(cs[1].score)}</b></span>` : '';
-      const badge = s === 'in' ? `<span class="yt-b live">LIVE · ${esc(c.status.type.shortDetail || '')}</span>` : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span>`;
+      const badge = deadLbl(e) ? `<span class="yt-b dead">${deadLbl(e)}</span>` : s === 'in' ? `<span class="yt-b live">LIVE · ${esc(c.status.type.shortDetail || '')}</span>` : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span>`;
       return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}${fx.length ? `<span class="yt-mg">${[...new Map(fx.map(p => [p.m.a, p.m])).values()].map(m => `<i style="background:${esc(m.c)}"></i>`).join('')}</span>` : ''}</div>
         <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t">${cs.map(x => { const mine = fx.filter(p => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t));
           return `<span class="yt-tr"><span class="tn">${rk(x)}${esc(nm(x))}</span></span>`; }).join('')}</div>${fx.length ? `<div class="yt-fxr">${fx.map(p => { const x = cs.find(c => [c.team.location, c.team.shortDisplayName, c.team.displayName].some(n => FX.tk(n) === p.t)) || cs[0]; return `<i class="fxh" style="--mc:${esc(p.m.c)}" data-t="${esc(x.team.id)}" data-k="${esc(p.k)}" title="${esc(p.n)} · ${esc(p.m.n || p.m.a)}"><b>${esc(p.m.a)}</b></i>`; }).join('')}</div>` : ''}</button>`;
