@@ -5051,17 +5051,25 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 .home .rl-vs b{ min-width: 0; }
 </style>
 <style id="pl-v2">
-/* Stats: slim leaders strip instead of the podium + tiles (Max: too chunky) */
-.pl-ld{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 4px; }
-.pl-li{ display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sf); cursor: pointer; min-width: 0; }
-.pl-li:hover{ border-color: var(--faint); }
-.pl-li .av{ width: 34px; height: 34px; flex: none; }
-.pl-lt{ display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.pl-lt .k{ font: 700 10px/1.1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pl-lt b{ font: 700 14px/1.1 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pl-lt small{ font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pl-lv{ font: 800 20px/1 var(--cond); flex: none; }
-@media (max-width: 640px){ .pl-ld{ grid-template-columns: 1fr 1fr; } .pl-li{ padding: 7px 10px; gap: 8px; } .pl-li .av{ width: 28px; height: 28px; } .pl-lv{ font-size: 17px; } }
+/* Stats leaders (Max: chunky, then boring): one band, six columns, big number, headshot on the right edge */
+.pl-ld{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--sf); overflow: hidden; }
+.pl-li{ position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 124px; padding: 14px 16px 12px; cursor: pointer; overflow: hidden; min-width: 0; }
+.pl-li + .pl-li{ border-left: 1px solid var(--line); }
+.pl-li:hover{ background: var(--sf2); }
+.pl-li.nil{ cursor: default; } .pl-li.nil:hover{ background: none; }
+.pl-li .k{ position: relative; z-index: 1; font: 700 10.5px/1.1 var(--cond); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.pl-lv{ position: relative; z-index: 1; margin-top: 6px; font: 800 38px/.9 var(--cond); letter-spacing: -.01em; color: var(--ink); }
+.pl-li.nil .pl-lv{ color: var(--faint); }
+.pl-lnm{ position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; margin-top: auto; min-width: 0; }
+.pl-lnm .tm.xs{ width: 16px; height: 16px; flex: none; }
+.pl-lnm b{ font: 800 15px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-li small{ position: relative; z-index: 1; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-li.nil small{ margin-top: auto; }
+.pl-lph{ position: absolute; right: -6px; bottom: 0; width: 92px; height: 92px; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 35%); mask-image: linear-gradient(90deg, transparent 0, #000 35%); }
+.pl-lph .av{ width: 92px !important; height: 92px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+.pl-lph .av img{ object-fit: cover; object-position: 50% 100%; border-radius: 0 !important; }
+@media (max-width: 1180px){ .pl-ld{ grid-template-columns: repeat(3, minmax(0, 1fr)); } .pl-li:nth-child(4){ border-left: 0; } .pl-li:nth-child(n+4){ border-top: 1px solid var(--line); } }
+@media (max-width: 640px){ .pl-ld{ grid-template-columns: 1fr 1fr; } .pl-li{ min-height: 108px; padding: 12px; } .pl-li:nth-child(4){ border-left: 1px solid var(--line); } .pl-li:nth-child(odd){ border-left: 0; } .pl-li:nth-child(n+3){ border-top: 1px solid var(--line); } .pl-lv{ font-size: 30px; } .pl-lph{ width: 70px; height: 70px; } .pl-lph .av{ width: 70px !important; height: 70px !important; } }
 </style>
 <style id="sg-v2">
 /* Standings facelift (Max, 2026-12-01): table first, slim live week, one season chart, head-to-head grid */
@@ -9048,8 +9056,9 @@ function Players({ S }) {
   return html`<div className="pl">
     <section>
       <div className="sec-head"><div><h2>Players</h2><p className="sub">Every Power-conference player${nGames ? `, ${fmtN(nGames)} games so far` : ""}. League scoring.</p></div></div>
-      ${anyStats ? html`<div className="pl-ld">${[["Total FPTS", podium[0], r => fmtN(r.fp), r => `${r.gp} G | ${fmtN(r.fpg)}/G`], ...cats].map(([k, r, v, n], i) => html`<div key=${i} className="pl-li" data-player=${r ? r.name : null} data-team=${r ? r.team || "" : null}>
-          ${r ? html`<${Avatar} name=${r.name} team=${r.team} size="sm" /><span className="pl-lt"><span className="k">${k}</span><b>${lastName(r.name)}</b><small>${typeof n === "function" ? n(r) : n}</small></span><span className="pl-lv">${v(r)}</span>` : html`<span className="pl-lt"><span className="k">${k}</span><b>—</b><small>None yet</small></span>`}
+      ${anyStats ? html`<div className="pl-ld">${[["Total FPTS", podium[0], r => fmtN(r.fp), r => `${r.gp} G | ${fmtN(r.fpg)}/G`], ...cats].map(([k, r, v, n], i) => html`<div key=${i} className=${"pl-li" + (r ? "" : " nil")} data-player=${r ? r.name : null} data-team=${r ? r.team || "" : null}>
+          <span className="k">${k}</span>
+          ${r ? html`<span className="pl-lv">${v(r)}</span><span className="pl-lnm"><${TeamMark} team=${r.team} size="xs" /><b>${lastName(r.name)}</b></span><small>${typeof n === "function" ? n(r) : n}</small><span className="pl-lph"><${Avatar} name=${r.name} team=${r.team} size="xl" /></span>` : html`<span className="pl-lv">—</span><small>None yet</small>`}
         </div>`)}</div>` : html`<div className="panel empty-state">Season leaders show up here once the first box scores are in.</div>`}
     </section>
     <section>
