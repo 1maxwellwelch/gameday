@@ -5509,7 +5509,7 @@ html[data-theme="dark"]:not([data-skin]) .wr .wr-clock > b{ color: var(--mcl, va
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
-<script src="scraper.js?v=1"></script>
+<script src="scraper.js?v=2"></script>
 <script>
 /* ==== league core: parsing + scoring (pure functions) ==== */
 const NBSP_RE = /[   ]/g;
@@ -6382,7 +6382,7 @@ function useLeagueStore() {
     mergeTv(list) {
       const keep = addDays(todayISO(), -2), next = {}; let n = 0;
       Object.entries(tvRef.current || {}).forEach(([k, v]) => { if (v && v.date >= keep) next[k] = v; });
-      (list || []).forEach(u => { if (!u || !u.date || !u.a || !u.b || u.date < keep) return; next[tvGameKey(u.date, u.a, u.b)] = { date: u.date, tip: u.tip || "", a: teamCanon(u.a), b: teamCanon(u.b), tv: (u.tv || []).filter(Boolean).map(String).slice(0, 4) }; n++; });
+      (list || []).forEach(u => { if (!u || !u.date || !u.a || !u.b || u.date < keep) return; next[tvGameKey(u.date, u.a, u.b)] = { date: u.date, tip: u.tip || "", a: teamCanon(u.a), b: teamCanon(u.b), tv: (u.tv || []).filter(Boolean).map(String).slice(0, 4), ...(u.st ? { st: String(u.st) } : {}) }; n++; });
       setTv(next); tvRef.current = next;
       const db = dbRef.current; if (db) runQueued("tv", () => db.doc("league/tv").set({ games: next, updatedAt: Date.now() })).catch(() => {});
       return n;
@@ -6583,6 +6583,8 @@ const teamCanon = t => { const r = resolveTeam(t); return r ? r.name : String(t 
 const tvGameKey = (d, a, b) => d + "|" + [teamKey(teamCanon(a)), teamKey(teamCanon(b))].sort().join("|");
 let TVG = {};
 const tvFor = (date, team, opp) => TVG[tvGameKey(date, team, opp)] || null;
+/* Max (2026-12-01): canceled / postponed games, from ESPN's status via the sync (league/tv .st) */
+const deadTxt = tv => { const v = tv && tv.st; return v ? ({ POSTPONED: "Postponed", CANCELED: "Canceled", CANCELLED: "Canceled", SUSPENDED: "Suspended", FORFEIT: "Forfeit", DELAYED: "Delayed" })[v] || "" : ""; };
 /* v277: bracket events list later rounds as TBD; once ESPN posts the matchup (league/tv), use the real opponent */
 let TVX = { src: null, m: {} };
 /* v283: saved finals by date|team, so bracket rounds can be paired from results when ESPN still lists TBD */
@@ -6942,6 +6944,7 @@ function Home({ S }) {
     const hot = today && tms && Date.now() >= tms - 2 * 3600e3; // within 2 hours of tip, or under way
     const ij = NWS.injOf ? NWS.injOf(x.p.name, x.tm) : null, ijT = ij ? `${ij.s}${ij.why ? " · " + ij.why : ""} (${ij.src}${ij.h ? ": " + ij.h : ""})` : "";
     if (today && tms && Date.now() >= tms && brkFinal(r.date, x.tm)) return html`<span className="rl-tdy dnp" title=${ij ? ijT : "His team's final is in and he has no line"}>${ij ? `Did not play · ${ij.why || ij.s}` : "Did not play"}</span>`; // v283 / v302: with the injury when one is reported
+    if (deadTxt(r.tv)) return html`<span className="rl-tdy dnp" title="ESPN status">Game ${deadTxt(r.tv).toLowerCase()}</span>`;
     if (today && liveNoShow(r.date, x.tm)) return html`<span className="rl-tdy dnp" title=${ij ? ijT : "His game is 5+ minutes in and he hasn't checked in"}>${ij ? `${ij.s === "Injury news" ? "Not playing" : ij.s}${ij.why ? " · " + ij.why : ""}` : "Not playing"}</span>`; // v288
     if (today) return html`<button type="button" className=${"rl-tdy rl-gc" + (hot ? " hot" : "")} title="Open on the game-day board" onClick=${e => { e.stopPropagation(); gcOpenSchool(x.tm); }}>${hot && Date.now() >= tms ? "Live now ›" : "Today" + (tip ? " " + tip : "") + " ›"}</button>`; // v159: today's games stand out; tap: game-day board
     return html`<span>${dow(r.date) + (tip ? " " + tip : "")}</span>`;
@@ -9543,10 +9546,10 @@ function TickerTonight({ S }) {
     const g = weekGames(p.team, settings, current.week).find(x => x[0] === t0); if (!g) return;
     const lp = ((live[m.id] || {}).players || []).find(x => normName(x.name) === normName(p.name)), ln = lp && [...(lp.lines || []), ...(lp.extra || [])].find(l => l.date === t0);
     const tv = tvFor(t0, p.team, g[1]), tip = tv && tv.tip ? new Date(tv.tip).getTime() : 0;
-    items.push({ m, p, opp: (teamLook(g[1]) || {}).name || g[1], at: g[2] === "A", tip, tv: tv && tv.tv && tv.tv[0], ln }); }));
+    items.push({ m, p, opp: (teamLook(g[1]) || {}).name || g[1], at: g[2] === "A", tip, tv: tv && tv.tv && tv.tv[0], ln, dead: deadTxt(tv) }); }));
   if (!items.length) return null;
   items.sort((a, b) => (a.ln && !a.ln.live) - (b.ln && !b.ln.live) || (a.tip || 9e15) - (b.tip || 9e15));
-  const one = items.map((x, i) => html`<span key=${i} className="tkr-i" data-player=${x.p.name} data-team=${x.p.team}><i style=${{ background: liftC(x.m.color) }}></i><b>${lastName(x.p.name)}</b>${x.at ? "at" : "vs"} ${x.opp} · ${x.ln ? (x.ln.live ? html`<em className="lv">LIVE ${fmtN(x.ln.fp)}</em>` : html`<em>FINAL ${fmtN(x.ln.fp)}</em>`) : x.tip ? tipTxt(new Date(x.tip).toISOString()) : "TBA"}${!x.ln && x.tv ? ` · ${x.tv}` : ""}</span>`);
+  const one = items.map((x, i) => html`<span key=${i} className="tkr-i" data-player=${x.p.name} data-team=${x.p.team}><i style=${{ background: liftC(x.m.color) }}></i><b>${lastName(x.p.name)}</b>${x.at ? "at" : "vs"} ${x.opp} · ${x.dead && !x.ln ? html`<em>${x.dead.toUpperCase()}</em>` : x.ln ? (x.ln.live ? html`<em className="lv">LIVE ${fmtN(x.ln.fp)}</em>` : html`<em>FINAL ${fmtN(x.ln.fp)}</em>`) : x.tip ? tipTxt(new Date(x.tip).toISOString()) : "TBA"}${!x.ln && !x.dead && x.tv ? ` · ${x.tv}` : ""}</span>`);
   const anyLive = items.some(x => x.ln && x.ln.live);
   return html`<div className="tkr" style=${{ "--tkd": Math.max(40, items.length * 9) + "s" }}><button type="button" className=${"tkr-k" + (anyLive ? " lv" : "")} title="Open the game-day board" onClick=${gcOpenBoard}>${anyLive ? "Live ›" : "Tonight ›"}</button><div className="tkr-v"><div className="tkr-r">${one}<span className="tkr-gap"></span>${one}<span className="tkr-gap"></span></div></div></div>`;
 }

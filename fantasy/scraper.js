@@ -431,7 +431,7 @@ function useEspnSync(store, settings, current) {
         M.fixDay[d] = now; if (fixed) say({ msg: `${fixed} stat correction${fixed === 1 ? "" : "s"} applied` });
       }
       // 6. tip times + TV: today, then one more day ahead per tick
-      if (!M.tvDay[today] || now - M.tvDay[today] > 30 * 60e3) { api.mergeTv(todayGames.filter(e => !e.done && !e.exh).map(e => ({ date: e.date, tip: e.tip ? new Date(e.tip).toISOString() : "", a: e.a, b: e.b, tv: e.tv }))); M.tvDay[today] = now; }
+      if (!M.tvDay[today] || now - M.tvDay[today] > 30 * 60e3) { api.mergeTv(todayGames.filter(e => !e.done && !e.exh).map(e => ({ date: e.date, tip: e.tip ? new Date(e.tip).toISOString() : "", a: e.a, b: e.b, tv: e.tv, st: (DEAD_STATUS.exec(e.sname) || [""])[0] }))); M.tvDay[today] = now; }
       else for (let k = 1; k <= 6; k++) { const d = addDays(today, k), ttl = k <= 3 ? 3600e3 : 20 * 3600e3; if (M.tvDay[d] && now - M.tvDay[d] < ttl) continue; const p = await planFor(d, ttl); /* v311: next 3 days' matchups + TV hourly (bracket rounds get posted the night before) */ api.mergeTv(p.filter(e => !e.exh).map(e => ({ date: e.date, tip: e.tip ? new Date(e.tip).toISOString() : "", a: e.a, b: e.b, tv: e.tv }))); M.tvDay[d] = now; break; }
       // 7. 70 Club alumni in the NBA, twice a day, only when no games are live
       if (!liveList.length && Date.now() - ((s.nba || {}).at || 0) > 12 * 3600e3 && Date.now() - (M.nbaTry || 0) > 3600e3) {
