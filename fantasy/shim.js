@@ -37,7 +37,12 @@
       const st = document.createElement("style");
       st.textContent = '#fb-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4f4f2;font-family:Figtree,"Helvetica Neue",Helvetica,Arial,sans-serif}#fb-gate .fbg-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}#fb-gate .fbg-i{width:64px;height:64px;border-radius:15px;box-shadow:0 6px 18px rgba(0,0,0,.14);margin-bottom:18px}#fb-gate .fbg-t{font:italic 800 46px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;color:#111;margin-bottom:28px}#fb-gate button{display:inline-flex;align-items:center;gap:12px;font:600 15px/1 Figtree,"Helvetica Neue",Arial,sans-serif;color:#1f1f1f;background:#fff;border:1px solid #dadce0;border-radius:10px;padding:12px 20px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:box-shadow .15s,border-color .15s}#fb-gate button:hover{border-color:#c4c7cc;box-shadow:0 2px 8px rgba(0,0,0,.1)}#fb-gate .fbg-n{margin-top:14px;font-size:12px;color:#8a8a8a;font-weight:600}#fb-gate .fbg-e{color:#b00;margin-top:10px;font-size:13px;min-height:16px}';
       el.appendChild(st);
-      el.querySelector("button").onclick = () => F.auth.signInWithPopup(F.au, new F.auth.GoogleAuthProvider()).catch(e => { el.querySelector(".fbg-e").textContent = e.code === "auth/popup-blocked" ? "Allow pop-ups and try again." : "Sign-in didn't finish. Try again."; });
+      el.querySelector("button").onclick = () => F.auth.signInWithPopup(F.au, new F.auth.GoogleAuthProvider()).catch(e => {
+        const c = (e && e.code) || "unknown";
+        // phones that block the pop-up (or its storage) get the full-page Google sign-in instead
+        if (/popup-blocked|operation-not-supported|web-storage-unsupported|internal-error/.test(c) && F.auth.signInWithRedirect) { F.auth.signInWithRedirect(F.au, new F.auth.GoogleAuthProvider()).catch(() => {}); return; }
+        el.querySelector(".fbg-e").textContent = (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "The Google window closed before it finished. Try again." : "Sign-in didn't finish. Try again.") + " (" + c.replace(/^auth\//, "") + ")";
+        try { console.warn("sign-in", c, e && e.message); } catch (x) { } });
       (document.body || document.documentElement).appendChild(el);
     }
   }
