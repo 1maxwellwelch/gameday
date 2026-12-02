@@ -5349,6 +5349,12 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 /* name bar stays light: dark ink on it in dark mode too */
 html[data-theme="dark"]:not([data-skin]) .pcard .bx-chy .bx-n{ color: #121212 !important; }
 </style>
+<style id="wr-fix">
+/* Draft list: injury tag sits in the meta line (never cut off), names get the full width */
+.wr-pt small .wr-inj{ flex: none; margin: 0 5px 0 0 !important; padding: 2px 5px; font-size: 9px; line-height: 1.2; vertical-align: 0; }
+.wr-pt small{ display: flex; align-items: center; min-width: 0; }
+.wr-pt small > span{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -7946,7 +7952,7 @@ function Lineups({ S }) {
     return html`<div key=${p.k + "|" + p.t} className=${"wr-row" + (why ? " no" : "")} style=${{ transform: `translateY(${i * WR_ROW}px)` }} role="button" tabIndex="0" aria-haspopup="dialog"
       aria-label=${`${p.n}, ${s.tm}${why ? `. ${why}` : ""}`} onClick=${() => setOpen(p)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(p); } }}>
       <span className="wr-pl"><span className="ws-face"><${Avatar} name=${p.n} team=${p.t} /><span className="ws-badge"><${TeamMark} team=${p.t} size="xs" /></span></span>
-        <span className="wr-pt"><b>${p.n}${injChip(p)}</b><small><i className="dx-pos">${s.pos || "?"}</i><span>${why ? html`<em>${why}</em>` : `${s.conf} | ${schoolFull(s.tm)}`}</span></small></span></span>
+        <span className="wr-pt"><b>${p.n}</b><small>${injChip(p)}<i className="dx-pos">${s.pos || "?"}</i><span>${why ? html`<em>${why}</em>` : `${s.conf} | ${schoolFull(s.tm)}`}</span></small></span></span>
       ${pips(s)}
       <span className="wr-f"><b>${fmtF(s.f)}</b><small>${s.gp ? `${s.gp} GP` : ""}</small></span>
       ${own ? html`<button type="button" className="wr-qb wr-rkb" aria-label=${`${p.n}: #${rankOf.get(p.k) || "–"} on your board`} onClick=${e => { e.stopPropagation(); setOpenB(p); }} onKeyDown=${e => e.stopPropagation()}>${rankOf.get(p.k) || "–"}</button>`
@@ -8040,7 +8046,7 @@ function Lineups({ S }) {
         <select className="wr-sel" value=${confF} onChange=${e => setConfF(e.target.value)} aria-label="Conference"><option value="all">All conf</option>${confs.map(c => html`<option key=${c} value=${c}>${c}</option>`)}</select>
         <button type="button" className=${"wr-fit" + (fitsOnly ? " on" : "")} aria-pressed=${fitsOnly} onClick=${() => setFitsOnly(!fitsOnly)}>Fits ${myOpen || !clock ? "me" : clock.abbr}</button>
       </div>
-      <div className="wr-hd">${sortH("az", "Player", "wr-hp")}${sortH("gms", `Wk ${dw}`, "wr-hw", `Games in ${wkName(dw)}${settings.maxGames < 7 ? ` (first ${settings.maxGames} count)` : ""}`)}${sortH("fpg", "FPTS/G", "wr-hf")}<span className="wr-hq">${fmtN(shown.length)}</span></div>
+      <div className="wr-hd">${sortH("az", "Player", "wr-hp")}${sortH("gms", `Wk ${dw}`, "wr-hw", `Games in ${wkName(dw)}${settings.maxGames < 7 ? ` (first ${settings.maxGames} count)` : ""}`)}${sortH("fpg", "FPTS/G", "wr-hf")}<span className="wr-hq" title=${`${fmtN(shown.length)} players`}>${own ? "Board" : "Queue"}</span></div>
       <div className="wr-body" ref=${bodyRef} onScroll=${onScroll}>
         ${shown.length ? html`<div className="wr-in" style=${{ height: shown.length * WR_ROW + "px" }}>${shown.slice(from, to).map((p, j) => row(p, from + j))}</div>`
           : html`<div className="wr-empty">${pool.length ? "No available players match." : "No player list yet. Load it in Settings › Players & media."}</div>`}
@@ -8074,8 +8080,8 @@ function Lineups({ S }) {
       role="button" tabIndex="0" onClick=${() => setOpenB(p)} onKeyDown=${e => { if (e.key === "Enter") setOpenB(p); }}>
       <span className="wr-brk">${newT ? html`<i className="wr-tl2">${TIER_N[t]}</i>` : null}<span>${pinned ? html`<button type="button" className="wr-pin" title="You moved him here. Tap to put him back where the model has him" aria-label=${`Put ${p.n} back in the model's spot`} onClick=${e => { e.stopPropagation(); unpin(k); }} onKeyDown=${e => e.stopPropagation()}><svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M10.6 1.4 14.6 5.4 13.2 6.1 10.9 8.4 10.4 12 9 13.4 6.3 10.7 2.6 14.4 1.6 13.4 5.3 9.7 2.6 7 4 5.6 7.6 5.1 9.9 2.8z"/></svg></button>` : null}${rankOf.get(k)}</span></span>
       <span className="wr-pl"><span className="ws-face"><${Avatar} name=${p.n} team=${p.t} /><span className="ws-badge"><${TeamMark} team=${p.t} size="xs" /></span></span>
-        <span className="wr-pt"><b>${p.n}${injChip(p)}${note ? html`<i className="wr-nt" title=${note}>✎</i>` : null}</b>
-          <small><i className="dx-pos">${s.pos || "?"}</i><span>${r.why ? html`<em>${r.why}</em>` : schoolFull(s.tm)}</span>${s.conf && !r.why ? html`<b className=${"wr-cf" + (cc >= settings.maxConf ? " full" : "")} title=${`He'd be your ${ord(cc)} ${s.conf} player (max ${settings.maxConf})`}>${s.conf} ${cc}/${settings.maxConf}</b>` : null}</small></span></span>
+        <span className="wr-pt"><b>${p.n}${note ? html`<i className="wr-nt" title=${note}>✎</i>` : null}</b>
+          <small>${injChip(p)}<i className="dx-pos">${s.pos || "?"}</i><span>${r.why ? html`<em>${r.why}</em>` : schoolFull(s.tm)}</span>${s.conf && !r.why ? html`<b className=${"wr-cf" + (cc >= settings.maxConf ? " full" : "")} title=${`He'd be your ${ord(cc)} ${s.conf} player (max ${settings.maxConf})`}>${s.conf} ${cc}/${settings.maxConf}</b>` : null}</small></span></span>
       <span className="wr-bx" title="Projected FPTS this week (the games that count). The order also plays out the rest of the draft: who's best for your whole roster, not just this pick."><b>${r.xWk != null ? r1(r.xWk) : "–"}</b><small>${r.xG != null && gs.length ? `${r1(r.xG)}/g × ${sure}${mb ? "+?" : ""}` : "no games"}</small></span>
       <span className="wr-grip" aria-label=${`Move ${p.n}`} onPointerDown=${e => startBoardDrag(e, k)} onClick=${e => e.stopPropagation()}><i></i><i></i><i></i></span>
       <span className="wr-bl2"><span className="wr-gcs">${gs.map((o, j) => { const q = r.xG ? o.xf / r.xG : 1, T = o.nm === "TBD"; return T ? html`<i key=${j} className=${"wr-gc tbd" + (o.maybe ? " mb" : "")} title=${o.maybe ? `${dowLong(o.d)}: ${o.ev} title game, only if he wins out (${Math.round(o.q * 100)}%) | ${r1(o.xf)} proj counted` : `${dowLong(o.d)}: ${o.ev} round ${o.rd || 2}. Opponent set by ${dowLong(o.after)}'s results | projected as the average of ${o.field} possible teams | ${r1(o.xf)} proj`}>${dow(o.d).slice(0, 2)} ${o.maybe ? "Title?" : "TBD"}</i>`
