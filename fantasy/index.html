@@ -12610,7 +12610,7 @@ function NwReader({ it, S, db, list, onMove, onClose }) {
   useEffect(() => { const el = ov.current; if (!el) return; el.scrollTop = 0; const f = () => { const m = el.scrollHeight - el.clientHeight; setPct(m > 0 ? Math.min(1, el.scrollTop / m) : 0); }; f(); el.addEventListener("scroll", f, { passive: true }); return () => el.removeEventListener("scroll", f); }, [it.id, doc]);
   const when = it.at ? new Date(it.at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
   /* v313: tidy every story the same way: dashes, spacing, junk lines; a short unpunctuated first paragraph becomes the dek */
-  const clean = t => String(t || "").replace(/\s+--\s+|\s*--\s*/g, " \u2014 ").replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+  const clean = t => String(t || "").replace(/([a-z0-9])\.([A-Z])/g, "$1. $2").replace(/\s+--\s+|\s*--\s*/g, " \u2014 ").replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
   const junk = t => !t || t.length < 3 || /^(advertisement|ad|related:?.*|read more.*|click here.*|subscribe.*|sign up.*|follow .* on (twitter|x|instagram).*|\(?photo( by)?:? .*|getty images.*|share this.*|more:? .*)$/i.test(t);
   const all = (ps || []).map(clean).filter(t => !junk(t));
   const dek0 = all.length > 2 && all[0].length < 240 && !/[.!?"\u201d']$/.test(all[0]) ? all[0] : "";
@@ -12620,7 +12620,8 @@ function NwReader({ it, S, db, list, onMove, onClose }) {
   // their latest ESPN clips playing right in the story, a pull quote, and the next story with its picture
   const imgOf = useNwImgs(), hero = !bad ? imgOf(it) : "", nxImg = nx ? imgOf(nx) : "";
   const txt = [it.h, it.d, ...(bodyPs || []).slice(0, 6)].join(" . ");
-  const schools = useMemo(() => { const out = [], t = " " + txt + " "; try { nwSchools().forEach(([re, , k]) => { if (out.length < 4 && !out.includes(k) && re.test(t) && !nwSurname(t, k)) out.push(k); }); } catch (e) { } if (it.team && !out.some(k => sameTeam(k, it.team))) out.unshift(it.team); return out.slice(0, 4); }, [it.id, ps]);
+  const schools = useMemo(() => { const t = " " + txt + " ", hit = []; try { nwSchools().forEach(([re, , k]) => { const m = re.exec(t); if (m && !hit.some(h => h.k === k) && !nwSurname(t, k)) hit.push({ k, i: m.index }); }); } catch (e) { }
+    const out = hit.sort((a, b) => a.i - b.i).map(h => h.k); if (it.team && !out.some(k => sameTeam(k, it.team))) out.unshift(it.team); return out.slice(0, 4); }, [it.id, ps]);
   const people = useMemo(() => { const nt = " " + normName(txt) + " ", out = []; for (const p of (S.index || [])) { if (out.length >= 6) break; const k = normName(p.n || ""); if (k && k.includes(" ") && nt.includes(" " + k + " ")) out.push(p); } return out; }, [it.id, ps]);
   const [clips, setClips] = useState({ load: true, items: [] });
   useEffect(() => { let on = true; setClips({ load: true, items: [] }); const tm = schools[0]; if (!tm) { setClips({ load: false, items: [] }); return; }
