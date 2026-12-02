@@ -5243,6 +5243,50 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 .apl-o b{ color: var(--ink) !important; }
 @media (max-width: 760px){ .hl2 .hn-c.lead{ grid-template-columns: 112px minmax(0, 1fr) !important; } }
 </style>
+<style id="tq-plus">
+/* team card upgrades */
+.tq-vid video{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.tq-watch{ position: absolute; left: 14px; top: 14px; z-index: 4; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 5px; border: 0; border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; font: 700 11px/1 var(--cond); letter-spacing: .07em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.tq-watch i{ width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #111; }
+.tq-watch svg{ width: 8px; height: 8px; margin-left: 1px; }
+.tq-watch:hover{ background: rgba(0,0,0,.65); }
+.tq-gc{ order: 9; margin-left: auto; border: 0; border-radius: 999px; padding: 6px 12px; background: #E5322D; color: #fff; font: 700 11px/1 var(--cond); letter-spacing: .07em; text-transform: uppercase; cursor: pointer; }
+.tq-chips{ display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.tq-chips span{ display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.06); font-size: 11.5px; color: rgba(255,255,255,.6); }
+.tq-chips b{ font: 800 14px/1 var(--cond); color: #fff; }
+.tq-strip{ display: flex; align-items: center; gap: 3px; height: 54px; margin: 10px 0 6px; padding: 0 2px; }
+.tq-sb{ position: relative; flex: 1; max-width: 18px; height: 100%; display: flex; }
+.tq-sb.w{ align-items: flex-end; height: 50%; align-self: flex-start; }
+.tq-sb.l{ align-items: flex-start; height: 50%; align-self: flex-end; }
+.tq-sb i{ width: 100%; border-radius: 3px; }
+.tq-sb.w i{ background: #43c07a; } .tq-sb.l i{ background: #e5484d; }
+.tq-sb u{ position: absolute; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; }
+.tq-sb.w u{ top: -6px; } .tq-sb.l u{ bottom: -6px; }
+.tq-strip::before{ content: ""; position: absolute; }
+.tq-lead{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; }
+.tq-ld1{ display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); cursor: pointer; min-width: 0; }
+.tq-ld1 .av{ width: 32px; height: 32px; flex: none; }
+.tq-ld1 span{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tq-ld1 b{ font: 800 18px/1 var(--cond); color: #fff; }
+.tq-ld1 small{ font-size: 10.5px; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tq-inj{ display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.tq-inj span{ display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(229,72,77,.12); color: #fff; font-size: 12px; cursor: pointer; }
+.tq-inj em{ font-style: normal; font: 800 10px/1 var(--cond); letter-spacing: .07em; text-transform: uppercase; color: #ff8a8f; }
+.tq-inj small{ color: rgba(255,255,255,.5); font-size: 11px; }
+.tq-conf{ margin-top: 6px; }
+.tq-cr{ display: grid; grid-template-columns: 22px 22px minmax(0, 1fr) 44px 44px; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border-radius: 8px; font-size: 13px; color: rgba(255,255,255,.75); cursor: pointer; }
+.tq-cr:hover{ background: rgba(255,255,255,.05); }
+.tq-cr.me{ background: rgba(255,255,255,.09); color: #fff; }
+.tq-cr b{ font: 700 13.5px/1 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tq-cn{ font: 800 13px/1 var(--cond); color: rgba(255,255,255,.45); text-align: right; }
+.tq-cc{ font: 800 14px/1 var(--cond); text-align: right; color: #fff; }
+.tq-co{ font-size: 12px; text-align: right; color: rgba(255,255,255,.5); }
+.tq-cr .tm.xs{ width: 20px; height: 20px; }
+/* news placeholders: school logos on the school's color */
+.hn-ph{ background: linear-gradient(135deg, color-mix(in srgb, var(--tf, #2a2d33) 55%, #0f1012), color-mix(in srgb, var(--tf, #2a2d33) 25%, #0f1012)) !important; }
+.hn-ph img{ width: 34% !important; height: 58% !important; object-fit: contain; filter: drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+.hn-ph.two{ display: flex !important; align-items: center; justify-content: center; gap: 12%; } .hn-ph.two img{ width: 28% !important; }
+</style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
 .hl{ display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; color: #fff; }
@@ -9433,10 +9477,10 @@ function useHighlights(team, player) {
   return st;
 }
 const hlDur = s => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "");
-function Highlights({ hl, empty }) {
-  const [cur, setCur] = useState(null), [auto, setAuto] = useState(false), vref = useRef(null);
+function Highlights({ hl, empty, autoplay }) {
+  const [cur, setCur] = useState(null), [auto, setAuto] = useState(!!autoplay), vref = useRef(null);
   const items = hl.items || [], v = items.find(x => x.id === cur) || items[0];
-  useEffect(() => { if (auto && vref.current) { vref.current.play().catch(() => {}); } }, [cur, auto]);
+  useEffect(() => { const v = vref.current; if (auto && v) { v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } }, [cur, auto, hl.load]);
   if (hl.load) return html`<div className="hl"><div className="hl-feat sk"></div><div className="hl-grid">${[0, 1, 2, 3].map(i => html`<div key=${i} className="hl-th sk"><span className="hl-img"></span><span className="hl-l1"></span><span className="hl-l2"></span></div>`)}</div></div>`;
   if (!v) return html`<div className="hl-empty"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg><b>No clips yet</b><span>${empty}</span></div>`;
   const meta = x => [`${x.site} ${x.opp}`, x.sc, fmtD(x.date)].filter(Boolean).join(" · ");
@@ -9908,6 +9952,28 @@ function BoxPop({ g, name, sc, own, rk, onClose, onPlayer }) {
     </div>
   </div>`;
 }
+/* team card: the season as a strip of bars (height = margin; ranked opponents dotted) */
+function TqStrip({ res, rk, oName }) {
+  const mx = Math.max(10, ...res.map(r => Math.abs((r.a || 0) - (r.b || 0))));
+  return html`<div className="tq-strip" role="img" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0), h = Math.max(14, Math.round(Math.abs(m) / mx * 100));
+    return html`<span key=${r.k} className=${"tq-sb " + (r.r === "W" ? "w" : "l")} title=${`${fmtD(r.d)} ${r.site === "A" ? "at" : "vs"} ${oName(r.o)}: ${r.r} ${r.a}-${r.b}`}><i style=${{ height: h + "%" }}></i>${rk(r.o) ? html`<u></u>` : null}</span>`; })}</div>`;
+}
+/* team card: conference standings from ESPN (team highlighted) */
+const TQ_CONF = { ACC: 2, B10: 7, B12: 8, SEC: 23, BE: 4, P12: 21 }, TQC = {};
+function TqConf({ team, conf }) {
+  const [rows, setRows] = useState(null), g = TQ_CONF[conf];
+  useEffect(() => { if (!g) return; let on = true; const c = TQC[g];
+    const p = c && Date.now() - c.at < 30 * 60e3 ? c.p : (TQC[g] = { at: Date.now(), p: fetch(`https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings?group=${g}`).then(r => r.json()).then(d => {
+      const e = (d.standings && d.standings.entries) || ((d.children || [])[0] || {}).standings && d.children[0].standings.entries || [];
+      const st = (x, t) => ((x.stats || []).find(s => s.type === t) || {}).displayValue || "";
+      return e.map(x => ({ t: espnKp(x.team), cr: st(x, "vsconf") || st(x, "vsconference") || "", ov: st(x, "total"), wp: +(((x.stats || []).find(s => s.type === "winpercent") || {}).value || 0), cwp: +(((x.stats || []).find(s => s.type === "leaguewinpercent") || {}).value || 0) }))
+        .sort((a, b) => b.cwp - a.cwp || b.wp - a.wp); }) }).p;
+    p.then(r => on && setRows(r)).catch(() => on && setRows([])); return () => { on = false; }; }, [g]);
+  if (!g || !rows || !rows.length) return null;
+  const i = rows.findIndex(r => sameTeam(r.t, team)), from = Math.max(0, Math.min(rows.length - 7, i - 3)), view = rows.slice(from, from + 7);
+  return html`<div className="tq-conf"><div className="uc-k"><span>${conf} standings</span><em>${i >= 0 ? `${ordinal(i + 1)} of ${rows.length}` : ""}</em></div>
+    ${view.map((r, k) => html`<div key=${r.t} className=${"tq-cr" + (sameTeam(r.t, team) ? " me" : "")} data-tcard=${(teamLook(r.t) || {}).name || r.t}><span className="tq-cn">${from + k + 1}</span><${TeamMark} team=${r.t} size="xs" /><b>${(teamLook(r.t) || {}).name || r.t}</b><span className="tq-cc">${r.cr || "0-0"}</span><span className="tq-co">${r.ov}</span></div>`)}</div>`;
+}
 function TeamCard({ S, team, onClose, onTeam }) {
   const { settings, current, weeks } = S;
   const t = teamLook(team) || { name: team, fill: "#5f6670", text: "#fff" }, name = t.name;
@@ -9977,6 +10043,13 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const oName = o => (teamLook(o) || {}).name || o;
   const vsAt = s => (s === "A" ? "at" : "vs");
   const hl = useHighlights(name, "");
+  const heroV = (hl.items || []).find(v => v.game) || null;
+  // 2026-12-01 (Max: make team cards insane): season strip, quality record, this-week games, leaders, injuries, conference table
+  const wkG = (() => { try { return weekGames(name, settings, S.current.week).length; } catch (e) { return 0; } })();
+  const vsTop = res.filter(r => rk(r.o)), top25 = vsTop.length ? `${vsTop.filter(r => r.r === "W").length}-${vsTop.filter(r => r.r === "L").length}` : "";
+  const last5 = [...res].slice(-5), l5 = last5.length ? `${last5.filter(r => r.r === "W").length}-${last5.filter(r => r.r === "L").length}` : "";
+  const leaders = ps.length ? [["PPG", "pts"], ["RPG", "reb"], ["APG", "ast"]].map(([k, f]) => { const b = [...ps].filter(p => p.gp).sort((a, c) => c[f] / c.gp - a[f] / a.gp)[0]; return b ? { k, p: b, v: round2(b[f] / b.gp) } : null; }).filter(Boolean) : [];
+  const inj = nw && nw.injOf ? ps.map(p => ({ p, i: nw.injOf(p.n, name) })).filter(x => x.i) : [];
   const TABS = [["team", "Team"], ["hl", "Highlights"], ["players", "Players"], ["league", "League"], ...(news.length ? [["news", "News"]] : [])];
   const conf = t.conf || "";
   return html`<div className="pc-back tq-back" onClick=${onClose}>
@@ -9985,8 +10058,9 @@ function TeamCard({ S, team, onClose, onTeam }) {
       const pl = c.closest("[data-player]"); if (pl) { window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: pl.getAttribute("data-player"), team: pl.getAttribute("data-team") || "" } })); onClose(); } }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--aci": accInk }}>
       <span className="uc-grab" aria-hidden="true"></span>
       <button type="button" className="pc-x" aria-label="Close" onClick=${onClose}>×</button>
-      <div className=${"bx-hero" + (arena && arena.url ? " tq-has" : "")}>
-        ${arena && arena.url ? html`<span className="tq-arena" aria-hidden="true"><img src=${arena.url} alt="" /></span>` : html`<span className="bx-ghost" aria-hidden="true"><${TeamMark} team=${name} size="lg" /></span><span className="bx-slash" aria-hidden="true"></span>`}
+      <div className=${"bx-hero" + (arena && arena.url || heroV ? " tq-has" : "")}>
+        ${heroV ? html`<span className="tq-arena tq-vid" aria-hidden="true"><video src=${heroV.src} poster=${heroV.img} autoPlay muted loop playsInline preload="metadata"></video></span><button type="button" className="tq-watch" onClick=${() => setTab("hl")}><i><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></i>${heroV.opp ? `${heroV.site} ${(teamLook(heroV.opp) || {}).name || heroV.opp}` : "Highlights"}</button>`
+        : arena && arena.url ? html`<span className="tq-arena" aria-hidden="true"><img src=${arena.url} alt="" /></span>` : html`<span className="bx-ghost" aria-hidden="true"><${TeamMark} team=${name} size="lg" /></span><span className="bx-slash" aria-hidden="true"></span>`}
         <span className="tq-logo">${t.logo ? html`<img src=${t.logo} alt="" />` : html`<b>${teamAbbr(name)}</b>`}</span>
         <div className="bx-big">
           <span className="bx-lbl">${myRk ? `No. ${myRk} AP` : "Record"}</span>
@@ -10001,12 +10075,16 @@ function TeamCard({ S, team, onClose, onTeam }) {
       </div>
       <div className="bx-tick">
         ${liveRes.find(r => r.live) ? (r => html`<span className="bx-k tq-lk"><i className="tq-ld"></i>LIVE</span><span>${r.gd || "In progress"}</span><span>${vsAt(r.site)} ${rk(r.o) ? `#${rk(r.o)} ` : ""}${String(oName(r.o)).toUpperCase()}</span><span className="bx-tv">${r.a}-${r.b}</span>`)(liveRes.find(r => r.live))
-        : nx ? html`<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>`}
+        : nx ? html`${nx[0] === t0 ? html`<button type="button" className="tq-gc" onClick=${() => gcOpenSchool(name)}>Gamecast ›</button>` : null}<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>`}
       </div>
       <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k} className=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${l}</button>`)}</div>
       <div className="uc-body bx-body" key=${tab}>
         ${tab === "team" ? html`<div>
             <div className="bx-wk" style=${{ "--n": 5 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
+            ${res.length || wkG ? html`<div className="tq-chips">${[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, split("A") && split("A") !== "–" && split("A") !== "-" ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b>${k}</span>`)}</div>` : null}
+            ${res.length ? html`<${TqStrip} res=${res} rk=${rk} oName=${oName} />` : null}
+            ${leaders.length ? html`<div className="tq-lead">${leaders.map(x => html`<div key=${x.k} className="tq-ld1" data-player=${x.p.n} data-team=${name}><${Avatar} name=${x.p.n} team=${name} size="sm" /><span><b>${fmtN(x.v)}</b><small>${x.k} · ${lastName(x.p.n)}</small></span></div>`)}</div>` : null}
+            ${inj.length ? html`<div className="tq-inj">${inj.map(x => html`<span key=${x.p.n} data-player=${x.p.n} data-team=${name}><em>${x.i.s}</em>${x.p.n}${x.i.why ? html`<small>${x.i.why}</small>` : null}</span>`)}</div>` : null}
             <div className="uc-k"><span>Results</span><em>${res.length + liveRes.length} game${res.length + liveRes.length === 1 ? "" : "s"}${liveRes.some(r => r.live) ? " | 1 live" : ""}</em></div>
             ${res.length + liveRes.length ? [...liveRes, ...[...res].reverse()].map((r, i) => html`<div key=${"r" + r.k} className=${"tq-g " + (r.live ? "lv" : r.r === "W" ? "w" : "l")} role="button" tabIndex="0" aria-haspopup="dialog"
                 onClick=${e => { if (e.target.closest && e.target.closest("[data-player]")) return; e.stopPropagation(); setGOpen({ k: r.k, d: r.d }); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setGOpen({ k: r.k, d: r.d }); } }}>
@@ -10020,6 +10098,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
                 ${x[1] === "TBD" ? html`<span className="tq-m"><span className="tq-o"><b>${x[3] && x[3].maybe ? "Title game" : "TBD"}</b></span><small>${(x[3] && x[3].ev) || "Bracket"} | ${x[3] && x[3].maybe ? "only if they win their side" : `round ${(x[3] && x[3].rd) || 2}, set by ${dowLong(x[3] && x[3].after)}'s results`}</small></span>`
                 : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${x[2] === "N" ? "Neutral site" : ""}${tv && tv.tip ? (x[2] === "N" ? " | " : "") + tipTxt(tv.tip) : ""}</small></span>`}
                 <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}` : null}
+            <${TqConf} team=${name} conf=${conf} />
             ${arena && (arena.n || arena.b) ? html`<p className="tq-ar"><b>${arena.n || "Home court"}</b>${arena.b ? html`<span>${arena.b}</span>` : null}</p>` : null}
           </div>`
         : tab === "players" ? (ps.length ? html`<div>
@@ -12530,9 +12609,10 @@ const NW_SRC = { espn: "ESPN", cbs: "CBS Sports", yahoo: "Yahoo" };
 function useNwImgs() { const [imgs, setImgs] = useState(NWIMG.map); useEffect(() => { let on = true; nwImgs().then(m => on && setImgs({ ...m })); return () => { on = false; }; }, []);
   return x => x.img || (x.eid && imgs[String(x.eid)]) || (x.u && imgs[x.u.split("?")[0]]) || ""; }
 const nwFresh = (list, h) => (list || []).filter(x => Date.now() - (x.at || 0) < h * 3600e3).sort((a, b) => (b.at || 0) - (a.at || 0));
-function NwCard({ x, im, onOpen, cls }) { const tl = x.team ? teamLook(x.team) : null;
+const nwTeamsOf = x => { if (x.team) return [x.team]; const txt = " " + (x.h || "") + " . " + (x.d || "") + " ", out = []; try { nwSchools().forEach(([re, , k]) => { if (out.length < 2 && !out.includes(k) && re.test(txt) && !nwSurname(txt, k)) out.push(k); }); } catch (e) { } return out; };
+function NwCard({ x, im, onOpen, cls }) { const tms = nwTeamsOf(x), tl = tms[0] ? teamLook(tms[0]) : null, tl2 = tms[1] ? teamLook(tms[1]) : null;
   return html`<button type="button" className=${"hn-c" + (cls ? " " + cls : "")} onClick=${() => onOpen(x.id)} title=${x.h}>
-    <span className="hn-img">${im ? html`<img src=${im} alt="" loading="lazy" />` : html`<span className="hn-ph">${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>CBB</b>`}</span>`}</span>
+    <span className="hn-img">${im ? html`<img src=${im} alt="" loading="lazy" />` : html`<span className=${"hn-ph" + (tl2 && tl2.logo ? " two" : "")} style=${tl && tl.fill ? { "--tf": tl.fill } : null}>${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>CBB</b>`}${tl2 && tl2.logo ? html`<img src=${tl2.logo} alt="" />` : null}</span>`}</span>
     <span className="hn-tx"><span className="hn-k">${NW_SRC[x.src] || x.src || "News"} · ${nwAgo(x.at)}</span><b>${x.h}</b>${cls === "lead" && x.d ? html`<span className="hn-d">${x.d}</span>` : null}</span>
   </button>`; }
 /* Home: "Highlights" under a manager's name: ESPN clips of his players from this week (Max, 2026-12-01: sleek, not dramatic) */
@@ -12546,7 +12626,7 @@ function TeamHlSheet({ m, mine, players, range, wk, onClose }) {
   useEffect(() => { const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, []);
   return html`<div className="ns-back" onClick=${onClose}><div className="ths" role="dialog" aria-label=${`${m.short} highlights`} onClick=${e => e.stopPropagation()}>
     <div className="ths-h"><${SgMono} m=${m} sm=${true} /><div><b>${mine ? "Your" : m.short + "'s"} highlights</b><span>${wk} · ${fmtD(range.start)} – ${fmtD(range.end)}</span></div><button type="button" className="ns-x" aria-label="Close" onClick=${onClose}>×</button></div>
-    <${Highlights} hl=${st} empty=${`No ESPN clips of ${mine ? "your" : "his"} players from ${wk} yet. They show up here as ESPN posts them.`} />
+    <${Highlights} hl=${st} autoplay=${true} empty=${`No ESPN clips of ${mine ? "your" : "his"} players from ${wk} yet. They show up here as ESPN posts them.`} />
   </div></div>`;
 }
 /* Home: the top story, big */
