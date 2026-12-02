@@ -5062,24 +5062,62 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 @media (max-width: 640px){ .prs{ padding-right: 7px; margin-right: 6px; } .prs-t{ display: none; } }
 </style>
 <style id="hn-v1">
-/* Home news with pictures: one quiet row at the bottom */
-.hn{ margin: 26px 0 8px; }
-.hn-h h3{ margin: 0 0 10px; font: 800 17px/1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.hn-g{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.hn-c{ display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; min-width: 0; }
+/* Home top: lead story box + All news pop-out + AP rail (Max, 2026-12-01) */
+.home .hm3s.nw2{ display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+.home .hm3s.nw2.n2{ grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr) !important; }
+@media (max-width: 640px){ .home .hm3s.nw2{ display: grid !important; grid-template-columns: minmax(0, 1fr) !important; } }
+.hl2{ position: relative; border: 1px solid var(--line); border-radius: 16px; background: var(--sf); padding: 12px; min-width: 0; }
+.hn-c{ display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; min-width: 0; width: 100%; }
+.hn-c.lead{ display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: center; }
 .hn-img{ position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--sf3); }
-.hn-img > img{ display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.hn-c.lead .hn-img{ border-radius: 11px; }
+.hn-img > img{ display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
 .hn-c:hover .hn-img > img{ transform: scale(1.035); }
 .hn-ph{ position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(135deg, var(--sf3), var(--sf2)); }
 .hn-ph img{ width: 30%; height: 50%; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
 .hn-ph b{ font: 800 18px/1 var(--cond); color: var(--muted); }
-.hn-tx{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.hn-k{ display: flex; align-items: center; gap: 5px; font: 700 10.5px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.hn-k img{ width: 14px; height: 14px; object-fit: contain; }
-.hn-c b{ font: 700 14px/1.3 var(--font); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hn-tx{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hn-k{ font: 700 10.5px/1 var(--cond); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.hn-c b{ font: 700 14.5px/1.3 var(--font); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hn-c.lead b{ font: 800 25px/1.08 var(--cond); letter-spacing: .005em; -webkit-line-clamp: 3; }
+.hn-d{ font-size: 13.5px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .hn-c:hover b{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-@media (max-width: 900px){ .hn-g{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px){ .hn-g{ display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 4px; } .hn-g::-webkit-scrollbar{ display: none; } .hn-c{ flex: 0 0 72%; scroll-snap-align: start; } }
+.hl2-all{ position: absolute; right: 14px; bottom: 12px; border: 0; border-radius: 999px; padding: 7px 12px; background: var(--sf2); color: var(--ink); font: 700 12px/1 var(--font); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.hl2-all span{ color: var(--muted); margin-left: 2px; }
+.hl2-all:hover{ background: var(--sf3); }
+.hn-c.lead .hn-tx{ padding-bottom: 34px; }
+@media (max-width: 760px){ .hn-c.lead{ grid-template-columns: minmax(0, 1fr); gap: 10px; } .hn-c.lead b{ font-size: 21px; } .hn-c.lead .hn-tx{ padding-bottom: 36px; } .hn-d{ -webkit-line-clamp: 2; } }
+/* All news pop-out */
+.ns-back{ position: fixed; inset: 0; z-index: 80; background: rgba(8,9,11,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); display: grid; place-items: center; padding: 24px; animation: nsF .2s ease; }
+.ns{ width: min(1040px, 100%); max-height: min(86vh, 900px); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 18px 22px 24px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); animation: nsU .28s cubic-bezier(.2,.8,.2,1); }
+.ns-h{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; position: sticky; top: -18px; padding: 8px 0; background: var(--bg); z-index: 1; }
+.ns-h h3{ margin: 0; font: 800 24px/1 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
+.ns-x{ width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--sf2); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.ns-g{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; }
+.ns-g .hn-c.first{ grid-column: span 2; grid-row: span 2; }
+.ns-g .hn-c.first b{ font: 800 24px/1.1 var(--cond); }
+@keyframes nsF{ from{ opacity: 0; } } @keyframes nsU{ from{ opacity: 0; transform: translateY(14px) scale(.99); } }
+@media (max-width: 760px){ .ns-back{ padding: 0; align-items: end; } .ns{ border-radius: 20px 20px 0 0; max-height: 92vh; padding: 14px 16px 28px; } .ns-g{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 12px; } .ns-g .hn-c.first{ grid-column: span 2; grid-row: auto; } }
+/* AP rail */
+.apr{ margin: 0 0 18px; }
+.apr-h{ display: flex; align-items: baseline; gap: 10px; margin: 0 2px 8px; }
+.apr-h b{ font: 800 15px/1 var(--cond); letter-spacing: .05em; text-transform: uppercase; }
+.apr-h span{ font-size: 12px; color: var(--muted); }
+.apr-h button{ margin-left: auto; border: 0; background: none; color: var(--muted); font: 700 12px/1 var(--font); cursor: pointer; }
+.apr-h button:hover{ color: var(--ink); }
+.apr-r{ display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 6px; -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
+.apr-r::-webkit-scrollbar{ height: 0; }
+.apr-t{ position: relative; flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 6px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--sf); color: var(--ink); cursor: pointer; scroll-snap-align: start; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.apr-t:hover{ transform: translateY(-2px); border-color: var(--faint); box-shadow: 0 10px 22px -14px rgba(0,0,0,.35); }
+.apr-n{ position: absolute; left: 8px; top: 6px; font: 800 13px/1 var(--cond); color: var(--muted); }
+.apr-lg{ width: 44px; height: 44px; display: grid; place-items: center; margin-top: 4px; }
+.apr-lg img{ max-width: 44px; max-height: 44px; object-fit: contain; }
+.apr-lg b{ width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font: 800 12px/1 var(--cond); }
+.apr-nm{ font: 700 12.5px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.apr-mv{ font: 700 10.5px/1 var(--font); color: var(--faint); }
+.apr-mv.up{ color: var(--win); } .apr-mv.dn{ color: var(--danger); } .apr-mv.nu{ color: var(--accent); }
+html[data-theme="dark"]:not([data-skin]) .apr-lg img{ filter: drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(255,255,255,.16)); }
+html[data-theme="dark"]:not([data-skin]) .apr-mv.up{ color: #6FD39A; } html[data-theme="dark"]:not([data-skin]) .apr-mv.dn{ color: #F08A92; }
 </style>
 <style id="hl-v1">
 /* Highlights tab (player + team cards; the cards are always dark) */
@@ -6842,7 +6880,7 @@ function Home({ S }) {
   const { settings, current, live: finals, table, api, history, games, go, weeks } = S;
   const [, setClk] = useState(0); useEffect(() => { const t = setInterval(() => setClk(x => x + 1), 30e3); return () => clearInterval(t); }, []); // v306: 'Live as of' turns 'Live paused at' on time
   const live = S.liveNow || finals; // finals + games in progress (provisional)
-  const NWS = useNewsDocs(S), [nwOpen, setNwOpen] = useState(""), [apOpen, setApOpen] = useState(false), nwHead = nwTop(NWS.list); // v202: breaking headline + AP
+  const NWS = useNewsDocs(S), [nwAll, setNwAll] = useState(false), [nwOpen, setNwOpen] = useState(""), [apOpen, setApOpen] = useState(false), nwHead = nwTop(NWS.list); // v202: breaking headline + AP
   const nwClose = useCallback(() => setNwOpen(""), []), apClose = useCallback(() => setApOpen(false), []);
   const nwMove = useCallback(d => setNwOpen(id => { const L = NWS.list, i = L.findIndex(x => x.id === id), j = i + d; return j >= 0 && j < L.length ? L[j].id : id; }), [NWS.list]);
   const me = S.me || "", meId = settings.managers.some(m => m.id === me) ? me : "", setMe = S.setMe;
@@ -7140,10 +7178,13 @@ function Home({ S }) {
         // v232 (Max): one card, not best game + news side by side. Your draft pick wins; else news before noon, best game after (each falls back to the other), else tonight/next-up
         const newsEl = nwHead ? html`<${HmHeadline} it=${nwHead} onOpen=${() => setNwOpen(nwHead.id)} />` : null;
         const am = new Date().getHours() < 12;
-        const items = [onClock || liveN || tonightN ? side : best || side, newsEl, apEl].filter(Boolean); // v (Max, desktop pass): on game nights the live/tonight card leads // v241: best game | news | AP, one slim row
-        if (!items.length) return null;
-        return html`<div className=${"hm3s n" + items.length}>${items}</div>`;
+        // 2026-12-01 (Max): the top story leads in a big box (tap: read it; "All news" pops out the rest); the live/tonight card sits beside it; AP is its own logo rail below
+        const lead = html`<${HmLead} list=${NWS.list} onOpen=${id => setNwOpen(id)} onAll=${() => setNwAll(true)} />`;
+        const sideEl = onClock || liveN || tonightN ? side : best || side;
+        return html`<div className=${"hm3s nw2" + (sideEl ? " n2" : " n1")}>${lead}${sideEl}</div>`;
       })()}
+      ${NWS.ap ? html`<${ApRail} ap=${NWS.ap} cpt=${NWS.cpt} onAll=${() => setApOpen(true)} />` : null}
+      ${nwAll ? html`<${NewsSheet} list=${NWS.list} onOpen=${id => { setNwAll(false); setNwOpen(id); }} onClose=${() => setNwAll(false)} />` : null}
       ${apOpen && NWS.ap ? html`<${ApSheet} ap=${NWS.ap} cpt=${NWS.cpt} hist=${NWS.hist} S=${S} onClose=${apClose} />` : null}
       ${nwOpen && NWS.list.some(x => x.id === nwOpen) ? html`<${NwReader} it=${NWS.list.find(x => x.id === nwOpen)} S=${S} db=${NWS.db} list=${NWS.list} onMove=${nwMove} onClose=${nwClose} />` : null}
 
@@ -7189,7 +7230,6 @@ function Home({ S }) {
         </div>`; })}</div>
     </section>
 
-    <${HmNews} list=${NWS.list} onOpen=${id => setNwOpen(id)} />
     ${(() => { const rw = recordChase(settings, S.weeksLive || S.weeks || []).filter(c => c.gap / c.rec <= 0.1).slice(0, 2); return rw.length ? html`<div className="hm-rw"><span className="hm-rw-k"><i></i>Record watch</span>${rw.map((c, i) => html`<span key=${i} className="hm-rw-l" style=${{ "--mc": c.m.color }}><b>${c.who ? lastName(c.who) : c.m.short}</b> ${c.gap > 0 ? html`is <b>${fmtN(c.gap)}</b> from` : html`passed`} the ${c.k.toLowerCase()} record (${c.holder})</span>`)}</div>` : null; })()}
     ${evPop ? html`<${EvWhy} x=${evPop.x} ev=${evPop.ev} t0=${t0} onClose=${() => setEvPop(null)} onCard=${() => { const x = evPop.x; setEvPop(null); window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: x.p.name, team: x.tm } })); }} />` : null}
     ${(() => { const ox = openKey ? settings.managers.flatMap(m => roster[m.id] || []).find(x => x.key === openKey) : null; return ox ? html`<div className="ws-ov" onClick=${() => flip("", false)}>
@@ -9443,7 +9483,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
     window.addEventListener("pointermove", pm); window.addEventListener("deviceorientation", dor); raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", pm); window.removeEventListener("deviceorientation", dor); }; }, []);
   const hl = useHighlights(team, who.name);
-  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Now" : `Wk ${W}`], ["hl", hl.mine ? `Highlights ${hl.mine}` : "Highlights"], ["form", "Games"], ["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]];
+  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Now" : `Wk ${W}`], ["hl", "Highlights"], ["form", "Games"], ["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]];
   const shortOpp = o => (teamLook(o) || {}).name || o;
   return html`<div className="pc-back" onClick=${onClose}>
     <div ref=${cardRef} className=${"pcard uc bx" + (who.dir ? (who.dir > 0 ? " fromR" : " fromL") : "")} role="dialog" aria-label=${who.name} onClick=${e => { e.stopPropagation(); const tc = e.target.closest && !e.target.closest("button, a, .bx-ghost") && e.target.closest("[data-tcard]"); if (tc) window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: tc.getAttribute("data-tcard") } })); }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--aci": accInk, "--mc": owner ? owner.color : "#9AA3AD" }}>
@@ -12213,6 +12253,9 @@ function nwLead(it, cands, rre) {
   const sc = t => { let b = Infinity; (res[t] || []).forEach(re => { b = Math.min(b, at(re, h), 2000 + at(re, d)); }); return b; };
   return cands.map((t, n) => [t, sc(t), n]).sort((a, b) => a[1] - b[1] || a[2] - b[2])[0][0];
 }
+/* Max (2026-12-01): "Jalen Washington" is a player, not the Huskies. A capitalized word right before a school name is a first name unless it's a common headline word */
+const NW_COMMON = "No|At|Vs|Beat|Beats|Over|And|For|From|To|In|On|Upsets?|Tops?|Stuns?|Routs?|Edges?|The|Past|By|Hosts?|Visits?|Faces?|Leads?|Lifts?|Holds?|Sinks?|Downs?|Blanks?|Hammers?|Pummels?|Outlasts?|Survives?|Rallies|Rally|With|Without|Against|After|Before|Than|Like|As|Of|Into|Unbeaten|Undefeated|Ranked|Rival|Rivals|Defeats?|Dominates?|Handles?|Shocks?|Men|Mens|Women|Womens|College|Basketball|Big|East|West|North|South|Central|New|San|Saint|St";
+const nwSurname = (txt, k) => { const v = POWER_COLORS[k], names = [k, v && v.full].filter(Boolean); return names.some(n => new RegExp("\\b(?!(?:" + NW_COMMON + ")\\s)[A-Z][a-z]+ " + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z])").test(txt)); };
 function nwSchools() {
   if (NW_SCH) return NW_SCH;
   const extra = { "Connecticut": ["UConn"], "Mississippi": ["Ole Miss"], "N.C. State": ["NC State"], "Miami FL": ["Miami"], "Pittsburgh": ["Pitt"], "West Virginia": ["WVU"], "USC": ["Southern California"], "Southern Methodist": ["SMU"], "Louisiana St.": ["LSU"], "Texas Christian": ["TCU"], "Central Florida": ["UCF"] };
@@ -12233,7 +12276,7 @@ function nwTags(it, C) {
   const ts = []; const addT = t => t && !ts.includes(t) && ts.push(t);
   pl.forEach(p => addT(p.team)); (it.tid || []).forEach(id => addT(nwTid()[String(id)]));
   let txt = " " + it.h + " . " + (it.d || "") + " ";
-  nwSchools().forEach(([re, reg, k]) => { if (re.test(txt)) { addT(k); txt = txt.replace(reg, "$1#"); } });
+  const txt0 = txt; nwSchools().forEach(([re, reg, k]) => { if (re.test(txt) && !nwSurname(txt0, k)) { addT(k); txt = txt.replace(reg, "$1#"); } });
   return { pl, ts, hot: pl.length > 0 || ts.some(t => C.schools.has(t)) };
 }
 const NW_READ = "cbb-news-read";
@@ -12356,18 +12399,44 @@ function nwImgs() { if (NWIMG.p && Date.now() - NWIMG.at < 20 * 60e3) return NWI
   return NWIMG.p; }
 const nwAgo = t => { const m = Math.max(1, Math.round((Date.now() - (t || 0)) / 60e3)); return m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
 const NW_SRC = { espn: "ESPN", cbs: "CBS Sports", yahoo: "Yahoo" };
-function HmNews({ list, onOpen }) {
-  const [imgs, setImgs] = useState(NWIMG.map);
-  useEffect(() => { let on = true; nwImgs().then(m => on && setImgs({ ...m })); return () => { on = false; }; }, []);
-  const imgOf = x => x.img || (x.eid && imgs[String(x.eid)]) || (x.u && imgs[x.u.split("?")[0]]) || "";
-  const items = (list || []).filter(x => Date.now() - (x.at || 0) < 72 * 3600e3).sort((a, b) => (!!imgOf(b) - !!imgOf(a)) || (b.at || 0) - (a.at || 0)).slice(0, 4).sort((a, b) => (b.at || 0) - (a.at || 0));
-  if (!items.length) return null;
-  const card = (x, big) => { const tl = x.team ? teamLook(x.team) : null, im = imgOf(x);
-    return html`<button type="button" key=${x.id} className=${"hn-c" + (big ? " big" : "")} onClick=${() => onOpen(x.id)} title=${x.h}>
-      <span className="hn-img">${im ? html`<img src=${im} alt="" loading="lazy" />` : html`<span className="hn-ph">${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>CBB</b>`}</span>`}</span>
-      <span className="hn-tx"><span className="hn-k">${tl && tl.logo && im ? html`<img src=${tl.logo} alt="" />` : null}${NW_SRC[x.src] || x.src || "News"} · ${nwAgo(x.at)}</span><b>${x.h}</b>${big && x.d ? html`<span className="hn-d">${x.d}</span>` : null}</span>
-    </button>`; };
-  return html`<section className="hn"><div className="hn-h"><h3>Latest</h3></div><div className="hn-g">${items.map(x => card(x, false))}</div></section>`;
+function useNwImgs() { const [imgs, setImgs] = useState(NWIMG.map); useEffect(() => { let on = true; nwImgs().then(m => on && setImgs({ ...m })); return () => { on = false; }; }, []);
+  return x => x.img || (x.eid && imgs[String(x.eid)]) || (x.u && imgs[x.u.split("?")[0]]) || ""; }
+const nwFresh = (list, h) => (list || []).filter(x => Date.now() - (x.at || 0) < h * 3600e3).sort((a, b) => (b.at || 0) - (a.at || 0));
+function NwCard({ x, im, onOpen, cls }) { const tl = x.team ? teamLook(x.team) : null;
+  return html`<button type="button" className=${"hn-c" + (cls ? " " + cls : "")} onClick=${() => onOpen(x.id)} title=${x.h}>
+    <span className="hn-img">${im ? html`<img src=${im} alt="" loading="lazy" />` : html`<span className="hn-ph">${tl && tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>CBB</b>`}</span>`}</span>
+    <span className="hn-tx"><span className="hn-k">${NW_SRC[x.src] || x.src || "News"} · ${nwAgo(x.at)}</span><b>${x.h}</b>${cls === "lead" && x.d ? html`<span className="hn-d">${x.d}</span>` : null}</span>
+  </button>`; }
+/* Home: the top story, big */
+function HmLead({ list, onOpen, onAll }) {
+  const imgOf = useNwImgs(), fresh = nwFresh(list, 48);
+  if (!fresh.length) return null;
+  const unread = nwReadGet(), lead = fresh.slice(0, 8).find(x => imgOf(x) && !unread.has(x.id)) || fresh.find(x => imgOf(x)) || fresh[0];
+  return html`<div className="hl2">
+    <${NwCard} x=${lead} im=${imgOf(lead)} onOpen=${onOpen} cls="lead" />
+    ${fresh.length > 1 ? html`<button type="button" className="hl2-all" onClick=${onAll}>All news <span>${fresh.length}</span> ›</button>` : null}
+  </div>`;
+}
+/* "All news": pops out over the page, every fresh story with its picture */
+function NewsSheet({ list, onOpen, onClose }) {
+  const imgOf = useNwImgs(), fresh = nwFresh(list, 72).slice(0, 24);
+  useEffect(() => { const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, []);
+  return html`<div className="ns-back" onClick=${onClose}><div className="ns" role="dialog" aria-label="News" onClick=${e => e.stopPropagation()}>
+    <div className="ns-h"><h3>News</h3><button type="button" className="ns-x" aria-label="Close" onClick=${onClose}>×</button></div>
+    <div className="ns-g">${fresh.map((x, i) => html`<${NwCard} key=${x.id} x=${x} im=${imgOf(x)} onOpen=${onOpen} cls=${i === 0 ? "first" : ""} />`)}</div>
+  </div></div>`;
+}
+/* AP Top 25 as a logo rail: every team opens its team card */
+function ApRail({ ap, cpt, onAll }) {
+  const rows = nwApRows(ap, cpt); if (!rows.length) return null;
+  const go = t => window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: (teamLook(t) || {}).name || t } }));
+  return html`<section className="apr"><div className="apr-h"><b>AP Top 25</b><span>${ap.label || ""}</span><button type="button" onClick=${onAll}>Full poll ›</button></div>
+    <div className="apr-r">${rows.map(x => { const tl = teamLook(x.t) || {}; return html`<button type="button" key=${x.t} className="apr-t" onClick=${() => go(x.t)} title=${`${x.r}. ${tl.name || x.t}${x.rec ? " (" + x.rec + ")" : ""}`}>
+      <span className="apr-n">${x.r}</span>
+      <span className="apr-lg">${tl.logo ? html`<img src=${tl.logo} alt="" loading="lazy" />` : html`<b style=${{ background: tl.fill || "#555", color: tl.text || "#fff" }}>${teamAbbr(tl.name || x.t)}</b>`}</span>
+      <span className="apr-nm">${nwShort(tl.name || x.t)}</span>
+      <span className=${"apr-mv" + (x.nu ? " nu" : x.d > 0 ? " up" : x.d < 0 ? " dn" : "")}>${x.nu ? "New" : x.d > 0 ? "▲" + x.d : x.d < 0 ? "▼" + -x.d : x.rec || "–"}</span>
+    </button>`; })}</div></section>`;
 }
 function HmHeadline({ it, onOpen }) {
   const tl = it.team ? teamLook(it.team) : null;
