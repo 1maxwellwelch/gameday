@@ -12768,10 +12768,10 @@ function NewsSheet({ list, onOpen, onClose }) {
   </div></div>`;
 }
 /* AP Top 25 as a logo rail: every team opens its team card */
-function ApLogo(){return html`<svg aria-hidden="true" viewBox="0 0 40 24" width="30" height="18" style="display:inline-block;vertical-align:-3px;margin-right:5px"><text x="1" y="18" font-family="Arial,sans-serif" font-size="20" font-weight="900" letter-spacing="-2" fill="currentColor">AP</text><path d="M1 22H39" stroke="#D71920" stroke-width="2"/></svg>`} function ApRail({ ap, cpt, onAll }) {
+function ApLogo(){return html`<span aria-hidden="true" style="display:inline-block;font-family:Georgia,serif;font-size:16px;font-weight:900;letter-spacing:-1.5px;line-height:.9;border-bottom:2px solid #D71920;padding:0 2px 2px 0;margin-right:6px">AP</span>`} function ApRail({ ap, cpt, onAll }) {
   const rows = nwApRows(ap, cpt); if (!rows.length) return null;
   const go = t => window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: (teamLook(t) || {}).name || t } }));
-  return html`<section className="apr"><div className="apr-h"><b><${ApLogo} />AP Top 25</b><span>${ap.label || ""}</span><button type="button" onClick=${onAll}>Full poll ›</button></div>
+  return html`<section className="apr"><div className="apr-h"><b><${ApLogo} />Top 25</b><span>${ap.label || ""}</span><button type="button" onClick=${onAll}>Full poll ›</button></div>
     <div className="apr-r">${rows.map(x => { const tl = teamLook(x.t) || {}; return html`<button type="button" key=${x.t} className="apr-t" onClick=${() => go(x.t)} title=${`${x.r}. ${tl.name || x.t}${x.rec ? " (" + x.rec + ")" : ""}`}>
       <span className="apr-n">${x.r}</span>
       <span className="apr-lg">${tl.logo ? html`<img src=${tl.logo} alt="" loading="lazy" />` : html`<b style=${{ background: tl.fill || "#555", color: tl.text || "#fff" }}>${teamAbbr(tl.name || x.t)}</b>`}</span>
@@ -12792,7 +12792,7 @@ function NwBadge({ team }) { const tl = teamLook(team); return html`<span classN
 function HmAp({ ap, cpt, onOpen }) {
   const rows = nwApRows(ap, cpt).slice(0, 5);
   return html`<button type="button" className="hm3 hap" onClick=${onOpen} aria-label="AP Top 25">
-    <span className="hap-k"><b><${ApLogo} />AP Top 25</b><small>${ap.label || ""}</small></span>
+    <span className="hap-k"><b><${ApLogo} />Top 25</b><small>${ap.label || ""}</small></span>
     <span className="hap-t">${rows.map(x => { const tl = teamLook(x.t) || {}; return html`<span key=${x.t} className="hap-i" title=${`${x.r}. ${tl.name || x.t}`}><em>${x.r}</em>${tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>`; })}</span>
     <span className="hap-go">Full poll ›</span></button>`;
 }
@@ -12818,7 +12818,7 @@ function ApSheet({ ap, cpt, onClose, S, hist }) {
   const n = v => (v == null ? "" : Number(v).toLocaleString("en-US"));
   // v258 draft-board grid: 5 x 5 school-color rectangles (rank, logo, name + record, move)
   return html`<div className="nw-ov" onClick=${onClose}><div className="apb apl" role="dialog" aria-label="AP Top 25" onClick=${stopProp}>
-    <div className="apl-h"><div><b><${ApLogo} />AP Top 25</b><span>${[ap.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
+    <div className="apl-h"><div><b><${ApLogo} />Top 25</b><span>${[ap.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
       <button type="button" className="apl-x" aria-label="Close" onClick=${onClose}>×</button></div>
     <div className="apl-g">${[rows.slice(0, 9), rows.slice(9, 18), rows.slice(18)].map((col, ci) => html`<div key=${ci} className="apl-col">${col.map(x => { const l = teamLook(x.t) || {}, own = ownOf(x.t);
       return html`<button type="button" key=${x.r + x.t} className="apl-r" onClick=${() => go(x)} title=${`Open ${l.name || x.t}`}>
