@@ -5387,7 +5387,10 @@ html[data-theme="dark"]:not([data-skin]) .pcard .bx-chy .bx-n{ color: #121212 !i
    Patterns: compact sticky header, one type scale (title 28 / section 20 / body 15 / label 11), edge-to-edge lists,
    bottom-sheet menus, horizontal chip rows instead of wrapped controls, press states, no decorative background. */
 @media (max-width: 640px){
-  html, body, html[data-theme]:not([data-skin]) body, html:not([data-theme]):not([data-skin]) body{ background-image: none !important; }
+  html, body, html[data-theme][data-theme]:not([data-skin]):not([data-x]) body, html:not([data-theme]):not([data-skin]):not([data-x]) body{ background-image: none !important; }
+  .pl-ld{ scroll-padding-left: 16px; }
+  .pl-ld{ margin-top: 0 !important; }
+  .sec-head:has(+ .pl-ld), .sec-head:has(+ * .pl-ld){ display: none !important; }
   body::before, body::after, .wrap::before, main.wrap::before{ background-image: none !important; }
   /* header: slim, sticky, safe-area aware */
   .top{ border-bottom: 1px solid var(--line) !important; }
