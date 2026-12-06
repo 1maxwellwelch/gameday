@@ -10,13 +10,17 @@
   function boot() {
     if (ready) return ready;
     ready = (async () => {
+      // the image map loads alongside the SDK instead of after it (it used to hold up sign-in by a round trip)
+      const blobsP = fetch(IMG + "blobs.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
       const [app, auth, fs, cfg] = await Promise.all([
         import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js"), import("./fb.js?v=2")]);
       const a = app.initializeApp(cfg.firebaseConfig);
       const au = auth.getAuth(a);
       const db = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
       F = { fs, db, cfg, auth, au };
-      try { const r = await fetch(IMG + "blobs.json", { cache: "no-cache" }); if (r.ok) F.blobs = await r.json(); } catch (e) { }
+      try { const c = localStorage.getItem("fcbb-blobs"); if (c) F.blobs = JSON.parse(c); } catch (e) { }
+      blobsP.then(b => { if (b) { F.blobs = b; try { localStorage.setItem("fcbb-blobs", JSON.stringify(b)); } catch (e) { } } });
+      if (!F.blobs) { try { const bl = await Promise.race([blobsP, new Promise(r => setTimeout(r, 600))]); if (bl) F.blobs = bl; } catch (e) { } }
       // headless sync runner (GitHub Actions) signs in with a short-lived custom token
       try { const ct = sessionStorage.getItem("fcbb-ct"); if (ct) { sessionStorage.removeItem("fcbb-ct"); await auth.signInWithCustomToken(au, ct); } } catch (e) { console.warn("custom token sign-in failed", e && e.code); }
       auth.onAuthStateChanged(au, u => { authUser = u || null; window.FCBB_EMAIL = u ? String(u.email || '').toLowerCase() : ''; gate(); if (u) { authWait.splice(0).forEach(f => f(u)); } });
