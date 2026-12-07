@@ -7043,11 +7043,11 @@ let TVG = {};
 const tvFor = (date, team, opp) => TVG[tvGameKey(date, team, opp)] || null;
 /* Max (2026-12-01): canceled / postponed games, from ESPN's status via the sync (league/tv .st) */
 /* each browser also reads today's ESPN scoreboard itself, so a canceled game shows even when the sync is down */
-const DEADG = {};
+const DEADG = {}; let DEADV = 0; // DEADV bumps when DEADG changes, so memos that read it recompute
 async function deadPoll(back) { let ch = false; for (let i = back || 0; i >= 0; i--) { try { const d = addDays(todayISO(), -i), j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=${d.replace(/-/g, "")}&groups=50&limit=400`)).json();
   (j.events || []).forEach(ev => { const c = (ev.competitions || [])[0] || {}, cs = c.competitors || []; if (cs.length !== 2) return; const m = /POSTPONED|CANCELED|CANCELLED|SUSPENDED|FORFEIT/.exec((((c.status || ev.status || {}).type) || {}).name || ""); if (!m) return;
     const k = tvGameKey(d, espnKp(cs[0].team), espnKp(cs[1].team)); if (DEADG[k] !== m[0]) { DEADG[k] = m[0]; ch = true; } }); } catch (e) { } }
-  if (ch) window.dispatchEvent(new Event("cbb-theme")); }
+  if (ch) { DEADV++; window.dispatchEvent(new Event("cbb-theme")); } }
 /* the past week once (so End Week stops waiting on canceled games), then today every 10 min */ setTimeout(() => deadPoll(7), 1500); setInterval(() => { if (!document.hidden) deadPoll(); }, 10 * 60e3);
 const deadTxt = (tv, d, a, b) => { const v = (tv && tv.st) || (d && a && b ? DEADG[tvGameKey(d, a, b)] : ""); return v ? ({ POSTPONED: "Postponed", CANCELED: "Canceled", CANCELLED: "Canceled", SUSPENDED: "Suspended", FORFEIT: "Forfeit", DELAYED: "Delayed" })[v] || "" : ""; };
 /* v277: bracket events list later rounds as TBD; once ESPN posts the matchup (league/tv), use the real opponent */
@@ -7233,7 +7233,7 @@ function Home({ S }) {
   const pl = places(settings, scores);
   const anyGames = settings.managers.some(m => live[m.id].gp > 0);
   const liveAny = settings.managers.some(m => live[m.id].players.some(p => (p.lines || []).concat(p.extra || []).some(l => l.live)));
-  const missW = useMemo(() => (t0 > wr.end && !(history.weeks && history.weeks[current.week]) ? missingGames(settings, current, games, wr.end) : []), [t0, settings, current, games, history]);
+  const missW = useMemo(() => (t0 > wr.end && !(history.weeks && history.weeks[current.week]) ? missingGames(settings, current, games, wr.end) : []), [t0, settings, current, games, history, DEADV]);
   const phase = anyGames && t0 > wr.end && !liveAny && !missW.length ? "final" : anyGames ? "live" : "pre";
   const ranked = [...settings.managers].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0) || a.pick1 - b.pick1);
   const leader = ranked[0], margin = round2((scores[leader.id] || 0) - (scores[(ranked[1] || leader).id] || 0));
@@ -12056,7 +12056,7 @@ function CommishTools({ S }) {
   const { settings, current, live, api, history, games } = S;
   const [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false);
   const already = history.weeks && history.weeks[current.week];
-  const miss = useMemo(() => missingGames(settings, current, games, weekRange(settings, current.week).end), [settings, current, games]);
+  const miss = useMemo(() => missingGames(settings, current, games, weekRange(settings, current.week).end), [settings, current, games, DEADV]);
   async function doEnd() {
     if (miss.length) { S.toast("Waiting on finals. End Week opens once every game is in."); return; }
     setBusy(true);
