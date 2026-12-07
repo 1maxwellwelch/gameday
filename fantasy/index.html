@@ -5049,6 +5049,124 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 @media (prefers-reduced-motion: reduce){ .gcv, .gc-spot, .gc-run, .gc-spotl{ animation: none; } }
 /* v250: Home rows, game time sits right after the opponent, same small gap on every row */
 .home .rl-vs b{ min-width: 0; }
+/* ============ physical card ============ */
+.mcd{--rx:0;--ry:0;--mx:50;--my:50;--hov:0;position:relative;width:250px;height:350px;border-radius:9px;overflow:hidden;
+  transform:rotateX(calc(var(--ry)*1deg)) rotateY(calc(var(--rx)*1deg));transition:transform .25s ease-out;transform-style:preserve-3d;
+  box-shadow:0 30px 50px -24px rgba(0,0,0,.85),0 8px 16px -8px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5);background:#111;user-select:none}
+.mcd.live{transition:none}
+.mcd img{display:block;-webkit-user-drag:none}
+.mcd .bgp{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover}
+.mcd .cut{position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:300px;bottom:52px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+/* physical layers, shared */
+.mcd .tex{position:absolute;inset:0;pointer-events:none;z-index:40;mix-blend-mode:soft-light;opacity:.35;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.2 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.mcd .refr{position:absolute;inset:-25%;pointer-events:none;z-index:41;mix-blend-mode:color-dodge;opacity:calc(var(--rf,.08) + var(--hov)*var(--rfh,.12));
+  background:linear-gradient(115deg,transparent 22%,#ff58d8 32%,#58e2ff 40%,#bfff58 48%,#ffd858 56%,#ff58d8 64%,transparent 76%);background-size:240% 240%;background-position:calc(var(--mx)*1%) calc(var(--my)*1%)}
+.mcd .glare{position:absolute;inset:0;pointer-events:none;z-index:42;mix-blend-mode:soft-light;
+  background:radial-gradient(48% 34% at calc(var(--mx)*1%) calc(var(--my)*1%),rgba(255,255,255,.95),rgba(255,255,255,0) 72%)}
+.mcd .edge{position:absolute;inset:0;pointer-events:none;z-index:43;border-radius:9px;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset -1px -1px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08)}
+/* foil-stamped text */
+.mcd .foil{background:linear-gradient(100deg,#8e959e 0%,#f7f9fb calc(var(--mx)*1% - 18%),#ffffff calc(var(--mx)*1%),#aab2bb calc(var(--mx)*1% + 18%),#e9edf1 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.mcd .foil.gold{background-image:linear-gradient(100deg,#8a6116 0%,#f5d77f calc(var(--mx)*1% - 18%),#fff3c4 calc(var(--mx)*1%),#b8892a calc(var(--mx)*1% + 18%),#e9c35d 100%)}
+.mcd .foilbg{background:linear-gradient(100deg,#9aa1aa,#f5f7f9 calc(var(--mx)*1%),#a6aeb7)}
+.mcd .foilbg.gold{background:linear-gradient(100deg,#8a6116,#ffe9a6 calc(var(--mx)*1%),#a9801f)}
+.mcd .mark{position:absolute;z-index:20;font:900 italic 13px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.01em}
+.mcd .mark i{font-style:normal;font-weight:800;font-size:9px;display:block;opacity:.9}
+
+/* ============ INSERTS ============ */
+
+.mcd .code{position:absolute;z-index:30;font:800 8px Figtree;letter-spacing:.06em;opacity:.85}
+.mcd .micro{position:absolute;z-index:30;font:700 6.5px Figtree;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.mcd .duo{position:absolute;z-index:6}
+.mcd .duo img{display:block;width:100%}
+
+/* HEAT CHECK */
+.mcd.hc{background:#14030b}
+.mcd.hc .rings{position:absolute;inset:-20%;background:repeating-radial-gradient(circle at 50% 40%,#ff4d00 0 5px,#ff0a5c 5px 11px,#6a00ff 11px 16px,transparent 16px 27px);opacity:.5;
+  -webkit-mask:radial-gradient(circle at 50% 40%,#000 10%,transparent 55%);mask:radial-gradient(circle at 50% 40%,#000 10%,transparent 55%)}
+.mcd.hc .bign{position:absolute;left:-6px;right:-6px;top:24px;text-align:center;z-index:4;font:400 230px/.8 "Bebas Neue";color:transparent;-webkit-text-stroke:2px #ffb000;opacity:.9}
+.mcd.hc .bign.f{-webkit-text-stroke:0;color:#ff0a5c;opacity:.35;transform:translate(8px,8px)}
+.mcd.hc .duo{left:50%;transform:translateX(-50%);width:300px;bottom:70px}
+.mcd.hc .duo img{filter:grayscale(1) contrast(1.3) brightness(1.08) sepia(1) saturate(5) hue-rotate(-28deg)}
+.mcd.hc .floor{position:absolute;left:0;right:0;bottom:0;height:96px;z-index:8;background:linear-gradient(transparent,#14030b 45%)}
+.mcd.hc .lk{position:absolute;left:14px;bottom:30px;z-index:20;line-height:.82}
+.mcd.hc .lk b{display:block;font:400 50px/.8 "Bebas Neue";color:#fff;letter-spacing:.01em}
+.mcd.hc .lk i{display:block;font:900 italic 27px/.9 "Barlow Condensed";color:#ffb000;text-transform:uppercase;margin-top:-2px}
+.mcd.hc .ln{position:absolute;left:14px;right:14px;bottom:12px;z-index:20;display:flex;justify-content:space-between;font:800 9px Figtree;text-transform:uppercase;border-top:1px solid rgba(255,176,0,.6);padding-top:5px}
+.mcd.hc .nm{position:absolute;right:14px;bottom:34px;z-index:20;text-align:right;font:700 15px/1 Oswald;text-transform:uppercase}
+.mcd.hc .nm small{display:block;font:700 9px Figtree;color:#ffb000;margin-top:3px}
+.mcd.hc{--rf:.12;--rfh:.2}
+
+/* VELOCITY */
+.mcd.vl{background:linear-gradient(100deg,#07070c 0%,#07070c 30%,var(--tc) 140%)}
+.mcd.vl .lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.16) 5px 6px,transparent 6px 13px,rgba(255,255,255,.08) 13px 14px);
+  -webkit-mask:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);mask:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%)}
+.mcd.vl .chev{position:absolute;right:-10px;top:40px;z-index:2;font:900 italic 120px/1 "Barlow Condensed";color:var(--tc);opacity:.5;letter-spacing:-.12em}
+.mcd.vl .trail{position:absolute;width:290px;bottom:58px;z-index:4;filter:brightness(0) invert(1);mix-blend-mode:overlay}
+.mcd.vl .cut{left:58%;width:290px;bottom:58px;z-index:6}
+.mcd.vl .ttl{position:absolute;left:4px;top:8px;bottom:58px;z-index:10;writing-mode:vertical-rl;transform:rotate(180deg);font:400 74px/.85 "Bebas Neue";color:#fff;letter-spacing:.01em}
+.mcd.vl .ttl span{color:transparent;-webkit-text-stroke:1.4px #fff}
+.mcd.vl .bar{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:12;background:#07070c;clip-path:polygon(0 18%,100% 0,100% 100%,0 100%);border-top:3px solid var(--tc)}
+.mcd.vl .nm{position:absolute;left:14px;bottom:24px;z-index:20;font:800 italic 22px/1 "Barlow Condensed";text-transform:uppercase}
+.mcd.vl .ln{position:absolute;left:14px;bottom:10px;z-index:20;font:800 9px Figtree;text-transform:uppercase;color:#cfd3da}
+.mcd.vl .fp{position:absolute;right:12px;bottom:12px;z-index:20;font:900 italic 34px/.8 "Barlow Condensed"}
+.mcd.vl .fp small{display:block;font:800 8px Figtree;font-style:normal;text-align:right}
+.mcd.vl{--rf:.16;--rfh:.22}
+
+/* CATHEDRAL */
+.mcd.ct{background:#0b0b10}
+.mcd.ct svg.glass{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.mcd.ct .arch{position:absolute;left:34px;right:34px;top:26px;height:236px;z-index:5;border-radius:91px 91px 4px 4px;padding:7px}
+.mcd.ct .arch .win{position:relative;width:100%;height:100%;border-radius:84px 84px 2px 2px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff6d8,#e9c77a 45%,var(--tc) 120%)}
+.mcd.ct .arch .win .rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,255,255,.35) 0 4deg,transparent 4deg 10deg)}
+.mcd.ct .arch .win .cut{width:230px;bottom:-4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.mcd.ct .plate{position:absolute;left:24px;right:24px;bottom:18px;z-index:12;padding:8px 6px 7px;text-align:center;background:#0b0b10;border:1px solid #c9a13c;box-shadow:inset 0 0 0 3px #0b0b10,inset 0 0 0 4px #c9a13c}
+.mcd.ct .plate b{display:block;font:italic 900 19px/1 "Playfair Display"}
+.mcd.ct .plate span{display:block;font:800 8px Figtree;text-transform:uppercase;color:#e9d39a;margin-top:4px;letter-spacing:.04em}
+.mcd.ct .set{position:absolute;left:0;right:0;top:268px;z-index:12;text-align:center;font:900 italic 12px "Barlow Condensed";text-transform:uppercase;letter-spacing:.32em}
+.mcd.ct{--rf:.2;--rfh:.26}
+
+/* PRIME TIME */
+.mcd.pt .bgp{filter:brightness(.75) saturate(1.1)}
+.mcd.pt .scan{position:absolute;inset:0;z-index:25;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.mcd.pt .vig{position:absolute;inset:0;z-index:2;background:radial-gradient(120% 90% at 50% 40%,transparent 50%,rgba(0,0,0,.6))}
+.mcd.pt .cut{width:320px;left:58%;bottom:44px}
+.mcd.pt .bug{position:absolute;left:10px;top:10px;z-index:20;width:128px;font:800 10px Figtree;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.mcd.pt .bug .r{display:flex;justify-content:space-between;align-items:center;padding:4px 7px;color:#fff}
+.mcd.pt .bug .r b{font:700 14px Oswald}
+.mcd.pt .bug .f{background:#f4f4f4;color:#111;text-align:center;font:800 8px Figtree;padding:2px 0;letter-spacing:.1em}
+.mcd.pt .net{position:absolute;right:10px;top:10px;z-index:20;font:900 italic 13px/1 "Barlow Condensed";background:rgba(255,255,255,.92);color:#111;padding:4px 6px;border-radius:2px}
+.mcd.pt .l3{position:absolute;left:0;right:0;bottom:0;z-index:20;height:78px}
+.mcd.pt .l3 .a{position:absolute;left:0;right:30px;bottom:30px;height:36px;background:var(--tc);clip-path:polygon(0 0,100% 0,92% 100%,0 100%);display:flex;align-items:center;padding-left:12px}
+.mcd.pt .l3 .a b{font:800 italic 22px/1 "Barlow Condensed";text-transform:uppercase;color:var(--tt)}
+.mcd.pt .l3 .b{position:absolute;left:0;right:60px;bottom:10px;height:22px;background:#fff;color:#111;clip-path:polygon(0 0,100% 0,94% 100%,0 100%);display:flex;align-items:center;padding-left:12px;font:800 10px Figtree;text-transform:uppercase}
+.mcd.pt .l3 .fp{position:absolute;right:10px;bottom:10px;font:900 italic 30px/.8 "Barlow Condensed";text-align:right;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.mcd.pt .l3 .fp small{display:block;font:800 8px Figtree;font-style:normal}
+.mcd.pt{--rf:.08;--rfh:.16}
+
+
+/* v320 Moment cards (Max picked Heat Check, Velocity, Cathedral, Prime Time from the card designs) */
+@property --mx{syntax:"<number>";inherits:true;initial-value:50}
+@property --my{syntax:"<number>";inherits:true;initial-value:45}
+@keyframes mc-idle{0%{--mx:15;--my:30}50%{--mx:85;--my:65}100%{--mx:15;--my:30}}
+.mcw{--rc:#B7BBC4;display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.mcw.legendary{--rc:#E8C98A}.mcw.epic{--rc:#B98CFF}.mcw.rare{--rc:#7FB7FF}.mcw.uncommon{--rc:#8FE6B0}
+.mc-flip{position:relative;width:250px;height:350px;zoom:1.22;perspective:1000px;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.mc-flip:focus-visible{box-shadow:0 0 0 2px var(--rc);border-radius:9px}
+.mc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.3,1.35,.45,1)}
+.mc-flip.on .mc-in{transform:rotateY(180deg)}
+.mc-in > .mcd{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#fff;font-family:Figtree,var(--font);animation:mc-idle 9s ease-in-out infinite}
+.mc-in > .mcd.live{animation:none}
+.mc-in > .hs-b{border-radius:9px;padding:13px}
+.mc-in > .hs-b .hs-rc{font-size:11px}
+.mcd .cut.lg{width:150px;bottom:120px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.mcd .duo.lg{width:160px;bottom:130px}
+.mc-hint{margin-top:10px;font:600 11.5px/1.2 var(--font);color:var(--muted);text-align:center}
+.mc-hint b{color:var(--ink,inherit)}
+@media (prefers-reduced-motion: reduce){.mc-in,.mcd{transition:none}.mc-in > .mcd{animation:none}}
+
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -9687,7 +9805,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         if ((p.key || normName(p.name)) !== key) return;
         if (!(p.min > 0 || p.pts || p.fga || p.fta || p.oreb || p.dreb || p.ast || p.stl || p.blk || p.to)) return;
         const sl = scoreLine(p, tt.result, settings.scoring);
-        if (!out.some(o => o.date === g.date)) out.push({ ...p, date: g.date, opp: tt.opp, result: tt.result, reb: sl.reb, fp: sl.fp, dd: sl.dd, td: sl.td, live: !!g.live, gd: (g.st || {}).detail || "", fix: g.live ? null : fixOf(g, key), gid: g.id, espnId: g.espnId || "" });
+        if (!out.some(o => o.date === g.date)) out.push({ ...p, date: g.date, opp: tt.opp, result: tt.result, sa: tt.total, sb: ((g.teams || []).find(x => x !== tt) || {}).total, reb: sl.reb, fp: sl.fp, dd: sl.dd, td: sl.td, live: !!g.live, gd: (g.st || {}).detail || "", fix: g.live ? null : fixOf(g, key), gid: g.id, espnId: g.espnId || "" });
       });
     }));
     allGames(settings, weeks).filter(g => normName(g.player) === key && !out.some(o => o.date === g.date)).forEach(g => out.push(g));
@@ -9757,6 +9875,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const [cmp, setCmp] = useState(null);
   const [selG, setSelG] = useState(null);
   useEffect(() => { setOpenG(null); setSelG(null); setWkV(null); setHW(null); }, [who.name]);
+  useEffect(() => { if (tab !== "moment" || document.getElementById("mc-fonts")) return; const l = document.createElement("link"); l.id = "mc-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@1,900&family=Barlow+Condensed:ital,wght@0,900;1,900&display=swap"; document.head.appendChild(l); }, [tab]); /* v320 Moment cards fonts, only when the tab opens */
   useEffect(() => { setCmp(who.vs === "pick" ? "pick" : who.vs ? { name: who.vs.name, team: who.vs.team } : null); setTab(ctx && ctx.board && ctx.board.first ? "board" : "now"); }, [who.name, who.vs]);
   useEffect(() => { const k = e => { if (e.key === "Escape") onClose(); else if (nav && !cmp && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { e.preventDefault(); nav(e.key === "ArrowRight" ? 1 : -1); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [nav, cmp]);
   // touch: swipe sideways for the next / previous player, pull the header down to close
@@ -9918,31 +10037,58 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
               [`${fmtN(rb)} REB`, rb * scS.reb], [`${fmtN(+best.ast || 0)} AST`, (+best.ast || 0) * scS.ast], [`${fmtN(+best.stl || 0)} STL`, (+best.stl || 0) * scS.stl], [`${fmtN(+best.blk || 0)} BLK`, (+best.blk || 0) * scS.blk],
               [`${fmtN(+best.to || 0)} TO`, (+best.to || 0) * scS.to], ["Double-double", (best.dd ? 1 : 0) * scS.dd], ["Triple-double", (best.td ? 1 : 0) * scS.td], ["Win", win * scS.win]].map(([k, v]) => [k, round2(v)]).filter(r => r[1]);
             const mx = Math.max(seventy, ...games.map(g => +g.fp || 0)), sx = i => 6 + (games.length > 1 ? i * 288 / (games.length - 1) : 144), sy = v => 50 - Math.max(0, v) / mx * 44;
-            const cert = best.date.replace(/-/g, "").slice(2) + "-" + String(sr || 0).padStart(4, "0");
-            const tiltM = e => { if (e.pointerType !== "mouse") return; const el = e.currentTarget, r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.style.setProperty("--hx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--hy", (y * 100).toFixed(1) + "%"); el.style.transform = `perspective(900px) rotateY(${((x - .5) * 14).toFixed(2)}deg) rotateX(${((.5 - y) * 10).toFixed(2)}deg)`; };
-            return html`<div className=${"hs " + G5[2]}>
-              <div className="hs-lab"><div className="hs-lt"><b>${who.name}</b><span>${[shortOpp(best.opp) ? (best.site === "A" ? "at " : "vs ") + shortOpp(best.opp) : "", `${dow(best.date)} ${fmtD(best.date)}`, best.result || ""].filter(Boolean).join(" · ")}</span></div>
-                <div className="hs-gr"><b>${G5[0]}</b><span>${G5[1]}</span></div></div>
-              <div className=${"hs-card" + (flip ? " on" : "")} role="button" tabIndex="0" aria-label=${flip ? "Show front" : "Show how the points add up"} onClick=${() => setFlip(f => !f)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlip(f => !f); } }} onPointerMove=${tiltM} onPointerLeave=${e => { e.currentTarget.style.transform = ""; }}>
-                <div className="hs-in">
-                  <div className="hs-f">
-                    <div className="hs-top"><span className="hs-rar">${G5[2] === "legendary" ? "★ " : ""}${G5[3]}</span><span className="hs-ser">#${String(sr || 0).padStart(3, "0")}<em>/${nP.toLocaleString()}</em></span></div>
-                    ${t.logo ? html`<img className="hs-wm" src=${t.logo} alt="" aria-hidden="true" />` : null}
-                    ${hs ? html`<img className="hs-shot" src=${hs.url} alt="" aria-hidden="true" />` : null}
-                    ${st ? html`<span className="hs-seal" title=${st}><span><b>${club ? seventy : best.td ? "TD" : "DD"}</b><em>${club ? "CLUB" : best.td ? "TRIPLE" : "DOUBLE"}</em><em>${club ? "★ ★ ★" : "DOUBLE"}</em></span></span>` : null}
-                    <div className="hs-big"><b>${fmtN(best.fp)}</b><span>FPTS</span></div>
-                    <div className="hs-line">${[["PTS", best.pts], ["REB", rb], ["AST", best.ast], ["STL", best.stl], ["BLK", best.blk]].filter(([k, v]) => k !== "BLK" || +v).map(([k, v]) => html`<span key=${k}><b>${fmtN(+v || 0)}</b> ${k}</span>`)}</div>
-                    <div className="hs-who">${o ? html`<span className="mono sm" style=${{ background: o.color }}>${o.abbr}</span>${o.short} had him` : "Nobody had him that week"}<em>Tap to flip</em></div>
-                  </div>
+            /* v320 (Max: replace the slab with the best card designs): Cathedral = top 2% or 70 Club, Heat Check = 25+ pts, Velocity = AST+STL 8+, Prime Time = the rest */
+            const kind = pct <= .02 || club ? "ct" : (+best.pts || 0) >= 25 ? "hc" : (+best.ast || 0) + (+best.stl || 0) >= 8 ? "vl" : "pt";
+            const ot = teamLook(best.opp) || { name: best.opp, fill: "#333" }, vs = (best.site === "A" ? "at " : "vs ") + shortOpp(best.opp), d = fmtD(best.date);
+            const sa = best.sa != null && best.sb != null ? +best.sa : null, sb = sa != null ? +best.sb : null;
+            const fin = [best.result || "", sa != null ? `${Math.max(sa, sb)}–${Math.min(sa, sb)}` : "", vs].filter(Boolean).join(" ");
+            const wk = (() => { for (let i = 1; i <= settings.weeks; i++) { const r = weekRange(settings, i); if (best.date >= r.start && best.date <= r.end) return i; } return 0; })();
+            const ln = `${fmtN(+best.pts || 0)} pts · ${fmtN(rb)} reb · ${fmtN(+best.ast || 0)} ast`, fpS = fmtN(best.fp), mxa = MEDIA && MEDIA.arenas && MEDIA.arenas[t.name];
+            const arena = (mxa && mxa.url) || (ARENAS[t.name] ? "arenas/" + ARENAS[t.name][0] + ".jpg" : null);
+            const src = hs ? hs.url : t.logo, lg = hs ? "" : " lg", stl = { "--tc": t.fill, "--tt": t.text };
+            const cut = (c = "cut") => src ? html`<img className=${c + lg} src=${src} alt="" draggable="false" />` : null;
+            const phys = html`<div className="tex"></div><div className="refr"></div><div className="glare"></div><div className="edge"></div>`;
+            const glass = (() => { let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280, P = [];
+              for (let y = 0; y <= 7; y++) { P.push([]); for (let x = 0; x <= 5; x++) { const ex = x === 0 || x === 5, ey = y === 0 || y === 7; P[y].push([x * 50 + (ex ? 0 : (rnd() - .5) * 30), y * 50 + (ey ? 0 : (rnd() - .5) * 30)]); } }
+              const pal = [t.fill, "#123a7a", "#0f6b4f", "#b8860b", "#7a1230", "#2a5db0", "#d9a826", t.fill]; let o = "";
+              for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) { const a = P[y][x], b = P[y][x + 1], c = P[y + 1][x + 1], e = P[y + 1][x], f1 = pal[Math.floor(rnd() * 8)], f2 = pal[Math.floor(rnd() * 8)];
+                o += rnd() > .5 ? `<path d="M${a} L${b} L${c}Z" fill="${f1}"/><path d="M${a} L${c} L${e}Z" fill="${f2}"/>` : `<path d="M${a} L${b} L${e}Z" fill="${f1}"/><path d="M${b} L${c} L${e}Z" fill="${f2}"/>`; }
+              return `<svg class="glass" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><radialGradient id="mcgl" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><g stroke="#0b0b10" stroke-width="3" stroke-linejoin="round" opacity=".95">${o}</g><rect width="250" height="350" fill="url(#mcgl)" style="mix-blend-mode:overlay"/></svg>`; })();
+            const face = kind === "hc" ? html`<div className="rings"></div><div className="bign f">${fmtN(+best.pts || 0)}</div><div className="bign">${fmtN(+best.pts || 0)}</div>
+                <div className=${"duo" + lg}>${src ? html`<img src=${src} alt="" draggable="false" />` : null}</div><div className="floor"></div>
+                <div className="code" style=${{ right: "12px", top: "12px", color: "#ffb000" }}>HC</div><div className="micro" style=${{ left: "12px", top: "13px" }}>Fantasy CBB · Best game</div>
+                <div className="lk"><b>Heat</b><i>Check</i></div><div className="nm">${who.name}<small>${fmtN(+best.pts || 0)} pts · ${fpS} FPTS</small></div>
+                <div className="ln"><span>${fin}</span><span>${fmtD(best.date, true)}</span></div>`
+              : kind === "vl" ? html`<div className="lines"></div><div className="chev">›››</div>
+                ${hs ? [[70, .18], [40, .3], [16, .45]].map(([dx, op]) => html`<img key=${dx} className="trail" src=${src} alt="" draggable="false" style=${{ left: `calc(58% - ${dx}px)`, transform: "translateX(-50%)", opacity: op }} />`) : null}${cut()}
+                <div className="ttl">Velo<span>city</span></div><div className="code" style=${{ right: "12px", top: "12px" }}>VL</div><div className="bar"></div>
+                <div className="nm">${who.name}</div><div className="ln">${fmtN(+best.ast || 0)} ast · ${fmtN(+best.stl || 0)} stl · ${fin} · ${d}</div><div className="fp foil">${fpS}<small>FPTS</small></div>`
+              : kind === "ct" ? html`<div style=${{ position: "absolute", inset: 0, zIndex: 1 }} dangerouslySetInnerHTML=${{ __html: glass }}></div>
+                <div className="arch foilbg gold"><div className="win"><div className="rays"></div>${cut()}</div></div>
+                <div className="set foil gold">${club ? seventy + " Club" : "Cathedral"}</div><div className="code" style=${{ right: "10px", bottom: "4px", color: "#e9d39a", fontSize: "7px" }}>#${sr}</div>
+                <div className="plate"><b className="foil gold">${who.name}</b><span>${fpS} FPTS · ${fin} · ${d}</span></div>`
+              : html`${arena ? html`<img className="bgp" src=${arena} alt="" draggable="false" />` : html`<div className="bgp" style=${{ background: `radial-gradient(circle at 50% 30%, ${t.fill}, #0b0b10 80%)` }}></div>`}<div className="vig"></div>${cut()}
+                <div className="bug">${sa != null ? html`<div className="r" style=${{ background: ot.fill }}><span>${espnAbbr(ot.name)}</span><b>${sb}</b></div><div className="r" style=${{ background: t.fill }}><span>${espnAbbr(t.name)}</span><b>${sa}</b></div>`
+                  : html`<div className="r" style=${{ background: t.fill }}><span>${best.result === "W" ? "WIN" : best.result === "L" ? "LOSS" : "FINAL"}</span><b></b></div><div className="r" style=${{ background: ot.fill }}><span>${espnAbbr(ot.name)}</span><b></b></div>`}
+                  <div className="f">FINAL · ${d.toUpperCase()}</div></div>
+                <div className="net">FCBB<span style=${{ font: "800 7px Figtree", display: "block" }}>PRIME TIME</span></div>
+                <div className="l3"><div className="a"><b>${who.name}</b></div><div className="b">${t.name} · ${fmtN(+best.pts || 0)} pts${wk ? " · Week " + wk : ""}</div><div className="fp foil">${fpS}<small>FPTS</small></div></div><div className="scan"></div>`;
+            const tiltC = e => { if (e.pointerType !== "mouse") return; const c = e.currentTarget, r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add("live");
+              [["--rx", (x - .5) * 26], ["--ry", (.5 - y) * 26], ["--mx", x * 100], ["--my", y * 100], ["--hov", 1]].forEach(([k, v]) => c.style.setProperty(k, v.toFixed ? v.toFixed(1) : v)); };
+            const tiltOff = e => { const c = e.currentTarget; c.classList.remove("live"); ["--rx", "--ry", "--mx", "--my", "--hov"].forEach(k => c.style.removeProperty(k)); };
+            return html`<div className=${"mcw " + G5[2]}>
+              <div className=${"mc-flip" + (flip ? " on" : "")} role="button" tabIndex="0" aria-label=${flip ? "Show front" : "Show how the points add up"} onClick=${() => setFlip(f => !f)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlip(f => !f); } }}>
+                <div className="mc-in">
+                  <div className=${"mcd " + kind} style=${stl} onPointerMove=${tiltC} onPointerLeave=${tiltOff}>${face}${phys}</div>
                   <div className="hs-b">
-                    <div className="hs-bh"><b>How ${fmtN(best.fp)} happened</b><span>#${sr} of ${nP.toLocaleString()} best games this season</span></div>
-                    <div className="hs-rc">${R.map(([k, v]) => html`<div key=${k} className=${v < 0 ? "neg" : ""}><span>${k}</span><b>${v > 0 ? "+" : "−"}${fmtN(Math.abs(v))}</b></div>`)}<div className="tot"><span>Total</span><b>${fmtN(best.fp)}</b></div></div>
+                    <div className="hs-bh"><b>How ${fpS} happened</b><span>#${sr} of ${nP.toLocaleString()} best games this season · ${G5[3]}</span></div>
+                    <div className="hs-rc">${R.map(([k, v]) => html`<div key=${k} className=${v < 0 ? "neg" : ""}><span>${k}</span><b>${v > 0 ? "+" : "−"}${fmtN(Math.abs(v))}</b></div>`)}<div className="tot"><span>Total</span><b>${fpS}</b></div></div>
                     <svg className="hs-sp" viewBox="0 0 300 56" aria-label="His season, game by game"><line x1="0" x2="300" y1=${sy(seventy)} y2=${sy(seventy)} className="c70" /><polyline points=${games.map((g, i) => sx(i) + "," + sy(+g.fp || 0)).join(" ")} />${games.map((g, i) => html`<circle key=${i} cx=${sx(i)} cy=${sy(+g.fp || 0)} r=${g === best ? 4.5 : 2.2} className=${g === best ? "me" : ""} />`)}</svg>
                     <div className="hs-cl"><span>His season · dashed line = ${seventy} Club</span><span>${club ? "IN THE CLUB" : `${fmtN(round2(seventy - best.fp))} SHY`}</span></div>
                   </div>
                 </div>
               </div>
-              <div className="hs-cert">CERT ${cert} · vs every best game this season</div>
+              <div className="mc-hint">${o ? html`<b>${o.short}</b> had him that week` : "Nobody had him that week"} · tap to flip</div>
             </div>`; })() : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : html`<div>
             ${(() => { /* v314 (Max: the list piles up fast; keep the visual): one tile per week, his FPTS in the manager's color (dashed = undrafted), tap a week for its line */
