@@ -1,0 +1,11 @@
+name: ESPN reachability check (temporary)
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U="https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&groups=50&limit=5"
+          echo "curl:"; curl -s -o /dev/null -w "%{http_code}\n" "$U"
+          echo "curl with Origin:"; curl -s -o /dev/null -D - -w "%{http_code}\n" -H "Origin: https://fantasycbb.web.app" "$U" | grep -i 'http/\|access-control\|^server\|x-cache' 
+          echo "node fetch:"; node -e "fetch('$U').then(r=>console.log(r.status)).catch(e=>console.log('err',e.message))"
