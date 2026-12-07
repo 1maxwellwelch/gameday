@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          U="https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&groups=50&limit=5"
-          echo "curl:"; curl -s -o /dev/null -w "%{http_code}\n" "$U"
-          echo "curl with Origin:"; curl -s -o /dev/null -D - -w "%{http_code}\n" -H "Origin: https://fantasycbb.web.app" "$U" | grep -i 'http/\|access-control\|^server\|x-cache' 
-          echo "node fetch:"; node -e "fetch('$U').then(r=>console.log(r.status)).catch(e=>console.log('err',e.message))"
+          U="https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&groups=50&limit=400&_cbb=1796500000000"
+          for ua in "" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36"; do
+            echo "UA=[$ua]"; curl -s -o /dev/null -w "%{http_code} %{size_download}\n" ${ua:+-A "$ua"} -H "Origin: https://fantasycbb.web.app" "$U"
+          done
