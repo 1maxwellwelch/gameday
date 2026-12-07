@@ -19,6 +19,23 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
 page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) console.log("[page]", m.text().slice(0, 300)); });
 page.on("pageerror", e => console.log("[pageerror]", String(e).slice(0, 300)));
+// Max OK'd 2026-12-06: ESPN answers 403 to headless Chrome, so the page's ESPN reads (scores, schedule, news) are
+// fetched here by Node (which ESPN serves normally) and handed back to the page. Everything else goes straight through.
+let espnErr = 0;
+await page.setRequestInterception(true);
+page.on("request", async req => {
+  const u = req.url();
+  if (req.method() === "GET" && /^https:\/\/(site|site\.web|sports\.core)\.api\.espn\.com\//.test(u)) {
+    try {
+      const r = await fetch(u);
+      const body = Buffer.from(await r.arrayBuffer());
+      await req.respond({ status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }, body });
+      if (!r.ok && Date.now() - espnErr > 60e3) { espnErr = Date.now(); console.log("[espn]", r.status, u.slice(0, 140)); }
+    } catch (e) { if (Date.now() - espnErr > 60e3) { espnErr = Date.now(); console.log("[espn] failed", String(e).slice(0, 120)); } try { await req.abort(); } catch (x) { } }
+    return;
+  }
+  try { await req.continue(); } catch (e) { }
+});
 await page.evaluateOnNewDocument(t => { try { if (!localStorage.getItem("fcbb-ct-used")) { sessionStorage.setItem("fcbb-ct", t); localStorage.setItem("fcbb-ct-used", "1"); } } catch (e) { } }, token);
 await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 60000 });
 
