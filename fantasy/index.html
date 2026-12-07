@@ -7044,11 +7044,11 @@ const tvFor = (date, team, opp) => TVG[tvGameKey(date, team, opp)] || null;
 /* Max (2026-12-01): canceled / postponed games, from ESPN's status via the sync (league/tv .st) */
 /* each browser also reads today's ESPN scoreboard itself, so a canceled game shows even when the sync is down */
 const DEADG = {};
-async function deadPoll() { try { const d = todayISO(), j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=${d.replace(/-/g, "")}&groups=50&limit=400`)).json(); let ch = false;
+async function deadPoll(back) { let ch = false; for (let i = back || 0; i >= 0; i--) { try { const d = addDays(todayISO(), -i), j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=${d.replace(/-/g, "")}&groups=50&limit=400`)).json();
   (j.events || []).forEach(ev => { const c = (ev.competitions || [])[0] || {}, cs = c.competitors || []; if (cs.length !== 2) return; const m = /POSTPONED|CANCELED|CANCELLED|SUSPENDED|FORFEIT/.exec((((c.status || ev.status || {}).type) || {}).name || ""); if (!m) return;
-    const k = tvGameKey(d, espnKp(cs[0].team), espnKp(cs[1].team)); if (DEADG[k] !== m[0]) { DEADG[k] = m[0]; ch = true; } });
-  if (ch) window.dispatchEvent(new Event("cbb-theme")); } catch (e) { } }
-setTimeout(deadPoll, 1500); setInterval(() => { if (!document.hidden) deadPoll(); }, 10 * 60e3);
+    const k = tvGameKey(d, espnKp(cs[0].team), espnKp(cs[1].team)); if (DEADG[k] !== m[0]) { DEADG[k] = m[0]; ch = true; } }); } catch (e) { } }
+  if (ch) window.dispatchEvent(new Event("cbb-theme")); }
+/* the past week once (so End Week stops waiting on canceled games), then today every 10 min */ setTimeout(() => deadPoll(7), 1500); setInterval(() => { if (!document.hidden) deadPoll(); }, 10 * 60e3);
 const deadTxt = (tv, d, a, b) => { const v = (tv && tv.st) || (d && a && b ? DEADG[tvGameKey(d, a, b)] : ""); return v ? ({ POSTPONED: "Postponed", CANCELED: "Canceled", CANCELLED: "Canceled", SUSPENDED: "Suspended", FORFEIT: "Forfeit", DELAYED: "Delayed" })[v] || "" : ""; };
 /* v277: bracket events list later rounds as TBD; once ESPN posts the matchup (league/tv), use the real opponent */
 let TVX = { src: null, m: {} };
@@ -7139,6 +7139,8 @@ function missingGames(settings, current, games, upTo) {
     if (g[0] < wr.start || g[0] > wr.end || g[0] > upTo) return;
     if (list.some(x => x.date === g[0] && x.teams.some(t => sameTeam(t.team, p.team)))) return;
     const tn = (teamLook(p.team) || {}).name || p.team; const k = g[0] + "|" + [tn, (resolveTeam(g[1]) || {}).name || g[1]].sort().join("|"); if (skip.has(k)) return;
+    // ESPN says canceled, postponed or forfeited: nothing to wait for (Max, 2026-12-07: Creighton vs Oral Roberts)
+    if (/^(Canceled|Postponed|Forfeit)$/.test(deadTxt(tvFor(g[0], p.team, g[1]), g[0], p.team, g[1]) || "")) return;
     if (!m.has(k)) m.set(k, { k, d: g[0], team: tn, opp: g[1], site: g[2], ps: [] }); m.get(k).ps.push({ p, mg }); }); }));
   return [...m.values()].sort((x, y) => x.d.localeCompare(y.d));
 }
