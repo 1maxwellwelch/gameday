@@ -1,5 +1,7 @@
 name: ESPN reachability check (temporary)
-on: workflow_dispatch
+on:
+  push:
+    branches: [claude/espn-diag]
 jobs:
   diag:
     runs-on: ubuntu-latest
