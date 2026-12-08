@@ -7656,7 +7656,8 @@ function TeamMark({ team, size, card }) {
 const EID = { n: -1, m: new Map() };
 const espnEid = name => { const G = (window.__cbbS && window.__cbbS.games) || null; if (!G || !name) return null; const ks = Object.keys(G);
   if (ks.length !== EID.n) { EID.n = ks.length; EID.m = new Map(); ks.forEach(k => ((G[k] && G[k].teams) || []).forEach(t => (t.players || []).forEach(p => { if (p && p.eid && p.name) EID.m.set(headKey(p.name), p.eid); }))); }
-  return EID.m.get(headKey(name)) || null; };
+  return EID.m.get(headKey(name)) || ESPN_HS.get(headKey(name)) || null; };
+const ESPN_HS = new Map(); /* v327: athlete ids from ESPN rosters/leaders, so every D1 player gets a headshot */
 function Avatar({ name, team, size }) {
   const h = name ? headFor(name) : null, [bad, setBad] = useState({});
   const t = teamLook(team);
@@ -10869,7 +10870,7 @@ function useTeamEid(name) {
 const eLogo = id => (id ? `https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png` : "");
 const eHex = c => (/^[0-9a-f]{6}$/i.test(c || "") ? "#" + c : "#6b7280");
 const ordN = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
-const appTeam = c => { const t = c && c.team || c || {}; return espnSchool(t.displayName || "") || t.location || t.shortDisplayName || t.displayName || ""; };
+const appTeam = c => { const t = c && c.team || c || {}; const loc = t.location || ""; return (loc && resolveTeam(loc) ? resolveTeam(loc).name : "") || (resolveTeam(t.shortDisplayName || "") || {}).name || loc || t.shortDisplayName || t.displayName || ""; };
 
 /* ---------- links you can text: ?team=Houston, ?p=Brock Harding&t=TCU (Back closes the card) ---------- */
 function cardUrl(kind, a, b) {
@@ -10891,7 +10892,7 @@ function CardShare({ kind, name, team }) {
 /* ---------- team card: next game preview (line, total, ESPN matchup predictor, both teams' last 5, league players in it) ---------- */
 function TqPreview({ S, name, rk }) {
   const eid = useTeamEid(name), sch = useJ(eid ? EB2 + "teams/" + eid + "/schedule" : null);
-  const ev = sch && (sch.events || []).find(e => { const st = ((((e.competitions || [])[0] || {}).status || {}).type) || {}; return !st.completed && !/POSTPONED|CANCELED|CANCELLED/i.test(st.name || ""); });
+  const ev = sch && (sch.events || []).find(e => { const st = ((((e.competitions || [])[0] || {}).status || {}).type) || {}; return !st.completed && !/POSTPONED|CANCELED|CANCELLED/i.test(st.name || "") && new Date(e.date).getTime() > Date.now() - 4 * 3600e3; });
   const sm = useJ(ev ? EB2 + "summary?event=" + ev.id : null);
   if (!ev || !sm || !sm.header) return null;
   const comp = (sm.header.competitions || [])[0] || {}, cs = comp.competitors || [], home = cs.find(c => c.homeAway === "home"), away = cs.find(c => c.homeAway === "away");
@@ -10922,14 +10923,38 @@ function TqPreview({ S, name, rk }) {
 /* ticker for schools the app has no schedule for: ESPN's next game */
 function TqNextTick({ name }) {
   const eid = useTeamEid(name), sch = useJ(eid ? EB2 + "teams/" + eid + "/schedule" : null);
-  const ev = sch && (sch.events || []).find(e => !(((((e.competitions || [])[0] || {}).status || {}).type || {}).completed));
+  const ev = sch && (sch.events || []).find(e => { const t = eLive(e); return !t.completed && !/POSTPONED|CANCELED|CANCELLED/i.test(t.name || "") && new Date(e.date).getTime() > Date.now() - 4 * 3600e3; });
   if (!ev) return html`<span className="bx-k">${sch === undefined ? "" : "NO GAMES LEFT"}</span>`;
   const c = (ev.competitions || [])[0] || {}, me = (c.competitors || []).find(x => String((x.team || {}).id) === String(eid)), o = (c.competitors || []).find(x => x !== me) || {}, d = new Date(ev.date);
   return html`<span className="bx-k">NEXT</span><span>${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase()} ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span><span>${c.neutralSite ? "vs" : me && me.homeAway === "away" ? "at" : "vs"} ${String(appTeam(o) || "").toUpperCase()}</span>`;
 }
+
+/* v327: any D1 school from ESPN: finished games + upcoming, season leaders */
+const eDay = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-CA"); };
+const eLive = e => { const t = ((((e.competitions || [])[0] || {}).status || {}).type) || {}; return t; };
+function useEspnSched(name) {
+  const eid = useTeamEid(name), d = useJ(eid ? EB2 + "teams/" + eid + "/schedule" : null);
+  return useMemo(() => { const done = [], up = []; if (!d || !eid) return { done, up };
+    (d.events || []).forEach(e => { const c = (e.competitions || [])[0] || {}, me = (c.competitors || []).find(x => String((x.team || {}).id) === String(eid)), o = (c.competitors || []).find(x => x !== me), t = eLive(e);
+      if (!me || !o || /POSTPONED|CANCELED|CANCELLED/i.test(t.name || "")) return; const day = eDay(e.date), site = c.neutralSite ? "N" : me.homeAway === "home" ? "H" : "A", on = appTeam(o);
+      const sc = x => +((x.score && (x.score.value != null ? x.score.value : x.score.displayValue)) != null ? (x.score.value != null ? x.score.value : x.score.displayValue) : x.score) || 0;
+      if (t.completed) done.push({ k: "e" + e.id, espn: String(e.id), d: day, o: on, r: me.winner ? "W" : "L", a: sc(me), b: sc(o), site, fp: null, top: null, pl: [], opl: [] });
+      else if (new Date(e.date).getTime() > Date.now() - 4 * 3600e3) up.push([day, on, site, {}]); });
+    const gr = (d.team || {}).groups || {}; return { done, up, group: gr.isConference ? gr.id : "", label: String((d.team || {}).standingSummary || "").replace(/^\S+\s+in\s+/, "") }; }, [d, eid]);
+}
+function useEspnLeaders(name) {
+  const eid = useTeamEid(name), d = useJ(eid ? `${ECORE}seasons/${espnYr()}/types/2/teams/${eid}/leaders` : null), [out, setOut] = useState(null);
+  useEffect(() => { if (!d || !d.categories) return; let on = true;
+    const pick = [["pointsPerGame", "PPG"], ["reboundsPerGame", "RPG"], ["assistsPerGame", "APG"]].map(([k, l]) => { const c = d.categories.find(x => x.name === k), x = c && (c.leaders || [])[0]; return x ? { l, v: +x.value || +x.displayValue || 0, ref: String((x.athlete || {}).$ref || "").replace(/^http:/, "https:") } : null; }).filter(Boolean);
+    Promise.all(pick.map(x => (x.ref ? espnJ(x.ref) : Promise.resolve(null)))).then(A => { if (!on) return;
+      setOut(pick.map((x, i) => { const a = A[i] || {}; if (a.id && a.displayName) ESPN_HS.set(headKey(a.displayName), String(a.id)); return a.displayName ? { k: x.l, p: { n: a.displayName }, v: Math.round(x.v * 10) / 10 } : null; }).filter(Boolean)); });
+    return () => { on = false; }; }, [d]);
+  return out;
+}
 /* ---------- team card: full roster (ESPN) + season averages from the league's box scores ---------- */
 function TqRoster({ S, name, ps, own }) {
   const eid = useTeamEid(name), r = useJ(eid ? EB2 + "teams/" + eid + "/roster" : null);
+  ((r && r.athletes) || []).forEach(a => { if (a.id && a.displayName) ESPN_HS.set(headKey(a.displayName), String(a.id)); });
   const byN = new Map(ps.map(p => [normName(p.n), p]));
   const rows = ((r && r.athletes) || []).map(a => ({ a, st: byN.get(normName(a.displayName)) || null }))
     .sort((x, y) => (y.st ? y.st.pts / y.st.gp : -1) - (x.st ? x.st.pts / x.st.gp : -1) || String(x.a.lastName).localeCompare(String(y.a.lastName)));
@@ -11205,8 +11230,8 @@ function TqStrip({ res, rk, oName }) {
 }
 /* team card: conference standings from ESPN (team highlighted) */
 const TQ_CONF = { ACC: 2, B10: 7, B12: 8, SEC: 23, BE: 4, P12: 21 }, TQC = {};
-function TqConf({ team, conf }) {
-  const [rows, setRows] = useState(null), g = TQ_CONF[conf];
+function TqConf({ team, conf, group, label }) {
+  const [rows, setRows] = useState(null), g = TQ_CONF[conf] || group;
   useEffect(() => { if (!g) return; let on = true; const c = TQC[g];
     const p = c && Date.now() - c.at < 30 * 60e3 ? c.p : (TQC[g] = { at: Date.now(), p: fetch(`https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings?group=${g}`).then(r => r.json()).then(d => {
       const e = (d.standings && d.standings.entries) || ((d.children || [])[0] || {}).standings && d.children[0].standings.entries || [];
@@ -11216,7 +11241,7 @@ function TqConf({ team, conf }) {
     p.then(r => on && setRows(r)).catch(() => on && setRows([])); return () => { on = false; }; }, [g]);
   if (!g || !rows || !rows.length) return null;
   const i = rows.findIndex(r => sameTeam(r.t, team)), from = Math.max(0, Math.min(rows.length - 7, i - 3)), view = rows.slice(from, from + 7);
-  return html`<div className="tq-conf"><div className="uc-k"><span>${conf} standings</span><em>${i >= 0 ? `${ordinal(i + 1)} of ${rows.length}` : ""}</em></div>
+  return html`<div className="tq-conf"><div className="uc-k"><span>${conf || label || "Conference"} standings</span><em>${i >= 0 ? `${ordinal(i + 1)} of ${rows.length}` : ""}</em></div>
     ${view.map((r, k) => html`<div key=${r.t} className=${"tq-cr" + (sameTeam(r.t, team) ? " me" : "")} data-tcard=${(teamLook(r.t) || {}).name || r.t}><span className="tq-cn">${from + k + 1}</span><${TeamMark} team=${r.t} size="xs" /><b>${(teamLook(r.t) || {}).name || r.t}</b><span className="tq-cc">${r.cr || "0-0"}</span><span className="tq-co">${r.ov}</span></div>`)}</div>`;
 }
 function TeamCard({ S, team, onClose, onTeam }) {
@@ -11233,11 +11258,16 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const all = useMemo(() => { const m = new Map(); [...(season || []), ...Object.entries(S.games || {}).map(([id, g]) => ({ ...g, id: g.id || id }))].forEach(g => { if (g && !m.has(g.id)) m.set(g.id, g); }); return [...m.values()]; }, [season, S.games]);
   const fpOf = (pl, r) => (pl || []).reduce((a, p) => a + (scoreLine(p, r, sc).fp || 0), 0);
   // results: score, site, team FPTS (every player's line added up), the top fantasy line
-  const res = useMemo(() => all.map(g => { const ts = g.teams || [], me = ts.find(x => sameTeam(x.team, name)); if (!me || !(me.result === "W" || me.result === "L")) return null; const o = ts.find(x => x !== me) || {};
+  const res0 = useMemo(() => all.map(g => { const ts = g.teams || [], me = ts.find(x => sameTeam(x.team, name)); if (!me || !(me.result === "W" || me.result === "L")) return null; const o = ts.find(x => x !== me) || {};
     const sch = schedOf(name).find(x => x[0] === g.date); let top = null;
     (me.players || []).forEach(p => { const f = scoreLine(p, me.result, sc).fp; if (!top || f > top.fp) top = { n: p.name, fp: f }; });
     return { k: g.id, d: g.date, o: o.team || "", r: me.result, a: me.total, b: o.total, site: sch ? sch[2] : "", fp: round2(fpOf(me.players, me.result)), top, pl: me.players || [], opl: o.players || [], or: o.result }; })
     .filter(Boolean).sort((a, b) => String(a.d).localeCompare(String(b.d))), [all, name]);
+  /* v327 (Max: every team, not just ours): ESPN's schedule fills in every game the league didn't save */
+  const es = useEspnSched(name), lead = useEspnLeaders(name);
+  const tEid = useTeamEid(name), tRos = useJ(tEid ? EB2 + "teams/" + tEid + "/roster" : null); /* warms the headshot map for this school */
+  ((tRos && tRos.athletes) || []).forEach(a => { if (a.id && a.displayName) ESPN_HS.set(headKey(a.displayName), String(a.id)); });
+  const res = useMemo(() => { const have = new Set(res0.map(r => r.d)); return [...res0, ...(es.done || []).filter(r => !have.has(r.d))].sort((a, b) => String(a.d).localeCompare(String(b.d))); }, [res0, es]);
   /* v304 (Max: even for live): games in progress (and finals not saved yet) from the live doc, same shape as res */
   const liveRes = useMemo(() => Object.values(liveRecords(S.liveDoc, S.games)).map(g => { const me = g.teams.find(x => sameTeam(x.team, name)); if (!me || res.some(r => r.d === g.date)) return null;
     const o = g.teams.find(x => x !== me) || {}, sch = schedOf(name).find(x => x[0] === g.date), fin = me.result === "W" || me.result === "L"; let top = null;
@@ -11261,6 +11291,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
     brkOf(name, t0, addDays(t0, 30)).forEach(e => [...e.later, ...(e.title ? [e.title] : [])].forEach(d => { if (d < t0 || has(d) || base.some(x => x[0] === d)) return;
       const isT = d === e.title, o = isT ? "" : tvOppFor(d, name) || brkOpp(d, name);
       base.push(o ? [d, o, "N", {}] : [d, "TBD", "N", { ev: e.n, rd: e.later.indexOf(d) + 2, after: addDays(d, -1), maybe: isT }]); }));
+    (es.up || []).forEach(x => { if (!has(x[0]) && !base.some(y => y[0] === x[0])) base.push(x); });
     return base.sort((a, b) => a[0].localeCompare(b[0])); })();
   const nx = upcoming[0] || null, nxTv = nx ? tvFor(nx[0], name, nx[1]) : null;
   // the school's players: season FPTS, who has him this week
@@ -11295,7 +11326,8 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const wkG = (() => { try { return weekGames(name, settings, S.current.week).length; } catch (e) { return 0; } })();
   const vsTop = res.filter(r => rk(r.o)), top25 = vsTop.length ? `${vsTop.filter(r => r.r === "W").length}-${vsTop.filter(r => r.r === "L").length}` : "";
   const last5 = [...res].slice(-5), l5 = last5.length ? `${last5.filter(r => r.r === "W").length}-${last5.filter(r => r.r === "L").length}` : "";
-  const leaders = ps.length ? [["PPG", "pts"], ["RPG", "reb"], ["APG", "ast"]].map(([k, f]) => { const b = [...ps].filter(p => p.gp).sort((a, c) => c[f] / c.gp - a[f] / a.gp)[0]; return b ? { k, p: b, v: round2(b[f] / b.gp) } : null; }).filter(Boolean) : [];
+  const leadersApp = ps.length ? [["PPG", "pts"], ["RPG", "reb"], ["APG", "ast"]].map(([k, f]) => { const b = [...ps].filter(p => p.gp).sort((a, c) => c[f] / c.gp - a[f] / a.gp)[0]; return b ? { k, p: b, v: round2(b[f] / b.gp) } : null; }).filter(Boolean) : [];
+  const leaders = lead && lead.length === 3 && (!ps.length || Math.max(...ps.map(p => p.gp)) < res.filter(r => r.r === "W" || r.r === "L").length) ? lead : leadersApp;
   const inj = nw && nw.injOf ? ps.map(p => ({ p, i: nw.injOf(p.n, name) })).filter(x => x.i) : [];
   const TABS = [["team", "Overview"], ["sched", "Schedule"], ["roster", "Roster"], ["stats", "Stats"], ["hl", "Video"], ["league", "Fantasy"]];
   const conf = t.conf || "";
@@ -11347,17 +11379,17 @@ function TeamCard({ S, team, onClose, onTeam }) {
             <div className="pc-mob">${sumB}</div>
             ${res.length ? html`<${TqStrip} res=${res} rk=${rk} oName=${oName} />` : null}
             ${news.length ? html`<div className="uc-k"><span>Latest</span></div>${news.slice(0, 3).map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}` : null}
-            <${TqConf} team=${name} conf=${conf} />
+            <${TqConf} team=${name} conf=${conf} group=${es.group} label=${es.label} />
             ${arena && (arena.n || arena.b) ? html`<p className="tq-ar"><b>${arena.n || "Home court"}</b>${arena.b ? html`<span>${arena.b}</span>` : null}</p>` : null}
           </div>`
         : tab === "sched" ? html`<div>
             <div className="uc-k"><span>Results</span><em>${res.length + liveRes.length} game${res.length + liveRes.length === 1 ? "" : "s"}${liveRes.some(r => r.live) ? " | 1 live" : ""}</em></div>
             ${res.length + liveRes.length ? [...liveRes, ...[...res].reverse()].map((r, i) => html`<div key=${"r" + r.k} className=${"tq-g " + (r.live ? "lv" : r.r === "W" ? "w" : "l")} role="button" tabIndex="0" aria-haspopup="dialog"
-                onClick=${e => { if (e.target.closest && e.target.closest("[data-player]")) return; e.stopPropagation(); setGOpen({ k: r.k, d: r.d }); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setGOpen({ k: r.k, d: r.d }); } }}>
+                onClick=${e => { if (e.target.closest && e.target.closest("[data-player]")) return; e.stopPropagation(); if (r.espn) { window.open("https://www.espn.com/mens-college-basketball/game/_/gameId/" + r.espn, "_blank", "noopener"); return; } setGOpen({ k: r.k, d: r.d }); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (r.espn) window.open("https://www.espn.com/mens-college-basketball/game/_/gameId/" + r.espn, "_blank", "noopener"); else setGOpen({ k: r.k, d: r.d }); } }}>
                 <span className="tq-d"><b>${dow(r.d)}</b>${fmtD(r.d)}</span>
                 <span className="tq-m"><span className="tq-o">${vsAt(r.site)} <${TeamMark} team=${r.o} size="xs" card />${rk(r.o) ? html`<i>#${rk(r.o)}</i>` : null}<b>${oName(r.o)}</b></span>
                   <small>${r.top ? html`<span data-player=${r.top.n} data-team=${name}>${r.top.n} ${fmtN(r.top.fp)}</span>` : null}</small></span>
-                <span className="tq-sc"><b>${r.live ? html`<i className="tq-ld"></i>LIVE` : r.r}</b>${r.a != null ? `${r.a}-${r.b}` : ""}<small>${r.live && r.gd ? r.gd + " | " : ""}${fmtN(r.fp)} FPTS</small></span></div>`) : html`<p className="uc-empty">No results saved yet.</p>`}
+                <span className="tq-sc"><b>${r.live ? html`<i className="tq-ld"></i>LIVE` : r.r}</b>${r.a != null ? `${r.a}-${r.b}` : ""}<small>${r.live && r.gd ? r.gd + " | " : ""}${r.fp != null ? fmtN(r.fp) + " FPTS" : r.espn ? "ESPN box ›" : ""}</small></span></div>`) : html`<p className="uc-empty">No results yet.</p>`}
             ${upcoming.length ? html`<div className="uc-k"><span>Schedule</span><em>${upcoming.filter(x => !(x[3] && x[3].maybe)).length} left${upcoming.some(x => x[3] && x[3].maybe) ? " + a possible title game" : ""}</em></div>
               ${upcoming.slice(0, 6).map((x, i) => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${"u" + i} className="tq-g up">
                 <span className="tq-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span>
