@@ -5249,7 +5249,7 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 .pc-mini span{ margin-left:auto; font:600 12.5px/1 var(--font); color:var(--muted); font-variant-numeric:tabular-nums; }
 .pcard.uc.bx.pc-sc .pc-mini{ height:46px; opacity:1; border-bottom:1px solid var(--line); }
 .pcard.uc.bx .uc-nav{ right:88px; }
-.pc-share{ position:absolute; top:12px; right:48px; z-index:7; height:30px; min-width:30px; border-radius:999px; border:0; display:grid; place-items:center; padding:0 7px; background:rgba(0,0,0,.3); color:#fff; cursor:pointer; }
+.pcard.uc.bx .pc-share,.pc-share{ position:absolute !important; top:12px; right:48px; z-index:7; height:30px; min-width:30px; border-radius:999px; border:0; display:grid; place-items:center; padding:0 7px; background:rgba(0,0,0,.3); color:#fff; cursor:pointer; }
 .pc-share svg{ width:15px; height:15px; } .pc-share:hover{ background:rgba(0,0,0,.5); }
 .pc-share span{ font:700 11.5px/1 var(--font); padding:0 3px; }
 .pc-sub{ display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:var(--sf3); margin:2px 0 12px; }
@@ -5272,7 +5272,8 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
   .pcard.uc.bx .pc-main{ min-height:100%; }
   .pcard.uc.bx .pc-mini{ display:none; }
   .pcard.uc.bx .bx-tabs{ padding:6px 14px 0; justify-content:flex-start; gap:4px; }
-  .pcard.uc.bx .bx-tabs button{ flex:0 0 auto; padding:14px 14px 12px; }
+  .pcard.uc.bx .bx-tabs button{ flex:0 0 auto !important; padding:15px 14px 13px !important; font-size:12.5px !important; letter-spacing:.06em !important; }
+  .pcard.uc.bx .bx-tabs{ padding-right:100px !important; }
   .pcard.uc.bx .bx-tabs .bx-cmp{ margin-left:auto; }
   .pcard.uc.bx .uc-body{ padding:16px 28px 36px !important; }
   .pcard.uc.bx .bx-hero,.pcard.uc.bx .bc-hero{ border-radius:20px 0 0 0; }
@@ -5415,10 +5416,13 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 .sr-pg{ width:32px; text-align:center; color:var(--faint); font-weight:800; flex:none; }
 .sr-tip{ padding:18px 12px; margin:0; font:500 13.5px/1.45 var(--font); color:var(--muted); }
 @media (max-width:640px){ .sr-ov{ padding:0; align-items:stretch; } .sr{ max-height:none; height:100dvh; border-radius:0; } }
+.pc-desk{ display:none; }
+@media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
+.tq-sum .tq-lead{ margin-top:10px; }
 
 /* v322 generated: light versions of colors the dark cards hard-code */
-html:not([data-theme="dark"]) .pcard.uc.bx .bx-gd em.fin:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-gd em.fin:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#f4f4f4 !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:linear-gradient(160deg, color-mix(in srgb, var(--tf) 88%, #ffffff) 0%, var(--tf) 45%, color-mix(in srgb, var(--tf) 70%, #ffffff) 100%) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{background:linear-gradient(180deg, rgba(18,20,24,0.168), rgba(18,20,24,0.000)) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:radial-gradient(closest-side, rgba(18,20,24,0.108), transparent) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .pc-name:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-big b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;text-shadow:none !important}
@@ -5426,23 +5430,26 @@ html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-sub:not(.bx-hero *, 
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-sub2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-chip:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.552) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-chip.free:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.120) !important;color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210), 0 3px 8px -3px color-mix(in srgb, var(--tfl, var(--tf)) 70%, transparent) !important;text-shadow:none !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs .uc-cmp.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210) !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:linear-gradient(180deg, color-mix(in srgb, var(--tf) 80%, #ffffff), var(--tf)) !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210), 0 3px 8px -3px color-mix(in srgb, var(--tfl, var(--tf)) 70%, transparent) !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs .uc-cmp.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:linear-gradient(180deg, color-mix(in srgb, var(--tf) 80%, #ffffff), var(--tf)) !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210) !important;text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-go:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .seg.gl.lensing:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before,html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl.lensing:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{box-shadow:inset 0 1.5px 0 rgba(18,20,24,0.330), inset 3px 0 6px rgba(255,60,100,.18), inset -3px 0 6px rgba(40,140,255,.18), 0 8px 18px -6px rgba(18,20,24,0.039) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:linear-gradient(160deg, var(--tfl, var(--tf)) 0%, var(--tfl, var(--tf)) 40%, color-mix(in srgb, var(--tfl, var(--tf)) 80%, #ffffff) 100%) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{background:linear-gradient(180deg, rgba(18,20,24,0.060), rgba(18,20,24,0.000)) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:radial-gradient(closest-side, rgba(18,20,24,0.048), transparent) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{box-shadow:inset 0 1px 0 rgba(18,20,24,0.132) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl > button[aria-selected="true"]:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl > button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:var(--tt, #121418) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .uc-head.xh:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .al-head.xh:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head.xh:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .al-head.xh:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:radial-gradient(130% 110% at 88% 0%, color-mix(in srgb, var(--tf, var(--nc)) 62%, #fbfbfb) 0%, color-mix(in srgb, var(--tf, var(--nc)) 26%, #fbfbfb) 58%, #fbfbfb 100%) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head.xh .pc-name:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .xh-id h3:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head.xh .uc-sub:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .xh-sub:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.92) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head.xh .uc-sub2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .xh-sub2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head.xh .uc-big b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head.xh .uc-big span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#fbfbfb !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs .uc-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.58) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:#ffffff !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-g:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;box-shadow:inset 4px 0 0 rgba(18,20,24,0.132) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.up:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.w:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.l:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.lv:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
@@ -5450,8 +5457,11 @@ html:not([data-theme="dark"]) .pcard.uc.bx .bxp:not(.bx-hero *, .bc-hero *, .mcw
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-st:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.85) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-st em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.75) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-live:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-live i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-tm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.025) !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-tm.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important;box-shadow:inset 0 0 0 2px rgba(18,20,24,0.510) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-lg:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-lg b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#333333 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-tn:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-pts:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp .bxp-grab:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.360) !important}
@@ -5478,7 +5488,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx .tq-best > span:last-child:not(.bx-he
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;box-shadow:0 34px 80px -20px color-mix(in srgb, var(--tf) 55%, rgba(18,20,24,0.084)), 0 0 0 1px rgba(18,20,24,0.048) inset !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:radial-gradient(120% 70% at 85% 0%, color-mix(in srgb, var(--tf) 82%, #ffffff 6%) 0%, color-mix(in srgb, var(--tf) 88%, #ffffff) 36%, color-mix(in srgb, var(--tf) 55%, #fbfbfb) 72%, color-mix(in srgb, var(--tf) 30%, #fbfbfb) 100%) !important;box-shadow:0 34px 80px -20px color-mix(in srgb, var(--tf) 55%, rgba(18,20,24,0.084)), 0 0 0 1px rgba(18,20,24,0.048) inset !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-lbl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-season:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.72) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-season b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
@@ -5516,6 +5526,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx .bx-mnum div:not(.bx-hero *, .bc-hero
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-mnum strong:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-line span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.054) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-tr:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.072) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tr i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:linear-gradient(90deg, var(--ac), #ffffff) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-cl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-who:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wkc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important;color:rgba(18,20,24,0.40) !important}
@@ -5526,34 +5537,48 @@ html:not([data-theme="dark"]) .pcard.uc.bx .bx-hw:not(.bx-hero *, .bc-hero *, .m
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-hwho.fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-dash:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border:1.5px dashed rgba(18,20,24,0.300) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-hf small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-body .tm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .bx-own .tm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important;box-shadow:0 0 0 1.5px #ffffff !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-body .tm img:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .mono:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1px rgba(18,20,24,0.096) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-go.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-why:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#fff !important;box-shadow:0 40px 90px -30px rgba(18,20,24,0.098), 0 0 0 1px rgba(18,20,24,0.036) inset !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bc-tick:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#f7f7f7 !important;box-shadow:0 40px 90px -30px rgba(18,20,24,0.098), 0 0 0 1px rgba(18,20,24,0.036) inset !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-tick:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#f2f2f2 !important;border-bottom:1px solid #f5f5f5 !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-tick em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#e8e8e8 !important;color:#222222 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-own:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#343434 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-own .mono.sm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 2px rgba(18,20,24,0.084) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats > div + div:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-left:1px solid rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#717171 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid #f5f5f5 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats > div + div:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-left:1px solid #f5f5f5 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#767676 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid #f5f5f5 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#858585 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs .bx-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs .bx-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ececec !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-k:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#767676 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-g:not(.tap):not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid #f6f6f6 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap.open:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-foot:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1px solid rgba(18,20,24,.1) !important;background:#fff !important;box-shadow:0 -16px 16px -4px rgba(18,20,24,.1) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .uc-go.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-foot:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1px solid #f5f5f5 !important;background:#f7f7f7 !important;box-shadow:0 -16px 16px -4px #fbfbfb !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .uc-go.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ececec !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-avgk:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1.5px dashed rgba(18,20,24,0.360) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.024) !important;color:rgba(18,20,24,0.35) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.own:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1.5px rgba(18,20,24,0.192) !important;color:rgba(18,20,24,0.80) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fut:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.015) !important;color:rgba(18,20,24,0.22) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.sel:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 2px rgba(18,20,24,.1), 0 0 0 3.5px rgba(18,20,24,0.540) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fa.sel:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1.5px rgba(18,20,24,0.192), 0 0 0 2px rgba(18,20,24,.1), 0 0 0 3.5px rgba(18,20,24,0.540) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.own.cur:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:#ffffff !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.sel:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 2px #fbfbfb, 0 0 0 3.5px rgba(18,20,24,0.540) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fa.sel:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1.5px rgba(18,20,24,0.192), 0 0 0 2px #fbfbfb, 0 0 0 3.5px rgba(18,20,24,0.540) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wd:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wsum:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wsum b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bc-bio:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-bio:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ebebeb !important;border-bottom:1px solid #f5f5f5 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-bi:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#f0f0f0 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-pl .tm.sm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-pl i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.40) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-bi em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#767676 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-bi b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-nxw .bc-g:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#141414 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border:1px solid rgba(18,20,24,0.048) !important;background:rgba(18,20,24,0.024) !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw button:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.048) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important}
@@ -5568,11 +5593,13 @@ html:not([data-theme="dark"]) .pcard.uc.bx .bc-ll > b:not(.bx-hero *, .bc-hero *
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-lo i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-lm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bc-cap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.45) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bx-gcb:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .bx-lb:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-gcb:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#f4f4f4 !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-gcb:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#e6e6e6 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-lb:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#f4f4f4 !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-gc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-chips span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;color:rgba(18,20,24,0.60) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-chips b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-sb u:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-ld1:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-ld1 b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-ld1 small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
@@ -5590,7 +5617,8 @@ html:not([data-theme="dark"]) .pcard.uc.bx .tq-so em:not(.bx-hero *, .bc-hero *,
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-sb small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-hc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-hc b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .hl-feat:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 18px 40px -18px rgba(18,20,24,0.112), 0 0 0 1px rgba(18,20,24,0.048) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-feat:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important;box-shadow:0 18px 40px -18px rgba(18,20,24,0.112), 0 0 0 1px rgba(18,20,24,0.048) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-feat video:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ffffff !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .hl-cap span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .hl-l2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .hl-src:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.35) !important}
@@ -11165,6 +11193,12 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const inj = nw && nw.injOf ? ps.map(p => ({ p, i: nw.injOf(p.n, name) })).filter(x => x.i) : [];
   const TABS = [["team", "Overview"], ["sched", "Schedule"], ["roster", "Roster"], ["stats", "Stats"], ["hl", "Video"], ["league", "Fantasy"]];
   const conf = t.conf || "";
+  const sumB = html`<div className="tq-sum">
+            <div className="bx-wk" style=${{ "--n": 5 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
+            ${res.length || wkG ? html`<div className="tq-chips">${coach ? html`<span className="tq-hc"><b>${coach.n}</b>head coach${coach.y ? ` · ${coach.y} season${coach.y === 1 ? "" : "s"}` : ""}</span>` : null}${[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, split("A") && split("A") !== "–" && split("A") !== "-" ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b>${k}</span>`)}</div>` : null}
+            ${leaders.length ? html`<div className="tq-lead">${leaders.map(x => html`<div key=${x.k} className="tq-ld1" data-player=${x.p.n} data-team=${name}><${Avatar} name=${x.p.n} team=${name} size="sm" /><span><b>${fmtN(x.v)}</b><small>${x.k} · ${lastName(x.p.n)}</small></span></div>`)}</div>` : null}
+            ${inj.length ? html`<div className="tq-inj">${inj.map(x => html`<span key=${x.p.n} data-player=${x.p.n} data-team=${name}><em>${x.i.s}</em>${x.p.n}${x.i.why ? html`<small>${x.i.why}</small>` : null}</span>`)}</div>` : null}
+          </div>`;
   return html`<div className="pc-back tq-back" onClick=${onClose}>
     <div className="pcard uc bx tq" role="dialog" aria-label=${name} onClick=${e => { e.stopPropagation(); const c = e.target; if (!c.closest || c.closest("button, a, select, input")) return;
       const tc = c.closest("[data-tcard]"); if (tc) { const n = tc.getAttribute("data-tcard"); if (n && n !== name) onTeam(n); return; }
@@ -11192,6 +11226,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
         ${liveRes.find(r => r.live) ? (r => html`<span className="bx-k tq-lk"><i className="tq-ld"></i>LIVE</span><span>${r.gd || "In progress"}</span><span>${vsAt(r.site)} ${rk(r.o) ? `#${rk(r.o)} ` : ""}${String(oName(r.o)).toUpperCase()}</span><span className="bx-tv">${r.a}-${r.b}</span>`)(liveRes.find(r => r.live))
         : nx ? html`${nx[0] === t0 ? html`<button type="button" className="tq-gc" onClick=${() => gcOpenSchool(name)}>Gamecast ›</button>` : null}<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>`}
       </div>
+      <div className="pc-desk">${sumB}</div>
       </div><div className="pc-main"><div className="pc-stick">
       <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${name} size="xs" /><b>${name}</b><span>${res.length ? `${W}-${L}` : ""}${myRk ? ` · No. ${myRk}` : ""}</span></div>
       <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k && !tcmp} className=${tab === k && !tcmp ? "on" : ""} onClick=${() => { setTcmp(null); setTab(k); }}>${l}</button>`)}
@@ -11200,11 +11235,8 @@ function TeamCard({ S, team, onClose, onTeam }) {
         ${tcmp ? html`<${TeamCompare} S=${S} a=${name} b=${tcmp === "pick" ? null : tcmp} onPick=${setTcmp} />`
         : tab === "team" ? html`<div>
             <${TqPreview} S=${S} name=${name} nx=${nx} rk=${rk} />
-            <div className="bx-wk" style=${{ "--n": 5 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
-            ${res.length || wkG ? html`<div className="tq-chips">${coach ? html`<span className="tq-hc"><b>${coach.n}</b>head coach${coach.y ? ` · ${coach.y} season${coach.y === 1 ? "" : "s"}` : ""}</span>` : null}${[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, split("A") && split("A") !== "–" && split("A") !== "-" ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b>${k}</span>`)}</div>` : null}
+            <div className="pc-mob">${sumB}</div>
             ${res.length ? html`<${TqStrip} res=${res} rk=${rk} oName=${oName} />` : null}
-            ${leaders.length ? html`<div className="tq-lead">${leaders.map(x => html`<div key=${x.k} className="tq-ld1" data-player=${x.p.n} data-team=${name}><${Avatar} name=${x.p.n} team=${name} size="sm" /><span><b>${fmtN(x.v)}</b><small>${x.k} · ${lastName(x.p.n)}</small></span></div>`)}</div>` : null}
-            ${inj.length ? html`<div className="tq-inj">${inj.map(x => html`<span key=${x.p.n} data-player=${x.p.n} data-team=${name}><em>${x.i.s}</em>${x.p.n}${x.i.why ? html`<small>${x.i.why}</small>` : null}</span>`)}</div>` : null}
             ${news.length ? html`<div className="uc-k"><span>Latest</span></div>${news.slice(0, 3).map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}` : null}
             <${TqConf} team=${name} conf=${conf} />
             ${arena && (arena.n || arena.b) ? html`<p className="tq-ar"><b>${arena.n || "Home court"}</b>${arena.b ? html`<span>${arena.b}</span>` : null}</p>` : null}
