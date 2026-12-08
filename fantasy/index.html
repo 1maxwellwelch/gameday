@@ -5477,6 +5477,27 @@ html[data-theme="dark"] .pcard.uc.bx .tq-g.l .tq-sc b,html[data-theme="dark"] .t
   .pcard.uc.bx .uc-foot .uc-go{ flex:0 0 auto; padding:11px 26px; font-size:14.5px; border-radius:12px; }
 }
 .pc-recent{ margin-top:18px; }
+
+/* v328 (Max: game rows looked bad): flat list rows, quiet FPTS column, readable Protect/Pick button */
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g,.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g.tap,.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g:not(.tap){ display:grid !important; grid-template-columns:62px minmax(0,1fr) auto !important; align-items:center; gap:4px 14px; background:none !important; border:0 !important; border-bottom:1px solid var(--line) !important; border-radius:0 !important; margin:0 !important; padding:12px 6px !important; box-shadow:none !important; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g.tap:hover,.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g.tap.open{ background:var(--sf) !important; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-d{ font:500 12px/1.3 var(--font); color:var(--muted); } .pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-d b{ display:block; font:700 13.5px/1.2 var(--font); color:var(--ink); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-o{ display:flex; align-items:center; gap:6px; font:500 12.5px/1.2 var(--font); color:var(--muted); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-o b{ font:700 15px/1.2 var(--font); color:var(--ink); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-m small{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-top:4px; font:500 12.5px/1.3 var(--font); color:var(--muted); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-g.uc-g.uc-gc{ border:0; background:none; padding:0; font:600 12px/1 var(--font); color:var(--muted); text-decoration:none; cursor:pointer; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-g.uc-g.uc-gc:hover{ color:var(--ink); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-fx{ display:flex; flex-direction:column; align-items:flex-end; gap:3px; min-width:56px; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-f{ font:800 22px/1 var(--cond) !important; color:var(--ink); font-variant-numeric:tabular-nums; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g.hot .uc-f{ color:var(--ac); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-chev{ display:inline-flex; align-items:center; gap:4px; font:700 10px/1 var(--font) !important; letter-spacing:.08em; color:var(--faint) !important; text-transform:uppercase; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-chev i{ width:5px; height:5px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g.open .uc-chev i{ transform:rotate(-135deg) translateY(-1px); }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g > :last-child:not(.uc-fx):not(span:empty){ justify-self:end; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g .uc-br{ grid-column:1 / -1; }
+.pcard.uc.bx .uc-body .uc-g.uc-g.uc-g.nc{ opacity:.55; }
+.pcard.uc.bx .uc-go,.pcard.uc.bx .uc-go *{ color:#fff !important; }
+.pcard.uc.bx .uc-go .lk{ background:rgba(255,255,255,.2) !important; }
 .pc-desk{ display:none; }
 @media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
 .tq-sum .tq-lead{ margin-top:10px; }
@@ -10421,7 +10442,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       <span className="uc-d"><b>${g.date === t0 ? "Today" : dow(g.date)}</b>${fmtD(g.date)}</span>
       <span className="uc-m"><span className="uc-o">${up && g.site === "A" ? "at" : "vs"} <${TeamMark} team=${g.opp} size="xs" /><b>${(ot && ot.name) || g.opp}</b>${l && l.live ? html` <span className="uc-lv"><span className="ws-pulse"></span>${String(l.gd || "Live").replace(/\s+-\s+/, " ")}</span>` : l && l.result ? html` <${WL} r=${l.result} />` : null}</span>
         <small>${l ? statLine(l) : g.tv && g.tv.tip ? tipTxt(g.tv.tip) : "Tip time TBA"}${up && !g.counts ? " | over the 4-game cap" : ""}${l && gcEspnId({ id: l.gid, espnId: l.espnId }) ? html`<button type="button" className="uc-gc" onClick=${e => { e.stopPropagation(); gcOpen({ id: l.gid, espnId: l.espnId, date: l.date }); }}>Gamecast ›</button>` : null}</small></span>
-      ${l ? html`<span className="uc-fx" title=${l.fix ? fixTip(l.fix) : null}><b className="uc-f">${fmtN(l.fp)}</b>${l.fix ? html`<span className="uc-fixt"><i></i>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</span>` : null}<span className="uc-chev" aria-hidden="true">${isOpen ? "Hide" : "Breakdown"}<i></i></span></span>` : g.tv && g.tv.tv && g.tv.tv.length ? html`<${TvChip} name=${g.tv.tv[0]} short=${true} />` : html`<span></span>`}
+      ${l ? html`<span className="uc-fx" title=${l.fix ? fixTip(l.fix) : null}><b className="uc-f">${fmtN(l.fp)}</b>${l.fix ? html`<span className="uc-fixt"><i></i>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</span>` : null}<span className="uc-chev" aria-hidden="true">FPTS<i></i></span></span>` : g.tv && g.tv.tv && g.tv.tv.length ? html`<${TvChip} name=${g.tv.tv[0]} short=${true} />` : html`<span></span>`}
       ${isOpen ? html`<${FpBreak} l=${l} sc=${settings.scoring} />` : null}</div>`; };
   // v237 broadcast card: hero + chapters (Now · Form · Anatomy · Moment · History), team-color drenched, ambient sheen
   const lumOf = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "")); if (!m) return 0.5; const n = parseInt(m[1], 16), c = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * c(n >> 16) + 0.7152 * c((n >> 8) & 255) + 0.0722 * c(n & 255); };
