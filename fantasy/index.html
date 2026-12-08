@@ -10918,9 +10918,9 @@ function TqTeamPick({ S, onPick, not }) {
 }
 function TeamCompare({ S, a, b, onPick }) {
   const ma = useTeamStats(a), mb = useTeamStats(b);
-  const ea = useTeamEid(a), eb = useTeamEid(b || ""), ta = useJ(ea ? EB2 + "teams/" + ea : null), tb = useJ(b && eb ? EB2 + "teams/" + eb : null);
+  const ea = useTeamEid(a), eb = useTeamEid(b || ""), ta = useJ(ea ? EB2 + "teams/" + ea + "/schedule" : null), tb = useJ(b && eb ? EB2 + "teams/" + eb + "/schedule" : null);
   if (!b) return html`<${TqTeamPick} S=${S} not=${a} onPick=${onPick} />`;
-  const rec = t => ((((t || {}).team || {}).record || {}).items || [])[0] || {}, sum = t => rec(t).summary || "–";
+  const sum = t => [((t || {}).team || {}).recordSummary, ((t || {}).team || {}).standingSummary].filter(Boolean).join(" · ") || "–";
   const h2h = Object.values(S.games || {}).filter(g => (g.teams || []).some(x => sameTeam(x.team, a)) && (g.teams || []).some(x => sameTeam(x.team, b))).sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const rows = TS_ROWS.flatMap(g => g[1]);
   return html`<div className="tc2">
