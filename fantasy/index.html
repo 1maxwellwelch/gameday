@@ -5498,6 +5498,13 @@ html[data-theme="dark"] .pcard.uc.bx .tq-g.l .tq-sc b,html[data-theme="dark"] .t
 .pcard.uc.bx .uc-body .uc-g.uc-g.uc-g.nc{ opacity:.55; }
 .pcard.uc.bx .uc-go,.pcard.uc.bx .uc-go *{ color:#fff !important; }
 .pcard.uc.bx .uc-go .lk{ background:rgba(255,255,255,.2) !important; }
+
+/* v329 (Max: Protect contrast still awful) */
+html body .pcard.uc.bx .uc-foot .uc-acts .uc-go.uc-go{ background:var(--mc, #121418) !important; color:#fff !important; border:0 !important; box-shadow:0 8px 18px -10px rgba(15,18,26,.45) !important; }
+html body .pcard.uc.bx .uc-foot .uc-acts .uc-go.uc-go *{ color:#fff !important; }
+html body .pcard.uc.bx .uc-foot .uc-acts .uc-go.uc-go .lk{ background:rgba(255,255,255,.22) !important; box-shadow:none !important; }
+html body .pcard.uc.bx .uc-foot .uc-acts .uc-go.uc-go:disabled{ opacity:.55; }
+.cr-top{ margin-top:22px; }
 .pc-desk{ display:none; }
 @media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
 .tq-sum .tq-lead{ margin-top:10px; }
@@ -10493,7 +10500,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
     window.addEventListener("pointermove", pm); window.addEventListener("deviceorientation", dor); raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", pm); window.removeEventListener("deviceorientation", dor); }; }, []);
   const hl = useHighlights(team, who.name);
-  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Overview" : `Wk ${W}`], ["form", "Game log"], ["split", "Splits"], ["career", "Career"], ["hl", "Video"], ["anat", "Fantasy"]];
+  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Overview" : `Wk ${W}`], ["form", "Games"], ["split", "Stats"], ["anat", "Fantasy"]]; /* v329 (Max: player cards more concise than team cards) */
   const shortOpp = o => (teamLook(o) || {}).name || o;
   return html`<div className="pc-back" onClick=${onClose}>
     <div ref=${cardRef} className=${"pcard uc bx" + (who.dir ? (who.dir > 0 ? " fromR" : " fromL") : "")} role="dialog" aria-label=${who.name} onClick=${e => { e.stopPropagation(); const tc = e.target.closest && !e.target.closest("button, a, .bx-ghost") && e.target.closest("[data-tcard]"); if (tc) window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: tc.getAttribute("data-tcard") } })); }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--ac0": acc, "--aci": accInk, "--mc": owner ? owner.color : "#9AA3AD" }}>
@@ -10535,7 +10542,6 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       </div>
       <div className="pc-desk">
         ${gp ? html`<div className="sd-k">Per game</div><div className="sd-av">${[["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["BLK", "blk"], ["3PM", "tpm"]].map(([l, k]) => html`<div key=${k}><b>${fmtN(Math.round((avg(k) || 0) * 10) / 10)}</b><span>${l}</span></div>`)}</div>` : null}
-        ${gp ? html`<div className="sd-k">Season highs</div><div className="sd-av sd-hi">${[["FPTS", "fp"], ["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["3PM", "tpm"]].map(([l, k]) => { const mx = games.reduce((a, g) => Math.max(a, +g[k] || 0), 0); return html`<div key=${k}><b>${fmtN(Math.round(mx))}</b><span>${l}</span></div>`; })}</div>` : null}
       </div>
       </div><div className="pc-main"><div className="pc-stick">
       <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
@@ -10545,10 +10551,9 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         ${!cmp && FAN_T.includes(tab) ? html`<div className="pc-sub" role="tablist" aria-label="Fantasy">${[["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k} className=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${l}</button>`)}</div>` : null}
         ${cmp === "pick" ? html`<${ComparePicker} S=${S} who=${who} onPick=${v => setCmp(v)} />` : cmp ? html`<${CompareSheet} S=${S} a=${{ name: who.name, team }} b=${cmp} onClear=${() => setCmp("pick")} />`
         : tab === "board" && ctx && ctx.board ? ctx.board.render()
-        : tab === "split" ? html`<${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} />`
+        : tab === "split" ? html`<div><${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} /><${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} brief=${true} /></div>`
         : tab === "career" ? html`<${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} />`
         : tab === "now" ? html`<div>
-            <${TqPreview} S=${S} name=${team} rk=${n => apR[(teamLook(n) || {}).name || n] || 0} />
             ${nwr ? html`<div className="bc-wsw" role="tablist" aria-label="Week">${[["this", W, thisWk.filter(g => !(g.meta && g.meta.maybe)).length], ["next", NW, nxSlate.filter(g => !g.meta.maybe).length]].map(([v, w, n]) => html`<button key=${v} type="button" role="tab" aria-selected=${view === v} className=${view === v ? "on" : ""} onClick=${() => setWkV(v)}><b>${wkLbl(w)}</b><span>${weekLabel(settings, w)} | ${n} game${n === 1 ? "" : "s"}</span></button>`)}</div>` : null}
             ${view === "next" && nwr ? html`<div className="bc-nx">
               ${nxSlate.length ? html`<div className=${"bc-lu" + (nxSlate.length === 1 ? " one" : "")} style=${{ "--n": Math.min(nxSlate.length, 4) }}>${nxSlate.map((g, i) => { const tb = g.opp === "TBD", st = tb ? null : oppStr(g.opp), ot = teamLook(g.opp), ev = (EVT[g.meta.ev] || {}).n || "";
@@ -11114,7 +11119,7 @@ function ShotChart({ games, eid, name }) {
 }
 
 /* ---------- player card: career (every college season, schools, bio) ---------- */
-function PlCareer({ S, eid, name, team, hist }) {
+function PlCareer({ S, eid, name, team, hist, brief }) {
   const st = useJ(eid ? EWEB + "athletes/" + eid + "/stats" : null), bio = useJ(eid ? EWEB + "athletes/" + eid : null);
   const cat = st && (st.categories || []).find(c => c.name === "averages"), teams = (st && st.teams) || {};
   const tname = slug => { const t = teams[slug] || {}; return espnSchool(t.displayName || "") || t.location || slug; };
@@ -11124,10 +11129,10 @@ function PlCareer({ S, eid, name, team, hist }) {
   const facts = [["Position", (a.position || {}).displayName], ["Jersey", a.displayJersey], ["Size", [a.displayHeight, a.displayWeight].filter(Boolean).join(", ")], ["Class", a.displayExperience], ["Hometown", a.displayBirthPlace]].filter(x => x[1]);
   if (!eid) return hist.length ? html`<div><div className="uc-k"><span>Past seasons</span></div>${hist.map((h, i) => html`<p key=${i} className="uc-line">${h.s}: ${(teamLook(h.t) || {}).name || h.t}</p>`)}</div>` : html`<p className="uc-empty">No ESPN profile for ${name}.</p>`;
   return html`<div className="cr">
-    ${facts.length ? html`<div className="cr-f">${facts.map(([k, v]) => html`<div key=${k}><em>${k}</em><b>${v}</b></div>`)}</div>` : null}
+    ${facts.length && !brief ? html`<div className="cr-f">${facts.map(([k, v]) => html`<div key=${k}><em>${k}</em><b>${v}</b></div>`)}</div>` : null}
     ${path.length > 1 ? html`<div className="cr-path">${path.map((n, i) => html`<${React.Fragment} key=${n}>${i ? html`<i aria-hidden="true">→</i>` : null}<span data-tcard=${n}><${TeamMark} team=${n} size="sm" />${n}</span><//>`)}</div>` : null}
     ${st === undefined ? html`<p className="uc-empty">Loading his career…</p>` : !rows.length ? html`<p className="uc-empty">ESPN has no college stats for ${name}.</p>` : html`
-      <div className="uc-k"><span>Career averages</span><em>${rows.length} season${rows.length === 1 ? "" : "s"}</em></div>
+      <div className=${"uc-k" + (brief ? " cr-top" : "")}><span>Career averages</span><em>${rows.length} season${rows.length === 1 ? "" : "s"}</em></div>
       <div className="sp cr-t"><div className="sp-r sp-h">${["Season", "GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k}>${k}</span>`)}</div>
         ${[...rows].reverse().map((r, i) => { const v = k => (at(k) >= 0 ? r.stats[at(k)] : "–"); return html`<div key=${i} className=${"sp-r" + (i === 0 ? " all" : "")}><span className="cr-s"><${TeamMark} team=${tname(r.teamSlug)} size="xs" />${(r.season || {}).displayName}</span>${["GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k}>${v(k)}</span>`)}</div>`; })}</div>`}
   </div>`;
