@@ -5505,6 +5505,29 @@ html body .pcard.uc.bx .uc-foot .uc-acts .uc-go.uc-go *{ color:#fff !important; 
 html body .pcard.uc.bx .uc-foot .uc-acts .uc-go.uc-go .lk{ background:rgba(255,255,255,.22) !important; box-shadow:none !important; }
 html body .pcard.uc.bx .uc-foot .uc-acts .uc-go.uc-go:disabled{ opacity:.55; }
 .cr-top{ margin-top:22px; }
+
+/* v330 (Max: Games chart unreadable in light; player card back to the smaller card) */
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-avg{ border-top-color:rgba(18,20,24,.22); }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-avg span{ background:#121418; color:#fff; }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-b{ background:var(--oc, rgba(18,20,24,.14)); }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-b.fa{ background:rgba(18,20,24,.12); }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-b.fa em,html:not([data-theme="dark"]) .pcard.uc.bx .gc-b.low em{ color:#121418; text-shadow:none; }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-c:not(.sel) .gc-b{ filter:none; opacity:.9; }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-c.sel .gc-b{ outline-color:#121418; opacity:1; }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-x span{ color:rgba(18,20,24,.45); }
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-x span.on{ color:#121418; font-weight:700; }
+@media (min-width:1024px){
+  .pcard.uc.bx:not(.tq){ width:min(460px, 94vw) !important; height:min(880px, 92vh); }
+  .pcard.uc.bx:not(.tq) .pc-scroll{ display:block; }
+  .pcard.uc.bx:not(.tq) .pc-side{ position:static; border-right:0; padding-bottom:0; top:auto !important; }
+  .pcard.uc.bx:not(.tq) .pc-mini{ display:flex; }
+  .pcard.uc.bx:not(.tq) .bx-tabs{ padding:0 104px 0 10px !important; }
+  .pcard.uc.bx:not(.tq) .bx-tabs button{ padding:13px 10px 12px !important; }
+  .pcard.uc.bx:not(.tq) .uc-body{ padding:12px 18px 28px !important; }
+  .pcard.uc.bx:not(.tq) .bc-hero{ border-radius:20px 20px 0 0; }
+  .pcard.uc.bx:not(.tq) .uc-foot{ flex-direction:column !important; align-items:stretch; }
+  .pcard.uc.bx:not(.tq) .uc-foot .uc-go{ flex:1 1 auto; }
+}
 .pc-desk{ display:none; }
 @media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
 .tq-sum .tq-lead{ margin-top:10px; }
