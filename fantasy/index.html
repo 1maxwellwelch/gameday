@@ -11071,7 +11071,9 @@ function TeamCardHost({ S }) {
   }, []);
   useEffect(() => { if (!tm) return; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [!!tm]);
   /* v322 links you can text: ?team=… opens this card; Back closes it */
-  useEffect(() => { const rd = () => { const v = new URL(location.href).searchParams.get("team"); setTm(v || null); }; if (new URL(location.href).searchParams.get("team")) rd(); window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
+  useEffect(() => { const rd = () => { const v = new URL(location.href).searchParams.get("team"); setTm(v || null); }; window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
+  const ready = !!(S.index && S.index.length && S.mode !== "connecting");
+  useEffect(() => { if (!ready) return; const v = new URL(location.href).searchParams.get("team"); if (v) setTm(t => t || v); }, [ready]);
   useEffect(() => { cardUrl("team", tm); }, [tm]);
   return tm ? html`<${TeamCard} key=${tm} S=${S} team=${tm} onClose=${() => setTm(null)} onTeam=${setTm} />` : null;
 }
@@ -11641,7 +11643,9 @@ function PlayerCardHost({ S }) {
   }, []);
   /* v322 links you can text: ?p=…&t=… opens this card; Back closes it */
   useEffect(() => { const rd = () => { const q = new URL(location.href).searchParams, n = q.get("p"); setWho(w => (n ? (w && w.name === n ? w : { name: n, team: q.get("t") || "" }) : null)); };
-    if (new URL(location.href).searchParams.get("p")) rd(); window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
+    window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
+  const ready = !!(S.index && S.index.length && S.mode !== "connecting");
+  useEffect(() => { if (!ready) return; const q = new URL(location.href).searchParams, n = q.get("p"); if (n) setWho(w => w || { name: n, team: q.get("t") || "" }); }, [ready]); /* wait for the season's data before a linked card opens */
   useEffect(() => { cardUrl("player", who && who.name, who && who.team); }, [who && who.name]);
   // lock the page behind the card
   useEffect(() => { if (!who) return; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [!!who]);
