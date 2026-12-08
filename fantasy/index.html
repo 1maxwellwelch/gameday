@@ -5467,6 +5467,16 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 .pcard.uc.bx .tq-g.l .tq-sc b,.tq-rb.l .tq-rs i{ color:#d04848 !important; }
 html[data-theme="dark"] .pcard.uc.bx .tq-g.w .tq-sc b,html[data-theme="dark"] .tq-rb.w .tq-rs i{ color:#4cc47e !important; }
 html[data-theme="dark"] .pcard.uc.bx .tq-g.l .tq-sc b,html[data-theme="dark"] .tq-rb.l .tq-rs i{ color:#ff7a7a !important; }
+
+/* v326 (Max: blank space, scrolling, cohesion) */
+@media (min-width:1024px){
+  .pcard.uc.bx .pc-side{ max-height:none !important; overflow:visible !important; }
+  .pcard.uc.bx .pc-scroll{ align-items:start; }
+  .pcard.uc.bx .uc-foot{ flex-direction:row !important; align-items:center; justify-content:space-between; gap:16px; padding:10px 22px !important; }
+  .pcard.uc.bx .uc-foot .uc-acts{ flex:0 1 auto; flex-wrap:nowrap; }
+  .pcard.uc.bx .uc-foot .uc-go{ flex:0 0 auto; padding:11px 26px; font-size:14.5px; border-radius:12px; }
+}
+.pc-recent{ margin-top:18px; }
 .pc-desk{ display:none; }
 @media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
 .tq-sum .tq-lead{ margin-top:10px; }
@@ -10469,7 +10479,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       <button type="button" className="pc-x" aria-label="Close" onClick=${onClose}>×</button>
       ${nav ? html`<div className="uc-nav"><button type="button" aria-label="Previous player" onClick=${() => nav(-1)}>‹</button><span>${navPos[0]} / ${navPos[1]}</span><button type="button" aria-label="Next player" onClick=${() => nav(1)}>›</button></div>` : null}
       <${CardShare} kind="player" name=${who.name} team=${team} />
-      <div className="pc-scroll" onScroll=${pcScroll}><div className="pc-side">
+      <div className="pc-scroll" ref=${pcFit} onScroll=${pcScroll}><div className="pc-side">
       <div className="bc-hero">
         ${t.logo ? html`<img className="bc-wm" src=${t.logo} alt="" aria-hidden="true" />` : null}
         ${hs ? html`<img className="bc-shot" src=${hs.url} alt="" />` : html`<span className="bc-face"><${TeamMark} team=${team} size="lg" /></span>`}
@@ -10503,7 +10513,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       </div>
       <div className="pc-desk">
         ${gp ? html`<div className="sd-k">Per game</div><div className="sd-av">${[["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["BLK", "blk"], ["3PM", "tpm"]].map(([l, k]) => html`<div key=${k}><b>${fmtN(Math.round((avg(k) || 0) * 10) / 10)}</b><span>${l}</span></div>`)}</div>` : null}
-        ${(() => { const up = schedOf(team).filter(x => x[0] >= t0 && x[1] !== "TBD").slice(0, 4); return up.length ? html`<div className="sd-k">Coming up</div>${up.map(x => { const tv = tvFor(x[0], team, x[1]); return html`<div key=${x[0]} className="sd-g" data-tcard=${x[1]}><span className="sd-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span><span className="sd-o">${x[2] === "A" ? "at" : "vs"} <${TeamMark} team=${x[1]} size="xs" /><b>${shortOpp(x[1])}</b></span><em>${tv && tv.tv && tv.tv[0] ? tv.tv[0] : tv && tv.tip ? tipTxt(tv.tip) : ""}</em></div>`; })}` : null; })()}
+        ${gp ? html`<div className="sd-k">Season highs</div><div className="sd-av sd-hi">${[["FPTS", "fp"], ["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["3PM", "tpm"]].map(([l, k]) => { const mx = games.reduce((a, g) => Math.max(a, +g[k] || 0), 0); return html`<div key=${k}><b>${fmtN(Math.round(mx))}</b><span>${l}</span></div>`; })}</div>` : null}
       </div>
       </div><div className="pc-main"><div className="pc-stick">
       <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
@@ -10529,6 +10539,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                 ${nxSlate.some(g => !g.counts) ? html`<p className="bc-cap">Faded games are over the ${settings.maxGames}-game cap.</p>` : null}`
               : html`<p className="uc-empty">${schedOf(team).length ? `No games ${wkLbl(NW).toLowerCase()}.` : "No schedule loaded for this school."}</p>`}
             </div>` : html`${thisWk.length ? thisWk.map((g, i) => gRow(g, "w" + i, true)) : html`<p className="uc-empty">${schedOf(team).length ? "No games this week." : "No schedule loaded for this school."}</p>`}`}
+            ${view === "this" && earlier.length ? html`<div className="uc-k pc-recent"><span>Recent games</span><em>${earlier.length} before this week</em></div>${earlier.slice(0, 5).map((g, i) => gRow(g, "e" + i, false))}` : null}
             ${view === "this" && playedWk.length > 1 && thisWk.length <= 3 ? (() => { const L = playedWk.map(g => g.line); const s = f => L.reduce((a, l) => a + (+f(l) || 0), 0);
               return html`<div className="bx-wk">${[["PTS", s(l => l.pts)], ["REB", s(rebOf)], ["AST", s(l => l.ast)], ["STL", s(l => l.stl)], ["BLK", s(l => l.blk)], ["TO", s(l => l.to)]].map(([k, v]) => html`<div key=${k}><b>${fmtN(v)}</b><span>${k}</span></div>`)}</div>`; })() : null}
           </div>`
@@ -10824,6 +10835,10 @@ function TqClass({ team }) {
 }
 /* ===== v322 card makeover (Max 2026-12-08: "lets do it all. all 13. and make it perfect"): shared frame, deep links, search, ESPN data for rosters, team stats, previews, shots, careers ===== */
 const FAN_T = ["anat", "moment", "hist"];
+/* v326: the side column scrolls with the page until its end shows, then stays (no second scrollbar) */
+const pcFit = el => { if (!el || el.__fit || typeof ResizeObserver !== "function") return; el.__fit = 1;
+  const go = () => { const sd = el.querySelector(":scope > .pc-side"); if (sd) sd.style.top = Math.min(0, el.clientHeight - sd.offsetHeight) + "px"; };
+  const ro = new ResizeObserver(go); ro.observe(el); const sd = el.querySelector(":scope > .pc-side"); if (sd) ro.observe(sd); go(); };
 const pcScroll = e => { const el = e.currentTarget, c = el.parentElement; if (c) c.classList.toggle("pc-sc", el.scrollTop > 150); };
 const EB2 = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/";
 const ECORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/";
@@ -11297,7 +11312,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
       <span className="uc-grab" aria-hidden="true"></span>
       <button type="button" className="pc-x" aria-label="Close" onClick=${onClose}>×</button>
       <${CardShare} kind="team" name=${name} />
-      <div className="pc-scroll" onScroll=${pcScroll}><div className="pc-side">
+      <div className="pc-scroll" ref=${pcFit} onScroll=${pcScroll}><div className="pc-side">
       <div className=${"bx-hero" + (arena && arena.url || heroV ? " tq-has" : "")}>
         ${heroV ? html`<span className="tq-arena tq-vid" aria-hidden="true"><video src=${heroV.src} poster=${heroV.img} autoPlay muted loop playsInline preload="metadata"></video></span><button type="button" className="tq-watch" onClick=${() => setTab("hl")}><i><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></i>${heroV.opp ? `${heroV.site} ${(teamLook(heroV.opp) || {}).name || heroV.opp}` : "Highlights"}</button>`
         : arena && arena.url ? html`<span className="tq-arena" aria-hidden="true"><img src=${arena.url} alt="" /></span>` : html`<span className="bx-ghost" aria-hidden="true"><${TeamMark} team=${name} size="lg" /></span><span className="bx-slash" aria-hidden="true"></span>`}
