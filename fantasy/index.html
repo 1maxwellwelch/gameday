@@ -5434,6 +5434,33 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 .sd-n{ display:block; padding:8px 0; border-bottom:1px solid var(--line); text-decoration:none; } .sd-n:last-child{ border-bottom:0; }
 .sd-n b{ display:block; font:600 13px/1.35 var(--font); color:var(--ink); } .sd-n small{ display:block; margin-top:3px; font:500 11px/1 var(--font); color:var(--faint); }
 .sd-n:hover b{ text-decoration:underline; }
+
+/* v324 (Max: matchup spacing; hated the green/red tile bottoms): mirrored matchup, quiet form letters, results ribbon */
+.pv-m{ grid-template-columns:1fr auto 1fr !important; gap:18px !important; margin:16px 0 6px !important; }
+.pv-t{ display:flex !important; align-items:center; gap:12px; min-width:0; }
+.pv-t.a{ justify-content:flex-end; flex-direction:row-reverse; text-align:right; }
+.pv-t.a{ justify-self:end; } .pv-t.h{ justify-self:start; }
+.pv-t img{ width:48px; height:48px; flex:none; }
+.pv-tx{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.pv-tx > b{ font:800 16px/1.1 var(--font); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pv-tx > b i{ font-style:normal; font:700 11px/1 var(--font); color:var(--muted); margin-right:4px; }
+.pv-tx > span{ font:600 12px/1.2 var(--font); color:var(--muted); white-space:nowrap; }
+.pv-f{ display:inline-flex !important; gap:3px; margin:0 !important; }
+.pv-f i{ width:auto !important; height:auto !important; background:none !important; font:700 11.5px/1 var(--font) !important; color:var(--ink) !important; }
+.pv-f i.l{ color:#d04848 !important; }
+.pv-t em{ font:800 28px/1 var(--cond); font-style:normal; color:var(--ink); }
+.pv-at{ align-self:center; }
+@media (max-width:640px){ .pv-m{ gap:8px !important; } .pv-t{ gap:8px; } .pv-t img{ width:36px; height:36px; } .pv-tx > b{ font-size:14px; } }
+.tq-strip.tq-rib{ gap:0 !important; padding:4px 0 6px !important; margin:14px 0 10px !important; border-top:1px solid var(--line); border-bottom:1px solid var(--line); -webkit-mask-image:none !important; mask-image:none !important; }
+.tq-rib > .tq-rb:first-child{ margin-left:0; }
+.tq-rb{ flex:1 0 74px; display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 4px 8px; cursor:pointer; scroll-snap-align:end; }
+.tq-rb + .tq-rb{ border-left:1px solid var(--line); }
+.tq-rb:hover{ background:var(--sf); }
+.tq-rl img{ width:28px; height:28px; object-fit:contain; display:block; } .tq-rl b{ font:800 12px/28px var(--font); color:var(--muted); }
+.tq-rs{ font:700 13px/1 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tq-rs i{ font-style:normal; margin-right:4px; color:var(--muted); font-weight:800; }
+.tq-rb.l .tq-rs i{ color:#d04848; }
+.tq-rb small{ font:600 10.5px/1 var(--font); color:var(--faint); white-space:nowrap; }
 .pc-desk{ display:none; }
 @media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
 .tq-sum .tq-lead{ margin-top:10px; }
@@ -10853,16 +10880,16 @@ function TqPreview({ S, name, rk }) {
   const pc = (sm.pickcenter || [])[0] || null, pr = sm.predictor || null;
   const hp = pr && pr.homeTeam ? +pr.homeTeam.gameProjection : NaN, ap = pr && pr.awayTeam ? +pr.awayTeam.gameProjection : NaN;
   const l5 = id => (((sm.lastFiveGames || []).find(x => String((x.team || {}).id) === String(id)) || {}).events || []).map(e => e.gameResult);
-  const side = c => { const n = appTeam(c), r = +((c.curatedRank || {}).current || 0) || rk(n), rec = ((c.record || c.records || [])[0] || {}).summary || "";
-    return html`<div className="pv-t" data-tcard=${n}><img src=${(c.team || {}).logo || eLogo((c.team || {}).id)} alt="" loading="lazy" /><b>${r && r <= 25 ? html`<i>${r}</i>` : null}${n}</b><span>${rec}</span>
-      <span className="pv-f">${l5((c.team || {}).id).map((g, i) => html`<i key=${i} className=${g === "W" ? "w" : "l"}>${g}</i>`)}</span>${live ? html`<em>${c.score}</em>` : null}</div>`; };
+  const side = (c, al) => { const n = appTeam(c), r = +((c.curatedRank || {}).current || 0) || rk(n), rec = ((c.record || c.records || [])[0] || {}).summary || "", f = l5((c.team || {}).id);
+    return html`<div className=${"pv-t " + al} data-tcard=${n}><img src=${(c.team || {}).logo || eLogo((c.team || {}).id)} alt="" loading="lazy" />
+      <span className="pv-tx"><b>${r && r <= 25 ? html`<i>${r}</i>` : null}${n}</b><span>${rec}${f.length ? html` · <span className="pv-f">${f.map((g, i) => html`<i key=${i} className=${g === "W" ? "w" : "l"}>${g}</i>`)}</span>` : null}</span></span>${live ? html`<em>${c.score}</em>` : null}</div>`; };
   const names = [appTeam(home), appTeam(away)], fan = [];
   S.settings.managers.forEach(m => (S.current.rosters[m.id] || []).forEach(p => { if (p && p.name && names.some(n => sameTeam(p.team, n))) fan.push({ p, m }); }));
   const dayTxt = (() => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const dd = Math.round((new Date(when).setHours(0, 0, 0, 0) - t0) / 864e5); return dd === 0 ? "Today" : dd === 1 ? "Tomorrow" : when.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); })();
   return html`<div className="pv">
     <div className="pv-h"><span className=${"pv-k" + (live ? " lv" : "")}>${live ? "Live" : "Next game"}</span><span>${live ? st.shortDetail || "In progress" : `${dayTxt} · ${when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}${tv.length ? " · " + tv.join(", ") : ""}${comp.neutralSite ? " · Neutral" : ""}</span>
       <a className="pv-gc" href=${"https://www.espn.com/mens-college-basketball/game/_/gameId/" + ev.id} target="_blank" rel="noopener">ESPN ›</a></div>
-    <div className="pv-m">${side(away)}<span className="pv-at">${live ? "–" : comp.neutralSite ? "vs" : "at"}</span>${side(home)}</div>
+    <div className="pv-m">${side(away, "a")}<span className="pv-at">${live ? "–" : comp.neutralSite ? "vs" : "at"}</span>${side(home, "h")}</div>
     ${pc ? html`<div className="pv-line"><span><em>Spread</em><b>${pc.details || "–"}</b></span><span><em>Total</em><b>${pc.overUnder != null ? pc.overUnder : "–"}</b></span>
       ${(() => { const ml = [[away, pc.awayTeamOdds], [home, pc.homeTeamOdds]].map(([c, o]) => o && o.moneyLine != null ? `${(c.team || {}).abbreviation} ${o.moneyLine > 0 ? "+" : ""}${o.moneyLine}` : "").filter(Boolean).join(" · "); return ml ? html`<span><em>Moneyline</em><b>${ml}</b></span>` : null; })()}</div>` : null}
     ${isFinite(hp) && isFinite(ap) ? html`<div className="pv-wp"><div className="pv-bar"><i style=${{ flex: ap, background: eHex((away.team || {}).color) }}></i><i style=${{ flex: hp, background: eHex((home.team || {}).color) }}></i></div>
@@ -11149,11 +11176,11 @@ function useCoach(team) {
 function TqStrip({ res, rk, oName }) {
   const ref = useRef(null);
   useEffect(() => { const el = ref.current; if (el) el.scrollLeft = el.scrollWidth; }, [res.length]); // open on the latest game
-  return html`<div className="tq-strip" ref=${ref} role="list" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0);
+  return html`<div className="tq-strip tq-rib" ref=${ref} role="list" aria-label="Season results">${res.map(r => { const m = (r.a || 0) - (r.b || 0);
     const tl = teamLook(r.o) || {};
-    return html`<span key=${r.k} className=${"tq-sb " + (r.r === "W" ? "w" : "l")} title=${`${fmtD(r.d)} ${r.site === "A" ? "at" : "vs"} ${oName(r.o)}: ${r.r} ${r.a}-${r.b}`}>
-      <span className="tq-so">${tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(oName(r.o))}</b>`}${rk(r.o) ? html`<em>${rk(r.o)}</em>` : null}</span>
-      <i>${r.r}</i><small>${r.a}-${r.b}</small></span>`; })}</div>`;
+    return html`<span key=${r.k} className=${"tq-rb " + (r.r === "W" ? "w" : "l")} data-tcard=${oName(r.o)} title=${`${fmtD(r.d)} ${r.site === "A" ? "at" : "vs"} ${oName(r.o)}: ${r.r} ${r.a}-${r.b}`}>
+      <span className="tq-rl">${tl.logo ? html`<img src=${tl.logo} alt="" />` : html`<b>${teamAbbr(oName(r.o))}</b>`}</span>
+      <b className="tq-rs"><i>${r.r}</i>${r.a}-${r.b}</b><small>${r.site === "A" ? "at " : r.site === "N" ? "" : "vs "}${rk(r.o) ? "#" + rk(r.o) + " " : ""}${teamAbbr(oName(r.o))}</small></span>`; })}</div>`;
 }
 /* team card: conference standings from ESPN (team highlighted) */
 const TQ_CONF = { ACC: 2, B10: 7, B12: 8, SEC: 23, BE: 4, P12: 21 }, TQC = {};
