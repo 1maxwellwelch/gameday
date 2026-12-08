@@ -5273,7 +5273,8 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
   .pcard.uc.bx .pc-mini{ display:none; }
   .pcard.uc.bx .bx-tabs{ padding:6px 14px 0; justify-content:flex-start; gap:4px; }
   .pcard.uc.bx .bx-tabs button{ flex:0 0 auto !important; padding:15px 14px 13px !important; font-size:12.5px !important; letter-spacing:.06em !important; }
-  .pcard.uc.bx .bx-tabs{ padding-right:100px !important; }
+  .pcard.uc.bx .bx-tabs{ padding-right:104px !important; flex-wrap:nowrap; overflow-x:auto; }
+  .pcard.uc.bx .bx-tabs .bx-cmp{ flex:0 0 auto !important; padding:0 12px !important; }
   .pcard.uc.bx .bx-tabs .bx-cmp{ margin-left:auto; }
   .pcard.uc.bx .uc-body{ padding:16px 28px 36px !important; }
   .pcard.uc.bx .bx-hero,.pcard.uc.bx .bc-hero{ border-radius:20px 0 0 0; }
@@ -5417,6 +5418,22 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 .sr-pg{ width:32px; text-align:center; color:var(--faint); font-weight:800; flex:none; }
 .sr-tip{ padding:18px 12px; margin:0; font:500 13.5px/1.45 var(--font); color:var(--muted); }
 @media (max-width:640px){ .sr-ov{ padding:0; align-items:stretch; } .sr{ max-height:none; height:100dvh; border-radius:0; } }
+
+/* v323 (Max: hated the blank space under the desktop side column): season numbers, coming up, latest */
+.sd-k{ margin:18px 0 6px; font:700 10.5px/1 var(--font); letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+.pcard.uc.bx:not(.tq) .pc-desk{ padding:0 18px; }
+.sd-av{ display:grid; grid-template-columns:repeat(6,1fr); border:1px solid var(--line); border-radius:12px; }
+.sd-av div{ padding:9px 2px 8px; text-align:center; } .sd-av div + div{ border-left:1px solid var(--line); }
+.sd-av b{ display:block; font:800 17px/1 var(--cond); color:var(--ink); font-variant-numeric:tabular-nums; } .sd-av span{ display:block; margin-top:4px; font:700 9.5px/1 var(--font); letter-spacing:.08em; color:var(--muted); }
+.sd-g{ display:grid; grid-template-columns:54px minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+.sd-g:last-of-type{ border-bottom:0; }
+.sd-d{ font:500 11.5px/1.2 var(--font); color:var(--muted); } .sd-d b{ display:block; font:700 12.5px/1.2 var(--font); color:var(--ink); }
+.sd-o{ display:flex; align-items:center; gap:6px; min-width:0; font:500 12px/1 var(--font); color:var(--muted); }
+.sd-o b{ font:700 13.5px/1.2 var(--font); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .sd-o i{ font-style:normal; font:700 10.5px/1 var(--font); color:var(--muted); }
+.sd-g em{ font:700 11px/1 var(--font); font-style:normal; color:var(--muted); white-space:nowrap; }
+.sd-n{ display:block; padding:8px 0; border-bottom:1px solid var(--line); text-decoration:none; } .sd-n:last-child{ border-bottom:0; }
+.sd-n b{ display:block; font:600 13px/1.35 var(--font); color:var(--ink); } .sd-n small{ display:block; margin-top:3px; font:500 11px/1 var(--font); color:var(--faint); }
+.sd-n:hover b{ text-decoration:underline; }
 .pc-desk{ display:none; }
 @media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
 .tq-sum .tq-lead{ margin-top:10px; }
@@ -10451,6 +10468,10 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         <div><b>${rank ? "#" + rank.r : "–"}</b><span>${rank ? `of ${fmtN(rank.n)}` : "Rank"}</span></div>
         <div><b>${best ? fmtN(best.fp) : "–"}</b><span>Best game</span></div>
       </div>
+      <div className="pc-desk">
+        ${gp ? html`<div className="sd-k">Per game</div><div className="sd-av">${[["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["BLK", "blk"], ["3PM", "tpm"]].map(([l, k]) => html`<div key=${k}><b>${fmtN(Math.round((avg(k) || 0) * 10) / 10)}</b><span>${l}</span></div>`)}</div>` : null}
+        ${(() => { const up = schedOf(team).filter(x => x[0] >= t0 && x[1] !== "TBD").slice(0, 4); return up.length ? html`<div className="sd-k">Coming up</div>${up.map(x => { const tv = tvFor(x[0], team, x[1]); return html`<div key=${x[0]} className="sd-g" data-tcard=${x[1]}><span className="sd-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span><span className="sd-o">${x[2] === "A" ? "at" : "vs"} <${TeamMark} team=${x[1]} size="xs" /><b>${shortOpp(x[1])}</b></span><em>${tv && tv.tv && tv.tv[0] ? tv.tv[0] : tv && tv.tip ? tipTxt(tv.tip) : ""}</em></div>`; })}` : null; })()}
+      </div>
       </div><div className="pc-main"><div className="pc-stick">
       <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
       <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => { const on = !cmp && (tab === k || (k === "anat" && FAN_T.includes(tab))); return html`<button key=${k} type="button" role="tab" aria-selected=${on} className=${on ? "on" : ""} onClick=${() => { setCmp(null); setTab(k === "anat" && FAN_T.includes(tab) ? tab : k); }}>${l}</button>`; })}
@@ -11263,7 +11284,10 @@ function TeamCard({ S, team, onClose, onTeam }) {
         ${liveRes.find(r => r.live) ? (r => html`<span className="bx-k tq-lk"><i className="tq-ld"></i>LIVE</span><span>${r.gd || "In progress"}</span><span>${vsAt(r.site)} ${rk(r.o) ? `#${rk(r.o)} ` : ""}${String(oName(r.o)).toUpperCase()}</span><span className="bx-tv">${r.a}-${r.b}</span>`)(liveRes.find(r => r.live))
         : nx ? html`${nx[0] === t0 ? html`<button type="button" className="tq-gc" onClick=${() => gcOpenSchool(name)}>Gamecast ›</button>` : null}<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : (schedOf(name).length ? html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>` : html`<${TqNextTick} name=${name} />`)}
       </div>
-      <div className="pc-desk">${sumB}</div>
+      <div className="pc-desk">${sumB}
+        ${upcoming.length ? html`<div className="sd-k">Coming up</div>${upcoming.filter(x => x[1] !== "TBD").slice(0, 4).map(x => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${x[0]} className="sd-g" data-tcard=${x[1]}><span className="sd-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span><span className="sd-o">${x[2] === "A" ? "at" : "vs"} <${TeamMark} team=${x[1]} size="xs" />${rk(x[1]) ? html`<i>${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><em>${tv && tv.tv && tv.tv[0] ? tv.tv[0] : tv && tv.tip ? tipTxt(tv.tip) : ""}</em></div>`; })}` : null}
+        ${news.length ? html`<div className="sd-k">Latest</div>${news.slice(0, 3).map((x, i) => html`<a key=${i} className="sd-n" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}` : null}
+      </div>
       </div><div className="pc-main"><div className="pc-stick">
       <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${name} size="xs" /><b>${name}</b><span>${res.length ? `${W}-${L}` : ""}${myRk ? ` · No. ${myRk}` : ""}</span></div>
       <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k && !tcmp} className=${tab === k && !tcmp ? "on" : ""} onClick=${() => { setTcmp(null); setTab(k); }}>${l}</button>`)}
