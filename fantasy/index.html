@@ -10382,7 +10382,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       ["BONUS", sumG(g => g.dd) * scS.dd + sumG(g => g.td) * scS.td + sumG(g => (g.result === "W" && !g.live ? 1 : 0)) * scS.win]].map(([k, v]) => [k, round2(v)]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
     const minus = [["MISS", sumG(g => (+g.fga || 0) - (+g.fgm || 0)) * scS.fgMiss + sumG(g => (+g.fta || 0) - (+g.ftm || 0)) * scS.ftMiss], ["TO", sumG(g => g.to) * scS.to]].map(([k, v]) => [k, round2(v)]).filter(r => r[1] < 0);
     const P = plus.reduce((a, r) => a + r[1], 0); return { plus, minus, P }; })();
-  const ANC = ["var(--ac)", "rgba(255,255,255,.92)", "rgba(255,255,255,.62)", "rgba(255,255,255,.42)", "rgba(255,255,255,.28)", "rgba(255,255,255,.17)"], NEGC = ["#ff7a7a", "#ffb3b3"];
+  const ANC = ["var(--ac)", "color-mix(in srgb, var(--ink) 88%, transparent)", "color-mix(in srgb, var(--ink) 60%, transparent)", "color-mix(in srgb, var(--ink) 42%, transparent)", "color-mix(in srgb, var(--ink) 28%, transparent)", "color-mix(in srgb, var(--ink) 17%, transparent)"], NEGC = ["#e06262", "#f0a3a3"]; /* v322: ink-based so it reads in light and dark */
   // history: who had him each week (manager color), undrafted weeks dashed
   const wkOf = date => { for (let i = 1; i <= settings.weeks; i++) { const r = weekRange(settings, i); if (date >= r.start && date <= r.end) return i; } return 0; };
   const hist = (() => { const by = {}; lg.forEach(r => { by[r.w] = { ...r }; });
