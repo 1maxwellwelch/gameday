@@ -5256,7 +5256,7 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 .pc-sub button{ border:0; background:none; border-radius:999px; padding:6px 13px; font:700 12.5px/1 var(--font); color:var(--muted); cursor:pointer; }
 .pc-sub button.on{ background:var(--ink); color:var(--pc-bg, #0f0f12); }
 /* no colored left edges (Max) */
-.pcard.uc.bx .uc-g.tap,.pcard.uc.bx .uc-g.tap.live,.pcard.uc.bx .uc-g:not(.tap){ box-shadow:none !important; }
+.pcard.uc.bx .uc-g,.pcard.uc.bx .uc-g.tap,.pcard.uc.bx .uc-g.tap.live,.pcard.uc.bx .uc-g:not(.tap),.pcard.uc.bx .uc-g.fixed{ box-shadow:none !important; }
 /* phone: a full-height sheet */
 @media (max-width:1023px){
   .pc-back:has(.pcard.uc.bx){ align-items:flex-end; padding:0; }
@@ -5367,11 +5367,12 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 
 /* ===== splits, career tables ===== */
 .sp{ overflow-x:auto; margin:0 -4px 8px; padding:0 4px; scrollbar-width:thin; }
-.sp-r{ display:grid; grid-template-columns:minmax(104px,1.6fr) repeat(13, minmax(38px,1fr)); gap:6px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); min-width:640px; font:600 12.5px/1.2 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
+.sp-r{ display:grid; grid-template-columns:minmax(104px,1.6fr) repeat(var(--nc,13), minmax(38px,1fr)); gap:6px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); min-width:640px; font:600 12.5px/1.2 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
 .sp-r span:not(:first-child){ text-align:right; }
 .sp-h{ font:700 10.5px/1 var(--font); letter-spacing:.06em; text-transform:uppercase; color:var(--faint); }
 .sp-r.all{ font-weight:800; }
 .cr-t .sp-r{ grid-template-columns:minmax(110px,1.5fr) repeat(10, minmax(40px,1fr)); min-width:560px; }
+.sp .sp-r:hover:not(.sp-h){ background:var(--sf); }
 .cr-s{ display:flex; align-items:center; gap:6px; }
 .cr-f{ display:grid; grid-template-columns:repeat(auto-fill, minmax(130px,1fr)); gap:10px 14px; margin:2px 0 14px; }
 .cr-f em{ display:block; font:700 10.5px/1 var(--font); font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
@@ -5433,6 +5434,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-chip.free:not(.bx-he
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:linear-gradient(180deg, color-mix(in srgb, var(--tf) 80%, #ffffff), var(--tf)) !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210), 0 3px 8px -3px color-mix(in srgb, var(--tfl, var(--tf)) 70%, transparent) !important;text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs .uc-cmp.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:linear-gradient(180deg, color-mix(in srgb, var(--tf) 80%, #ffffff), var(--tf)) !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210) !important;text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-go:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.fixed:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .seg.gl.lensing:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before,html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl.lensing:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{box-shadow:inset 0 1.5px 0 rgba(18,20,24,0.330), inset 3px 0 6px rgba(255,60,100,.18), inset -3px 0 6px rgba(40,140,255,.18), 0 8px 18px -6px rgba(18,20,24,0.039) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:linear-gradient(160deg, var(--tfl, var(--tf)) 0%, var(--tfl, var(--tf)) 40%, color-mix(in srgb, var(--tfl, var(--tf)) 80%, #ffffff) 100%) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{background:linear-gradient(180deg, rgba(18,20,24,0.060), rgba(18,20,24,0.000)) !important}
@@ -5450,9 +5452,12 @@ html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button:not(.bx-hero *, .
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:#ffffff !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .tq-g:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;box-shadow:inset 4px 0 0 rgba(18,20,24,0.132) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-g:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;box-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.w:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.l:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.up:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.w:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.l:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.lv:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.lv:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 30px 70px -20px rgba(18,20,24,0.077) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-st:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.85) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-st em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.75) !important}
@@ -5464,6 +5469,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx .bxp-lg:not(.bx-hero *, .bc-hero *, .
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-lg b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#333333 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-tn:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){text-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp-pts:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-r:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bxp .bxp-grab:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.360) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-d:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-d b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
@@ -5474,7 +5480,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx .tq-m small [data-player]:hover:not(.
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-sc small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-ar:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-ar b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .tq-p:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-p:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important;box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-p:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-pr:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.45) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-pn small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
@@ -5483,7 +5489,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx .tq-pf em:not(.bx-hero *, .bc-hero *,
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-pf .mono.sm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 1.5px rgba(18,20,24,0.330) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-split i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 1px rgba(18,20,24,0.210) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-lr span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .tq-best:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-best:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important;box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-best > span:last-child:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
@@ -5502,9 +5508,10 @@ html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs button:hover:not(.bx-hero *,
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs .bx-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-k:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important;box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap.open:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
-html:not([data-theme="dark"]) .pcard.uc.bx .uc-g:not(.tap):not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important;box-shadow:inset 4px 0 0 rgba(18,20,24,0.132) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap.live:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g:not(.tap):not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important;box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-d b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-empty:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-line:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-wk span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
@@ -5559,6 +5566,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs .bx-cmp:not(.bx-her
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-k:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#767676 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-g:not(.tap):not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid #f6f6f6 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap.open:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap.live:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:none !important}
 html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-foot:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1px solid #f5f5f5 !important;background:#f7f7f7 !important;box-shadow:0 -16px 16px -4px #fbfbfb !important}
 html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .uc-go.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#ececec !important;color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .bx-avgk:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1.5px dashed rgba(18,20,24,0.360) !important}
@@ -10914,21 +10922,37 @@ function TeamCompare({ S, a, b, onPick }) {
   </div>`;
 }
 
-/* ---------- player card: splits + shot chart ---------- */
+/* ---------- player card: splits (every game ESPN has for him this season) + shot chart ---------- */
+function useGameLog(eid) {
+  const d = useJ(eid ? EWEB + "athletes/" + eid + "/gamelog" : null);
+  return useMemo(() => { if (!d) return d; const L = d.labels || [], ix = k => L.indexOf(k), ev = d.events || {}, out = [];
+    ((d.seasonTypes || [])[0] ? d.seasonTypes : []).forEach(st => (st.categories || []).forEach(c => (c.events || []).forEach(e => { const m = ev[e.eventId] || {}, v = k => (ix(k) >= 0 ? e.stats[ix(k)] : ""), pr = k => String(v(k)).split("-").map(Number);
+      if (out.some(o => o.id === e.eventId)) return; const [fgm, fga] = pr("FG"), [tpm, tpa] = pr("3PT"), [ftm, fta] = pr("FT");
+      out.push({ id: String(e.eventId), date: String(m.gameDate || "").slice(0, 10), at: m.atVs || "", opp: ((m.opponent || {}).displayName) || "", oppId: String((m.opponent || {}).id || ""), result: m.gameResult || "", score: m.score || "",
+        min: +v("MIN") || 0, pts: +v("PTS") || 0, reb: +v("REB") || 0, ast: +v("AST") || 0, stl: +v("STL") || 0, blk: +v("BLK") || 0, to: +v("TO") || 0, fgm: fgm || 0, fga: fga || 0, tpm: tpm || 0, tpa: tpa || 0, ftm: ftm || 0, fta: fta || 0 }); })));
+    return out.sort((a, b) => a.date.localeCompare(b.date)); }, [d]);
+}
 function PlSplits({ S, games, eid, team, name }) {
-  const NWS = useNewsDocs(S), ap = NWS.ap ? nwApRows(NWS.ap, NWS.cpt) : [];
-  const G = games.filter(g => !g.live && (g.min > 0 || g.pts || g.fga));
-  const siteOf = g => { const x = schedOf(team).find(s => s[0] === g.date); return x ? x[2] : ""; };
+  const NWS = useNewsDocs(S), ap = NWS.ap ? nwApRows(NWS.ap, NWS.cpt) : [], log = useGameLog(eid);
+  const sc = S.settings.scoring || DEFAULT_SCORING;
+  const G = useMemo(() => {
+    if (log && log.length) return log.map(g => { const opp = espnSchool(g.opp) || g.opp, sch = schedOf(team).find(x => x[0] === g.date), site = sch && sch[2] === "N" ? "N" : g.at === "@" ? "A" : "H";
+      const sl = scoreLine({ ...g, oreb: 0, dreb: g.reb }, g.result, sc); return { ...g, opp, site, fp: sl.fp }; });
+    return games.filter(g => !g.live && (g.min > 0 || g.pts || g.fga)).map(g => { const x = schedOf(team).find(s => s[0] === g.date); return { ...g, site: x ? x[2] : "" }; }); }, [log, games]);
+  if (eid && log === undefined) return html`<p className="uc-empty">Loading his games…</p>`;
   const mon = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
-  const groups = [["All games", G], ["Home", G.filter(g => siteOf(g) === "H")], ["Away", G.filter(g => siteOf(g) === "A")], ["Neutral", G.filter(g => siteOf(g) === "N")], ["Wins", G.filter(g => g.result === "W")], ["Losses", G.filter(g => g.result === "L")],
-    ["vs AP Top 25", G.filter(g => ap.some(a => sameTeam(a.t, g.opp)))], ["Last 5", [...G].sort((a, b) => a.date.localeCompare(b.date)).slice(-5)],
+  const groups = [["All games", G], ["Home", G.filter(g => g.site === "H")], ["Away", G.filter(g => g.site === "A")], ["Neutral", G.filter(g => g.site === "N")], ["Wins", G.filter(g => g.result === "W")], ["Losses", G.filter(g => g.result === "L")],
+    ["vs AP Top 25", G.filter(g => ap.some(a => sameTeam(a.t, g.opp)))], ["Last 5", G.slice(-5)],
     ...[...new Set(G.map(g => mon(g.date)))].map(m => [m, G.filter(g => mon(g.date) === m)])].filter(x => x[1].length);
+  const hasMin = G.some(g => +g.min > 0);
+  const cols = ["GP", ...(hasMin ? ["MIN"] : []), "PTS", "REB", "AST", "STL", "BLK", "TO", "FG%", "3PM", "3P%", "FT%", "FPTS"];
   const row = L => { const n = L.length, s = k => L.reduce((a, g) => a + (+g[k] || 0), 0), pg = k => fmtN(Math.round((s(k) / n) * 10) / 10), pc = (m, a) => (s(a) ? fmtN(Math.round((s(m) / s(a)) * 1000) / 10) : "–");
-    return [n, pg("min"), pg("pts"), fmtN(Math.round((L.reduce((a, g) => a + (+g.reb || (+g.oreb || 0) + (+g.dreb || 0)), 0) / n) * 10) / 10), pg("ast"), pg("stl"), pg("blk"), pg("to"), pc("fgm", "fga"), pg("tpm"), pc("tpm", "tpa"), pc("ftm", "fta"), pg("fp")]; };
+    return [n, ...(hasMin ? [pg("min")] : []), pg("pts"), pg("reb"), pg("ast"), pg("stl"), pg("blk"), pg("to"), pc("fgm", "fga"), pg("tpm"), pc("tpm", "tpa"), pc("ftm", "fta"), pg("fp")]; };
   return html`<div>
-    ${G.length ? html`<div className="sp"><div className="sp-r sp-h">${["", "GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "TO", "FG%", "3PM", "3P%", "FT%", "FPTS"].map((k, i) => html`<span key=${i}>${k}</span>`)}</div>
-      ${groups.map(([k, L]) => html`<div key=${k} className=${"sp-r" + (k === "All games" ? " all" : "")}><span>${k}</span>${row(L).map((v, i) => html`<span key=${i}>${v}</span>`)}</div>`)}</div>` : html`<p className="uc-empty">No games yet.</p>`}
-    <${ShotChart} games=${G} eid=${eid} name=${name} />
+    ${G.length ? html`<div className="sp" style=${{ "--nc": cols.length }}><div className="sp-r sp-h"><span></span>${cols.map(k => html`<span key=${k}>${k}</span>`)}</div>
+      ${groups.map(([k, L]) => html`<div key=${k} className=${"sp-r" + (k === "All games" ? " all" : "")}><span>${k}</span>${row(L).map((v, i) => html`<span key=${i}>${v}</span>`)}</div>`)}</div>
+      <p className="ts-src">${log && log.length ? "Every game ESPN has this season. FPTS use the league's scoring." : "Games the league has box scores for."}</p>` : html`<p className="uc-empty">No games yet.</p>`}
+    <${ShotChart} games=${log && log.length ? log.map(g => ({ espnId: g.id, date: g.date, opp: espnSchool(g.opp) || g.opp })) : games} eid=${eid} name=${name} />
   </div>`;
 }
 const SHOT_N = 6;
