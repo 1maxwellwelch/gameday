@@ -5236,6 +5236,368 @@ html.gc-lock, html.gc-lock body{ overflow: hidden; }
 .tq-cls-r small{display:block;margin-top:2px;font:500 12px var(--font);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tq-cls-r em{font:800 15px var(--font);font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
 .tq-cls-r em small{font:600 10.5px var(--font);color:var(--faint)}
+
+/* ===== v322 card makeover: one frame for team + player cards (scroll the whole card, sticky tabs, compact header, desktop two-column profile) ===== */
+.pcard.uc.bx{ display:flex !important; flex-direction:column; overflow:hidden !important; }
+.pcard.uc.bx .pc-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:thin; position:relative; z-index:1; border-radius:inherit; }
+.pcard.uc.bx .pc-side,.pcard.uc.bx .pc-main{ display:block; min-width:0; }
+.pcard.uc.bx .uc-body{ height:auto !important; flex:none !important; min-height:300px; overflow:visible !important; padding:12px 18px 28px !important; }
+.pcard.uc.bx .pc-stick{ position:sticky; top:0; z-index:6; background:var(--pc-bg, #0f0f12); }
+.pcard.uc.bx .bx-tabs{ background:transparent; }
+.pc-mini{ display:flex; align-items:center; gap:9px; height:0; overflow:hidden; padding:0 56px 0 16px; opacity:0; transition:height .2s ease, opacity .2s ease; font:700 15px/1 var(--font); color:var(--ink); white-space:nowrap; }
+.pc-mini b{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.pc-mini span{ margin-left:auto; font:600 12.5px/1 var(--font); color:var(--muted); font-variant-numeric:tabular-nums; }
+.pcard.uc.bx.pc-sc .pc-mini{ height:46px; opacity:1; border-bottom:1px solid var(--line); }
+.pcard.uc.bx .uc-nav{ right:88px; }
+.pc-share{ position:absolute; top:12px; right:48px; z-index:7; height:30px; min-width:30px; border-radius:999px; border:0; display:grid; place-items:center; padding:0 7px; background:rgba(0,0,0,.3); color:#fff; cursor:pointer; }
+.pc-share svg{ width:15px; height:15px; } .pc-share:hover{ background:rgba(0,0,0,.5); }
+.pc-share span{ font:700 11.5px/1 var(--font); padding:0 3px; }
+.pc-sub{ display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:var(--sf3); margin:2px 0 12px; }
+.pc-sub button{ border:0; background:none; border-radius:999px; padding:6px 13px; font:700 12.5px/1 var(--font); color:var(--muted); cursor:pointer; }
+.pc-sub button.on{ background:var(--ink); color:var(--pc-bg, #0f0f12); }
+/* no colored left edges (Max) */
+.pcard.uc.bx .uc-g.tap,.pcard.uc.bx .uc-g.tap.live,.pcard.uc.bx .uc-g:not(.tap){ box-shadow:none !important; }
+/* phone: a full-height sheet */
+@media (max-width:1023px){
+  .pc-back:has(.pcard.uc.bx){ align-items:flex-end; padding:0; }
+  .pcard.uc.bx{ width:100% !important; max-width:640px; height:94dvh; max-height:94dvh !important; border-radius:20px 20px 0 0 !important; transform:none !important; padding-bottom:0 !important; }
+  .pcard.uc.bx .uc-foot{ padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+/* desktop: a two-column profile, not a peephole */
+@media (min-width:1024px){
+  .pc-back:has(.pcard.uc.bx){ padding:3vh 3vw; }
+  .pcard.uc.bx{ width:min(1180px, 94vw) !important; height:min(900px, 94vh); max-height:94vh !important; transform:none !important; }
+  .pcard.uc.bx .pc-scroll{ display:grid; grid-template-columns:420px minmax(0,1fr); align-items:start; }
+  .pcard.uc.bx .pc-side{ position:sticky; top:0; max-height:min(900px, 94vh); overflow-y:auto; scrollbar-width:none; border-right:1px solid var(--line); padding-bottom:18px; }
+  .pcard.uc.bx .pc-main{ min-height:100%; }
+  .pcard.uc.bx .pc-mini{ display:none; }
+  .pcard.uc.bx .bx-tabs{ padding:6px 14px 0; justify-content:flex-start; gap:4px; }
+  .pcard.uc.bx .bx-tabs button{ flex:0 0 auto; padding:14px 14px 12px; }
+  .pcard.uc.bx .bx-tabs .bx-cmp{ margin-left:auto; }
+  .pcard.uc.bx .uc-body{ padding:16px 28px 36px !important; }
+  .pcard.uc.bx .bx-hero,.pcard.uc.bx .bc-hero{ border-radius:20px 0 0 0; }
+  .pcard.uc.bx .uc-foot{ border-top:1px solid var(--line); }
+}
+/* ===== light theme: follow the device (dark stays as it was) ===== */
+html:not([data-theme="dark"]) .pcard.uc.bx{
+  --ink:#121418; --muted:rgba(18,20,24,.64); --faint:rgba(18,20,24,.44); --line:rgba(18,20,24,.1); --line2:rgba(18,20,24,.06);
+  --sf:rgba(18,20,24,.035); --sf2:rgba(18,20,24,.05); --sf3:rgba(18,20,24,.07); --sf4:rgba(18,20,24,.13); --panel:rgba(18,20,24,.03); --panel-2:rgba(18,20,24,.06); --hl:rgba(18,20,24,.05);
+  --ac:color-mix(in srgb, var(--tf) 82%, #000) !important; --aci:#fff !important; --accent:var(--ac); --gold:var(--ac); --aci:#fff; --pc-bg:#fff;
+  color:#121418; background:#fff !important; box-shadow:0 34px 80px -24px rgba(15,18,26,.42), 0 0 0 1px rgba(15,18,26,.07) !important; }
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-clip{ display:none; }
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-hero,html:not([data-theme="dark"]) .pcard.uc.bx .bc-hero{ --ink:#fff; --muted:rgba(255,255,255,.75); --faint:rgba(255,255,255,.5); --ac:var(--ac0, #fff) !important; color:#fff;
+  background:radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--tf) 82%, #fff 8%) 0%, color-mix(in srgb, var(--tf) 90%, #000) 45%, color-mix(in srgb, var(--tf) 60%, #07050c) 100%); }
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-bar{ border-bottom:1px solid var(--line); }
+html:not([data-theme="dark"]) .pcard.uc.bx .pc-stick{ box-shadow:0 1px 0 var(--line); }
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-foot{ background:#fff !important; border-top-color:var(--line) !important; box-shadow:0 -12px 14px -6px rgba(255,255,255,.95) !important; }
+html[data-theme="dark"] .pcard.uc.bx:not(.tq),.pcard.uc.bx:not(.tq){ --pc-bg:#0f0f12; }
+.pcard.uc.bx.tq{ --pc-bg:color-mix(in srgb, var(--tf) 26%, #07050c); }
+html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
+
+/* ===== preview ===== */
+.pv{ border:1px solid var(--line); border-radius:14px; padding:12px 14px 14px; margin:2px 0 16px; }
+.pv-h{ display:flex; align-items:center; gap:10px; font:600 12.5px/1.2 var(--font); color:var(--muted); }
+.pv-k{ font:800 11px/1 var(--font); letter-spacing:.12em; text-transform:uppercase; color:var(--ink); }
+.pv-k.lv{ color:#e5383b; }
+.pv-gc{ margin-left:auto; color:var(--muted); text-decoration:none; font-weight:700; } .pv-gc:hover{ color:var(--ink); }
+.pv-m{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:14px 0 4px; }
+.pv-t{ display:grid; grid-template-columns:44px 1fr auto; grid-template-areas:"lg nm sc" "lg rc sc" "lg f sc"; column-gap:10px; align-items:center; cursor:pointer; min-width:0; }
+.pv-t img{ grid-area:lg; width:44px; height:44px; object-fit:contain; }
+.pv-t b{ grid-area:nm; font:800 15px/1.15 var(--font); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pv-t b i{ font-style:normal; font-weight:700; font-size:11px; color:var(--muted); margin-right:4px; }
+.pv-t > span{ grid-area:rc; font:600 12px/1.3 var(--font); color:var(--muted); }
+.pv-f{ grid-area:f !important; display:flex; gap:2px; margin-top:3px; }
+.pv-f i{ width:15px; height:15px; border-radius:3px; display:grid; place-items:center; font:800 8.5px/1 var(--font); font-style:normal; color:#fff; background:#2f9e5d; }
+.pv-f i.l{ background:#d04848; }
+.pv-t em{ grid-area:sc; font:800 26px/1 var(--cond); font-style:normal; color:var(--ink); }
+.pv-at{ font:700 12px/1 var(--font); color:var(--faint); text-transform:uppercase; letter-spacing:.08em; }
+.pv-line{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.pv-line span{ min-width:0; } .pv-line em{ display:block; font:700 10.5px/1 var(--font); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); font-style:normal; }
+.pv-line b{ display:block; margin-top:5px; font:700 14px/1.2 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
+.pv-wp{ margin-top:12px; }
+.pv-bar{ display:flex; height:8px; border-radius:4px; overflow:hidden; gap:2px; }
+.pv-bar i{ display:block; min-width:4px; }
+.pv-wl{ display:flex; justify-content:space-between; align-items:center; margin-top:6px; font:600 12px/1 var(--font); color:var(--muted); }
+.pv-wl b{ color:var(--ink); } .pv-wl em{ font-style:normal; font-size:11px; color:var(--faint); }
+.pv-fan{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.pv-fan span{ display:inline-flex; align-items:center; gap:6px; font:600 12.5px/1 var(--font); color:var(--ink); cursor:pointer; }
+.pv-fan span + span{ margin-left:8px; }
+.pv-fan .mono.sm{ font-style:normal; }
+
+/* ===== roster ===== */
+.rs{ margin-bottom:6px; }
+.rs-h,.rs-r{ display:grid; grid-template-columns:36px minmax(0,1fr) 44px 44px 32px 44px 40px 40px 56px; gap:8px; align-items:center; }
+.rs-h{ padding:4px 0 8px; font:700 10.5px/1 var(--font); letter-spacing:.06em; text-transform:uppercase; color:var(--faint); border-bottom:1px solid var(--line); }
+.rs-h span:nth-child(n+5),.rs-r > span:nth-child(n+5){ text-align:right; }
+.rs-r{ padding:8px 0; border-bottom:1px solid var(--line); cursor:pointer; font:600 13px/1.2 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
+.rs-r:hover{ background:var(--sf); }
+.rs-hs img,.rs-hs .av{ width:36px !important; height:36px !important; border-radius:50%; object-fit:cover; background:var(--sf3); display:block; }
+.rs-n{ min-width:0; } .rs-n b{ display:flex; align-items:center; gap:6px; font:700 14px/1.2 var(--font); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rs-n b .mono.sm{ font-style:normal; flex:none; }
+.rs-n small{ display:block; margin-top:2px; font:500 11.5px/1.2 var(--font); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rs-bio{ color:var(--muted); font-weight:600; }
+@media (max-width:640px){ .rs-h,.rs-r{ grid-template-columns:34px minmax(0,1fr) 38px 36px 36px 44px; } .rs-bio,.rs-h span:nth-child(5),.rs-r > span:nth-child(5){ display:none; } .rs-h span:nth-child(n+5),.rs-r > span:nth-child(n+5){ text-align:right; } }
+
+/* ===== team stats ===== */
+.ts-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:2px 0 12px; }
+.ts-sum div{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .ts-sum b{ display:block; font:800 18px/1.1 var(--font); color:var(--ink); } .ts-sum span{ display:block; margin-top:3px; font:600 11px/1 var(--font); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.ts-best{ margin:0 0 6px; font:500 13px/1.45 var(--font); color:var(--muted); } .ts-best b{ color:var(--ink); }
+.ts-r{ display:grid; grid-template-columns:minmax(0,1fr) 56px minmax(60px,140px) 72px; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+.ts-l{ font:600 13.5px/1.2 var(--font); color:var(--ink); }
+.ts-r > b{ text-align:right; font:800 14px/1 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
+.ts-bar{ height:6px; border-radius:3px; background:var(--sf3); overflow:hidden; } .ts-bar i{ display:block; height:100%; border-radius:3px; background:var(--muted); } .ts-bar i.hi{ background:#2f9e5d; } .ts-bar i.lo{ background:#d04848; }
+.ts-r em{ text-align:right; font:700 12.5px/1 var(--font); font-style:normal; color:var(--muted); font-variant-numeric:tabular-nums; }
+.ts-src{ margin:12px 0 0; font:500 11.5px/1.4 var(--font); color:var(--faint); }
+@media (max-width:640px){ .ts-r{ grid-template-columns:minmax(0,1fr) 50px 60px 52px; gap:8px; } }
+
+/* ===== compare teams ===== */
+.tp-q{ width:100%; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--sf); color:var(--ink); padding:0 12px; font:500 14px var(--font); }
+.tp-l{ margin-top:8px; } .tp-l button{ display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; padding:8px 4px; border-bottom:1px solid var(--line); color:var(--ink); font:700 14px var(--font); cursor:pointer; text-align:left; }
+.tp-l button:hover{ background:var(--sf); } .tp-l em{ margin-left:auto; font:600 12px var(--font); font-style:normal; color:var(--muted); }
+.tc2-h{ display:grid; grid-template-columns:1fr 1fr; gap:10px; position:relative; margin-bottom:10px; }
+.tc2-t{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px; border:1px solid var(--line); border-radius:14px; cursor:pointer; text-align:center; }
+.tc2-t b{ font:800 16px/1.1 var(--font); color:var(--ink); } .tc2-t span{ font:600 12.5px/1 var(--font); color:var(--muted); }
+.tc2-sw{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border:1px solid var(--line); background:var(--pc-bg, #fff); color:var(--muted); border-radius:999px; padding:5px 10px; font:700 11px/1 var(--font); cursor:pointer; }
+.tc2-r{ display:grid; grid-template-columns:1fr minmax(0,1.4fr) 1fr; gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); }
+.tc2-r em{ text-align:center; font:600 12px/1.25 var(--font); font-style:normal; color:var(--muted); }
+.tc2-r > span{ display:flex; align-items:baseline; gap:6px; font-variant-numeric:tabular-nums; } .tc2-r > span:last-child{ justify-content:flex-end; }
+.tc2-r b{ font:700 14px/1 var(--font); color:var(--muted); } .tc2-r small{ font:600 10.5px/1 var(--font); color:var(--faint); }
+.tc2-r .w b{ color:var(--ink); font-weight:800; }
+
+/* ===== splits, career tables ===== */
+.sp{ overflow-x:auto; margin:0 -4px 8px; padding:0 4px; scrollbar-width:thin; }
+.sp-r{ display:grid; grid-template-columns:minmax(104px,1.6fr) repeat(13, minmax(38px,1fr)); gap:6px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); min-width:640px; font:600 12.5px/1.2 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
+.sp-r span:not(:first-child){ text-align:right; }
+.sp-h{ font:700 10.5px/1 var(--font); letter-spacing:.06em; text-transform:uppercase; color:var(--faint); }
+.sp-r.all{ font-weight:800; }
+.cr-t .sp-r{ grid-template-columns:minmax(110px,1.5fr) repeat(10, minmax(40px,1fr)); min-width:560px; }
+.cr-s{ display:flex; align-items:center; gap:6px; }
+.cr-f{ display:grid; grid-template-columns:repeat(auto-fill, minmax(130px,1fr)); gap:10px 14px; margin:2px 0 14px; }
+.cr-f em{ display:block; font:700 10.5px/1 var(--font); font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+.cr-f b{ display:block; margin-top:4px; font:700 14px/1.25 var(--font); color:var(--ink); }
+.cr-path{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; font:700 13.5px/1 var(--font); color:var(--ink); }
+.cr-path span{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; } .cr-path i{ font-style:normal; color:var(--faint); }
+
+/* ===== shot chart ===== */
+.shc{ margin-top:14px; }
+.shc-g{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(170px,1fr); gap:18px; align-items:start; }
+.shc-ct{ width:100%; height:auto; display:block; border-radius:12px; background:var(--sf); }
+.shc-ln *{ stroke:var(--ink); stroke-opacity:.22; stroke-width:2.5; }
+.shc-m{ fill:#2f9e5d; fill-opacity:.85; stroke:#fff; stroke-width:1.5; }
+.shc-x line{ stroke:#d04848; stroke-width:3; stroke-linecap:round; opacity:.85; }
+.shc-z{ display:flex; flex-direction:column; gap:8px; }
+.shc-z > div{ display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--line); }
+.shc-z span{ font:600 13px/1 var(--font); color:var(--ink); } .shc-z b{ font:800 16px/1 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; } .shc-z small{ font:600 12px/1 var(--font); color:var(--muted); font-variant-numeric:tabular-nums; min-width:44px; text-align:right; }
+.shc-key{ display:flex; align-items:center; gap:6px; margin:2px 0 0; font:600 12px/1 var(--font); color:var(--muted); }
+.shc-key i{ width:10px; height:10px; border-radius:50%; background:#2f9e5d; display:inline-block; } .shc-key i.x{ border-radius:2px; background:#d04848; margin-left:8px; }
+.shc-sel{ height:34px; border:1px solid var(--line); border-radius:9px; background:var(--sf); color:var(--ink); padding:0 8px; font:600 12.5px var(--font); }
+.shc-sel option{ color:#121418; }
+.shc-more{ height:34px; border:1px solid var(--line); border-radius:9px; background:none; color:var(--ink); font:700 12.5px var(--font); cursor:pointer; }
+@media (max-width:640px){ .shc-g{ grid-template-columns:1fr; } }
+
+/* ===== search ===== */
+.sr-btn{ display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 10px 0 11px; border:1px solid var(--line); border-radius:999px; background:var(--sf); color:var(--muted); font:600 13px/1 var(--font); cursor:pointer; }
+.sr-btn svg{ width:15px; height:15px; } .sr-btn kbd{ font:600 11px/1 var(--font); color:var(--faint); border:1px solid var(--line); border-radius:5px; padding:2px 4px; }
+.sr-btn:hover{ color:var(--ink); }
+@media (max-width:760px){ .sr-btn{ width:34px; padding:0; justify-content:center; } .sr-btn span,.sr-btn kbd{ display:none; } }
+.sr-ov{ position:fixed; inset:0; z-index:90; background:rgba(15,18,26,.34); display:flex; justify-content:center; align-items:flex-start; padding:10vh 16px 16px; animation:drFade .12s ease-out; }
+.sr{ width:min(640px,100%); max-height:76vh; display:flex; flex-direction:column; background:var(--bg, #fff); color:var(--ink); border-radius:16px; box-shadow:0 30px 80px -20px rgba(15,18,26,.5), 0 0 0 1px var(--line); overflow:hidden; }
+.sr-in{ display:flex; align-items:center; gap:10px; padding:0 14px; border-bottom:1px solid var(--line); }
+.sr-in svg{ width:18px; height:18px; color:var(--muted); flex:none; }
+.sr-in input{ flex:1; min-width:0; height:54px; border:0; background:none; outline:none; color:var(--ink); font:500 17px var(--font); }
+.sr-x{ border:1px solid var(--line); background:none; color:var(--muted); border-radius:6px; padding:4px 7px; font:600 11px/1 var(--font); cursor:pointer; }
+.sr-l{ overflow-y:auto; padding:6px; }
+.sr-g{ padding:10px 10px 4px; font:700 10.5px/1 var(--font); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+.sr-r{ display:flex; align-items:center; gap:11px; width:100%; border:0; background:none; text-align:left; padding:8px 10px; border-radius:10px; color:var(--ink); cursor:pointer; }
+.sr-r.on{ background:var(--sf3); }
+.sr-r > span{ min-width:0; } .sr-r b{ display:block; font:700 14.5px/1.2 var(--font); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .sr-r small{ display:block; margin-top:2px; font:500 12px/1.2 var(--font); color:var(--muted); }
+.sr-img{ width:32px; height:32px; border-radius:50%; object-fit:cover; background:var(--sf3); flex:none; } .sr-img.sq{ border-radius:0; object-fit:contain; background:none; }
+.sr-pg{ width:32px; text-align:center; color:var(--faint); font-weight:800; flex:none; }
+.sr-tip{ padding:18px 12px; margin:0; font:500 13.5px/1.45 var(--font); color:var(--muted); }
+@media (max-width:640px){ .sr-ov{ padding:0; align-items:stretch; } .sr{ max-height:none; height:100dvh; border-radius:0; } }
+
+/* v322 generated: light versions of colors the dark cards hard-code */
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-gd em.fin:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{background:linear-gradient(180deg, rgba(18,20,24,0.168), rgba(18,20,24,0.000)) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:radial-gradient(closest-side, rgba(18,20,24,0.108), transparent) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .pc-name:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-big b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-sub:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-big span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.85) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-sub2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-chip:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.552) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head .uc-chip.free:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.120) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210), 0 3px 8px -3px color-mix(in srgb, var(--tfl, var(--tf)) 70%, transparent) !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs .uc-cmp.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;box-shadow:inset 0 1px 0 rgba(18,20,24,0.210) !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-go:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .seg.gl.lensing:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before,html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl.lensing:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{box-shadow:inset 0 1.5px 0 rgba(18,20,24,0.330), inset 3px 0 6px rgba(255,60,100,.18), inset -3px 0 6px rgba(40,140,255,.18), 0 8px 18px -6px rgba(18,20,24,0.039) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{background:linear-gradient(180deg, rgba(18,20,24,0.060), rgba(18,20,24,0.000)) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:radial-gradient(closest-side, rgba(18,20,24,0.048), transparent) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::before{box-shadow:inset 0 1px 0 rgba(18,20,24,0.132) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl > button[aria-selected="true"]:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-tabs.gl > button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:var(--tt, #121418) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head.xh:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .al-head.xh:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head.xh .pc-name:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .xh-id h3:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head.xh .uc-sub:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .xh-sub:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.92) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-head.xh .uc-sub2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .xh-sub2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head.xh .uc-big b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-head.xh .uc-big span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs .uc-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.58) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-g:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;box-shadow:inset 4px 0 0 rgba(18,20,24,0.132) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.up:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.w:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.l:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .tq-g.lv:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 30px 70px -20px rgba(18,20,24,0.077) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-st:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.85) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-st em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.75) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-live:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-tm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.025) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-tm.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important;box-shadow:inset 0 0 0 2px rgba(18,20,24,0.510) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-tn:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp-pts:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bxp .bxp-grab:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.360) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-d:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-d b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-o:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-o b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-m small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-m small [data-player]:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-sc small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-ar:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-ar b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-p:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-p:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pr:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.45) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pn small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pf b small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pf em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pf .mono.sm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 1.5px rgba(18,20,24,0.330) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-split i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 1px rgba(18,20,24,0.210) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-lr span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-best:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-best > span:last-child:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;box-shadow:0 34px 80px -20px color-mix(in srgb, var(--tf) 55%, rgba(18,20,24,0.084)), 0 0 0 1px rgba(18,20,24,0.048) inset !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-lbl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-season:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.72) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-season b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tick:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.039) !important;color:rgba(18,20,24,0.75) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tv:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.072) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-own:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-own .mono.sm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 1.5px rgba(18,20,24,0.330) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs button:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs .bx-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-k:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.042) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap.open:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.066) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g:not(.tap):not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important;box-shadow:inset 4px 0 0 rgba(18,20,24,0.132) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-d b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-empty:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-line:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wk span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tag.steady:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.85) !important;background:rgba(18,20,24,0.048) !important;border-color:rgba(18,20,24,0.150) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-avg:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-avg b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-col small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.45) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-col.sel small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-col.sel .bx-bar:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){outline:1.5px solid rgba(18,20,24,0.540) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-bar.fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:linear-gradient(180deg, rgba(18,20,24,0.270), rgba(18,20,24,0.048)) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-bar em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-avgln:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1.5px dashed rgba(18,20,24,0.330) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-avgln span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-xl span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.45) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-leg span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-mom:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:linear-gradient(135deg, color-mix(in srgb, var(--ac) 22%, transparent), transparent 60%), rgba(18,20,24,0.035) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-mt .bx-lbl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:color-mix(in srgb, var(--ac) 85%, #121418) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-mnum div:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-mnum strong:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-line span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.054) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tr:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.072) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-cl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-who:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wkc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important;color:rgba(18,20,24,0.40) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wkc.fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border:1.5px dashed rgba(18,20,24,0.240) !important;color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wkc.own:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;box-shadow:inset 0 0 0 1.5px rgba(18,20,24,0.270) !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-hr:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-hw:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-hwho.fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.65) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-dash:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border:1.5px dashed rgba(18,20,24,0.300) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-hf small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .mono:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1px rgba(18,20,24,0.096) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-go.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-why:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:#fff !important;box-shadow:0 40px 90px -30px rgba(18,20,24,0.098), 0 0 0 1px rgba(18,20,24,0.036) inset !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-tick:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-own .mono.sm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 2px rgba(18,20,24,0.084) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats > div + div:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-left:1px solid rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-stats b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-tabs .bx-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc-g.tap.open:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.021) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .bx-foot:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1px solid rgba(18,20,24,.1) !important;background:#fff !important;box-shadow:0 -16px 16px -4px rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx:not(.tq) .uc-go.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-avgk:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-top:1.5px dashed rgba(18,20,24,0.360) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.024) !important;color:rgba(18,20,24,0.35) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.own:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;text-shadow:none !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1.5px rgba(18,20,24,0.192) !important;color:rgba(18,20,24,0.80) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fut:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.015) !important;color:rgba(18,20,24,0.22) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.sel:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 0 0 2px rgba(18,20,24,.1), 0 0 0 3.5px rgba(18,20,24,0.540) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fa.sel:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1.5px rgba(18,20,24,0.192), 0 0 0 2px rgba(18,20,24,.1), 0 0 0 3.5px rgba(18,20,24,0.540) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wd:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wsum:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wsum b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-bio:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border-bottom:1px solid rgba(18,20,24,.1) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-pl i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.40) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-bi b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){border:1px solid rgba(18,20,24,0.048) !important;background:rgba(18,20,24,0.024) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw button:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.048) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw button.on:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.060) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw button.on span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.75) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-lt:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-lt.maybe:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:inset 0 0 0 1px rgba(18,20,24,0.084) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-ld:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-ld b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.85) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-ll .tm.lg:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 6px 14px rgba(18,20,24,0.049) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-ll > b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.048) !important;color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-lo i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-lm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-cap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.45) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-gcb:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-lb:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-gc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-chips span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.036) !important;color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-chips b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-ld1:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-ld1 b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-ld1 small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-inj span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-inj small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-cr:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.75) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-cr:hover:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-cr.me:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.054) !important;color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-cn:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.45) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-cc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-co:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-sb:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){background:rgba(18,20,24,0.030) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-so b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-so em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important;background:rgba(18,20,24,0.096) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-sb small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-hc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-hc b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-feat:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){box-shadow:0 18px 40px -18px rgba(18,20,24,0.112), 0 0 0 1px rgba(18,20,24,0.048) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-cap span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-l2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.50) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-src:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.35) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.55) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty svg:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.40) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl .sk:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:linear-gradient(90deg, transparent, rgba(18,20,24,0.036), transparent) !important}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -9911,7 +10273,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
     .sort((a, b) => a.date.localeCompare(b.date)).map((r, i) => ({ ...r, line: games.find(g => g.date === r.date) || null, tv: tvFor(r.date, team, r.opp), counts: i < settings.maxGames }));
   const earlier = games.filter(g => g.date < wr.start).reverse();
   // big number: this week's FPTS if he's rostered this week, else season FPTS/G
-  const bigWeek = !!ownLive && !(ctx && ctx.week && ctx.week !== current.week);
+  const bigWeek = !!ownLive && ownLive.gp > 0 && !(ctx && ctx.week && ctx.week !== current.week); /* v322: no week games yet = FPTS/G (the 88px dash read as a broken white bar) */
   const big = bigWeek ? (ownLive.gp ? fmtN(ownLive.fp) : "–") : gp ? fmtN(avg("fp")) : "–";
   // league history, one line
   const lg = weeks.map(w => { for (const m of settings.managers) { const r = (w.rosters[m.id] || []).find(y => normName(y.name) === key); if (r) return { w: w.week, m, fp: r.fp || 0, gp: r.gp || 0, prot: !!r.prot }; } return null; }).filter(Boolean);
@@ -10011,13 +10373,15 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
     window.addEventListener("pointermove", pm); window.addEventListener("deviceorientation", dor); raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", pm); window.removeEventListener("deviceorientation", dor); }; }, []);
   const hl = useHighlights(team, who.name);
-  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Now" : `Wk ${W}`], ["hl", "Highlights"], ["form", "Games"], ["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]];
+  const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Overview" : `Wk ${W}`], ["form", "Game log"], ["split", "Splits"], ["career", "Career"], ["hl", "Video"], ["anat", "Fantasy"]];
   const shortOpp = o => (teamLook(o) || {}).name || o;
   return html`<div className="pc-back" onClick=${onClose}>
-    <div ref=${cardRef} className=${"pcard uc bx" + (who.dir ? (who.dir > 0 ? " fromR" : " fromL") : "")} role="dialog" aria-label=${who.name} onClick=${e => { e.stopPropagation(); const tc = e.target.closest && !e.target.closest("button, a, .bx-ghost") && e.target.closest("[data-tcard]"); if (tc) window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: tc.getAttribute("data-tcard") } })); }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--aci": accInk, "--mc": owner ? owner.color : "#9AA3AD" }}>
+    <div ref=${cardRef} className=${"pcard uc bx" + (who.dir ? (who.dir > 0 ? " fromR" : " fromL") : "")} role="dialog" aria-label=${who.name} onClick=${e => { e.stopPropagation(); const tc = e.target.closest && !e.target.closest("button, a, .bx-ghost") && e.target.closest("[data-tcard]"); if (tc) window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: tc.getAttribute("data-tcard") } })); }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--ac0": acc, "--aci": accInk, "--mc": owner ? owner.color : "#9AA3AD" }}>
       <span className="uc-grab" aria-hidden="true"></span>
       <button type="button" className="pc-x" aria-label="Close" onClick=${onClose}>×</button>
       ${nav ? html`<div className="uc-nav"><button type="button" aria-label="Previous player" onClick=${() => nav(-1)}>‹</button><span>${navPos[0]} / ${navPos[1]}</span><button type="button" aria-label="Next player" onClick=${() => nav(1)}>›</button></div>` : null}
+      <${CardShare} kind="player" name=${who.name} team=${team} />
+      <div className="pc-scroll" onScroll=${pcScroll}><div className="pc-side">
       <div className="bc-hero">
         ${t.logo ? html`<img className="bc-wm" src=${t.logo} alt="" aria-hidden="true" />` : null}
         ${hs ? html`<img className="bc-shot" src=${hs.url} alt="" />` : html`<span className="bc-face"><${TeamMark} team=${team} size="lg" /></span>`}
@@ -10049,11 +10413,16 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         <div><b>${rank ? "#" + rank.r : "–"}</b><span>${rank ? `of ${fmtN(rank.n)}` : "Rank"}</span></div>
         <div><b>${best ? fmtN(best.fp) : "–"}</b><span>Best game</span></div>
       </div>
-      <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k && !cmp} className=${tab === k && !cmp ? "on" : ""} onClick=${() => { setCmp(null); setTab(k); }}>${l}</button>`)}
-        <button type="button" className=${"bx-cmp" + (cmp ? " on" : "")} aria-label="Compare" title="Compare" onClick=${() => setCmp(cmp ? null : "pick")}>${cmp ? "✕" : "VS"}</button></div>
+      </div><div className="pc-main"><div className="pc-stick">
+      <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
+      <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => { const on = !cmp && (tab === k || (k === "anat" && FAN_T.includes(tab))); return html`<button key=${k} type="button" role="tab" aria-selected=${on} className=${on ? "on" : ""} onClick=${() => { setCmp(null); setTab(k === "anat" && FAN_T.includes(tab) ? tab : k); }}>${l}</button>`; })}
+        <button type="button" className=${"bx-cmp" + (cmp ? " on" : "")} aria-label="Compare" title="Compare" onClick=${() => setCmp(cmp ? null : "pick")}>${cmp ? "✕" : "VS"}</button></div></div>
       <div className="uc-body bx-body" key=${cmp ? "cmp" : tab}>
+        ${!cmp && FAN_T.includes(tab) ? html`<div className="pc-sub" role="tablist" aria-label="Fantasy">${[["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k} className=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${l}</button>`)}</div>` : null}
         ${cmp === "pick" ? html`<${ComparePicker} S=${S} who=${who} onPick=${v => setCmp(v)} />` : cmp ? html`<${CompareSheet} S=${S} a=${{ name: who.name, team }} b=${cmp} onClear=${() => setCmp("pick")} />`
         : tab === "board" && ctx && ctx.board ? ctx.board.render()
+        : tab === "split" ? html`<${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} />`
+        : tab === "career" ? html`<${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} />`
         : tab === "now" ? html`<div>
             ${nwr ? html`<div className="bc-wsw" role="tablist" aria-label="Week">${[["this", W, thisWk.filter(g => !(g.meta && g.meta.maybe)).length], ["next", NW, nxSlate.filter(g => !g.meta.maybe).length]].map(([v, w, n]) => html`<button key=${v} type="button" role="tab" aria-selected=${view === v} className=${view === v ? "on" : ""} onClick=${() => setWkV(v)}><b>${wkLbl(w)}</b><span>${weekLabel(settings, w)} | ${n} game${n === 1 ? "" : "s"}</span></button>`)}</div>` : null}
             ${view === "next" && nwr ? html`<div className="bc-nx">
@@ -10176,6 +10545,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
               ${[...ix.hist].reverse().map((h, i) => html`<div key=${i} className="ph-r"><span>${h.s}</span><span className="ph-t"><${TeamMark} team=${h.t} size="xs" /><span>${(teamLook(h.t) || {}).name || h.t || "—"}</span></span>${["gp", "pts", "reb", "ast"].map(f => html`<span key=${f}>${h[f] == null ? "—" : fmtN(h[f])}</span>`)}</div>`)}</div>` : null}
           </div>`}
       </div>
+      </div></div>
       <div className="uc-foot bx-foot">
         <div className="uc-links"><${EspnLink} team=${team} />${ix.id ? html`<${EspnPlayerLink} id=${ix.id} name=${who.name} />` : null}${ctx && ctx.star ? html`<button type="button" className=${"uc-star" + (ctx.star.on ? " on" : "")} aria-pressed=${ctx.star.on} onClick=${ctx.star.toggle}>${ctx.star.label || (ctx.star.on ? "★ Watching" : "☆ Watch")}</button>` : null}</div>
         ${ctx && ctx.draft ? html`<div className="uc-acts">
@@ -10359,6 +10729,273 @@ function TqClass({ team }) {
     ${mine.map(r => html`<div key=${r.r} className="tq-cls-r"><img src=${r.img} alt="" loading="lazy" /><span><a href=${r.u} target="_blank" rel="noopener">${r.n}</a><small>${r.pos} | ${r.htwt} | ${r.sc}, ${r.from.split(", ").pop()}</small></span><em>#${r.r}<small> 247</small></em></div>`)}
   </div>`;
 }
+/* ===== v322 card makeover (Max 2026-12-08: "lets do it all. all 13. and make it perfect"): shared frame, deep links, search, ESPN data for rosters, team stats, previews, shots, careers ===== */
+const FAN_T = ["anat", "moment", "hist"];
+const pcScroll = e => { const el = e.currentTarget, c = el.parentElement; if (c) c.classList.toggle("pc-sc", el.scrollTop > 150); };
+const EB2 = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/";
+const ECORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/";
+const EWEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/";
+const ESRCH = "https://site.web.api.espn.com/apis/search/v2?limit=8&query=";
+const espnYr = () => { const d = new Date(); return d.getMonth() >= 6 ? d.getFullYear() + 1 : d.getFullYear(); };
+const EJ = new Map();
+/** one fetch per URL per page load (null when ESPN fails) */
+function espnJ(u) { if (!EJ.has(u)) EJ.set(u, fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null)); return EJ.get(u); }
+/** undefined while loading, null when it failed */
+function useJ(u) {
+  const [d, setD] = useState(undefined);
+  useEffect(() => { if (!u) { setD(null); return; } let on = true; setD(undefined); espnJ(u).then(v => { if (on) setD(v); }); return () => { on = false; }; }, [u]);
+  return d;
+}
+const TEAM_EID = (() => { try { return JSON.parse(localStorage.getItem("fcbb-eid") || "{}"); } catch (e) { return {}; } })();
+function eidSave(name, id) { if (!name || !id || TEAM_EID[name] === id) return; TEAM_EID[name] = String(id); try { localStorage.setItem("fcbb-eid", JSON.stringify(TEAM_EID)); } catch (e) { } }
+const espnHit = (d, kind) => { const out = []; ((d && d.results) || []).filter(r => r.type === kind).forEach(r => (r.contents || []).forEach(c => { if (/~l:41~/.test(c.uid || "")) out.push(c); })); return out; };
+/** ESPN team id for any D1 school: the app's table, then this browser's cache, then ESPN search */
+function useTeamEid(name) {
+  const nm = (teamLook(name) || {}).name || name, known = ((typeof ESPN_TEAM === "object" && ESPN_TEAM[nm]) || [])[0] || TEAM_EID[nm] || TEAM_EID[name] || "";
+  const [id, setId] = useState(known || undefined);
+  useEffect(() => { if (known) { setId(known); return; } if (!name) { setId(null); return; } let on = true;
+    espnJ(ESRCH + encodeURIComponent(nm) + "&type=team").then(d => { const c = espnHit(d, "team")[0], v = c ? String(c.uid).split("t:")[1] : ""; if (v) eidSave(nm, v); if (on) setId(v || null); });
+    return () => { on = false; }; }, [nm]);
+  return id;
+}
+const eLogo = id => (id ? `https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png` : "");
+const eHex = c => (/^[0-9a-f]{6}$/i.test(c || "") ? "#" + c : "#6b7280");
+const ordN = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
+const appTeam = c => { const t = c && c.team || c || {}; return espnSchool(t.displayName || "") || t.location || t.shortDisplayName || t.displayName || ""; };
+
+/* ---------- links you can text: ?team=Houston, ?p=Brock Harding&t=TCU (Back closes the card) ---------- */
+function cardUrl(kind, a, b) {
+  try { const u = new URL(location.href), q = u.searchParams, key = kind === "team" ? "team" : "p", cur = q.get(key);
+    if (a) { if (cur === a) return; const had = q.has("p") || q.has("team"); ["p", "t", "team"].forEach(k => q.delete(k)); q.set(key, a); if (kind !== "team" && b) q.set("t", b);
+      history[had ? "replaceState" : "pushState"]({ fcbbCard: 1 }, "", u.pathname + "?" + q.toString() + u.hash); }
+    else { if (!cur) return; q.delete(key); if (kind !== "team") q.delete("t"); const qs = q.toString(); history.replaceState(null, "", u.pathname + (qs ? "?" + qs : "") + u.hash); } } catch (e) { }
+}
+function CardShare({ kind, name, team }) {
+  const [done, setDone] = useState(false);
+  const go = async e => { e.stopPropagation(); const u = new URL(location.origin + location.pathname); if (kind === "team") u.searchParams.set("team", name); else { u.searchParams.set("p", name); if (team) u.searchParams.set("t", team); }
+    const link = u.toString();
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: name, url: link }); return; } catch (x) { if (x && x.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(link); setDone(true); setTimeout(() => setDone(false), 1600); } catch (x) { window.prompt("Copy this link", link); } };
+  return html`<button type="button" className=${"pc-share" + (done ? " ok" : "")} aria-label=${done ? "Link copied" : "Share a link to this card"} title=${done ? "Link copied" : "Copy link"} onClick=${go}>
+    ${done ? html`<span>Copied</span>` : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 10a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>`}</button>`;
+}
+
+/* ---------- team card: next game preview (line, total, ESPN matchup predictor, both teams' last 5, league players in it) ---------- */
+function TqPreview({ S, name, rk }) {
+  const eid = useTeamEid(name), sch = useJ(eid ? EB2 + "teams/" + eid + "/schedule" : null);
+  const ev = sch && (sch.events || []).find(e => { const st = ((((e.competitions || [])[0] || {}).status || {}).type) || {}; return !st.completed && !/POSTPONED|CANCELED|CANCELLED/i.test(st.name || ""); });
+  const sm = useJ(ev ? EB2 + "summary?event=" + ev.id : null);
+  if (!ev || !sm || !sm.header) return null;
+  const comp = (sm.header.competitions || [])[0] || {}, cs = comp.competitors || [], home = cs.find(c => c.homeAway === "home"), away = cs.find(c => c.homeAway === "away");
+  if (!home || !away) return null;
+  const st = (comp.status || {}).type || {}, live = st.state === "in", when = new Date(comp.date || ev.date);
+  const tv = [...new Set([...(comp.broadcasts || []), ...(sm.broadcasts || [])].map(b => (b.media || {}).shortName || (b.names || [])[0]).filter(Boolean))].slice(0, 2);
+  const pc = (sm.pickcenter || [])[0] || null, pr = sm.predictor || null;
+  const hp = pr && pr.homeTeam ? +pr.homeTeam.gameProjection : NaN, ap = pr && pr.awayTeam ? +pr.awayTeam.gameProjection : NaN;
+  const l5 = id => (((sm.lastFiveGames || []).find(x => String((x.team || {}).id) === String(id)) || {}).events || []).map(e => e.gameResult);
+  const side = c => { const n = appTeam(c), r = +((c.curatedRank || {}).current || 0) || rk(n), rec = ((c.record || c.records || [])[0] || {}).summary || "";
+    return html`<div className="pv-t" data-tcard=${n}><img src=${(c.team || {}).logo || eLogo((c.team || {}).id)} alt="" loading="lazy" /><b>${r && r <= 25 ? html`<i>${r}</i>` : null}${n}</b><span>${rec}</span>
+      <span className="pv-f">${l5((c.team || {}).id).map((g, i) => html`<i key=${i} className=${g === "W" ? "w" : "l"}>${g}</i>`)}</span>${live ? html`<em>${c.score}</em>` : null}</div>`; };
+  const names = [appTeam(home), appTeam(away)], fan = [];
+  S.settings.managers.forEach(m => (S.current.rosters[m.id] || []).forEach(p => { if (p && p.name && names.some(n => sameTeam(p.team, n))) fan.push({ p, m }); }));
+  const dayTxt = (() => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const dd = Math.round((new Date(when).setHours(0, 0, 0, 0) - t0) / 864e5); return dd === 0 ? "Today" : dd === 1 ? "Tomorrow" : when.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); })();
+  return html`<div className="pv">
+    <div className="pv-h"><span className=${"pv-k" + (live ? " lv" : "")}>${live ? "Live" : "Next game"}</span><span>${live ? st.shortDetail || "In progress" : `${dayTxt} · ${when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}${tv.length ? " · " + tv.join(", ") : ""}${comp.neutralSite ? " · Neutral" : ""}</span>
+      <a className="pv-gc" href=${"https://www.espn.com/mens-college-basketball/game/_/gameId/" + ev.id} target="_blank" rel="noopener">ESPN ›</a></div>
+    <div className="pv-m">${side(away)}<span className="pv-at">${live ? "–" : comp.neutralSite ? "vs" : "at"}</span>${side(home)}</div>
+    ${pc ? html`<div className="pv-line"><span><em>Spread</em><b>${pc.details || "–"}</b></span><span><em>Total</em><b>${pc.overUnder != null ? pc.overUnder : "–"}</b></span>
+      <span><em>Moneyline</em><b>${[[away, pc.awayTeamOdds], [home, pc.homeTeamOdds]].map(([c, o]) => o && o.moneyLine != null ? `${(c.team || {}).abbreviation} ${o.moneyLine > 0 ? "+" : ""}${o.moneyLine}` : "").filter(Boolean).join(" · ") || "–"}</b></span></div>` : null}
+    ${isFinite(hp) && isFinite(ap) ? html`<div className="pv-wp"><div className="pv-bar"><i style=${{ flex: ap, background: eHex((away.team || {}).color) }}></i><i style=${{ flex: hp, background: eHex((home.team || {}).color) }}></i></div>
+      <div className="pv-wl"><span><b>${ap.toFixed(1)}%</b> ${(away.team || {}).abbreviation}</span><em>ESPN win odds</em><span>${(home.team || {}).abbreviation} <b>${hp.toFixed(1)}%</b></span></div></div>` : null}
+    ${fan.length ? html`<div className="pv-fan">${fan.map(({ p, m }) => html`<span key=${p.name} data-player=${p.name} data-team=${p.team}><i className="mono sm" style=${{ background: m.color }}>${m.abbr}</i>${p.name}</span>`)}</div>` : null}
+  </div>`;
+}
+
+/* ---------- team card: full roster (ESPN) + season averages from the league's box scores ---------- */
+function TqRoster({ S, name, ps, own }) {
+  const eid = useTeamEid(name), r = useJ(eid ? EB2 + "teams/" + eid + "/roster" : null);
+  const byN = new Map(ps.map(p => [normName(p.n), p]));
+  const rows = ((r && r.athletes) || []).map(a => ({ a, st: byN.get(normName(a.displayName)) || null }))
+    .sort((x, y) => (y.st ? y.st.pts / y.st.gp : -1) - (x.st ? x.st.pts / x.st.gp : -1) || String(x.a.lastName).localeCompare(String(y.a.lastName)));
+  const avg = (st, k) => (st && st.gp ? fmtN(Math.round((st[k] / st.gp) * 10) / 10) : "–");
+  return html`<div>
+    ${r === undefined ? html`<p className="uc-empty">Loading the roster…</p>` : !rows.length ? html`<p className="uc-empty">ESPN has no roster for ${name}.</p>` : html`
+      <div className="uc-k"><span>Roster</span><em>${rows.length} players | sorted by PPG</em></div>
+      <div className="rs">
+        <div className="rs-h"><span></span><span>Player</span><span className="rs-bio">Class</span><span className="rs-bio">Ht</span><span>GP</span><span>PPG</span><span>RPG</span><span>APG</span><span>FPTS/G</span></div>
+        ${rows.map(({ a, st }) => { const o = own.get(normName(a.displayName)), bp = a.birthPlace || {};
+          return html`<div key=${a.id} className="rs-r" data-player=${a.displayName} data-team=${name}>
+            <span className="rs-hs">${a.headshot && a.headshot.href ? html`<img src=${a.headshot.href} alt="" loading="lazy" />` : html`<${Avatar} name=${a.displayName} team=${name} size="sm" />`}</span>
+            <span className="rs-n"><b>${a.displayName}${o ? html`<i className="mono sm" style=${{ background: o.color }}>${o.abbr}</i>` : null}</b><small>${["#" + (a.jersey || "–"), (a.position || {}).abbreviation, [bp.city, bp.state || bp.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</small></span>
+            <span className="rs-bio">${(a.experience || {}).abbreviation || (a.experience || {}).displayValue || "–"}</span><span className="rs-bio">${a.displayHeight ? a.displayHeight.replace(/\s/g, "").replace('"', "") : "–"}</span>
+            <span>${st ? st.gp : "–"}</span><span><b>${avg(st, "pts")}</b></span><span>${avg(st, "reb")}</span><span>${avg(st, "ast")}</span><span><b>${st && st.gp ? fmtN(Math.round((st.fp / st.gp) * 10) / 10) : "–"}</b></span></div>`; })}
+      </div>`}
+    <${TqClass} team=${name} />
+  </div>`;
+}
+
+/* ---------- team card: season stats with the D1 rank for each (ESPN) ---------- */
+const TS_ROWS = [["Scoring", [["avgPoints", "Points per game"], ["pointsPerEstimatedPossessions", "Points per possession"], ["fieldGoalPct", "Field goal %"], ["twoPointFieldGoalPct", "2-point %"], ["threePointFieldGoalPct", "3-point %"], ["avgThreePointFieldGoalsMade", "3s made per game"], ["freeThrowPct", "Free throw %"], ["avgFreeThrowsAttempted", "Free throws per game"]]],
+  ["Ball and glass", [["avgAssists", "Assists per game"], ["avgTurnovers", "Turnovers per game"], ["avgRebounds", "Rebounds per game"], ["avgOffensiveRebounds", "Offensive rebounds per game"], ["avgDefensiveRebounds", "Defensive rebounds per game"]]],
+  ["Defense", [["avgSteals", "Steals per game"], ["avgBlocks", "Blocks per game"], ["avgFouls", "Fouls per game"]]]];
+const TS_LOW = new Set(["avgTurnovers", "avgFouls"]);
+function useTeamStats(name) {
+  const eid = useTeamEid(name), d = useJ(eid ? `${ECORE}seasons/${espnYr()}/types/2/teams/${eid}/statistics` : null);
+  return useMemo(() => { if (!d) return d; const m = {}; ((d.splits || {}).categories || []).forEach(c => (c.stats || []).forEach(x => (m[x.name] = x))); return m; }, [d]);
+}
+function TqStats({ S, name, myRk }) {
+  const m = useTeamStats(name);
+  if (m === undefined) return html`<p className="uc-empty">Loading team stats…</p>`;
+  if (!m || !m.avgPoints) return html`<p className="uc-empty">ESPN has no team stats for ${name} yet.</p>`;
+  const gp = m.gamesPlayed ? m.gamesPlayed.value : 0, pace = m.estimatedPossessions && gp ? Math.round((m.estimatedPossessions.value / gp) * 10) / 10 : null;
+  const top = Object.values(m).filter(x => x.rank && TS_ROWS.some(g => g[1].some(r => r[0] === x.name))).sort((a, b) => a.rank - b.rank).slice(0, 3);
+  return html`<div className="ts">
+    <div className="ts-sum">${[["AP poll", myRk ? "No. " + myRk : "Unranked"], ["Games", gp || "–"], ["Pace", pace ? pace + " poss/G" : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
+    ${top.length ? html`<p className="ts-best">Best in D1: ${top.map((x, i) => html`<span key=${x.name}>${i ? ", " : ""}<b>${ordN(x.rank)}</b> in ${(TS_ROWS.flatMap(g => g[1]).find(r => r[0] === x.name) || [])[1].toLowerCase()}</span>`)}</p>` : null}
+    ${TS_ROWS.map(([g, rows]) => html`<div key=${g}><div className="uc-k"><span>${g}</span><em>D1 rank</em></div>
+      ${rows.filter(([k]) => m[k]).map(([k, l]) => { const x = m[k], r = x.rank || 0, pct = r ? Math.max(.03, 1 - (r - 1) / 364) : 0;
+        return html`<div key=${k} className="ts-r"><span className="ts-l">${l}</span><b>${x.displayValue}</b><span className="ts-bar" aria-hidden="true"><i style=${{ width: (pct * 100).toFixed(1) + "%" }} className=${r && r <= 50 ? "hi" : r > 250 ? "lo" : ""}></i></span><em>${r ? ordN(r) : "–"}</em></div>`; })}</div>`)}
+    <p className="ts-src">ESPN team stats. Ranks are among all D1 teams${TS_LOW.size ? "; for turnovers and fouls, 1st is the fewest" : ""}.</p>
+  </div>`;
+}
+
+/* ---------- team card: compare two teams ---------- */
+function TeamPick({ S, onPick, not }) {
+  const [q, setQ] = useState(""), ref = useRef(null);
+  useEffect(() => { ref.current && ref.current.focus(); }, []);
+  const k = q.trim().toLowerCase();
+  const hits = k ? TEAMS.map(t => t[0]).filter(n => n !== not && n.toLowerCase().includes(k)).sort((a, b) => (b.toLowerCase().startsWith(k) - a.toLowerCase().startsWith(k)) || a.localeCompare(b)).slice(0, 8)
+    : [...new Set(Object.values(S.current.rosters || {}).flat().map(p => p && p.team && (teamLook(p.team) || {}).name).filter(n => n && n !== not))].slice(0, 8);
+  return html`<div className="tp"><input ref=${ref} className="tp-q" type="search" placeholder="Compare with… (any D1 team)" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Team to compare" />
+    <div className="tp-l">${!k ? html`<div className="uc-k"><span>Teams on rosters this week</span></div>` : null}${hits.map(n => html`<button key=${n} type="button" onClick=${() => onPick(n)}><${TeamMark} team=${n} size="sm" /><span>${n}</span><em>${(teamLook(n) || {}).conf || ""}</em></button>`)}${k && !hits.length ? html`<p className="uc-empty">No D1 team matches.</p>` : null}</div></div>`;
+}
+function TeamCompare({ S, a, b, onPick }) {
+  const ma = useTeamStats(a), mb = useTeamStats(b);
+  const ea = useTeamEid(a), eb = useTeamEid(b || ""), ta = useJ(ea ? EB2 + "teams/" + ea : null), tb = useJ(b && eb ? EB2 + "teams/" + eb : null);
+  if (!b) return html`<${TeamPick} S=${S} not=${a} onPick=${onPick} />`;
+  const rec = t => ((((t || {}).team || {}).record || {}).items || [])[0] || {}, sum = t => rec(t).summary || "–";
+  const h2h = Object.values(S.games || {}).filter(g => (g.teams || []).some(x => sameTeam(x.team, a)) && (g.teams || []).some(x => sameTeam(x.team, b))).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+  const rows = TS_ROWS.flatMap(g => g[1]);
+  return html`<div className="tc2">
+    <div className="tc2-h">${[[a, ta], [b, tb]].map(([n, t], i) => html`<div key=${i} className="tc2-t" data-tcard=${n}><${TeamMark} team=${n} size="lg" /><b>${n}</b><span>${sum(t)}</span></div>`)}<button type="button" className="tc2-sw" onClick=${() => onPick("pick")}>Change</button></div>
+    ${ma === undefined || mb === undefined ? html`<p className="uc-empty">Loading both teams…</p>` : html`
+      <div className="tc2-g">${rows.filter(([k]) => (ma || {})[k] && (mb || {})[k]).map(([k, l]) => { const x = ma[k], y = mb[k], low = TS_LOW.has(k), aw = low ? x.value < y.value : x.value > y.value, bw = low ? y.value < x.value : y.value > x.value;
+        return html`<div key=${k} className="tc2-r"><span className=${aw ? "w" : ""}><b>${x.displayValue}</b><small>${x.rank ? ordN(x.rank) : ""}</small></span><em>${l}</em><span className=${bw ? "w" : ""}><b>${y.displayValue}</b><small>${y.rank ? ordN(y.rank) : ""}</small></span></div>`; })}</div>`}
+    <div className="uc-k"><span>Head to head this season</span></div>
+    ${h2h.length ? h2h.map(g => { const x = g.teams.find(t => sameTeam(t.team, a)), y = g.teams.find(t => sameTeam(t.team, b)); return html`<p key=${g.id} className="uc-line">${fmtD(g.date, true)}: <b>${a} ${x.total}</b>, ${b} ${y.total}</p>`; }) : html`<p className="uc-empty">They haven't played each other this season.</p>`}
+  </div>`;
+}
+
+/* ---------- player card: splits + shot chart ---------- */
+function PlSplits({ S, games, eid, team, name }) {
+  const NWS = useNewsDocs(S), ap = NWS.ap ? nwApRows(NWS.ap, NWS.cpt) : [];
+  const G = games.filter(g => !g.live && (g.min > 0 || g.pts || g.fga));
+  const siteOf = g => { const x = schedOf(team).find(s => s[0] === g.date); return x ? x[2] : ""; };
+  const mon = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const groups = [["All games", G], ["Home", G.filter(g => siteOf(g) === "H")], ["Away", G.filter(g => siteOf(g) === "A")], ["Neutral", G.filter(g => siteOf(g) === "N")], ["Wins", G.filter(g => g.result === "W")], ["Losses", G.filter(g => g.result === "L")],
+    ["vs AP Top 25", G.filter(g => ap.some(a => sameTeam(a.t, g.opp)))], ["Last 5", [...G].sort((a, b) => a.date.localeCompare(b.date)).slice(-5)],
+    ...[...new Set(G.map(g => mon(g.date)))].map(m => [m, G.filter(g => mon(g.date) === m)])].filter(x => x[1].length);
+  const row = L => { const n = L.length, s = k => L.reduce((a, g) => a + (+g[k] || 0), 0), pg = k => fmtN(Math.round((s(k) / n) * 10) / 10), pc = (m, a) => (s(a) ? fmtN(Math.round((s(m) / s(a)) * 1000) / 10) : "–");
+    return [n, pg("min"), pg("pts"), fmtN(Math.round((L.reduce((a, g) => a + (+g.reb || (+g.oreb || 0) + (+g.dreb || 0)), 0) / n) * 10) / 10), pg("ast"), pg("stl"), pg("blk"), pg("to"), pc("fgm", "fga"), pg("tpm"), pc("tpm", "tpa"), pc("ftm", "fta"), pg("fp")]; };
+  return html`<div>
+    ${G.length ? html`<div className="sp"><div className="sp-r sp-h">${["", "GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "TO", "FG%", "3PM", "3P%", "FT%", "FPTS"].map((k, i) => html`<span key=${i}>${k}</span>`)}</div>
+      ${groups.map(([k, L]) => html`<div key=${k} className=${"sp-r" + (k === "All games" ? " all" : "")}><span>${k}</span>${row(L).map((v, i) => html`<span key=${i}>${v}</span>`)}</div>`)}</div>` : html`<p className="uc-empty">No games yet.</p>`}
+    <${ShotChart} games=${G} eid=${eid} name=${name} />
+  </div>`;
+}
+const SHOT_N = 6;
+function ShotChart({ games, eid, name }) {
+  const ids = useMemo(() => [...games].filter(g => g.espnId).sort((a, b) => b.date.localeCompare(a.date)).map(g => ({ id: String(g.espnId), date: g.date, opp: g.opp })), [games]);
+  const [n, setN] = useState(SHOT_N), [shots, setShots] = useState(null), [pick, setPick] = useState("all");
+  useEffect(() => { if (!eid || !ids.length) { setShots([]); return; } let on = true; const want = ids.slice(0, n);
+    Promise.all(want.map(g => espnJ(EB2 + "summary?event=" + g.id).then(s => ((s && s.plays) || []).filter(p => p.shootingPlay && p.coordinate && String((((p.participants || [])[0] || {}).athlete || {}).id) === String(eid) && !/free throw/i.test(p.text || "") && Math.abs(p.coordinate.x) < 60 && p.coordinate.y > -8 && p.coordinate.y < 50)
+      .map(p => ({ g: g.id, x: p.coordinate.x, y: p.coordinate.y, m: !!p.scoringPlay, t: /three point/i.test(p.text || "") || p.scoreValue === 3 })))))
+      .then(L => { if (on) setShots(L.flat()); });
+    return () => { on = false; }; }, [eid, ids, n]);
+  if (!eid) return null;
+  const sh = (shots || []).filter(s => pick === "all" || s.g === pick);
+  const zone = s => { const d = Math.hypot(s.x - 25, s.y); return s.t ? "3PT" : d < 6 ? "Rim" : d < 15 ? "Paint & short" : "Midrange"; };
+  const Z = ["Rim", "Paint & short", "Midrange", "3PT"].map(z => { const L = sh.filter(s => zone(s) === z), m = L.filter(s => s.m).length; return { z, m, a: L.length }; });
+  const X = x => (x * 10).toFixed(1), Y = y => ((5.25 + y) * 10).toFixed(1);
+  const arcY = 52.5 + Math.sqrt(22.15 * 22.15 - 21.65 * 21.65) * 10;
+  return html`<div className="shc">
+    <div className="uc-k"><span>Shot chart</span><em>${shots === null ? "Loading…" : `${sh.length} shots · ${Math.min(n, ids.length)} of ${ids.length} games`}</em></div>
+    <div className="shc-g">
+      <svg className="shc-ct" viewBox="0 0 500 470" role="img" aria-label=${`${name} shot chart`}>
+        <g className="shc-ln" fill="none"><rect x="0" y="0" width="500" height="470" /><rect x="190" y="0" width="120" height="190" /><circle cx="250" cy="190" r="60" /><path d="M210 52.5a40 40 0 0 0 80 0" /><circle cx="250" cy="52.5" r="7.5" /><line x1="220" y1="40" x2="280" y2="40" />
+          <path d=${`M33.5 0V${arcY.toFixed(1)}A221.5 221.5 0 0 0 466.5 ${arcY.toFixed(1)}V0`} /><path d="M190 470a60 60 0 0 1 120 0" /></g>
+        ${sh.map((s, i) => s.m ? html`<circle key=${i} className="shc-m" cx=${X(s.x)} cy=${Y(s.y)} r="7" />` : html`<g key=${i} className="shc-x"><line x1=${X(s.x) - 5} y1=${Y(s.y) - 5} x2=${+X(s.x) + 5} y2=${+Y(s.y) + 5} /><line x1=${+X(s.x) + 5} y1=${Y(s.y) - 5} x2=${X(s.x) - 5} y2=${+Y(s.y) + 5} /></g>`)}
+      </svg>
+      <div className="shc-z">${Z.map(z => html`<div key=${z.z}><span>${z.z}</span><b>${z.a ? Math.round((z.m / z.a) * 100) + "%" : "–"}</b><small>${z.m}-${z.a}</small></div>`)}
+        <p className="shc-key"><i className="m"></i>Made <i className="x"></i>Missed</p>
+        <select className="shc-sel" value=${pick} onChange=${e => setPick(e.target.value)} aria-label="Which games"><option value="all">All loaded games</option>${ids.slice(0, n).map(g => html`<option key=${g.id} value=${g.id}>${fmtD(g.date)} vs ${(teamLook(g.opp) || {}).name || g.opp}</option>`)}</select>
+        ${ids.length > n ? html`<button type="button" className="shc-more" onClick=${() => setN(ids.length)}>Load all ${ids.length} games</button>` : null}</div>
+    </div>
+    <p className="ts-src">From ESPN play-by-play. Free throws aren't shown; ESPN skips spots on a few shots.</p>
+  </div>`;
+}
+
+/* ---------- player card: career (every college season, schools, bio) ---------- */
+function PlCareer({ S, eid, name, team, hist }) {
+  const st = useJ(eid ? EWEB + "athletes/" + eid + "/stats" : null), bio = useJ(eid ? EWEB + "athletes/" + eid : null);
+  const cat = st && (st.categories || []).find(c => c.name === "averages"), teams = (st && st.teams) || {};
+  const tname = slug => { const t = teams[slug] || {}; return espnSchool(t.displayName || "") || t.location || slug; };
+  const L = cat ? cat.labels : [], rows = cat ? cat.statistics || [] : [], at = k => L.indexOf(k);
+  const path = []; rows.forEach(r => { const n = tname(r.teamSlug); if (n && path[path.length - 1] !== n) path.push(n); });
+  const a = (bio && bio.athlete) || {};
+  const facts = [["Position", (a.position || {}).displayName], ["Jersey", a.displayJersey], ["Size", [a.displayHeight, a.displayWeight].filter(Boolean).join(", ")], ["Class", a.displayExperience], ["Hometown", a.displayBirthPlace]].filter(x => x[1]);
+  if (!eid) return hist.length ? html`<div><div className="uc-k"><span>Past seasons</span></div>${hist.map((h, i) => html`<p key=${i} className="uc-line">${h.s}: ${(teamLook(h.t) || {}).name || h.t}</p>`)}</div>` : html`<p className="uc-empty">No ESPN profile for ${name}.</p>`;
+  return html`<div className="cr">
+    ${facts.length ? html`<div className="cr-f">${facts.map(([k, v]) => html`<div key=${k}><em>${k}</em><b>${v}</b></div>`)}</div>` : null}
+    ${path.length > 1 ? html`<div className="cr-path">${path.map((n, i) => html`<${React.Fragment} key=${n}>${i ? html`<i aria-hidden="true">→</i>` : null}<span data-tcard=${n}><${TeamMark} team=${n} size="sm" />${n}</span><//>`)}</div>` : null}
+    ${st === undefined ? html`<p className="uc-empty">Loading his career…</p>` : !rows.length ? html`<p className="uc-empty">ESPN has no college stats for ${name}.</p>` : html`
+      <div className="uc-k"><span>Career averages</span><em>${rows.length} season${rows.length === 1 ? "" : "s"}</em></div>
+      <div className="sp cr-t"><div className="sp-r sp-h">${["Season", "GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k}>${k}</span>`)}</div>
+        ${[...rows].reverse().map((r, i) => { const v = k => (at(k) >= 0 ? r.stats[at(k)] : "–"); return html`<div key=${i} className=${"sp-r" + (i === 0 ? " all" : "")}><span className="cr-s"><${TeamMark} team=${tname(r.teamSlug)} size="xs" />${(r.season || {}).displayName}</span>${["GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k}>${v(k)}</span>`)}</div>`; })}</div>`}
+  </div>`;
+}
+
+/* ---------- search any D1 team or player (Cmd/Ctrl-K or /) ---------- */
+function CbbSearch({ S }) {
+  const [open, setOpen] = useState(false), [q, setQ] = useState(""), [eq, setEq] = useState(""), [sel, setSel] = useState(0), ref = useRef(null);
+  const rc = useRecruits();
+  useEffect(() => { const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "") || (e.target && e.target.isContentEditable);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen(o => !o); } else if (e.key === "/" && !typing) { e.preventDefault(); setOpen(true); } };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  useEffect(() => { if (open) { setQ(""); setSel(0); setTimeout(() => ref.current && ref.current.focus(), 20); } }, [open]);
+  useEffect(() => { const t = setTimeout(() => setEq(q.trim()), 260); return () => clearTimeout(t); }, [q]);
+  const es = useJ(eq.length >= 3 ? ESRCH + encodeURIComponent(eq) : null);
+  const k = q.trim().toLowerCase();
+  const teams = k ? TEAMS.map(t => t[0]).filter(n => n.toLowerCase().includes(k)).sort((a, b) => (b.toLowerCase().startsWith(k) - a.toLowerCase().startsWith(k)) || a.localeCompare(b)).slice(0, 5) : [];
+  const pl = k.length >= 2 ? (typeof searchPlayers === "function" ? searchPlayers(S.index || [], q, 6) : []) : [];
+  const rec = k.length >= 2 && rc ? rc.rows.filter(r => r.n.toLowerCase().includes(k)).slice(0, 3) : [];
+  const pages = k ? TABS.filter(t => t[1].toLowerCase().includes(k)).slice(0, 2) : [];
+  const seenP = new Set(pl.map(p => normName(p.n))), seenT = new Set(teams);
+  const ep = espnHit(es, "player").filter(c => !seenP.has(normName(c.displayName))).slice(0, 5), et = espnHit(es, "team").map(c => ({ c, n: espnSchool(c.displayName) || c.displayName })).filter(x => !seenT.has(x.n)).slice(0, 3);
+  const items = [
+    ...pages.map(t => ({ g: "Pages", l: t[1], s: "", go: () => S.go(t[0]) })),
+    ...teams.map(n => ({ g: "Teams", l: n, s: (teamLook(n) || {}).conf || "", ic: html`<${TeamMark} team=${n} size="sm" />`, go: () => window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: n } })) })),
+    ...pl.map(p => ({ g: "Players", l: p.n, s: p.t, ic: html`<${Avatar} name=${p.n} team=${p.t} size="sm" />`, go: () => window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: p.n, team: p.t } })) })),
+    ...rec.map(r => ({ g: "2027 recruits", l: r.n, s: `No. ${r.r} | ${r.pos} | ${r.c || "Uncommitted"}`, ic: html`<img className="sr-img" src=${r.img} alt="" />`, go: () => window.open(r.u, "_blank", "noopener") })),
+    ...et.map(({ c, n }) => { const id = String(c.uid).split("t:")[1]; return { g: "More from ESPN", l: n, s: "Team", ic: html`<img className="sr-img sq" src=${eLogo(id)} alt="" />`, go: () => { eidSave(n, id); window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: n, eid: id } })); } }; }),
+    ...ep.map(c => { const id = String(c.uid).split("a:")[1], tm = espnSchool(c.subtitle || "") || c.subtitle || ""; return { g: "More from ESPN", l: c.displayName, s: tm, ic: html`<img className="sr-img" src=${(c.image || {}).default || ""} alt="" />`, go: () => window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: c.displayName, team: tm, eid: id } })) }; })];
+  const run = it => { if (!it) return; setOpen(false); it.go(); };
+  const onKey = e => { if (e.key === "Escape") setOpen(false); else if (e.key === "ArrowDown") { e.preventDefault(); setSel(i => Math.min(items.length - 1, i + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setSel(i => Math.max(0, i - 1)); } else if (e.key === "Enter") run(items[sel]); };
+  let lastG = "";
+  return html`<${React.Fragment}>
+    <button type="button" className="sr-btn" aria-label="Search teams and players" title="Search (⌘K)" onClick=${() => setOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg><span>Search</span><kbd>⌘K</kbd></button>
+    ${open ? html`<div className="sr-ov" onClick=${() => setOpen(false)}><div className="sr" role="dialog" aria-label="Search" onClick=${e => e.stopPropagation()}>
+      <div className="sr-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input ref=${ref} type="search" placeholder="Any D1 team, player or 2027 recruit" value=${q} onInput=${e => { setQ(e.target.value); setSel(0); }} onKeyDown=${onKey} aria-label="Search" />
+        <button type="button" className="sr-x" onClick=${() => setOpen(false)}>Esc</button></div>
+      <div className="sr-l">${!k ? html`<p className="sr-tip">Search every D1 school and player. Teams and players from this site come first, then anything else ESPN has.</p>`
+        : items.length ? items.map((it, i) => { const head = it.g !== lastG ? (lastG = it.g, html`<div className="sr-g">${it.g}</div>`) : null;
+          return html`<${React.Fragment} key=${i}>${head}<button type="button" className=${"sr-r" + (i === sel ? " on" : "")} onMouseEnter=${() => setSel(i)} onClick=${() => run(it)}>${it.ic || html`<span className="sr-pg">›</span>`}<span><b>${it.l}</b>${it.s ? html`<small>${it.s}</small>` : null}</span></button><//>`; })
+        : html`<p className="sr-tip">${eq.length >= 3 && es === undefined ? "Searching ESPN…" : "Nothing found."}</p>`}</div>
+    </div></div>` : null}
+  <//>`;
+}
+
 function TeamCardHost({ S }) {
   const [tm, setTm] = useState(null);
   useEffect(() => {
@@ -10367,11 +11004,14 @@ function TeamCardHost({ S }) {
       if (!el) return;
       if (c.closest("button, select, input, a, label, .bx-ghost")) return;
       const n = el.getAttribute("data-tcard"); if (n) setTm(n); };
-    const g = e => e.detail && e.detail.team && setTm(e.detail.team);
+    const g = e => { if (e.detail && e.detail.team) { if (e.detail.eid) eidSave(e.detail.team, e.detail.eid); setTm(e.detail.team); } };
     document.addEventListener("click", f); window.addEventListener("cbb-team", g);
     return () => { document.removeEventListener("click", f); window.removeEventListener("cbb-team", g); };
   }, []);
   useEffect(() => { if (!tm) return; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [!!tm]);
+  /* v322 links you can text: ?team=… opens this card; Back closes it */
+  useEffect(() => { const rd = () => { const v = new URL(location.href).searchParams.get("team"); setTm(v || null); }; if (new URL(location.href).searchParams.get("team")) rd(); window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
+  useEffect(() => { cardUrl("team", tm); }, [tm]);
   return tm ? html`<${TeamCard} key=${tm} S=${S} team=${tm} onClose=${() => setTm(null)} onTeam=${setTm} />` : null;
 }
 /* v304 (Max: see the whole team, even live; new popout): one game's box score over the school card. Both sides, this school first. */
@@ -10507,6 +11147,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const bestT = res.length ? [...res].sort((a, b) => b.fp - a.fp)[0] : null;
   const news = (nw.list || []).filter(x => x.team && sameTeam(x.team, name)).slice(0, 5);
   const [tab, setTab] = useState("team"), [gOpen, setGOpen] = useState(null), gRef = useRef(null); gRef.current = gOpen;
+  const [tcmp, setTcmp] = useState(null);
   useEffect(() => { const k = e => { if (e.key === "Escape") { if (gRef.current) setGOpen(null); else onClose(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   const tch = useRef(null);
   const onTS = e => { const x = e.touches[0]; tch.current = { y: x.clientY, x: x.clientX, head: !!(e.target.closest && e.target.closest(".bx-hero")) }; };
@@ -10522,14 +11163,16 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const last5 = [...res].slice(-5), l5 = last5.length ? `${last5.filter(r => r.r === "W").length}-${last5.filter(r => r.r === "L").length}` : "";
   const leaders = ps.length ? [["PPG", "pts"], ["RPG", "reb"], ["APG", "ast"]].map(([k, f]) => { const b = [...ps].filter(p => p.gp).sort((a, c) => c[f] / c.gp - a[f] / a.gp)[0]; return b ? { k, p: b, v: round2(b[f] / b.gp) } : null; }).filter(Boolean) : [];
   const inj = nw && nw.injOf ? ps.map(p => ({ p, i: nw.injOf(p.n, name) })).filter(x => x.i) : [];
-  const TABS = [["team", "Team"], ["hl", "Highlights"], ["players", "Players"], ["league", "League"], ...(news.length ? [["news", "News"]] : [])];
+  const TABS = [["team", "Overview"], ["sched", "Schedule"], ["roster", "Roster"], ["stats", "Stats"], ["hl", "Video"], ["league", "Fantasy"]];
   const conf = t.conf || "";
   return html`<div className="pc-back tq-back" onClick=${onClose}>
     <div className="pcard uc bx tq" role="dialog" aria-label=${name} onClick=${e => { e.stopPropagation(); const c = e.target; if (!c.closest || c.closest("button, a, select, input")) return;
       const tc = c.closest("[data-tcard]"); if (tc) { const n = tc.getAttribute("data-tcard"); if (n && n !== name) onTeam(n); return; }
-      const pl = c.closest("[data-player]"); if (pl) { window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: pl.getAttribute("data-player"), team: pl.getAttribute("data-team") || "" } })); onClose(); } }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--aci": accInk }}>
+      const pl = c.closest("[data-player]"); if (pl) { window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: pl.getAttribute("data-player"), team: pl.getAttribute("data-team") || "" } })); onClose(); } }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--ac0": acc, "--aci": accInk }}>
       <span className="uc-grab" aria-hidden="true"></span>
       <button type="button" className="pc-x" aria-label="Close" onClick=${onClose}>×</button>
+      <${CardShare} kind="team" name=${name} />
+      <div className="pc-scroll" onScroll=${pcScroll}><div className="pc-side">
       <div className=${"bx-hero" + (arena && arena.url || heroV ? " tq-has" : "")}>
         ${heroV ? html`<span className="tq-arena tq-vid" aria-hidden="true"><video src=${heroV.src} poster=${heroV.img} autoPlay muted loop playsInline preload="metadata"></video></span><button type="button" className="tq-watch" onClick=${() => setTab("hl")}><i><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></i>${heroV.opp ? `${heroV.site} ${(teamLook(heroV.opp) || {}).name || heroV.opp}` : "Highlights"}</button>`
         : arena && arena.url ? html`<span className="tq-arena" aria-hidden="true"><img src=${arena.url} alt="" /></span>` : html`<span className="bx-ghost" aria-hidden="true"><${TeamMark} team=${name} size="lg" /></span><span className="bx-slash" aria-hidden="true"></span>`}
@@ -10549,14 +11192,24 @@ function TeamCard({ S, team, onClose, onTeam }) {
         ${liveRes.find(r => r.live) ? (r => html`<span className="bx-k tq-lk"><i className="tq-ld"></i>LIVE</span><span>${r.gd || "In progress"}</span><span>${vsAt(r.site)} ${rk(r.o) ? `#${rk(r.o)} ` : ""}${String(oName(r.o)).toUpperCase()}</span><span className="bx-tv">${r.a}-${r.b}</span>`)(liveRes.find(r => r.live))
         : nx ? html`${nx[0] === t0 ? html`<button type="button" className="tq-gc" onClick=${() => gcOpenSchool(name)}>Gamecast ›</button>` : null}<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>`}
       </div>
-      <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k} className=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${l}</button>`)}</div>
-      <div className="uc-body bx-body" key=${tab}>
-        ${tab === "team" ? html`<div>
+      </div><div className="pc-main"><div className="pc-stick">
+      <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${name} size="xs" /><b>${name}</b><span>${res.length ? `${W}-${L}` : ""}${myRk ? ` · No. ${myRk}` : ""}</span></div>
+      <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k && !tcmp} className=${tab === k && !tcmp ? "on" : ""} onClick=${() => { setTcmp(null); setTab(k); }}>${l}</button>`)}
+        <button type="button" className=${"bx-cmp" + (tcmp ? " on" : "")} aria-label="Compare teams" title="Compare" onClick=${() => setTcmp(tcmp ? null : "pick")}>${tcmp ? "✕" : "VS"}</button></div></div>
+      <div className="uc-body bx-body" key=${tcmp ? "cmp" : tab}>
+        ${tcmp ? html`<${TeamCompare} S=${S} a=${name} b=${tcmp === "pick" ? null : tcmp} onPick=${setTcmp} />`
+        : tab === "team" ? html`<div>
+            <${TqPreview} S=${S} name=${name} nx=${nx} rk=${rk} />
             <div className="bx-wk" style=${{ "--n": 5 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
             ${res.length || wkG ? html`<div className="tq-chips">${coach ? html`<span className="tq-hc"><b>${coach.n}</b>head coach${coach.y ? ` · ${coach.y} season${coach.y === 1 ? "" : "s"}` : ""}</span>` : null}${[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, split("A") && split("A") !== "–" && split("A") !== "-" ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b>${k}</span>`)}</div>` : null}
             ${res.length ? html`<${TqStrip} res=${res} rk=${rk} oName=${oName} />` : null}
             ${leaders.length ? html`<div className="tq-lead">${leaders.map(x => html`<div key=${x.k} className="tq-ld1" data-player=${x.p.n} data-team=${name}><${Avatar} name=${x.p.n} team=${name} size="sm" /><span><b>${fmtN(x.v)}</b><small>${x.k} · ${lastName(x.p.n)}</small></span></div>`)}</div>` : null}
             ${inj.length ? html`<div className="tq-inj">${inj.map(x => html`<span key=${x.p.n} data-player=${x.p.n} data-team=${name}><em>${x.i.s}</em>${x.p.n}${x.i.why ? html`<small>${x.i.why}</small>` : null}</span>`)}</div>` : null}
+            ${news.length ? html`<div className="uc-k"><span>Latest</span></div>${news.slice(0, 3).map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}` : null}
+            <${TqConf} team=${name} conf=${conf} />
+            ${arena && (arena.n || arena.b) ? html`<p className="tq-ar"><b>${arena.n || "Home court"}</b>${arena.b ? html`<span>${arena.b}</span>` : null}</p>` : null}
+          </div>`
+        : tab === "sched" ? html`<div>
             <div className="uc-k"><span>Results</span><em>${res.length + liveRes.length} game${res.length + liveRes.length === 1 ? "" : "s"}${liveRes.some(r => r.live) ? " | 1 live" : ""}</em></div>
             ${res.length + liveRes.length ? [...liveRes, ...[...res].reverse()].map((r, i) => html`<div key=${"r" + r.k} className=${"tq-g " + (r.live ? "lv" : r.r === "W" ? "w" : "l")} role="button" tabIndex="0" aria-haspopup="dialog"
                 onClick=${e => { if (e.target.closest && e.target.closest("[data-player]")) return; e.stopPropagation(); setGOpen({ k: r.k, d: r.d }); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setGOpen({ k: r.k, d: r.d }); } }}>
@@ -10570,10 +11223,9 @@ function TeamCard({ S, team, onClose, onTeam }) {
                 ${x[1] === "TBD" ? html`<span className="tq-m"><span className="tq-o"><b>${x[3] && x[3].maybe ? "Title game" : "TBD"}</b></span><small>${(x[3] && x[3].ev) || "Bracket"} | ${x[3] && x[3].maybe ? "only if they win their side" : `round ${(x[3] && x[3].rd) || 2}, set by ${dowLong(x[3] && x[3].after)}'s results`}</small></span>`
                 : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${x[2] === "N" ? "Neutral site" : ""}${tv && tv.tip ? (x[2] === "N" ? " | " : "") + tipTxt(tv.tip) : ""}</small></span>`}
                 <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}` : null}
-            <${TqClass} team=${name} />
-            <${TqConf} team=${name} conf=${conf} />
-            ${arena && (arena.n || arena.b) ? html`<p className="tq-ar"><b>${arena.n || "Home court"}</b>${arena.b ? html`<span>${arena.b}</span>` : null}</p>` : null}
           </div>`
+        : tab === "roster" ? html`<${TqRoster} S=${S} name=${name} ps=${ps} own=${own} />`
+        : tab === "stats" ? html`<${TqStats} S=${S} name=${name} myRk=${myRk} />`
         : tab === "players" ? (ps.length ? html`<div>
             <div className="uc-k"><span>Season FPTS</span><em>${ps.length} player${ps.length === 1 ? "" : "s"}</em></div>
             ${ps.map((p, i) => { const o = own.get(normName(p.n)); return html`<div key=${p.n} className="tq-p" data-player=${p.n} data-team=${name} style=${o ? { "--mc": o.color } : null}>
@@ -10583,6 +11235,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
           </div>` : html`<p className="uc-empty">No player stats yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty="ESPN hasn't posted clips from this school's last few games." />`
         : tab === "league" ? html`<div>
+            ${ps.length ? html`<div className="uc-k"><span>Season FPTS</span><em>${ps.length} player${ps.length === 1 ? "" : "s"}</em></div>${ps.slice(0, 8).map((p, i) => { const o = own.get(normName(p.n)); return html`<div key=${p.n} className="tq-p" data-player=${p.n} data-team=${name}><span className="tq-pr">${i + 1}</span><${Avatar} name=${p.n} team=${name} size="sm" /><span className="tq-pn"><b>${p.n}</b><small>${p.gp} GP</small></span><span className="tq-pf">${o ? html`<span className="mono sm" style=${{ background: o.color }}>${o.abbr}</span>` : null}<b>${fmtN(round2(p.fp / p.gp))}<small>/G</small></b><em>${fmtN(round2(p.fp))}</em></span></div>`; })}` : null}
             <div className="uc-k"><span>Picks from ${name}</span><em>${lg.n} this season</em></div>
             ${lg.n ? html`<div className="tq-split">${lg.rows.map(r => html`<i key=${r.m.id} style=${{ flex: r.n, background: r.m.color }} title=${`${r.m.short}: ${r.n}`}></i>`)}</div>
               ${lg.rows.map(r => html`<div key=${r.m.id} className="tq-lr"><span className="mono sm" style=${{ background: r.m.color }}>${r.m.abbr}</span><b>${r.m.short}</b><span>${r.n} pick${r.n === 1 ? "" : "s"}</span><em>${fmtN(r.fp)} FPTS</em></div>`)}` : html`<p className="uc-empty">Nobody has drafted a ${name} player yet.</p>`}
@@ -10591,6 +11244,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
           </div>`
         : html`<div>${news.map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}</div>`}
       </div>
+      </div></div>
     </div>
     ${(() => { const L = [...liveRes, ...res], g = gOpen && (L.find(r => r.k === gOpen.k) || L.find(r => r.d === gOpen.d)); return g ? html`<${BoxPop} g=${g} name=${name} sc=${sc} rk=${rk} own=${ownOn(g.d)} onClose=${() => setGOpen(null)} onPlayer=${() => { setGOpen(null); onClose(); }} />` : null; })()}
   </div>`;
@@ -10916,10 +11570,14 @@ function PlayerCardHost({ S }) {
   const [who, setWho] = useState(null);
   useEffect(() => {
     const f = e => { const el = e.target.closest && e.target.closest("[data-player]"); if (!el || e.target.closest("button, select, input, a, label, [data-tcard]")) return; const name = el.getAttribute("data-player"); if (name) setWho({ name, team: el.getAttribute("data-team") || "" }); };
-    const g = e => e.detail && e.detail.name && setWho({ name: e.detail.name, team: e.detail.team || "", vs: e.detail.vs || null, list: Array.isArray(e.detail.list) && e.detail.list.length > 1 ? e.detail.list : null });
+    const g = e => e.detail && e.detail.name && setWho({ name: e.detail.name, team: e.detail.team || "", eid: e.detail.eid || "", vs: e.detail.vs || null, list: Array.isArray(e.detail.list) && e.detail.list.length > 1 ? e.detail.list : null });
     const h = () => setWho(null);
     document.addEventListener("click", f); window.addEventListener("cbb-player", g); window.addEventListener("cbb-team", h); return () => { document.removeEventListener("click", f); window.removeEventListener("cbb-player", g); window.removeEventListener("cbb-team", h); };
   }, []);
+  /* v322 links you can text: ?p=…&t=… opens this card; Back closes it */
+  useEffect(() => { const rd = () => { const q = new URL(location.href).searchParams, n = q.get("p"); setWho(w => (n ? (w && w.name === n ? w : { name: n, team: q.get("t") || "" }) : null)); };
+    if (new URL(location.href).searchParams.get("p")) rd(); window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
+  useEffect(() => { cardUrl("player", who && who.name, who && who.team); }, [who && who.name]);
   // lock the page behind the card
   useEffect(() => { if (!who) return; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [!!who]);
   const nav = who && who.list ? (d => { const L = who.list, i = L.findIndex(x => normName(x.name) === normName(who.name)); const n = L[(i + d + L.length) % L.length]; setWho({ ...who, name: n.name, team: n.team, vs: null, dir: d }); }) : null;
@@ -13313,7 +13971,7 @@ function App() {
   return html`<div>
     <header className=${"top" + (scrolled ? " scrolled" : "")}><div className="top-in">
       <div className="brand-row"><h1 className="brand">Fantasy CBB<small>2026–27</small></h1>
-        <div className="when">${["1maxwellwelch@gmail.com", "scottvalentine2004@gmail.com", "welchparker22@gmail.com", "parker@parkerwelch.com"].includes(window.FCBB_EMAIL || "") && meNow ? null : html`<div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div>`}<${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}<${Presence} api=${api} settings=${settings} tab=${tab} toast=${toast} /><${ThemeBtn} /></div></div>
+        <div className="when">${["1maxwellwelch@gmail.com", "scottvalentine2004@gmail.com", "welchparker22@gmail.com", "parker@parkerwelch.com"].includes(window.FCBB_EMAIL || "") && meNow ? null : html`<div className="hdr-me" title="Who you are on every page"><span>I'm</span><div className="seg" role="tablist" aria-label="Which manager are you">${settings.managers.map(m => html`<button key=${m.id} type="button" className="segb" aria-selected=${meNow === m.id} onClick=${() => setMe(meNow === m.id ? "" : m.id)}>${m.abbr}</button>`)}</div></div>`}<${CbbSearch} S=${S} /><${GcPill} S=${S} /><span>Week <b>${current.week}</b> of ${settings.weeks} | ${weekLabel(settings, current.week)}</span>${status[1] === "Saved" ? null : html`<span className="row" style=${{ gap: "6px" }}><span className=${"dot " + status[0]}></span>${status[1]}</span>`}<${Presence} api=${api} settings=${settings} tab=${tab} toast=${toast} /><${ThemeBtn} /></div></div>
       <nav id="tabs" ref=${navRef} className=${"chips" + (lens ? " lensing" : "")} role="tablist" aria-label="Pages"><span className="chip-ind" aria-hidden="true" style=${{ transform: `translateX(${ind.x}px)`, width: ind.w + "px", opacity: ind.w ? 1 : 0 }}><i></i></span>${TABS.filter(t => (t[0] !== "board" || store.isOwner === true) && tabSeason(t[0])).map(t => html`<button key=${t[0]} role="tab" data-tab=${t[0]} className="chip" aria-selected=${(tab === "boxscores" ? "players" : tab) === t[0]} onClick=${() => go(t[0])}>${t[1]}${t[0] === "lineups" && myPick ? html`<i className="tab-dot" title="Your pick"></i>` : null}</button>`)}</nav>
       <${SkinTop} S=${S} skin=${skin} tab=${tab} />
     </div></header>
