@@ -5461,6 +5461,12 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 .tq-rs i{ font-style:normal; margin-right:4px; color:var(--muted); font-weight:800; }
 .tq-rb.l .tq-rs i{ color:#d04848; }
 .tq-rb small{ font:600 10.5px/1 var(--font); color:var(--faint); white-space:nowrap; }
+
+/* v325 (Max): W green, L red on the schedule */
+.pcard.uc.bx .tq-g.w .tq-sc b,.tq-rb.w .tq-rs i{ color:#2f9e5d !important; }
+.pcard.uc.bx .tq-g.l .tq-sc b,.tq-rb.l .tq-rs i{ color:#d04848 !important; }
+html[data-theme="dark"] .pcard.uc.bx .tq-g.w .tq-sc b,html[data-theme="dark"] .tq-rb.w .tq-rs i{ color:#4cc47e !important; }
+html[data-theme="dark"] .pcard.uc.bx .tq-g.l .tq-sc b,html[data-theme="dark"] .tq-rb.l .tq-rs i{ color:#ff7a7a !important; }
 .pc-desk{ display:none; }
 @media (min-width:1024px){ .pcard.uc.bx .pc-desk{ display:block; padding:14px 18px 0; } .pcard.uc.bx .pc-mob{ display:none; } }
 .tq-sum .tq-lead{ margin-top:10px; }
@@ -11268,7 +11274,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const oName = o => (teamLook(o) || {}).name || o;
   const vsAt = s => (s === "A" ? "at" : "vs");
   const hl = useHighlights(name, "");
-  const heroV = (hl.items || []).find(v => v.game) || null;
+  const heroV = null; /* v325 (Max: scrap the highlights in the header) */
   const coach = useCoach(name);
   // 2026-12-01 (Max: make team cards insane): season strip, quality record, this-week games, leaders, injuries, conference table
   const wkG = (() => { try { return weekGames(name, settings, S.current.week).length; } catch (e) { return 0; } })();
