@@ -10513,6 +10513,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       </div>
       <div className="pc-desk">
         ${gp ? html`<div className="sd-k">Per game</div><div className="sd-av">${[["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["BLK", "blk"], ["3PM", "tpm"]].map(([l, k]) => html`<div key=${k}><b>${fmtN(Math.round((avg(k) || 0) * 10) / 10)}</b><span>${l}</span></div>`)}</div>` : null}
+        ${gp ? html`<div className="sd-k">Season highs</div><div className="sd-av sd-hi">${[["FPTS", "fp"], ["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["3PM", "tpm"]].map(([l, k]) => { const mx = games.reduce((a, g) => Math.max(a, +g[k] || 0), 0); return html`<div key=${k}><b>${fmtN(Math.round(mx))}</b><span>${l}</span></div>`; })}</div>` : null}
       </div>
       </div><div className="pc-main"><div className="pc-stick">
       <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
