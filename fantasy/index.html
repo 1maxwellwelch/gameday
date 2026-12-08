@@ -10460,6 +10460,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         : tab === "split" ? html`<${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} />`
         : tab === "career" ? html`<${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} />`
         : tab === "now" ? html`<div>
+            <${TqPreview} S=${S} name=${team} rk=${n => apR[(teamLook(n) || {}).name || n] || 0} />
             ${nwr ? html`<div className="bc-wsw" role="tablist" aria-label="Week">${[["this", W, thisWk.filter(g => !(g.meta && g.meta.maybe)).length], ["next", NW, nxSlate.filter(g => !g.meta.maybe).length]].map(([v, w, n]) => html`<button key=${v} type="button" role="tab" aria-selected=${view === v} className=${view === v ? "on" : ""} onClick=${() => setWkV(v)}><b>${wkLbl(w)}</b><span>${weekLabel(settings, w)} | ${n} game${n === 1 ? "" : "s"}</span></button>`)}</div>` : null}
             ${view === "next" && nwr ? html`<div className="bc-nx">
               ${nxSlate.length ? html`<div className=${"bc-lu" + (nxSlate.length === 1 ? " one" : "")} style=${{ "--n": Math.min(nxSlate.length, 4) }}>${nxSlate.map((g, i) => { const tb = g.opp === "TBD", st = tb ? null : oppStr(g.opp), ot = teamLook(g.opp), ev = (EVT[g.meta.ev] || {}).n || "";
@@ -10840,13 +10841,21 @@ function TqPreview({ S, name, rk }) {
       <a className="pv-gc" href=${"https://www.espn.com/mens-college-basketball/game/_/gameId/" + ev.id} target="_blank" rel="noopener">ESPN ›</a></div>
     <div className="pv-m">${side(away)}<span className="pv-at">${live ? "–" : comp.neutralSite ? "vs" : "at"}</span>${side(home)}</div>
     ${pc ? html`<div className="pv-line"><span><em>Spread</em><b>${pc.details || "–"}</b></span><span><em>Total</em><b>${pc.overUnder != null ? pc.overUnder : "–"}</b></span>
-      <span><em>Moneyline</em><b>${[[away, pc.awayTeamOdds], [home, pc.homeTeamOdds]].map(([c, o]) => o && o.moneyLine != null ? `${(c.team || {}).abbreviation} ${o.moneyLine > 0 ? "+" : ""}${o.moneyLine}` : "").filter(Boolean).join(" · ") || "–"}</b></span></div>` : null}
+      ${(() => { const ml = [[away, pc.awayTeamOdds], [home, pc.homeTeamOdds]].map(([c, o]) => o && o.moneyLine != null ? `${(c.team || {}).abbreviation} ${o.moneyLine > 0 ? "+" : ""}${o.moneyLine}` : "").filter(Boolean).join(" · "); return ml ? html`<span><em>Moneyline</em><b>${ml}</b></span>` : null; })()}</div>` : null}
     ${isFinite(hp) && isFinite(ap) ? html`<div className="pv-wp"><div className="pv-bar"><i style=${{ flex: ap, background: eHex((away.team || {}).color) }}></i><i style=${{ flex: hp, background: eHex((home.team || {}).color) }}></i></div>
       <div className="pv-wl"><span><b>${ap.toFixed(1)}%</b> ${(away.team || {}).abbreviation}</span><em>ESPN win odds</em><span>${(home.team || {}).abbreviation} <b>${hp.toFixed(1)}%</b></span></div></div>` : null}
     ${fan.length ? html`<div className="pv-fan">${fan.map(({ p, m }) => html`<span key=${p.name} data-player=${p.name} data-team=${p.team}><i className="mono sm" style=${{ background: m.color }}>${m.abbr}</i>${p.name}</span>`)}</div>` : null}
   </div>`;
 }
 
+/* ticker for schools the app has no schedule for: ESPN's next game */
+function TqNextTick({ name }) {
+  const eid = useTeamEid(name), sch = useJ(eid ? EB2 + "teams/" + eid + "/schedule" : null);
+  const ev = sch && (sch.events || []).find(e => !(((((e.competitions || [])[0] || {}).status || {}).type || {}).completed));
+  if (!ev) return html`<span className="bx-k">${sch === undefined ? "" : "NO GAMES LEFT"}</span>`;
+  const c = (ev.competitions || [])[0] || {}, me = (c.competitors || []).find(x => String((x.team || {}).id) === String(eid)), o = (c.competitors || []).find(x => x !== me) || {}, d = new Date(ev.date);
+  return html`<span className="bx-k">NEXT</span><span>${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase()} ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span><span>${c.neutralSite ? "vs" : me && me.homeAway === "away" ? "at" : "vs"} ${String(appTeam(o) || "").toUpperCase()}</span>`;
+}
 /* ---------- team card: full roster (ESPN) + season averages from the league's box scores ---------- */
 function TqRoster({ S, name, ps, own }) {
   const eid = useTeamEid(name), r = useJ(eid ? EB2 + "teams/" + eid + "/roster" : null);
@@ -11023,7 +11032,7 @@ function CbbSearch({ S }) {
   const rec = k.length >= 2 && rc ? rc.rows.filter(r => r.n.toLowerCase().includes(k)).slice(0, 3) : [];
   const pages = k ? TABS.filter(t => t[1].toLowerCase().includes(k)).slice(0, 2) : [];
   const seenP = new Set(pl.map(p => normName(p.n))), seenT = new Set(teams);
-  const ep = espnHit(es, "player").filter(c => !seenP.has(normName(c.displayName))).slice(0, 5), et = espnHit(es, "team").map(c => ({ c, n: espnSchool(c.displayName) || c.displayName })).filter(x => !seenT.has(x.n)).slice(0, 3);
+  const ep = espnHit(es, "player").filter(c => !seenP.has(normName(c.displayName)) && espnSchool(c.subtitle || "")).slice(0, 5), et = espnHit(es, "team").map(c => ({ c, n: espnSchool(c.displayName) || c.displayName })).filter(x => !seenT.has(x.n)).slice(0, 3);
   const items = [
     ...pages.map(t => ({ g: "Pages", l: t[1], s: "", go: () => S.go(t[0]) })),
     ...teams.map(n => ({ g: "Teams", l: n, s: (teamLook(n) || {}).conf || "", ic: html`<${TeamMark} team=${n} size="sm" />`, go: () => window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: n } })) })),
@@ -11248,7 +11257,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
       </div>
       <div className="bx-tick">
         ${liveRes.find(r => r.live) ? (r => html`<span className="bx-k tq-lk"><i className="tq-ld"></i>LIVE</span><span>${r.gd || "In progress"}</span><span>${vsAt(r.site)} ${rk(r.o) ? `#${rk(r.o)} ` : ""}${String(oName(r.o)).toUpperCase()}</span><span className="bx-tv">${r.a}-${r.b}</span>`)(liveRes.find(r => r.live))
-        : nx ? html`${nx[0] === t0 ? html`<button type="button" className="tq-gc" onClick=${() => gcOpenSchool(name)}>Gamecast ›</button>` : null}<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>`}
+        : nx ? html`${nx[0] === t0 ? html`<button type="button" className="tq-gc" onClick=${() => gcOpenSchool(name)}>Gamecast ›</button>` : null}<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : (schedOf(name).length ? html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>` : html`<${TqNextTick} name=${name} />`)}
       </div>
       <div className="pc-desk">${sumB}</div>
       </div><div className="pc-main"><div className="pc-stick">
