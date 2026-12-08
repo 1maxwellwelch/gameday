@@ -10940,7 +10940,7 @@ function useEspnSched(name) {
       const sc = x => +((x.score && (x.score.value != null ? x.score.value : x.score.displayValue)) != null ? (x.score.value != null ? x.score.value : x.score.displayValue) : x.score) || 0;
       if (t.completed) done.push({ k: "e" + e.id, espn: String(e.id), d: day, o: on, r: me.winner ? "W" : "L", a: sc(me), b: sc(o), site, fp: null, top: null, pl: [], opl: [] });
       else if (new Date(e.date).getTime() > Date.now() - 4 * 3600e3) up.push([day, on, site, {}]); });
-    return { done, up }; }, [d, eid]);
+    const gr = (d.team || {}).groups || {}; return { done, up, group: gr.isConference ? gr.id : "", label: String((d.team || {}).standingSummary || "").replace(/^\S+\s+in\s+/, "") }; }, [d, eid]);
 }
 function useEspnLeaders(name) {
   const eid = useTeamEid(name), d = useJ(eid ? `${ECORE}seasons/${espnYr()}/types/2/teams/${eid}/leaders` : null), [out, setOut] = useState(null);
@@ -11230,8 +11230,8 @@ function TqStrip({ res, rk, oName }) {
 }
 /* team card: conference standings from ESPN (team highlighted) */
 const TQ_CONF = { ACC: 2, B10: 7, B12: 8, SEC: 23, BE: 4, P12: 21 }, TQC = {};
-function TqConf({ team, conf }) {
-  const [rows, setRows] = useState(null), g = TQ_CONF[conf];
+function TqConf({ team, conf, group, label }) {
+  const [rows, setRows] = useState(null), g = TQ_CONF[conf] || group;
   useEffect(() => { if (!g) return; let on = true; const c = TQC[g];
     const p = c && Date.now() - c.at < 30 * 60e3 ? c.p : (TQC[g] = { at: Date.now(), p: fetch(`https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings?group=${g}`).then(r => r.json()).then(d => {
       const e = (d.standings && d.standings.entries) || ((d.children || [])[0] || {}).standings && d.children[0].standings.entries || [];
@@ -11241,7 +11241,7 @@ function TqConf({ team, conf }) {
     p.then(r => on && setRows(r)).catch(() => on && setRows([])); return () => { on = false; }; }, [g]);
   if (!g || !rows || !rows.length) return null;
   const i = rows.findIndex(r => sameTeam(r.t, team)), from = Math.max(0, Math.min(rows.length - 7, i - 3)), view = rows.slice(from, from + 7);
-  return html`<div className="tq-conf"><div className="uc-k"><span>${conf} standings</span><em>${i >= 0 ? `${ordinal(i + 1)} of ${rows.length}` : ""}</em></div>
+  return html`<div className="tq-conf"><div className="uc-k"><span>${conf || label || "Conference"} standings</span><em>${i >= 0 ? `${ordinal(i + 1)} of ${rows.length}` : ""}</em></div>
     ${view.map((r, k) => html`<div key=${r.t} className=${"tq-cr" + (sameTeam(r.t, team) ? " me" : "")} data-tcard=${(teamLook(r.t) || {}).name || r.t}><span className="tq-cn">${from + k + 1}</span><${TeamMark} team=${r.t} size="xs" /><b>${(teamLook(r.t) || {}).name || r.t}</b><span className="tq-cc">${r.cr || "0-0"}</span><span className="tq-co">${r.ov}</span></div>`)}</div>`;
 }
 function TeamCard({ S, team, onClose, onTeam }) {
@@ -11379,7 +11379,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
             <div className="pc-mob">${sumB}</div>
             ${res.length ? html`<${TqStrip} res=${res} rk=${rk} oName=${oName} />` : null}
             ${news.length ? html`<div className="uc-k"><span>Latest</span></div>${news.slice(0, 3).map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}` : null}
-            <${TqConf} team=${name} conf=${conf} />
+            <${TqConf} team=${name} conf=${conf} group=${es.group} label=${es.label} />
             ${arena && (arena.n || arena.b) ? html`<p className="tq-ar"><b>${arena.n || "Home court"}</b>${arena.b ? html`<span>${arena.b}</span>` : null}</p>` : null}
           </div>`
         : tab === "sched" ? html`<div>
