@@ -10884,19 +10884,19 @@ function TqStats({ S, name, myRk }) {
   if (m === undefined) return html`<p className="uc-empty">Loading team stats…</p>`;
   if (!m || !m.avgPoints) return html`<p className="uc-empty">ESPN has no team stats for ${name} yet.</p>`;
   const gp = m.gamesPlayed ? m.gamesPlayed.value : 0, pace = m.estimatedPossessions && gp ? Math.round((m.estimatedPossessions.value / gp) * 10) / 10 : null;
-  const top = Object.values(m).filter(x => x.rank && TS_ROWS.some(g => g[1].some(r => r[0] === x.name))).sort((a, b) => a.rank - b.rank).slice(0, 3);
+  const top = Object.values(m).filter(x => x.rank && !TS_LOW.has(x.name) && TS_ROWS.some(g => g[1].some(r => r[0] === x.name))).sort((a, b) => a.rank - b.rank).slice(0, 3);
   return html`<div className="ts">
     <div className="ts-sum">${[["AP poll", myRk ? "No. " + myRk : "Unranked"], ["Games", gp || "–"], ["Pace", pace ? pace + " poss/G" : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
     ${top.length ? html`<p className="ts-best">Best in D1: ${top.map((x, i) => html`<span key=${x.name}>${i ? ", " : ""}<b>${ordN(x.rank)}</b> in ${(TS_ROWS.flatMap(g => g[1]).find(r => r[0] === x.name) || [])[1].toLowerCase()}</span>`)}</p>` : null}
     ${TS_ROWS.map(([g, rows]) => html`<div key=${g}><div className="uc-k"><span>${g}</span><em>D1 rank</em></div>
       ${rows.filter(([k]) => m[k]).map(([k, l]) => { const x = m[k], r = x.rank || 0, pct = r ? Math.max(.03, 1 - (r - 1) / 364) : 0;
-        return html`<div key=${k} className="ts-r"><span className="ts-l">${l}</span><b>${x.displayValue}</b><span className="ts-bar" aria-hidden="true"><i style=${{ width: (pct * 100).toFixed(1) + "%" }} className=${r && r <= 50 ? "hi" : r > 250 ? "lo" : ""}></i></span><em>${r ? ordN(r) : "–"}</em></div>`; })}</div>`)}
-    <p className="ts-src">ESPN team stats. Ranks are among all D1 teams${TS_LOW.size ? "; for turnovers and fouls, 1st is the fewest" : ""}.</p>
+        return html`<div key=${k} className="ts-r"><span className="ts-l">${l}</span><b>${x.displayValue}</b><span className="ts-bar" aria-hidden="true">${TS_LOW.has(k) ? null : html`<i style=${{ width: (pct * 100).toFixed(1) + "%" }} className=${r && r <= 50 ? "hi" : r > 250 ? "lo" : ""}></i>`}</span><em>${r ? ordN(r) : "–"}</em></div>`; })}</div>`)}
+    <p className="ts-src">ESPN team stats and ESPN's ranks among all D1 teams. Bars show how high the rank is; turnovers and fouls have no bar.</p>
   </div>`;
 }
 
 /* ---------- team card: compare two teams ---------- */
-function TeamPick({ S, onPick, not }) {
+function TqTeamPick({ S, onPick, not }) {
   const [q, setQ] = useState(""), ref = useRef(null);
   useEffect(() => { ref.current && ref.current.focus(); }, []);
   const k = q.trim().toLowerCase();
@@ -10908,7 +10908,7 @@ function TeamPick({ S, onPick, not }) {
 function TeamCompare({ S, a, b, onPick }) {
   const ma = useTeamStats(a), mb = useTeamStats(b);
   const ea = useTeamEid(a), eb = useTeamEid(b || ""), ta = useJ(ea ? EB2 + "teams/" + ea : null), tb = useJ(b && eb ? EB2 + "teams/" + eb : null);
-  if (!b) return html`<${TeamPick} S=${S} not=${a} onPick=${onPick} />`;
+  if (!b) return html`<${TqTeamPick} S=${S} not=${a} onPick=${onPick} />`;
   const rec = t => ((((t || {}).team || {}).record || {}).items || [])[0] || {}, sum = t => rec(t).summary || "–";
   const h2h = Object.values(S.games || {}).filter(g => (g.teams || []).some(x => sameTeam(x.team, a)) && (g.teams || []).some(x => sameTeam(x.team, b))).sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const rows = TS_ROWS.flatMap(g => g[1]);
