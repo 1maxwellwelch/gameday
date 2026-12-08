@@ -11074,7 +11074,7 @@ function TeamCardHost({ S }) {
   useEffect(() => { const rd = () => { const v = new URL(location.href).searchParams.get("team"); setTm(v || null); }; window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
   const ready = !!(S.index && S.index.length && S.mode !== "connecting");
   useEffect(() => { if (!ready) return; const v = new URL(location.href).searchParams.get("team"); if (v) setTm(t => t || v); }, [ready]);
-  useEffect(() => { cardUrl("team", tm); }, [tm]);
+  const wasT = useRef(false); useEffect(() => { if (tm) wasT.current = true; if (tm || wasT.current) cardUrl("team", tm); }, [tm]);
   return tm ? html`<${TeamCard} key=${tm} S=${S} team=${tm} onClose=${() => setTm(null)} onTeam=${setTm} />` : null;
 }
 /* v304 (Max: see the whole team, even live; new popout): one game's box score over the school card. Both sides, this school first. */
@@ -11646,7 +11646,7 @@ function PlayerCardHost({ S }) {
     window.addEventListener("popstate", rd); return () => window.removeEventListener("popstate", rd); }, []);
   const ready = !!(S.index && S.index.length && S.mode !== "connecting");
   useEffect(() => { if (!ready) return; const q = new URL(location.href).searchParams, n = q.get("p"); if (n) setWho(w => w || { name: n, team: q.get("t") || "" }); }, [ready]); /* wait for the season's data before a linked card opens */
-  useEffect(() => { cardUrl("player", who && who.name, who && who.team); }, [who && who.name]);
+  const wasP = useRef(false); useEffect(() => { if (who) wasP.current = true; if (who || wasP.current) cardUrl("player", who && who.name, who && who.team); }, [who && who.name]);
   // lock the page behind the card
   useEffect(() => { if (!who) return; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [!!who]);
   const nav = who && who.list ? (d => { const L = who.list, i = L.findIndex(x => normName(x.name) === normName(who.name)); const n = L[(i + d + L.length) % L.length]; setWho({ ...who, name: n.name, team: n.team, vs: null, dir: d }); }) : null;
