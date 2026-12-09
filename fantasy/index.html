@@ -5922,6 +5922,49 @@ html body .pcard.uc.bx.bx.bx.tq .rs-bio,html body .pcard.uc.bx.bx.bx.tq .rs-h sp
   html body .pcard.uc.bx.bx.bx.tq .uc-body{ padding:12px 14px calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
   html body .pcard.uc.bx.bx.bx.tq .pc-x,html body .pcard.uc.bx.bx.bx.tq .pc-share{ top:calc(12px + env(safe-area-inset-top, 0px)) !important; }
 }
+
+/* v333 (Max: the player card felt like an empty white room) - the card is as tall as its content, up to a max; content sits in panels on a tinted canvas */
+html body .pcard.uc.bx.bx.bx:not(.tq){ --pc-canvas:#f3f4f6; --pc-panel:#fff; --pc-hair:rgba(18,20,24,.08); }
+html[data-theme="dark"] body .pcard.uc.bx.bx.bx:not(.tq){ --pc-canvas:#0b0b0e; --pc-panel:rgba(255,255,255,.045); --pc-hair:rgba(255,255,255,.08); }
+@media (min-width:1024px){ html body .pcard.uc.bx.bx.bx:not(.tq){ height:auto !important; max-height:min(880px, 92vh) !important; } }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-scroll{ container-type:normal; flex:0 1 auto; min-height:0; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body{ min-height:0 !important; align-content:start; padding:14px 16px 6px !important; background:var(--pc-canvas); row-gap:0; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-src{ background:var(--pc-canvas); padding:6px 20px 16px; }
+/* hero: introduces the player, doesn't dominate */
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-hero{ height:150px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-shot{ height:136px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-big{ bottom:12px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-big > b{ font-size:56px; margin-top:4px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-big > b.bc-sk{ height:46px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-sub{ margin-top:6px; align-items:center; gap:8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-sub .bc-fwhy{ display:inline; margin:0; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-bio .bc-bi{ padding-top:7px; padding-bottom:8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-tick{ padding-top:8px; padding-bottom:8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-stats > div{ padding:8px 4px 7px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-stats b{ font-size:21px; }
+/* panels */
+html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-panel, .pc-stt .sp, .pc-stt .shc, .pc-stt .cr-t, .pc-fan > div:not(.uc-k):not(:last-child), .cmp-res, .cmp-t, .cmp-h){ background:var(--pc-panel); border:1px solid var(--pc-hair); border-radius:12px; box-shadow:none; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-panel{ padding:14px 14px 8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .sp,html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .cr-t{ padding:8px 12px 6px !important; margin:0 0 12px !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .shc{ padding:12px; margin:0 0 12px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-fan > div:not(.uc-k):not(:last-child){ padding:14px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .cmp-res,html body .pcard.uc.bx.bx.bx:not(.tq) .cmp-t{ padding:4px 12px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .cmp-h{ padding:14px; margin-bottom:12px; }
+/* game rows: white cards on the canvas; inside a panel they stay quiet */
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body .uc-g.uc-g.uc-g.tap{ background:var(--pc-panel) !important; border:1px solid var(--pc-hair) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body .pc-panel .uc-g.uc-g.uc-g.tap{ background:var(--sf) !important; border-color:transparent !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-gw{ margin:0 0 8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-gcb{ margin:6px 0 2px 66px; background:var(--pc-panel); }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-games .uc-gw{ margin:12px 0 4px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw{ margin:0 0 12px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw button{ background:var(--pc-panel) !important; border-color:var(--pc-hair) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw button.on{ border-color:var(--ink) !important; }
+/* section headings: one rhythm */
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body .uc-k{ margin:16px 2px 8px !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body > div > .uc-k:first-child,html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .uc-k:first-child{ margin-top:2px !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body .bx-wk{ margin:4px 0 8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-fan .pc-fk{ margin-top:18px; }
+@media (max-width:1023px){ html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body{ padding:12px 12px 6px !important; } html body .pcard.uc.bx.bx.bx:not(.tq) .pc-scroll{ flex:1 1 auto; background:var(--pc-canvas); } }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -10723,11 +10766,9 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         ${t.logo ? html`<img className="bc-wm" src=${t.logo} alt="" aria-hidden="true" />` : null}
         ${hs ? html`<img className="bc-shot" src=${hs.url} alt="" />` : html`<span className="bc-face"><${TeamMark} team=${team} size="lg" /></span>`}
         <div className="bc-big">
-          <span className="bc-tag">${[ix.j ? "#" + ix.j : "", pos, conf].filter(Boolean).join(" · ")}</span>
           ${!bigWeek && ld ? html`<span>FPTS / game</span><b className="bc-sk" aria-label="Loading"></b>` : big !== "–" ? html`<span>${bigWeek ? `${wkName(current.week)} FPTS` : "FPTS / game"}</span>
           <b>${big}</b>` : null}
-          <span className="bc-sub">${fTag && fTag !== "STEADY" ? html`<span className=${"bc-form " + fTag.toLowerCase()} title=${`Last ${formN === 1 ? "game" : formN + " games"}: ${fmtN(Math.round(recent * 10) / 10)} FPTS/G vs his season average of ${fmtN(Math.round(fAvg * 10) / 10)}. HOT/COLD = 15% above/below.`}>${fTag === "HOT" ? "▲ HOT" : "▼ COLD"}</span>` : null}${bigWeek && thisWk.length ? html`<span className="bc-gp">${playedWk.length} of ${capWk} games</span>` : null}</span>
-          ${fTag && fTag !== "STEADY" ? html`<span className="bc-fwhy">Last ${formN === 1 ? "game" : formN} ${fmtN(Math.round(recent * 10) / 10)} vs ${fmtN(Math.round(fAvg * 10) / 10)} avg</span>` : null}
+          <span className="bc-sub">${fTag && fTag !== "STEADY" ? html`<span className="bc-fwhy">Last ${formN === 1 ? "game" : formN} ${fmtN(Math.round(recent * 10) / 10)} vs ${fmtN(Math.round(fAvg * 10) / 10)} avg</span>` : null}${fTag && fTag !== "STEADY" ? html`<span className=${"bc-form " + fTag.toLowerCase()} title=${`Last ${formN === 1 ? "game" : formN + " games"}: ${fmtN(Math.round(recent * 10) / 10)} FPTS/G vs his season average of ${fmtN(Math.round(fAvg * 10) / 10)}. HOT/COLD = 15% above/below.`}>${fTag === "HOT" ? "▲ HOT" : "▼ COLD"}</span>` : null}${bigWeek && thisWk.length ? html`<span className="bc-gp">${playedWk.length} of ${capWk} games</span>` : null}</span>
         </div>
       </div>
       <div className="bc-bar">
@@ -10736,7 +10777,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
           return html`${fn ? html`<span>${fn}</span>` : null}${ln}${sx ? html`<small>${sx}</small>` : null}`; })()}</span>
           <button type="button" className="bc-meta bc-tml" title=${`Open ${t.name || team}'s team card`} onClick=${e => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: t.name || team } })); }}>${String(t.name || team).length <= 14 ? t.name || team : (typeof nwShort === "function" ? nwShort(t.name || team) : t.name || team)}<span aria-hidden="true"> ›</span></button></span>
       </div>
-      ${bioRows.length || prevT.length ? html`<div className="bc-bio">${bioRows.map(([k, v]) => html`<span key=${k} className=${"bc-bi" + (k === "Hometown" ? " w" : "")}><em>${k}</em><b title=${v}>${v}</b></span>`)}
+      ${bioRows.length || prevT.length ? html`<div className="bc-bio">${(() => { const tg = [ix.j ? "#" + ix.j : "", pos, conf].filter(Boolean).join(" · "); return tg ? html`<span className="bc-bi bc-pos"><em>Player</em><b>${tg}</b></span>` : null; })()}${bioRows.map(([k, v]) => html`<span key=${k} className=${"bc-bi" + (k === "Hometown" ? " w" : "")}><em>${k}</em><b title=${v}>${v}</b></span>`)}
         ${prevT.length ? html`<span className="bc-bi bc-prev" title=${"Before: " + prevT.join(", ")}><em>${prevT.length > 1 ? "Before" : "Before"}</em><span className="bc-pl">${prevT.length > 3 ? html`<small>+${prevT.length - 3}</small>` : null}${prevT.slice(-3).map((n, i) => html`<${React.Fragment} key=${n}>${i ? html`<i aria-hidden="true">›</i>` : null}<${TeamMark} team=${n} size="sm" card /><//>`)}</span></span>` : null}</div>` : null}
       <div className="bc-tick">
         ${(() => { const lg = thisWk.find(g => g.line && g.line.live); return lg ? html`<span className="bc-k lv">LIVE</span><span className="bc-g">${fmtN(lg.line.fp)} FPTS · ${lg.site === "A" ? "at" : "vs"} ${shortOpp(lg.opp)}${lg.line.gd ? " · " + gdTxt(lg.line.gd) : ""}</span>` : null; })()
@@ -10777,7 +10818,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
             ${view === "this" && playedWk.length > 1 && thisWk.length <= 3 ? (() => { const L = playedWk.map(g => g.line); const s = f => L.reduce((a, l) => a + (+f(l) || 0), 0);
               return html`<div className="bx-wk">${[["PTS", s(l => l.pts)], ["REB", s(rebOf)], ["AST", s(l => l.ast)], ["STL", s(l => l.stl)], ["BLK", s(l => l.blk)], ["TO", s(l => l.to)]].map(([k, v]) => html`<div key=${k}><b>${fmtN(v)}</b><span>${k}</span></div>`)}</div>`; })() : null}
           </div>`
-        : tab === "form" ? (gp ? html`<div>
+        : tab === "form" ? (gp ? html`<div className="pc-panel pc-games">
             <div className="bx-ftop"><div><span className="bx-lbl">${formN > 1 ? "Last 3 vs his avg" : "Last game vs his avg"}</span>${fTag ? html`<span className=${"bx-tag " + fTag.toLowerCase()}>${fTag === "HOT" ? "▲ " : fTag === "COLD" ? "▼ " : ""}${fTag}${Math.abs(fDelta) >= 0.05 ? ` ${fDelta > 0 ? "+" : "−"}${fmtN(Math.abs(round2(Math.round(fDelta * 10) / 10)))}` : ""}</span>` : null}</div>
               <div className="bx-avg"><b>${ld ? html`<i className="bc-sk"></i>` : fmtN(Math.round(fAvg * 10) / 10)}</b><span>avg FPTS | ${gp} GP${games.some(g => g.live) ? " incl. live" : ""}</span></div></div>
             ${(() => { /* v317 (Max picked #1): shorter bars in the manager's color (gray = undrafted), number inside each bar top, average as a pill on the left;
