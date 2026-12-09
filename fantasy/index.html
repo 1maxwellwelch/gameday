@@ -5856,7 +5856,8 @@ html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .shc svg{ min-height:300px; }
 }
 
 /* ---------- team card: identity header across the top, tabs under it, only the tab content scrolls ---------- */
-html body .pcard.uc.bx.bx.bx.tq .pc-scroll.tq-scroll{ display:flex !important; flex-direction:column; overflow:hidden !important; grid-template-columns:none !important; }
+html body .pcard.uc.bx.bx.bx.tq .pc-scroll.tq-scroll{ display:flex !important; flex-direction:column; align-items:stretch !important; overflow:hidden !important; grid-template-columns:none !important; }
+html body .pcard.uc.bx.bx.bx.tq .pc-scroll.tq-scroll > *{ width:auto !important; max-width:none !important; }
 html body .pcard.uc.bx.bx.bx.tq .pc-side.tq-id{ position:static !important; top:auto !important; flex:none; border:0 !important; padding:0 !important; width:auto !important; max-height:none; overflow:visible; display:grid; grid-template-columns:minmax(0,1fr) auto; }
 html body .pcard.uc.bx.bx.bx.tq .tq-idh{ grid-column:1 / -1; position:relative; display:grid; grid-template-columns:150px minmax(0,1fr); align-items:center; column-gap:26px; height:auto !important; min-height:0 !important; padding:24px 132px 24px 30px; border-radius:20px 20px 0 0; }
 html body .pcard.uc.bx.bx.bx.tq .tq-idh .tq-logo{ position:relative !important; left:auto !important; top:auto !important; z-index:2; width:150px !important; height:150px !important; border-radius:0; }
