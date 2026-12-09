@@ -5747,6 +5747,72 @@ html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty:not(.bx-hero *, .bc-hero *,
 html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty svg:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.40) !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty b:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:#121418 !important}
 html:not([data-theme="dark"]) .pcard.uc.bx .hl .sk:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *)::after{background:linear-gradient(90deg, transparent, rgba(18,20,24,0.054), transparent) !important}
+
+/* v331 (Max: player card audit) - one block, player card only (.tq = team card) */
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-scroll{ container-type:size; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-body{ grid-template-columns:minmax(0,1fr) !important; container-type:inline-size; min-height:calc(100cqh - 100px) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-mini{ padding-right:100px; }
+/* compact header */
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-hero{ height:176px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-shot{ height:158px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wm{ opacity:.09; filter:none; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-big{ right:18px; bottom:14px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-big > b{ font-size:64px; margin-top:6px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-big > .bc-tag{ margin-bottom:8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-sub{ margin-top:8px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-form{ font-size:10.5px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-gp{ font:700 10.5px/1 var(--font); letter-spacing:.06em; color:rgba(255,255,255,.78); }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-bar{ height:50px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-lg{ width:58px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-n{ font-size:26px; }
+html[data-theme="dark"] body .pcard.uc.bx.bx.bx:not(.tq) .bc-meta{ color:color-mix(in srgb, var(--tf) 45%, #fff) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-bio{ flex-wrap:nowrap; overflow:hidden; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-bi{ flex:1 1 auto; min-width:0; padding:8px 10px 9px; gap:4px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-bi:first-child{ padding-left:16px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-bi b{ font-size:13px; overflow:hidden; text-overflow:ellipsis; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-prev{ flex:0 0 auto !important; padding-right:14px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-pl{ gap:3px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-pl .tm.sm{ width:18px !important; height:18px !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-pl i{ font-size:10px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-pl small{ font:700 10.5px/1 var(--font); color:var(--muted); margin-right:2px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-tick{ padding:9px 16px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-own .mono.sm{ width:24px; height:24px; font-size:9.5px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-stats > div{ padding:10px 4px 9px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-stats b{ font-size:23px; }
+/* one label size: 10.5px, never smaller */
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-bi em,html body .pcard.uc.bx.bx.bx:not(.tq) .bc-stats span{ font-size:10.5px; letter-spacing:.1em; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .sp-h{ font-size:10.5px; letter-spacing:.04em; }
+/* this / next week: same selected state in light and dark */
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw button{ background:transparent !important; border:1px solid var(--line) !important; box-shadow:none !important; color:var(--ink) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw button:hover{ background:var(--sf) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw button.on{ background:var(--sf2) !important; border-color:var(--ink) !important; box-shadow:inset 0 0 0 .5px var(--ink) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw span,html body .pcard.uc.bx.bx.bx:not(.tq) .bc-wsw button.on span{ color:var(--muted) !important; }
+/* TV on upcoming games: quiet, like the rows around it */
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-g .ws-tv{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-g .ws-tv img{ filter:grayscale(1); opacity:.55; height:11px; width:auto; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-g .ws-tv span{ font:700 11px/1 var(--font); color:var(--muted); }
+/* VS: selected like a tab, not a close button */
+html body .pcard.uc.bx.bx.bx:not(.tq) .bx-tabs .bx-cmp.on{ background:var(--ink) !important; color:var(--pc-bg, #0f0f12) !important; }
+.cmp-k{ margin-top:16px !important; }
+.cmp-near button em{ margin-left:auto; font:800 15px/1 var(--cond); font-style:normal; color:var(--ink); font-variant-numeric:tabular-nums; }
+/* Stats tab fits the card: fewer columns, then fewer still on a phone */
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .sp{ overflow-x:visible; margin:0 0 8px; padding:0; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .sp-r{ min-width:0 !important; grid-template-columns:minmax(70px,1.5fr) !important; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; font-size:12.5px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .cr-t .sp-r{ grid-template-columns:minmax(84px,1.7fr) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .sp:not(.cr-t) :is(.c-TO,.c-3PM,.c-FTp),html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .cr-t :is(.c-MIN,.c-FTp){ display:none; }
+@container (max-width:400px){ html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats :is(.c-MIN,.c-STL,.c-BLK){ display:none; } }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .shc-g{ grid-template-columns:minmax(0,1fr) !important; gap:12px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .shc-z{ display:grid; grid-template-columns:1fr 1fr; column-gap:18px; row-gap:6px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .shc-z > :is(p,select,button){ grid-column:1 / -1; }
+/* Fantasy: one scroll, three sections */
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-fan .pc-fk{ margin-top:26px; }
+/* sources: plain links at the end, not chips over the content */
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-src{ padding:2px 18px 20px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-links{ display:flex; flex-wrap:wrap; gap:6px 16px; margin:0; padding:0; border:0; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-links > *{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; height:auto !important; font:600 12px/1.4 var(--font) !important; color:var(--muted) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-links > *:hover{ color:var(--ink) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-foot{ padding-top:8px !important; box-shadow:none !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .uc-foot .uc-acts .uc-go.uc-go{ min-height:42px; padding-top:0; padding-bottom:0; }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -9434,8 +9500,13 @@ function CompareSheet({ S, a, b, onClear }) {
 }
 function ComparePicker({ S, who, onPick }) {
   const [q, setQ] = useState(""); const res = q.trim().length >= 2 ? searchPlayers(S.index, q, 6).filter(p => normName(p.n) !== normName(who.name)) : [];
+  /* v331: something to pick before typing - the players closest to him in FPTS/G (3+ games) */
+  const near = useMemo(() => { const P = Object.values((S.pstats && S.pstats.players) || {}).filter(p => p && p.n && (p.gp || 0) >= 3), k = normName(who.name);
+    const me = P.find(p => normName(p.n) === k && (!who.team || sameTeam(p.t, who.team))) || P.find(p => normName(p.n) === k); if (!me) return [];
+    const a = me.fp / me.gp; return P.filter(p => normName(p.n) !== k).map(p => ({ p, f: p.fp / p.gp })).sort((x, y) => Math.abs(x.f - a) - Math.abs(y.f - a)).slice(0, 8).sort((x, y) => y.f - x.f); }, [S.pstats, who.name, who.team]);
   return html`<div className="cmp-pick"><input className="cmp-in" placeholder="Compare with… (player name)" value=${q} onInput=${e => setQ(e.target.value)} onChange=${e => setQ(e.target.value)} />
-    ${res.length ? html`<div className="cmp-res">${res.map(p => html`<button type="button" key=${p.k + p.t} onClick=${() => onPick({ name: p.n, team: p.t })}><${Avatar} name=${p.n} team=${p.t} size="sm" /><span><b>${p.n}</b><small>${(teamLook(p.t) || {}).name || p.t}</small></span></button>`)}</div>` : null}</div>`;
+    ${res.length ? html`<div className="cmp-res">${res.map(p => html`<button type="button" key=${p.k + p.t} onClick=${() => onPick({ name: p.n, team: p.t })}><${Avatar} name=${p.n} team=${p.t} size="sm" /><span><b>${p.n}</b><small>${(teamLook(p.t) || {}).name || p.t}</small></span></button>`)}</div>`
+      : !q.trim() && near.length ? html`<div className="uc-k cmp-k"><span>Closest in FPTS / G</span></div><div className="cmp-res cmp-near">${near.map(({ p, f }) => html`<button type="button" key=${p.n + p.t} onClick=${() => onPick({ name: p.n, team: p.t })}><${Avatar} name=${p.n} team=${p.t} size="sm" /><span><b>${p.n}</b><small>${(teamLook(p.t) || {}).name || p.t}</small></span><em>${fmtN(Math.round(f * 10) / 10)}</em></button>`)}</div>` : null}</div>`;
 }
 
 /* Commissioner change log (Settings › Log) */
@@ -10456,7 +10527,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const [cmp, setCmp] = useState(null);
   const [selG, setSelG] = useState(null);
   useEffect(() => { setOpenG(null); setSelG(null); setWkV(null); setHW(null); }, [who.name]);
-  useEffect(() => { if (tab !== "moment" || document.getElementById("mc-fonts")) return; const l = document.createElement("link"); l.id = "mc-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@1,900&family=Barlow+Condensed:ital,wght@0,900;1,900&display=swap"; document.head.appendChild(l); }, [tab]); /* v320 Moment cards fonts, only when the tab opens */
+  useEffect(() => { if (!FAN_T.includes(tab) || document.getElementById("mc-fonts")) return; const l = document.createElement("link"); l.id = "mc-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@1,900&family=Barlow+Condensed:ital,wght@0,900;1,900&display=swap"; document.head.appendChild(l); }, [tab]); /* v320 Moment cards fonts, only when the tab opens */
   useEffect(() => { setCmp(who.vs === "pick" ? "pick" : who.vs ? { name: who.vs.name, team: who.vs.team } : null); setTab(ctx && ctx.board && ctx.board.first ? "board" : "now"); }, [who.name, who.vs]);
   useEffect(() => { const k = e => { if (e.key === "Escape") onClose(); else if (nav && !cmp && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { e.preventDefault(); nav(e.key === "ArrowRight" ? 1 : -1); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [nav, cmp]);
   // touch: swipe sideways for the next / previous player, pull the header down to close
@@ -10464,13 +10535,14 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const onTS = e => { const t = e.touches[0]; tch.current = { x: t.clientX, y: t.clientY, head: !!(e.target.closest && e.target.closest(".uc-head, .bx-hero, .bc-hero, .bc-bar")) }; };
   const onTE = e => { const s0 = tch.current; tch.current = null; if (!s0) return; const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
     if (nav && !cmp && Math.abs(dx) > 70 && Math.abs(dx) > 1.6 * Math.abs(dy)) nav(dx < 0 ? 1 : -1); else if (s0.head && dy > 90 && Math.abs(dy) > 1.6 * Math.abs(dx)) onClose(); };
+  const gdTxt = d => { const x = String(d || "").replace(/\s+-\s+/, " ").trim(); return /^0:00\s/.test(x) ? "End " + x.slice(5) : x; }; /* v331: a live game at 0:00 reads as stuck */
   const statLine = g => `${g.pts} pts | ${g.reb} reb | ${g.ast} ast${g.stl ? ` | ${g.stl} stl` : ""}${g.blk ? ` | ${g.blk} blk` : ""}${g.to ? ` | ${g.to} to` : ""}${g.td ? " | TD" : g.dd ? " | DD" : ""}`;
   const lastPlayed = [...thisWk].reverse().find(g => g.line);
   const shownG = openG === null ? "" : openG; // every game starts closed; tap one for its breakdown
   const gRow = (g, i, up) => { const ot = teamLook(g.opp); const l = up ? g.line : g; const isOpen = !!l && shownG === i;
     return html`<div key=${i} role=${l ? "button" : null} tabIndex=${l ? 0 : null} aria-expanded=${l ? isOpen : null} onKeyDown=${l ? (e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenG(isOpen ? "" : i); } }) : null} className=${"uc-g" + (l ? " tap" : "") + (isOpen ? " open" : "") + (l && l.fp >= settings.seventy ? " hot" : "") + (up && !g.counts ? " nc" : "") + (l && l.live ? " live" : "") + (l && l.fix ? " fixed" : "")} onClick=${l ? () => setOpenG(isOpen ? "" : i) : null}>
       <span className="uc-d"><b>${g.date === t0 ? "Today" : dow(g.date)}</b>${fmtD(g.date)}</span>
-      <span className="uc-m"><span className="uc-o">${up && g.site === "A" ? "at" : "vs"} <${TeamMark} team=${g.opp} size="xs" /><b>${(ot && ot.name) || g.opp}</b>${l && l.live ? html` <span className="uc-lv"><span className="ws-pulse"></span>${String(l.gd || "Live").replace(/\s+-\s+/, " ")}</span>` : l && l.result ? html` <${WL} r=${l.result} />` : null}</span>
+      <span className="uc-m"><span className="uc-o">${up && g.site === "A" ? "at" : "vs"} <${TeamMark} team=${g.opp} size="xs" /><b>${(ot && ot.name) || g.opp}</b>${l && l.live ? html` <span className="uc-lv"><span className="ws-pulse"></span>${gdTxt(l.gd) || "Live"}</span>` : l && l.result ? html` <${WL} r=${l.result} />` : null}</span>
         <small>${l ? statLine(l) : g.tv && g.tv.tip ? tipTxt(g.tv.tip) : "Tip time TBA"}${up && !g.counts ? " | over the 4-game cap" : ""}${l && gcEspnId({ id: l.gid, espnId: l.espnId }) ? html`<button type="button" className="uc-gc" onClick=${e => { e.stopPropagation(); gcOpen({ id: l.gid, espnId: l.espnId, date: l.date }); }}>Gamecast ›</button>` : null}</small></span>
       ${l ? html`<span className="uc-fx" title=${l.fix ? fixTip(l.fix) : null}><b className="uc-f">${fmtN(l.fp)}</b>${l.fix ? html`<span className="uc-fixt"><i></i>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</span>` : null}<span className="uc-chev" aria-hidden="true">FPTS<i></i></span></span>` : g.tv && g.tv.tv && g.tv.tv.length ? html`<${TvChip} name=${g.tv.tv[0]} short=${true} />` : html`<span></span>`}
       ${isOpen ? html`<${FpBreak} l=${l} sc=${settings.scoring} />` : null}</div>`; };
@@ -10537,9 +10609,9 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         ${hs ? html`<img className="bc-shot" src=${hs.url} alt="" />` : html`<span className="bc-face"><${TeamMark} team=${team} size="lg" /></span>`}
         <div className="bc-big">
           <span className="bc-tag">${[ix.j ? "#" + ix.j : "", pos, conf].filter(Boolean).join(" · ")}</span>
-          <span>${bigWeek ? `${wkName(current.week)} FPTS` : "FPTS / game"}</span>
-          <b><${BcCount} v=${big} /></b>
-          <span className="bc-sub">${fTag && fTag !== "STEADY" ? html`<span className=${"bc-form " + fTag.toLowerCase()}>${fTag === "HOT" ? "▲ HOT" : "▼ COLD"}</span>` : null}${bigWeek && thisWk.length ? html`<span className="bc-pips" title=${`${playedWk.length} of ${capWk} games`}>${Array.from({ length: capWk }, (_, i) => html`<i key=${i} className=${i < playedWk.length ? ((playedWk[i] || {}).line || {}).live ? "on lv" : "on" : ""}></i>`)}</span>` : null}</span>
+          ${big !== "–" ? html`<span>${bigWeek ? `${wkName(current.week)} FPTS` : "FPTS / game"}</span>
+          <b><${BcCount} v=${big} /></b>` : null}
+          <span className="bc-sub">${fTag && fTag !== "STEADY" ? html`<span className=${"bc-form " + fTag.toLowerCase()}>${fTag === "HOT" ? "▲ HOT" : "▼ COLD"}</span>` : null}${bigWeek && thisWk.length ? html`<span className="bc-gp">${playedWk.length} of ${capWk} games</span>` : null}</span>
         </div>
       </div>
       <div className="bc-bar">
@@ -10549,32 +10621,28 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
           <span className="bc-meta">${String(t.name || team).length <= 14 ? t.name || team : (typeof nwShort === "function" ? nwShort(t.name || team) : t.name || team)}</span></span>
       </div>
       ${bioRows.length || prevT.length ? html`<div className="bc-bio">${bioRows.map(([k, v]) => html`<span key=${k} className=${"bc-bi" + (k === "Hometown" ? " w" : "")}><em>${k}</em><b title=${v}>${v}</b></span>`)}
-        ${prevT.length ? html`<span className="bc-bi bc-prev" title=${"Before: " + prevT.join(", ")}><em>${prevT.length > 1 ? "Before" : "Before"}</em><span className="bc-pl">${prevT.map((n, i) => html`<${React.Fragment} key=${n}>${i ? html`<i aria-hidden="true">›</i>` : null}<${TeamMark} team=${n} size="sm" card /><//>`)}</span></span>` : null}</div>` : null}
+        ${prevT.length ? html`<span className="bc-bi bc-prev" title=${"Before: " + prevT.join(", ")}><em>${prevT.length > 1 ? "Before" : "Before"}</em><span className="bc-pl">${prevT.length > 3 ? html`<small>+${prevT.length - 3}</small>` : null}${prevT.slice(-3).map((n, i) => html`<${React.Fragment} key=${n}>${i ? html`<i aria-hidden="true">›</i>` : null}<${TeamMark} team=${n} size="sm" card /><//>`)}</span></span>` : null}</div>` : null}
       <div className="bc-tick">
-        ${(() => { const lg = thisWk.find(g => g.line && g.line.live); return lg ? html`<span className="bc-k lv">LIVE</span><span className="bc-g">${fmtN(lg.line.fp)} FPTS · ${lg.site === "A" ? "at" : "vs"} ${shortOpp(lg.opp)}${lg.line.gd ? " · " + String(lg.line.gd).replace(/\s+-\s+/, " ") : ""}</span>` : null; })()
+        ${(() => { const lg = thisWk.find(g => g.line && g.line.live); return lg ? html`<span className="bc-k lv">LIVE</span><span className="bc-g">${fmtN(lg.line.fp)} FPTS · ${lg.site === "A" ? "at" : "vs"} ${shortOpp(lg.opp)}${lg.line.gd ? " · " + gdTxt(lg.line.gd) : ""}</span>` : null; })()
           || (nxG ? html`<span className="bc-k">NEXT</span><span className="bc-g">${nxG.date === t0 ? "Today" : dow(nxG.date)}${nxG.tv && nxG.tv.tip ? " " + tipTxt(nxG.tv.tip) : ""} · ${nxG.site === "A" ? "at" : "vs"} ${shortOpp(nxG.opp)}</span>${nxG.tv && nxG.tv.tv && nxG.tv.tv.length ? html`<em>${nxG.tv.tv[0]}</em>` : null}`
           : nxSlate.length ? html`<button type="button" className="bc-nxw" onClick=${() => { setCmp(null); setTab("now"); setWkV("next"); }}><span className="bc-k">${wkLbl(NW).toUpperCase()}</span><span className="bc-g">${nxSlate.filter(g => !g.meta.maybe).map(g => g.opp === "TBD" ? `${dow(g.date)} TBD` : `${dow(g.date)} ${g.site === "A" ? "at" : "vs"} ${shortOpp(g.opp)}`).join(" · ")}</span><i aria-hidden="true">›</i></button>`
           : html`<span className="bc-k">${playedWk.length ? "WEEK DONE" : thisWk.length ? "NO GAMES LEFT" : "NO GAMES THIS WEEK"}</span>`)}
         <span className="bc-own">${owner ? html`${rp && rp.prot ? html`<${Lock} />` : null}<span className="mono sm" style=${{ background: owner.color }}>${owner.abbr}</span><span className="bc-on">${owner.short}</span>` : html`<span className="bc-fa">${active ? "Not rostered" : "Not on a 2026-27 roster"}</span>`}</span>
       </div>
-      <div className="bc-stats">
+      ${gp ? html`<div className="bc-stats">
         <div><b>${gp ? fmtN(seasonFp) : "–"}</b><span>Season</span></div>
         <div><b>${gp ? fmtN(Math.round(fAvg * 10) / 10) : "–"}</b><span>FPTS / G</span></div>
         <div><b>${rank ? "#" + rank.r : "–"}</b><span>${rank ? `of ${fmtN(rank.n)}` : "Rank"}</span></div>
         <div><b>${best ? fmtN(best.fp) : "–"}</b><span>Best game</span></div>
-      </div>
-      <div className="pc-desk">
-        ${gp ? html`<div className="sd-k">Per game</div><div className="sd-av">${[["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["BLK", "blk"], ["3PM", "tpm"]].map(([l, k]) => html`<div key=${k}><b>${fmtN(Math.round((avg(k) || 0) * 10) / 10)}</b><span>${l}</span></div>`)}</div>` : null}
-      </div>
+      </div>` : null}
       </div><div className="pc-main"><div className="pc-stick">
       <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
       <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => { const on = !cmp && (tab === k || (k === "anat" && FAN_T.includes(tab))); return html`<button key=${k} type="button" role="tab" aria-selected=${on} className=${on ? "on" : ""} onClick=${() => { setCmp(null); setTab(k === "anat" && FAN_T.includes(tab) ? tab : k); }}>${l}</button>`; })}
-        <button type="button" className=${"bx-cmp" + (cmp ? " on" : "")} aria-label="Compare" title="Compare" onClick=${() => setCmp(cmp ? null : "pick")}>${cmp ? "✕" : "VS"}</button></div></div>
+        <button type="button" className=${"bx-cmp" + (cmp ? " on" : "")} aria-label="Compare" title="Compare" aria-pressed=${!!cmp} onClick=${() => setCmp(cmp ? null : "pick")}>VS</button></div></div>
       <div className="uc-body bx-body" key=${cmp ? "cmp" : tab}>
-        ${!cmp && FAN_T.includes(tab) ? html`<div className="pc-sub" role="tablist" aria-label="Fantasy">${[["anat", "Anatomy"], ["moment", "Moment"], ["hist", "History"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k} className=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${l}</button>`)}</div>` : null}
         ${cmp === "pick" ? html`<${ComparePicker} S=${S} who=${who} onPick=${v => setCmp(v)} />` : cmp ? html`<${CompareSheet} S=${S} a=${{ name: who.name, team }} b=${cmp} onClear=${() => setCmp("pick")} />`
         : tab === "board" && ctx && ctx.board ? ctx.board.render()
-        : tab === "split" ? html`<div><${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} /><${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} brief=${true} /></div>`
+        : tab === "split" ? html`<div className="pc-stats"><${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} /><${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} brief=${true} /></div>`
         : tab === "career" ? html`<${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} />`
         : tab === "now" ? html`<div>
             ${nwr ? html`<div className="bc-wsw" role="tablist" aria-label="Week">${[["this", W, thisWk.filter(g => !(g.meta && g.meta.maybe)).length], ["next", NW, nxSlate.filter(g => !g.meta.maybe).length]].map(([v, w, n]) => html`<button key=${v} type="button" role="tab" aria-selected=${view === v} className=${view === v ? "on" : ""} onClick=${() => setWkV(v)}><b>${wkLbl(w)}</b><span>${weekLabel(settings, w)} | ${n} game${n === 1 ? "" : "s"}</span></button>`)}</div>` : null}
@@ -10595,7 +10663,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
           </div>`
         : tab === "form" ? (gp ? html`<div>
             <div className="bx-ftop"><div><span className="bx-lbl">${formN > 1 ? "Last 3 vs his avg" : "Last game vs his avg"}</span>${fTag ? html`<span className=${"bx-tag " + fTag.toLowerCase()}>${fTag === "HOT" ? "▲ " : fTag === "COLD" ? "▼ " : ""}${fTag}${Math.abs(fDelta) >= 0.05 ? ` ${fDelta > 0 ? "+" : "−"}${fmtN(Math.abs(round2(Math.round(fDelta * 10) / 10)))}` : ""}</span>` : null}</div>
-              <div className="bx-avg"><b>${fmtN(Math.round(fAvg * 10) / 10)}</b><span>avg FPTS | ${gp} GP</span></div></div>
+              <div className="bx-avg"><b>${fmtN(Math.round(fAvg * 10) / 10)}</b><span>avg FPTS | ${gp} GP${games.some(g => g.live) ? " incl. live" : ""}</span></div></div>
             ${(() => { /* v317 (Max picked #1): shorter bars in the manager's color (gray = undrafted), number inside each bar top, average as a pill on the left;
                  every game fits the width (numbers and dates drop off past 12 games); tap a bar for that game */
               const gs = games, n = gs.length, few = n <= 12, mx = Math.max(seventy * 0.8, ...gs.map(g => g.fp || 0)) * 1.06, si = selG == null || selG >= n ? n - 1 : selG, sg = gs[si], ap = Math.max(0, Math.min(100, 100 * fAvg / mx));
@@ -10612,14 +10680,33 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
               ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
-        : tab === "anat" ? (anat ? html`<div>
+        : FAN_T.includes(tab) ? html`<div className="pc-fan">
+          ${(anat ? html`<div>
             <div className="bx-net"><span className="bx-lbl">Where his ${fmtN(seasonFp)} come from</span><b>${fmtN(seasonFp)}</b></div>
             <div className="bx-stack">${anat.plus.map((r, i) => html`<i key=${r[0]} style=${{ flex: r[1], background: ANC[i] || ANC[5] }}></i>`)}</div>
             <div className="bx-negs">${anat.minus.map((r, i) => html`<i key=${r[0]} style=${{ flex: -r[1], background: NEGC[i] }}></i>`)}<i style=${{ flex: Math.max(0, anat.P + anat.minus.reduce((a, r) => a + r[1], 0)), background: "transparent" }}></i></div>
             <div className="bx-leg">${anat.plus.map((r, i) => html`<div key=${r[0]}><i style=${{ background: ANC[i] || ANC[5] }}></i><span>${r[0] === "BONUS" ? "W · DD" : r[0]}</span><b>+${fmtN(r[1])}</b></div>`)}
               ${anat.minus.map((r, i) => html`<div key=${r[0]}><i style=${{ background: NEGC[i] }}></i><span>${r[0]}</span><b className="bx-neg">−${fmtN(-r[1])}</b></div>`)}</div>
-          </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
-        : tab === "moment" ? (best ? (() => { /* v318 Holo slab (Max picked tilt + flip + graded slab): graded season-wide by where this game ranks among every player's best game this season */
+          </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)}
+          <div className="uc-k pc-fk"><span>Week by week</span></div>
+          ${html`<div>
+            ${(() => { /* v314 (Max: the list piles up fast; keep the visual): one tile per week, his FPTS in the manager's color (dashed = undrafted), tap a week for its line */
+              const fa = w => hist.fa[w], sel = hW && (hist.by[hW] || fa(hW)) ? hW : (hist.rows[0] || {}).w || current.week, sr = hist.by[sel] || (fa(sel) ? { ...fa(sel), m: null } : null);
+              const nOwn = Object.keys(hist.by).length, byM = settings.managers.map(m => [m, Object.values(hist.by).filter(r => r.m.id === m.id).length]).filter(x => x[1]);
+              return html`<div className="bx-wg">${Array.from({ length: settings.weeks }, (_, i) => { const w = i + 1, r = hist.by[w], f = !r ? fa(w) : null, past = w <= current.week;
+                  return html`<button type="button" key=${w} className=${"bx-wt" + (r ? " own" : f ? " fa" : past ? " none" : " fut") + (w === current.week ? " cur" : "") + (w === sel ? " sel" : "")} style=${r ? { "--oc": r.m.color } : null}
+                    disabled=${!r && !f} onClick=${() => setHW(w)} title=${r ? `Wk ${w}: ${r.m.short}${r.prot ? " (protected)" : ""} | ${fmtN(r.fp)} FPTS` : f ? `Wk ${w}: undrafted | ${fmtN(f.fp)} FPTS` : `Wk ${w}`}>
+                    <span className="bx-wn">${w}${r && r.prot ? html`<${Lock} />` : null}</span>${r || f ? html`<b>${fmtN(Math.round((r || f).fp))}</b>` : null}</button>`; })}</div>
+                ${sr ? html`<div className="bx-wd"><span className="bx-hw">${wkName(sel).toUpperCase()}</span>
+                  <span className=${"bx-hwho" + (sr.m ? "" : " fa")}>${sr.m ? html`<span className="mono sm" style=${{ background: sr.m.color }}>${sr.m.abbr}</span>${sr.m.short}${sr.prot ? html` <${Lock} />` : null}` : html`<i className="bx-dash"></i>Undrafted`}</span>
+                  <span className="bx-hf">${fmtN(sr.fp)}<small>${sr.gp} GP${sr.live ? " | live" : ""}</small></span></div>` : html`<p className="uc-empty">No games yet.</p>`}
+                <p className="bx-wsum">${nOwn ? html`Rostered <b>${nOwn}</b> of ${Math.min(current.week, settings.weeks)} weeks${byM.length ? html` | ${byM.map(([m, n], i) => html`<span key=${m.id}>${i ? ", " : ""}${m.abbr} ${n}</span>`)}` : null}` : "Not rostered yet this season."}</p>`; })()}
+            ${s1 ? html`<p className="uc-line">2025–26: rostered <b>${s1.n}</b> wk${s1.n === 1 ? "" : "s"} (${s1.by.map(([m, n], i) => html`<span key=${m.id}>${i ? ", " : ""}${m.abbr} ${n}</span>`)}) | <b>${fmtN(s1.fp)}</b> FPTS | best week <b>${fmtN(s1.best.fp)}</b>, Wk ${s1.best.w}${s1.prot ? ` | protected ${s1.prot}` : ""}</p>` : null}
+            ${(ix.hist || []).length ? html`<div className="uc-k"><span>Past seasons</span></div><div className="pc-hist"><div className="ph-r ph-h"><span>Season</span><span>Team</span><span>GP</span><span>PTS</span><span>REB</span><span>AST</span></div>
+              ${[...ix.hist].reverse().map((h, i) => html`<div key=${i} className="ph-r"><span>${h.s}</span><span className="ph-t"><${TeamMark} team=${h.t} size="xs" /><span>${(teamLook(h.t) || {}).name || h.t || "—"}</span></span>${["gp", "pts", "reb", "ast"].map(f => html`<span key=${f}>${h[f] == null ? "—" : fmtN(h[f])}</span>`)}</div>`)}</div>` : null}
+          </div>`}
+          <div className="uc-k pc-fk"><span>Best game</span></div>
+          ${(best ? (() => { /* v318 Holo slab (Max picked tilt + flip + graded slab): graded season-wide by where this game ranks among every player's best game this season */
             const o = barOwner(best.date), club = best.fp >= seventy, st = club ? "70 CLUB" : best.td ? "TRIPLE-DOUBLE" : best.dd ? "DOUBLE-DOUBLE" : "";
             const PL = Object.values((S.pstats && S.pstats.players) || {}), nP = PL.length, sr = nP ? 1 + PL.filter(x => x.best && +x.best.fp > +best.fp).length : 0;
             const pct = sr && nP ? sr / nP : 1; /* v319 tapered by share of the season pool (Max: Falslev's 59 = 10, Krivas's 48 = 9) */
@@ -10681,32 +10768,17 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                 </div>
               </div>
               <div className="mc-hint">${o ? html`<b>${o.short}</b> had him that week` : "Nobody had him that week"} · tap to flip</div>
-            </div>`; })() : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
-        : html`<div>
-            ${(() => { /* v314 (Max: the list piles up fast; keep the visual): one tile per week, his FPTS in the manager's color (dashed = undrafted), tap a week for its line */
-              const fa = w => hist.fa[w], sel = hW && (hist.by[hW] || fa(hW)) ? hW : (hist.rows[0] || {}).w || current.week, sr = hist.by[sel] || (fa(sel) ? { ...fa(sel), m: null } : null);
-              const nOwn = Object.keys(hist.by).length, byM = settings.managers.map(m => [m, Object.values(hist.by).filter(r => r.m.id === m.id).length]).filter(x => x[1]);
-              return html`<div className="bx-wg">${Array.from({ length: settings.weeks }, (_, i) => { const w = i + 1, r = hist.by[w], f = !r ? fa(w) : null, past = w <= current.week;
-                  return html`<button type="button" key=${w} className=${"bx-wt" + (r ? " own" : f ? " fa" : past ? " none" : " fut") + (w === current.week ? " cur" : "") + (w === sel ? " sel" : "")} style=${r ? { "--oc": r.m.color } : null}
-                    disabled=${!r && !f} onClick=${() => setHW(w)} title=${r ? `Wk ${w}: ${r.m.short}${r.prot ? " (protected)" : ""} | ${fmtN(r.fp)} FPTS` : f ? `Wk ${w}: undrafted | ${fmtN(f.fp)} FPTS` : `Wk ${w}`}>
-                    <span className="bx-wn">${w}${r && r.prot ? html`<${Lock} />` : null}</span>${r || f ? html`<b>${fmtN(Math.round((r || f).fp))}</b>` : null}</button>`; })}</div>
-                ${sr ? html`<div className="bx-wd"><span className="bx-hw">${wkName(sel).toUpperCase()}</span>
-                  <span className=${"bx-hwho" + (sr.m ? "" : " fa")}>${sr.m ? html`<span className="mono sm" style=${{ background: sr.m.color }}>${sr.m.abbr}</span>${sr.m.short}${sr.prot ? html` <${Lock} />` : null}` : html`<i className="bx-dash"></i>Undrafted`}</span>
-                  <span className="bx-hf">${fmtN(sr.fp)}<small>${sr.gp} GP${sr.live ? " | live" : ""}</small></span></div>` : html`<p className="uc-empty">No games yet.</p>`}
-                <p className="bx-wsum">${nOwn ? html`Rostered <b>${nOwn}</b> of ${Math.min(current.week, settings.weeks)} weeks${byM.length ? html` | ${byM.map(([m, n], i) => html`<span key=${m.id}>${i ? ", " : ""}${m.abbr} ${n}</span>`)}` : null}` : "Not rostered yet this season."}</p>`; })()}
-            ${s1 ? html`<p className="uc-line">2025–26: rostered <b>${s1.n}</b> wk${s1.n === 1 ? "" : "s"} (${s1.by.map(([m, n], i) => html`<span key=${m.id}>${i ? ", " : ""}${m.abbr} ${n}</span>`)}) | <b>${fmtN(s1.fp)}</b> FPTS | best week <b>${fmtN(s1.best.fp)}</b>, Wk ${s1.best.w}${s1.prot ? ` | protected ${s1.prot}` : ""}</p>` : null}
-            ${(ix.hist || []).length ? html`<div className="uc-k"><span>Past seasons</span></div><div className="pc-hist"><div className="ph-r ph-h"><span>Season</span><span>Team</span><span>GP</span><span>PTS</span><span>REB</span><span>AST</span></div>
-              ${[...ix.hist].reverse().map((h, i) => html`<div key=${i} className="ph-r"><span>${h.s}</span><span className="ph-t"><${TeamMark} team=${h.t} size="xs" /><span>${(teamLook(h.t) || {}).name || h.t || "—"}</span></span>${["gp", "pts", "reb", "ast"].map(f => html`<span key=${f}>${h[f] == null ? "—" : fmtN(h[f])}</span>`)}</div>`)}</div>` : null}
-          </div>`}
+            </div>`; })() : html`<p className="uc-empty">No 2026-27 games yet.</p>`)}
+        </div>` : null}
       </div>
+      <div className="pc-src"><div className="uc-links pc-links"><${EspnLink} team=${team} />${ix.id ? html`<${EspnPlayerLink} id=${ix.id} name=${who.name} />` : null}${ctx && ctx.star ? html`<button type="button" className=${"uc-star" + (ctx.star.on ? " on" : "")} aria-pressed=${ctx.star.on} onClick=${ctx.star.toggle}>${ctx.star.label || (ctx.star.on ? "★ Watching" : "☆ Watch")}</button>` : null}</div></div>
       </div></div>
-      <div className="uc-foot bx-foot">
-        <div className="uc-links"><${EspnLink} team=${team} />${ix.id ? html`<${EspnPlayerLink} id=${ix.id} name=${who.name} />` : null}${ctx && ctx.star ? html`<button type="button" className=${"uc-star" + (ctx.star.on ? " on" : "")} aria-pressed=${ctx.star.on} onClick=${ctx.star.toggle}>${ctx.star.label || (ctx.star.on ? "★ Watching" : "☆ Watch")}</button>` : null}</div>
+      ${(ctx && ctx.draft) || prot ? html`<div className="uc-foot bx-foot">
         ${ctx && ctx.draft ? html`<div className="uc-acts">
             ${ctx.draft.done ? html`<span className="uc-why">The draft is complete.</span>` : ctx.draft.why ? html`<button type="button" className="uc-go" disabled>${ctx.draft.label}</button><span className="uc-why">${ctx.draft.why}</span>` : html`<button type="button" className="uc-go" style=${{ "--mc": ctx.draft.color }} disabled=${S.readOnly} onClick=${ctx.draft.onDraft}>${ctx.draft.label}</button>`}
             ${ctx.protectAs ? html`<button type="button" className="dx-protas" style=${{ "--mc": ctx.protectAs.m.color }} onClick=${ctx.protectAs.go}><${Lock} />Protect instead<small>no pick used</small></button>` : null}</div>`
           : prot ? html`<div className="uc-acts"><button type="button" className=${"uc-go" + (prot.isNext ? " on" : "")} style=${{ "--mc": prot.m.color }} disabled=${!!prot.why} onClick=${prot.toggle}><${Lock} />${prot.isNext ? `Protected for ${wkName(nextWk)} | Undo` : `Protect for ${wkName(nextWk)}`}</button>${prot.why ? html`<span className="uc-why">${prot.why}</span>` : prot.np && !prot.isNext ? html`<span className="uc-why">Replaces ${prot.np.name}</span>` : null}</div>` : null}
-      </div>
+      </div>` : null}
     </div>
   </div>`;
 }
@@ -11103,9 +11175,8 @@ function PlSplits({ S, games, eid, team, name }) {
   const row = L => { const n = L.length, s = k => L.reduce((a, g) => a + (+g[k] || 0), 0), pg = k => fmtN(Math.round((s(k) / n) * 10) / 10), pc = (m, a) => (s(a) ? fmtN(Math.round((s(m) / s(a)) * 1000) / 10) : "–");
     return [n, ...(hasMin ? [pg("min")] : []), pg("pts"), pg("reb"), pg("ast"), pg("stl"), pg("blk"), pg("to"), pc("fgm", "fga"), pg("tpm"), pc("tpm", "tpa"), pc("ftm", "fta"), pg("fp")]; };
   return html`<div>
-    ${G.length ? html`<div className="sp" style=${{ "--nc": cols.length }}><div className="sp-r sp-h"><span></span>${cols.map(k => html`<span key=${k}>${k}</span>`)}</div>
-      ${groups.map(([k, L]) => html`<div key=${k} className=${"sp-r" + (k === "All games" ? " all" : "")}><span>${k}</span>${row(L).map((v, i) => html`<span key=${i}>${v}</span>`)}</div>`)}</div>
-      <p className="ts-src">${log && log.length ? "Every game ESPN has this season. FPTS use the league's scoring." : "Games the league has box scores for."}</p>` : html`<p className="uc-empty">No games yet.</p>`}
+    ${G.length ? html`<div className="sp" style=${{ "--nc": cols.length }}><div className="sp-r sp-h"><span></span>${cols.map(k => html`<span key=${k} className=${"c-" + k.replace("%", "p")}>${k}</span>`)}</div>
+      ${groups.map(([k, L]) => html`<div key=${k} className=${"sp-r" + (k === "All games" ? " all" : "")}><span>${k}</span>${row(L).map((v, i) => html`<span key=${i} className=${"c-" + cols[i].replace("%", "p")}>${v}</span>`)}</div>`)}</div>` : html`<p className="uc-empty">No games yet.</p>`}
     <${ShotChart} games=${log && log.length ? log.map(g => ({ espnId: g.id, date: g.date, opp: espnSchool(g.opp) || g.opp })) : games} eid=${eid} name=${name} />
   </div>`;
 }
@@ -11156,8 +11227,8 @@ function PlCareer({ S, eid, name, team, hist, brief }) {
     ${path.length > 1 ? html`<div className="cr-path">${path.map((n, i) => html`<${React.Fragment} key=${n}>${i ? html`<i aria-hidden="true">→</i>` : null}<span data-tcard=${n}><${TeamMark} team=${n} size="sm" />${n}</span><//>`)}</div>` : null}
     ${st === undefined ? html`<p className="uc-empty">Loading his career…</p>` : !rows.length ? html`<p className="uc-empty">ESPN has no college stats for ${name}.</p>` : html`
       <div className=${"uc-k" + (brief ? " cr-top" : "")}><span>Career averages</span><em>${rows.length} season${rows.length === 1 ? "" : "s"}</em></div>
-      <div className="sp cr-t"><div className="sp-r sp-h">${["Season", "GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k}>${k}</span>`)}</div>
-        ${[...rows].reverse().map((r, i) => { const v = k => (at(k) >= 0 ? r.stats[at(k)] : "–"); return html`<div key=${i} className=${"sp-r" + (i === 0 ? " all" : "")}><span className="cr-s"><${TeamMark} team=${tname(r.teamSlug)} size="xs" />${(r.season || {}).displayName}</span>${["GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k}>${v(k)}</span>`)}</div>`; })}</div>`}
+      <div className="sp cr-t"><div className="sp-r sp-h">${["Season", "GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k} className=${"c-" + k.replace("%", "p")}>${k}</span>`)}</div>
+        ${[...rows].reverse().map((r, i) => { const v = k => (at(k) >= 0 ? r.stats[at(k)] : "–"); return html`<div key=${i} className=${"sp-r" + (i === 0 ? " all" : "")}><span className="cr-s"><${TeamMark} team=${tname(r.teamSlug)} size="xs" />${(r.season || {}).displayName}</span>${["GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%", "3P%", "FT%"].map(k => html`<span key=${k} className=${"c-" + k.replace("%", "p")}>${v(k)}</span>`)}</div>`; })}</div>`}
   </div>`;
 }
 
