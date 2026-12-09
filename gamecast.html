@@ -785,16 +785,24 @@ async function findEvent() {
   if (eventId !== before) { snaps.length = 0; render.last = null; renderTicker.last = null; lastScore = null; pollSb(); }
 }
 
+/* v332 (Max: a Gamecast that can't load showed nothing): say it's loading, and say so plainly if ESPN doesn't answer */
+function gcState(msg, bad) { let b = document.getElementById('gc-state'); if (!msg) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'gc-state'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,520px);background:#121418;color:#fff;font:600 14px/1.35 system-ui,-apple-system,sans-serif;padding:11px 16px;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.4);text-align:center'; document.body.appendChild(b); }
+  b.style.background = bad ? '#8f1d1d' : '#121418'; b.textContent = msg; }
+let gcFails = 0;
 async function poll() {
   try {
     if (!eventId) { renderPre(); return; }
+    if (!lastOk && !gcFails) gcState('Loading game…');
     const sum = await getJ(`${BASE}/summary?event=${eventId}`);
+    if (!sum || !sum.header) throw new Error('no game');
+    gcFails = 0; gcState('');
     (sum?.plays || []).forEach(p => { if (typeof p.text === 'string' && /^[a-z]/.test(p.text)) p.text = p.text[0].toUpperCase() + p.text.slice(1); });
     snaps.push({ t: Date.now(), sum, sb: lastSb });
     pushScore(sum); feedSample(sum);
     while (snaps.length > 2 && snaps[1].t < Date.now() - (delayS + 30) * 1000) snaps.shift();
     lastOk = Date.now();
-  } catch (e) { console.warn(e); }
+  } catch (e) { console.warn(e); if (!lastOk) { gcFails++; gcState(gcFails >= 4 ? "This game isn't loading from ESPN. Still trying - or go back and pick the game again." : "Couldn't load this game from ESPN. Trying again…", true); } }
   render();
 }
 async function pollSb() {
