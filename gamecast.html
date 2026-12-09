@@ -793,7 +793,7 @@ let gcFails = 0;
 async function poll() {
   try {
     if (!eventId) { renderPre(); return; }
-    if (!lastOk) gcState(gcFails ? `Couldn't load this game from ESPN. Trying again… (${gcFails})` : 'Loading game…', !!gcFails);
+    if (!lastOk && !gcFails) gcState('Loading game…');
     const sum = await getJ(`${BASE}/summary?event=${eventId}`);
     if (!sum || !sum.header) throw new Error('no game');
     gcFails = 0; gcState('');
@@ -802,7 +802,7 @@ async function poll() {
     pushScore(sum); feedSample(sum);
     while (snaps.length > 2 && snaps[1].t < Date.now() - (delayS + 30) * 1000) snaps.shift();
     lastOk = Date.now();
-  } catch (e) { console.warn(e); if (!lastOk) { gcFails++; gcState(gcFails >= 4 ? "This game isn't loading from ESPN. Check the link, or go back and pick the game again." : `Couldn't load this game from ESPN. Trying again… (${gcFails})`, true); } }
+  } catch (e) { console.warn(e); if (!lastOk) { gcFails++; gcState(gcFails >= 4 ? "This game isn't loading from ESPN. Still trying - or go back and pick the game again." : "Couldn't load this game from ESPN. Trying again…", true); } }
   render();
 }
 async function pollSb() {
