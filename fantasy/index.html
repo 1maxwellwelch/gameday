@@ -10719,7 +10719,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         <div className="bc-big">
           <span className="bc-tag">${[ix.j ? "#" + ix.j : "", pos, conf].filter(Boolean).join(" · ")}</span>
           ${!bigWeek && ld ? html`<span>FPTS / game</span><b className="bc-sk" aria-label="Loading"></b>` : big !== "–" ? html`<span>${bigWeek ? `${wkName(current.week)} FPTS` : "FPTS / game"}</span>
-          <b><${BcCount} v=${big} /></b>` : null}
+          <b>${big}</b>` : null}
           <span className="bc-sub">${fTag && fTag !== "STEADY" ? html`<span className=${"bc-form " + fTag.toLowerCase()} title=${`Last ${formN === 1 ? "game" : formN + " games"}: ${fmtN(Math.round(recent * 10) / 10)} FPTS/G vs his season average of ${fmtN(Math.round(fAvg * 10) / 10)}. HOT/COLD = 15% above/below.`}>${fTag === "HOT" ? "▲ HOT" : "▼ COLD"}</span>` : null}${bigWeek && thisWk.length ? html`<span className="bc-gp">${playedWk.length} of ${capWk} games</span>` : null}</span>
           ${fTag && fTag !== "STEADY" ? html`<span className="bc-fwhy">Last ${formN === 1 ? "game" : formN} ${fmtN(Math.round(recent * 10) / 10)} vs ${fmtN(Math.round(fAvg * 10) / 10)} avg</span>` : null}
         </div>
