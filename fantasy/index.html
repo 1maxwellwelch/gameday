@@ -6004,6 +6004,15 @@ html[data-theme="dark"] .pcard.uc.bx .fb2-t .neg b{ color:#FF8A7A; }
 .pcard.uc.bx .fb2-t{ padding-top:10px; border-top-color:var(--pc-hair, var(--line)); }
 .pcard.uc.bx .fb2-t strong{ font-size:26px; }
 @media (max-width:600px){ html body .pcard.uc.bx.bx.bx .uc-body .uc-g.uc-g.uc-g .uc-br.fb2{ grid-column:1 / -1 !important; } }
+
+/* v336 (Max: buttons sat on the NEXT row mid-scroll): the pinned bar lives on the card, over the scroll area, so the buttons are always on the photo or on the bar */
+html body .pcard.uc.bx.bx.bx:not(.tq){ position:relative; }
+html body .pcard.uc.bx.bx.bx:not(.tq) > .pc-mini{ position:absolute; top:0; left:0; right:0; z-index:5; display:flex; height:50px !important; box-sizing:border-box; padding-top:env(safe-area-inset-top, 0px); background:var(--pc-bg, #0f0f12); border-bottom:1px solid var(--pc-hair, var(--line)); border-radius:inherit; border-bottom-left-radius:0; border-bottom-right-radius:0; opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .16s ease, transform .16s ease; }
+html:not([data-theme="dark"]) body .pcard.uc.bx.bx.bx:not(.tq) > .pc-mini{ background:#fff; }
+html body .pcard.uc.bx.bx.bx:not(.tq).pc-sc > .pc-mini{ opacity:1; transform:none; pointer-events:auto; }
+html body .pcard.uc.bx.bx.bx:not(.tq).pc-sc .pc-stick{ top:50px !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:10px !important; }
+@media (max-width:1023px){ html body .pcard.uc.bx.bx.bx:not(.tq) > .pc-mini{ height:calc(50px + env(safe-area-inset-top, 0px)) !important; } html body .pcard.uc.bx.bx.bx:not(.tq).pc-sc .pc-stick{ top:calc(50px + env(safe-area-inset-top, 0px)) !important; } html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:calc(10px + env(safe-area-inset-top, 0px)) !important; } }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -10800,6 +10809,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       <button type="button" className="pc-x" aria-label="Close" onClick=${onClose}>×</button>
       ${nav ? html`<div className="uc-nav"><button type="button" aria-label="Previous player" onClick=${() => nav(-1)}>‹</button><span>${navPos[0]} / ${navPos[1]}</span><button type="button" aria-label="Next player" onClick=${() => nav(1)}>›</button></div>` : null}
       <${CardShare} kind="player" name=${who.name} team=${team} />
+      <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp && !ld ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
       <div className="pc-scroll" ref=${pcFit} onScroll=${pcScroll}><div className="pc-side">
       <div className="bc-hero">
         ${t.logo ? html`<img className="bc-wm" src=${t.logo} alt="" aria-hidden="true" />` : null}
@@ -10832,7 +10842,6 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         <div><b>${ld ? html`<i className="bc-sk"></i>` : best ? fmtN(best.fp) : "–"}</b><span>Best game</span></div>
       </div>` : null}
       </div><div className="pc-main"><div className="pc-stick">
-      <div className="pc-mini" aria-hidden="true"><${TeamMark} team=${team} size="xs" /><b>${who.name}</b><span>${gp && !ld ? fmtN(Math.round(fAvg * 10) / 10) + " FPTS/G" : ""}</span></div>
       <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => { const on = !cmp && (tab === k || (k === "anat" && FAN_T.includes(tab))); return html`<button key=${k} type="button" role="tab" aria-selected=${on} className=${on ? "on" : ""} onClick=${() => { setCmp(null); setTab(k === "anat" && FAN_T.includes(tab) ? tab : k); }}>${l}</button>`; })}
         <button type="button" className=${"bx-cmp" + (cmp ? " on" : "")} title="Compare with another player" aria-pressed=${!!cmp} onClick=${() => setCmp(cmp ? null : "pick")}>Compare</button></div></div>
       <div className="uc-body bx-body" key=${cmp ? "cmp" : tab}>
@@ -11157,7 +11166,7 @@ const FAN_T = ["anat", "moment", "hist"];
 const pcFit = el => { if (!el || el.__fit || typeof ResizeObserver !== "function") return; el.__fit = 1;
   const go = () => { const sd = el.querySelector(":scope > .pc-side"); if (sd) sd.style.top = Math.min(0, el.clientHeight - sd.offsetHeight) + "px"; };
   const ro = new ResizeObserver(go); ro.observe(el); const sd = el.querySelector(":scope > .pc-side"); if (sd) ro.observe(sd); go(); };
-const pcScroll = e => { const el = e.currentTarget, c = el.parentElement; if (c) c.classList.toggle("pc-sc", el.scrollTop > 150); };
+const pcScroll = e => { const el = e.currentTarget, c = el.parentElement, h = el.querySelector(".bc-hero"); if (c) c.classList.toggle("pc-sc", el.scrollTop > (h ? h.offsetHeight - 50 : 150)); }; /* v336: the player bar takes over the moment the photo is gone from under the buttons */
 const EB2 = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/";
 const ECORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/";
 const EWEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/";
