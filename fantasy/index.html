@@ -393,7 +393,7 @@ box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -2px 3px rgba(0,0,0,.
 .pc-stats > div{ background: var(--sf2); border-radius: 10px; padding: 8px 2px; text-align: center; display: flex; flex-direction: column; }
 .pc-stats b{ font-size: 16px; font-weight: 800; }
 .pc-stats span{ font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
-.pc-stats .hi{ background: var(--hl); } .pc-stats .hi b{ color: var(--accent); }
+.pc-stt .hi{ background: var(--hl); } .pc-stt .hi b{ color: var(--accent); }
 @media (max-width: 640px) { .pc-back{ align-items: flex-end; padding: 0; } .pcard{ width: 100%; border-radius: 20px 20px 0 0; max-height: 86vh; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); } .pc-stats{ grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .stx{ display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
 .st-nav{ position: sticky; top: 130px; display: flex; flex-direction: column; gap: 2px; }
@@ -5796,14 +5796,14 @@ html body .pcard.uc.bx.bx.bx:not(.tq) .bx-tabs .bx-cmp.on{ background:var(--ink)
 .cmp-k{ margin-top:16px !important; }
 .cmp-near button em{ margin-left:auto; font:800 15px/1 var(--cond); font-style:normal; color:var(--ink); font-variant-numeric:tabular-nums; }
 /* Stats tab fits the card: fewer columns, then fewer still on a phone */
-html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .sp{ overflow-x:visible; margin:0 0 8px; padding:0; }
-html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .sp-r{ min-width:0 !important; grid-template-columns:minmax(70px,1.5fr) !important; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; font-size:12.5px; }
-html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .cr-t .sp-r{ grid-template-columns:minmax(84px,1.7fr) !important; }
-html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .sp:not(.cr-t) :is(.c-TO,.c-3PM,.c-FTp),html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .cr-t :is(.c-MIN,.c-FTp){ display:none; }
-@container (max-width:400px){ html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats :is(.c-MIN,.c-STL,.c-BLK){ display:none; } }
-html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .shc-g{ grid-template-columns:minmax(0,1fr) !important; gap:12px; }
-html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .shc-z{ display:grid; grid-template-columns:1fr 1fr; column-gap:18px; row-gap:6px; }
-html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stats .shc-z > :is(p,select,button){ grid-column:1 / -1; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .sp{ overflow-x:visible; margin:0 0 8px; padding:0; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .sp-r{ min-width:0 !important; grid-template-columns:minmax(70px,1.5fr) !important; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; font-size:12.5px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .cr-t .sp-r{ grid-template-columns:minmax(84px,1.7fr) !important; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .sp:not(.cr-t) :is(.c-TO,.c-3PM,.c-FTp),html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .cr-t :is(.c-MIN,.c-FTp){ display:none; }
+@container (max-width:400px){ html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt :is(.c-MIN,.c-STL,.c-BLK){ display:none; } }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .shc-g{ grid-template-columns:minmax(0,1fr) !important; gap:12px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .shc-z{ display:grid; grid-template-columns:1fr 1fr; column-gap:18px; row-gap:6px; }
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .shc-z > :is(p,select,button){ grid-column:1 / -1; }
 /* Fantasy: one scroll, three sections */
 html body .pcard.uc.bx.bx.bx:not(.tq) .pc-fan .pc-fk{ margin-top:26px; }
 /* sources: plain links at the end, not chips over the content */
@@ -10642,7 +10642,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       <div className="uc-body bx-body" key=${cmp ? "cmp" : tab}>
         ${cmp === "pick" ? html`<${ComparePicker} S=${S} who=${who} onPick=${v => setCmp(v)} />` : cmp ? html`<${CompareSheet} S=${S} a=${{ name: who.name, team }} b=${cmp} onClear=${() => setCmp("pick")} />`
         : tab === "board" && ctx && ctx.board ? ctx.board.render()
-        : tab === "split" ? html`<div className="pc-stats"><${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} /><${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} brief=${true} /></div>`
+        : tab === "split" ? html`<div className="pc-stt"><${PlSplits} S=${S} games=${games} eid=${ix.id || who.eid || ""} team=${team} name=${who.name} /><${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} brief=${true} /></div>`
         : tab === "career" ? html`<${PlCareer} S=${S} eid=${ix.id || who.eid || ""} name=${who.name} team=${team} hist=${ix.hist || []} />`
         : tab === "now" ? html`<div>
             ${nwr ? html`<div className="bc-wsw" role="tablist" aria-label="Week">${[["this", W, thisWk.filter(g => !(g.meta && g.meta.maybe)).length], ["next", NW, nxSlate.filter(g => !g.meta.maybe).length]].map(([v, w, n]) => html`<button key=${v} type="button" role="tab" aria-selected=${view === v} className=${view === v ? "on" : ""} onClick=${() => setWkV(v)}><b>${wkLbl(w)}</b><span>${weekLabel(settings, w)} | ${n} game${n === 1 ? "" : "s"}</span></button>`)}</div>` : null}
