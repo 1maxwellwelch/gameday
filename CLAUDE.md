@@ -8,3 +8,4 @@
 - Make small, targeted edits. Do not rewrite the large HTML app wholesale.
 - Claude Code cloud sessions use a `claude/*` branch. Make requested edits there, review the diff, and open a pull request to `main`. Do not claim a change is live until it is merged and the hosting workflow succeeds.
 - Do not change league data, scoring, draft state, Firestore rules/data, Firebase secrets, or deployment configuration unless Max specifically asks.
+- Tests live in `tests/` (see `tests/README.md`). Run the unit tests before opening a pull request; CI runs unit and smoke tests on every pull request.

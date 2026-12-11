@@ -1,0 +1,57 @@
+name: CI
+
+# Checks every pull request. Read-only: no secrets, no deploy, no production access.
+# Unit tests load the app's own code in a Node sandbox; smoke tests run the site in Chromium
+# against an in-memory fake database with outside network blocked.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unit tests and syntax checks
+        working-directory: tests
+        run: node --test unit/*.test.mjs
+      - name: Size budget for index.html
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git show FETCH_HEAD:fantasy/index.html > "$RUNNER_TEMP/base-index.html"
+          node tests/size-budget.mjs "$RUNNER_TEMP/base-index.html" fantasy/index.html
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        working-directory: tests
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Smoke tests (390x844 and 1440x900, light and dark)
+        working-directory: tests
+        run: npx playwright test

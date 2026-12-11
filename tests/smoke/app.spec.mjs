@@ -1,0 +1,101 @@
+// T2 smoke: every tab loads in light and dark, phone and desktop, with zero page errors and zero console errors,
+// against a fake in-memory database. Outside network is blocked except the pinned script and font CDNs.
+import { test, expect } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { leagueFixture } from "./fixture.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const FAKE_SHIM = fs.readFileSync(path.join(HERE, "fake-shim.js"), "utf8");
+const ALLOWED = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/|^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+// Requests the tests block on purpose show up as "Failed to load resource" console errors. Only those are ignored:
+// a failed load from the local server (a missing script, icon or data file) still fails the test.
+const isLocal = u => /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(u || "");
+const blockedNoise = m => /Failed to load resource/.test(m.text()) && !isLocal((m.location() || {}).url);
+// a fixed moment inside the fixture's week (Wed Dec 9 2026, 11 AM in Boise), so date-driven UI doesn't drift
+const NOW = new Date("2026-12-09T18:00:00Z");
+const PROTECTED = /^(league|games|pstats|players|heads|bios|news|mm|sync)\//;
+
+const VIEWPORTS = { phone: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
+const TABS = ["home", "lineups", "standings", "players", "recruits", "trophies", "madness", "setup"];
+
+async function openApp(page, { theme, hash = "", search = "", fixture = leagueFixture() }) {
+  const errors = [];
+  page.on("pageerror", e => errors.push("pageerror: " + String(e && e.stack || e).slice(0, 400)));
+  page.on("console", m => { if (m.type() === "error" && !blockedNoise(m)) errors.push("console.error: " + m.text().slice(0, 400)); });
+  await page.context().route("**/*", route => {
+    const u = route.request().url();
+    if (/\/shim\.js(\?|$)/.test(new URL(u).pathname + new URL(u).search) && /^https?:\/\/127\.0\.0\.1/.test(u)) return route.fulfill({ contentType: "text/javascript", body: FAKE_SHIM });
+    return ALLOWED.test(u) ? route.continue() : route.abort("blockedbyclient");
+  });
+  await page.addInitScript(([fx, th]) => {
+    window.__FCBB_FIXTURE = fx;
+    try { localStorage.setItem("fcbb-theme", th); } catch (e) { }
+  }, [fixture, theme]);
+  await page.clock.setFixedTime(NOW);
+  await page.goto("/" + search + (hash ? "#" + hash : ""));
+  await page.waitForSelector("header.top", { timeout: 20_000 });
+  // the fake database must be the one in use; otherwise a passing run would prove nothing
+  expect(await page.evaluate(() => Array.isArray(window.__writes))).toBe(true);
+  await expect(page.locator("header.top")).not.toContainText("Loading", { timeout: 10_000 });
+  await page.waitForTimeout(1500);
+  return errors;
+}
+
+async function protectedWrites(page) {
+  return (await page.evaluate(() => window.__writes || [])).filter(w => PROTECTED.test(w.path));
+}
+
+for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
+  for (const theme of ["light", "dark"]) {
+    test.describe(`${vpName} ${theme}`, () => {
+      test.use({ viewport });
+      for (const tab of TABS) {
+        test(`tab ${tab} loads cleanly`, async ({ page }) => {
+          const errors = await openApp(page, { theme, hash: tab });
+          await expect(page.locator("main.wrap")).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme") || "light")).toBe(theme);
+          expect(errors).toEqual([]);
+          expect(await protectedWrites(page)).toEqual([]);
+        });
+      }
+      test("team card opens from a link", async ({ page }) => {
+        const errors = await openApp(page, { theme, search: "?team=Duke" });
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.waitForTimeout(1000);
+        expect(errors).toEqual([]);
+        expect(await protectedWrites(page)).toEqual([]);
+      });
+      test("player card opens from a link", async ({ page }) => {
+        const errors = await openApp(page, { theme, search: "?p=" + encodeURIComponent("Test Guard One") + "&t=Duke" });
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.waitForTimeout(1000);
+        expect(errors).toEqual([]);
+        expect(await protectedWrites(page)).toEqual([]);
+      });
+    });
+  }
+}
+
+test("a manager's page never writes league data on load", async ({ page }) => {
+  await openApp(page, { theme: "light" });
+  await page.waitForTimeout(3000);
+  expect(await protectedWrites(page)).toEqual([]);
+});
+
+test.describe("gamecast", () => {
+  for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
+    test(`gamecast.html loads on ${vpName}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const errors = [];
+      page.on("pageerror", e => errors.push("pageerror: " + String(e).slice(0, 400)));
+      page.on("console", m => { if (m.type() === "error" && !blockedNoise(m)) errors.push("console.error: " + m.text().slice(0, 400)); });
+      await page.context().route("**/*", route => (ALLOWED.test(route.request().url()) ? route.continue() : route.abort("blockedbyclient")));
+      await page.clock.setFixedTime(NOW);
+      await page.goto("/gamecast.html");
+      await page.waitForTimeout(2500);
+      expect(errors).toEqual([]);
+    });
+  }
+});
