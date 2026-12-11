@@ -12,14 +12,7 @@ const ALLOWED = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/|^https:\/\/(cdnjs
 // Requests the tests block on purpose show up as "Failed to load resource" console errors. Only those are ignored:
 // a failed load from the local server (a missing script, icon or data file) still fails the test.
 const isLocal = u => /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(u || "");
-// One local miss is known and tracked: Trophy Room faces fall back to "/_blob/<id>", a path the site doesn't serve
-// (the face then shows initials). Everything else that 404s locally still fails.
-const KNOWN_LOCAL_MISS = /\/_blob\//;
-const blockedNoise = m => {
-  if (!/Failed to load resource/.test(m.text())) return false;
-  const u = (m.location() || {}).url;
-  return !isLocal(u) || KNOWN_LOCAL_MISS.test(new URL(u).pathname);
-};
+const blockedNoise = m => /Failed to load resource/.test(m.text()) && !isLocal((m.location() || {}).url);
 // Outside images (team logos, headshots) get a blank 1x1 PNG instead of an error, as they would load on the live site;
 // otherwise image error handlers run that never run for real users. Other outside requests are refused.
 const BLANK_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
@@ -111,4 +104,18 @@ test.describe("gamecast", () => {
       expect(errors).toEqual([]);
     });
   }
+  test("gamecast survives a missing conference logo", async ({ page }) => {
+    // The ticker's conference logo is in the page before the script that defines its fallback; a failed load used to throw.
+    const errors = [];
+    page.on("pageerror", e => errors.push("pageerror: " + String(e).slice(0, 400)));
+    await page.context().route("**/*", route => {
+      const u = route.request().url();
+      if (/\/teamlogos\/ncaa_conf\//.test(u)) return route.fulfill({ status: 404, body: "" });
+      return ALLOWED.test(u) ? route.continue() : outside(route);
+    });
+    await page.clock.setFixedTime(NOW);
+    await page.goto("/gamecast.html");
+    await page.waitForTimeout(2500);
+    expect(errors).toEqual([]);
+  });
 });

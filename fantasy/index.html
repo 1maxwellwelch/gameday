@@ -12392,7 +12392,10 @@ const TR_FULL = {
   "2025": { Flagg: "Cooper Flagg", Harper: "Dylan Harper", Edgecombe: "VJ Edgecombe", Knueppel: "Kon Knueppel", Bailey: "Ace Bailey", Johnson: "Tre Johnson", Fears: "Jeremiah Fears", Demin: "Egor Demin", "Murray-Boyles": "Collin Murray-Boyles", Maluach: "Khaman Maluach", Coward: "Cedric Coward", Essengue: "Noa Essengue", Queen: "Derik Queen", Bryant: "Carter Bryant", Jakucionis: "Kasparas Jakucionis", Newell: "Asa Newell", Traore: "Nolan Traore" } };
 const TR_NBA = { WSH: ["#002B5C", "#E31837"], UTAH: ["#3E2680", "#F9A01B"], MEM: ["#5D76A9", "#12173F"], CHI: ["#CE1141", "#111"], LAC: ["#C8102E", "#1D428A"], BKN: ["#111", "#888"], SAC: ["#5A2D81", "#63727A"], ATL: ["#E03A3E", "#C1D32F"], DAL: ["#00538C", "#B8C4CA"], MIL: ["#00471B", "#EEE1C6"], GS: ["#1D428A", "#FFC72C"], OKC: ["#007AC1", "#EF3B24"], CHA: ["#1D1160", "#00788C"], SA: ["#1a1a1a", "#C4CED4"], PHI: ["#006BB6", "#ED174C"], NO: ["#0C2340", "#C8102E"], TOR: ["#CE1141", "#111"], PHX: ["#1D1160", "#E56020"] };
 const TR_NFIX = { WAS: "WSH", UTA: "UTAH", GSW: "GS", SAS: "SA", NOP: "NO" };
-const trHead = name => { const h = headFor(name); if (h) return h.url; const id = TR_LH[name]; return id ? "/_blob/" + id : null; };
+// TR_LH points at pictures from the old artifact that never moved to this site ("/_blob/<id>" isn't served here and the ids
+// aren't in blobs.json), so asking for them only produced errors. Faces without a headshot show initials; the map stays
+// so the pictures can come back if the files turn up.
+const trHead = name => { const h = headFor(name); return h ? h.url : null; };
 function TrFace({ name, team, size, ring }) {
   const url = name ? trHead(name) : null, [bad, setBad] = useState(""); const t = teamLook(team);
   const st = { width: size + "px", height: size + "px", background: t ? t.fill : "#c9ced8" }; if (ring) st.boxShadow = `0 0 0 2px #fff, 0 0 0 4px ${ring}`;
