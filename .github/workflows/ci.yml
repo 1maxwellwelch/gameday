@@ -3,6 +3,7 @@ name: CI
 # Checks every pull request. Read-only: no secrets, no deploy, no production access.
 # Unit tests load the app's own code in a Node sandbox; smoke tests run the site in Chromium
 # against an in-memory fake database with outside network blocked.
+# Runners are pinned to ubuntu-24.04 because Playwright 1.57 has no Chromium build for newer images.
 on:
   pull_request:
     branches: [main]
@@ -16,7 +17,7 @@ concurrency:
 
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +25,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Unit tests and syntax checks
         working-directory: tests
         run: node --test unit/*.test.mjs
@@ -38,7 +39,7 @@ jobs:
           node tests/size-budget.mjs "$RUNNER_TEMP/base-index.html" fantasy/index.html
 
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +47,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install Playwright
         working-directory: tests
         run: |
