@@ -7857,6 +7857,13 @@ function useLeagueStore() {
       /* first visit on this account: each manager's Google email says who they are */ const u = window.claude && window.claude.use ? await window.claude.use("user") : null, em = u && u.email ? String(await u.email()).toLowerCase() : "";
       const id = { "1maxwellwelch@gmail.com": "mw", "scottvalentine2004@gmail.com": "sv", "welchparker22@gmail.com": "pw", "parker@parkerwelch.com": "pw" }[em]; if (id) { await db.doc("data/users/me/cbb").set({ me: id, at: Date.now() }).catch(() => {}); return id; } return s.exists ? "" : null; } catch (e) { return null; } },
     async saveMe(v) { const db = dbRef.current; if (!db) return; try { await db.doc("data/users/me/cbb").set({ me: v || "", at: Date.now() }); } catch (e) { } },
+    /** the members doc (commissioner only); null when there's no database, {} when the doc doesn't exist yet */
+    async readAccess() { const db = dbRef.current; if (!db || ownerRef.current !== true) return null; const s = await db.doc("access/roster").get(); return s.exists ? (s.data() || {}) : {}; },
+    async saveAccess(roster) {
+      const db = dbRef.current; if (!db || ownerRef.current !== true || !roster || !roster.owner || !roster.members) throw new Error("not allowed");
+      await db.doc("access/roster").set({ owner: roster.owner, members: roster.members, at: Date.now() });
+      logIt("members", `Members list saved (${Object.keys(roster.members).length} addresses)`); // the log never holds the addresses
+    },
     async readLog() { const db = dbRef.current; if (!db) return []; const q = await db.collection("log").orderBy("at", "desc").limit(300).get(); return q.docs.map(d => d.data()); },
     async endWeek(summary, nextWeek) {
       logIt("end week", `Ended ${wkName(summary.week)}: ` + latest.current.settings.managers.map(m => `${m.abbr} ${fmtN(summary.scores[m.id] || 0)}`).join(", "));
@@ -7963,6 +7970,47 @@ function weekGames(team,s,w){const r=weekRange(s,w);const g=schedOf(team).filter
 function weekGamesX(team,s,w){const r=weekRange(s,w),g=weekGames(team,s,w);if(g.length)evMaybe(team,r.start,r.end).forEach(m=>{if(!g.some(x=>x[0]===m.d))g.push([m.d,"TBD","N",{ev:m.k,maybe:true}]);});return g.sort((a,b)=>a[0].localeCompare(b[0]));}
 let CURW = null;
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+/* ---- members: which Google account is which manager (access/roster, edited only by the commissioner) ----
+   The addresses live only in that database doc, never in this file. Anything missing or malformed reads as
+   "nobody": an unknown account gets no manager and no owner rights (fail closed). */
+const accessEmail = v => String(v == null ? "" : v).trim().toLowerCase();
+const accessEmailOk = v => /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z0-9-]{2,}$/i.test(v);
+/** check an edited members list before saving; returns the cleaned doc only when there's nothing wrong */
+function accessCheck(owner, rows, managers) {
+  const ids = new Set((managers || []).map(m => m.id)), problems = [], members = {};
+  const o = accessEmail(owner);
+  if (!o) problems.push("Add the commissioner's Google address.");
+  else if (!accessEmailOk(o)) problems.push("The commissioner's address doesn't look like an email address.");
+  (rows || []).forEach((r, i) => {
+    const e = accessEmail(r && r.email), id = r && r.id, n = `Row ${i + 1}`;
+    if (!e && !id) return; // an empty row is ignored
+    if (!e) { problems.push(`${n} has no address.`); return; }
+    if (!accessEmailOk(e)) { problems.push(`${n}: that doesn't look like an email address.`); return; }
+    if (!ids.has(id)) { problems.push(`${n}: pick a manager.`); return; }
+    if (members[e]) { problems.push(`${n} repeats an address from an earlier row.`); return; }
+    members[e] = id;
+  });
+  if (!Object.keys(members).length) problems.push("Add at least one manager's address.");
+  const missing = (managers || []).filter(m => !Object.values(members).includes(m.id)).map(m => m.name);
+  return { ok: !problems.length, problems, missing, roster: problems.length ? null : { owner: o, members } };
+}
+/** the manager an address belongs to, or null (also null when the doc is missing or malformed) */
+function accessWho(doc, email) {
+  const e = accessEmail(email), m = doc && typeof doc === "object" && doc.members;
+  if (!e || !m || typeof m !== "object" || Array.isArray(m)) return null;
+  const id = m[e]; return typeof id === "string" && id ? id : null;
+}
+/** whether an address is the commissioner's according to the doc; false whenever anything is missing */
+function accessIsOwner(doc, email) {
+  const e = accessEmail(email), o = doc && typeof doc === "object" ? accessEmail(doc.owner) : "";
+  return !!e && !!o && e === o;
+}
+/** the doc's rows for the editor, sorted by manager then address */
+function accessRows(doc, managers) {
+  const m = (doc && doc.members && typeof doc.members === "object") ? doc.members : {}, order = (managers || []).map(x => x.id);
+  return Object.entries(m).map(([email, id]) => ({ email, id }))
+    .sort((a, b) => (order.indexOf(a.id) - order.indexOf(b.id)) || a.email.localeCompare(b.email));
+}
 /* ==== Fantasy CBB — UI ==== */
 function TeamMark({ team, size, card }) {
   const t = teamLook(team);
@@ -12106,6 +12154,52 @@ function ConfirmX({ onYes, cls, label, title, disabled, ask, text }) {
   return html`<button type="button" className=${(cls || "") + (armed ? " armed" : "")} title=${armed ? "Tap again to confirm" : title} aria-label=${armed ? "Confirm: " + (label || title) : (label || title)} disabled=${disabled}
     onClick=${e => { e.stopPropagation(); if (armed) { setArmed(false); onYes(); } else setArmed(true); }} onBlur=${() => setArmed(false)}>${armed ? (ask || "Delete?") : (text || "×")}</button>`;
 }
+/* ---------- Members (commissioner only): which Google account is which manager ---------- */
+function MembersPanel({ S }) {
+  const { settings, api } = S, managers = settings.managers;
+  const [doc, setDoc] = useState(undefined); // undefined loading, null unavailable, {} none yet
+  const [owner, setOwner] = useState(""); const [rows, setRows] = useState([]);
+  const [state, setState] = useState(null); const [busy, setBusy] = useState(false);
+  const load = useCallback(() => {
+    let dead = false; setDoc(undefined);
+    (api.readAccess ? api.readAccess() : Promise.resolve(null)).then(d => {
+      if (dead) return; setDoc(d);
+      if (d) { setOwner(d.owner || ""); const r = accessRows(d, managers); setRows(r.length ? r : [{ email: "", id: "" }]); }
+    }).catch(() => { if (!dead) setDoc(null); });
+    return () => { dead = true; };
+  }, []);
+  useEffect(load, []);
+  if (S.isOwner !== true) return null;
+  const chk = accessCheck(owner, rows, managers);
+  const saved = doc ? accessCheck(doc.owner, accessRows(doc, managers), managers).roster : null;
+  const changed = JSON.stringify(chk.roster) !== JSON.stringify(saved);
+  const set = (i, k, v) => { setState(null); setRows(rs => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r))); };
+  async function save() {
+    if (!chk.ok || busy) return; setBusy(true); setState({ msg: "Saving…" });
+    try { await api.saveAccess(chk.roster); setDoc({ ...chk.roster }); setState({ msg: "Saved. Members are matched by these addresses from now on." }); }
+    catch (e) { setState({ bad: true, msg: "Couldn't save. Nothing changed." }); }
+    setBusy(false);
+  }
+  return html`<${SCard} title="Members" hint="Which Google account belongs to each manager. Only you can see or change this list.">
+    ${doc === undefined ? html`<p className="muted small">Loading…</p>` : doc === null ? html`<div className="msg bad">The members list can't be read right now. Try again later.</div><button type="button" className="btn sm" onClick=${load}>Try again</button>` : html`
+      ${!doc.members ? html`<p className="muted small" style=${{ marginTop: 0 }}>No members list yet. Add each manager's Google address, then save.</p>` : null}
+      <div className="st-mgrs">
+        <div className="st-mgr" style=${{ "--mc": "var(--accent)" }}>
+          <label className="st-in grow2"><span>Commissioner's Google address</span><input id="mb-owner" type="email" autoComplete="off" spellCheck=${false} value=${owner} onChange=${e => { setState(null); setOwner(e.target.value); }} /></label>
+        </div>
+        ${rows.map((r, i) => { const m = managers.find(x => x.id === r.id); return html`<div key=${i} className="st-mgr" style=${{ "--mc": m ? m.color : "var(--line)" }}>
+          <label className="st-in grow2"><span>Google address</span><input id=${"mb-email-" + i} type="email" autoComplete="off" spellCheck=${false} value=${r.email} onChange=${e => set(i, "email", e.target.value)} /></label>
+          <label className="st-in"><span>Manager</span><select id=${"mb-mgr-" + i} value=${r.id || ""} onChange=${e => set(i, "id", e.target.value)}><option value="">Pick</option>${managers.map(x => html`<option key=${x.id} value=${x.id}>${x.name}</option>`)}</select></label>
+          <${ConfirmX} cls="mgr-x" title="Remove this address" ask="Remove?" onYes=${() => { setState(null); setRows(rs => rs.filter((_, j) => j !== i)); }} />
+        </div>`; })}
+      </div>
+      <button type="button" className="mgr-add" onClick=${() => setRows(rs => [...rs, { email: "", id: "" }])}>+ Add an address</button>
+      ${chk.problems.length && changed ? html`<div className="msg bad">${chk.problems[0]}</div>` : null}
+      ${chk.ok && chk.missing.length ? html`<p className="muted small">No address yet for ${chk.missing.join(", ")}. They can still use the app, but it won't know which manager they are.</p>` : null}
+      ${state ? html`<div className=${"msg " + (state.bad ? "bad" : "ok")}>${state.msg}</div>` : null}
+      <div className="row"><button type="button" id="mb-save" className="btn sm" disabled=${!chk.ok || !changed || busy} onClick=${save}>Save members</button></div>`}
+  <//>`;
+}
 /* ---------- Trophy room ---------- */
 /** a 70 Club game as a relic in the vault */
 function ClubCard({ g, rank, settings, editing, onMgr, onRemove, pro, logo }) {
@@ -13658,6 +13752,7 @@ function Setup({ S }) {
               <span><b>P12 out Jan 1</b><em>ACC, Big Ten, Big 12, SEC, Big East after that</em></span></div><//>` : null}
           ${sec === "look" ? html`<${SCard} title="Look"><${LookPicker} S=${S} /><//>` : null}
           ${!lockd && sec === "league" ? html`<${CommishTools} S=${S} />` : null}
+          ${S.isOwner === true && sec === "league" ? html`<${MembersPanel} S=${S} />` : null}
           ${!lockd && sec === "league" ? html`
             <${SCard} title="Managers">
               <div className="st-mgrs">${settings.managers.map((m, i) => html`<div key=${m.id} className="st-mgr" style=${{ "--mc": m.color }}>

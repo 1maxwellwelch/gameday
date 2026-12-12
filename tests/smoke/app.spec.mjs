@@ -119,3 +119,52 @@ test.describe("gamecast", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("members list (commissioner only)", () => {
+  test("the commissioner adds addresses and saves only the members doc", async ({ page }) => {
+    const errors = await openApp(page, { theme: "light", hash: "setup", fixture: leagueFixture({ owner: true }) });
+    const card = page.locator(".st-card", { has: page.locator("h3", { hasText: /^Members$/ }) });
+    await expect(card).toBeVisible({ timeout: 10_000 });
+    await expect(card).toContainText("No members list yet");
+    await expect(page.locator("#mb-save")).toBeDisabled();
+    await page.fill("#mb-owner", " Owner@Example.test ");
+    await page.fill("#mb-email-0", "first@example.test");
+    await page.selectOption("#mb-mgr-0", "mw");
+    await card.getByRole("button", { name: "+ Add an address" }).click();
+    await page.fill("#mb-email-1", "FIRST@example.test");
+    await page.selectOption("#mb-mgr-1", "sv");
+    await expect(card.locator(".msg.bad")).toContainText("repeats");
+    await expect(page.locator("#mb-save")).toBeDisabled();
+    await page.fill("#mb-email-1", "second@example.test");
+    await expect(page.locator("#mb-save")).toBeEnabled();
+    await page.click("#mb-save");
+    await expect(card.locator(".msg.ok")).toContainText("Saved");
+    const doc = await page.evaluate(() => window.claude.use("db").then(db => db.doc("access/roster").get()).then(s => s.data()));
+    expect(doc.owner).toBe("owner@example.test");
+    expect(doc.members).toEqual({ "first@example.test": "mw", "second@example.test": "sv" });
+    const writes = await page.evaluate(() => window.__writes || []);
+    expect(writes.filter(w => !/^log\//.test(w.path)).map(w => w.path)).toEqual(["access/roster"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("an existing list loads into the editor", async ({ page }) => {
+    const fixture = leagueFixture({ owner: true });
+    fixture.docs["access/roster"] = { owner: "owner@example.test", members: { "first@example.test": "mw", "third@example.test": "pw" } };
+    const errors = await openApp(page, { theme: "dark", hash: "setup", fixture });
+    await expect(page.locator("#mb-owner")).toHaveValue("owner@example.test", { timeout: 10_000 });
+    await expect(page.locator("#mb-email-0")).toHaveValue("first@example.test");
+    await expect(page.locator("#mb-email-1")).toHaveValue("third@example.test");
+    await expect(page.locator("#mb-save")).toBeDisabled(); // nothing changed yet
+    expect(errors).toEqual([]);
+  });
+
+  test("a manager never sees or reads the members list", async ({ page }) => {
+    const fixture = leagueFixture({ owner: false });
+    fixture.docs["access/roster"] = { owner: "owner@example.test", members: { "first@example.test": "mw" } };
+    const errors = await openApp(page, { theme: "light", hash: "setup", fixture });
+    await page.waitForTimeout(1000);
+    await expect(page.locator("#mb-owner")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("owner@example.test");
+    expect(errors).toEqual([]);
+  });
+});
