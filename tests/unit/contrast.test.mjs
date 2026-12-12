@@ -1,5 +1,5 @@
 // Text contrast for the special-week tints that turn on by date (Christmas Week, the postseason), light theme.
-// Body text (--ink, --muted) needs 4.5:1 and small labels (--faint) 3:1 against the page and card colors.
+// All text here is small, so --ink, --muted and --faint each need WCAG AA 4.5:1 against the page and card colors.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -22,7 +22,7 @@ for (const week of ["xmas", "post"]) {
   test(`${week} tint: text passes on the page and on cards`, () => {
     const v = varsOf(`html.sw-${week}:not([data-skin])`);
     for (const bg of ["bg", "sf", "sf2"]) {
-      for (const [fg, need] of [["ink", 4.5], ["muted", 4.5], ["faint", 3]]) {
+      for (const [fg, need] of [["ink", 4.5], ["muted", 4.5], ["faint", 4.5]]) {
         const r = ratio(v[fg], v[bg]);
         assert.ok(r >= need, `--${fg} ${v[fg]} on --${bg} ${v[bg]} is ${r.toFixed(2)}:1, needs ${need}:1`);
       }
