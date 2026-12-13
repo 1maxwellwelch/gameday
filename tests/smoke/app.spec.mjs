@@ -66,6 +66,20 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
           expect(await protectedWrites(page)).toEqual([]);
         });
       }
+      test("schedule grid opens on the Players tab and fits the screen", async ({ page }) => {
+        const errors = await openApp(page, { theme, hash: "players" });
+        const grid = page.locator("details.sg");
+        await grid.locator("summary").click();
+        await expect(grid.locator("table.sg-t tbody tr").first()).toBeVisible();
+        expect(await grid.locator("table.sg-t thead th").count()).toBeGreaterThan(1);
+        // the page itself never scrolls sideways; only the grid's own box does, with the school column pinned
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+        expect(await grid.locator("tbody th").first().evaluate(el => getComputedStyle(el).position)).toBe("sticky");
+        await grid.locator("input.sg-q").fill("Duke");
+        await expect(grid.locator("tbody tr")).toHaveCount(1);
+        expect(errors).toEqual([]);
+        expect(await protectedWrites(page)).toEqual([]);
+      });
       test("team card opens from a link", async ({ page }) => {
         const errors = await openApp(page, { theme, search: "?team=Duke" });
         await expect(page.locator('.pcard[role="dialog"]')).toBeVisible({ timeout: 10_000 });

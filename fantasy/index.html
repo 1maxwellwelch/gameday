@@ -845,6 +845,28 @@ button.sgl{ grid-template-columns: 20px minmax(0, 1fr) auto auto 12px; grid-temp
 .pl-cv .av.sm{ width: 30px; height: 30px; font-size: 11px; }
 .pl-cn{ font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-cat .n{ font-size: 11.5px; color: var(--faint); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg{ margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sg > summary{ cursor: pointer; font-weight: 700; font-size: 15px; }
+.sg > summary small{ font-weight: 500; font-size: 12px; margin-left: 8px; }
+.sg-sub{ margin: 8px 0 0; font-size: 13px; }
+.sg-q.pl-q{ margin: 10px 0; min-width: 0; width: 100%; max-width: 280px; }
+.sg-wrap{ overflow: auto; max-height: 70vh; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; }
+.sg-t{ border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--sf); color: inherit; }
+.sg-t th, .sg-t td{ padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sg-t thead th{ position: sticky; top: 0; z-index: 2; background: var(--sf); text-align: center; font-size: 12px; font-weight: 700; border-bottom-color: currentColor; }
+.sg-t thead th small{ display: block; font-weight: 500; font-size: 11px; }
+.sg-t thead th:first-child{ left: 0; z-index: 3; text-align: left; vertical-align: bottom; }
+.sg-t tbody th, .sg-t tfoot th{ position: sticky; left: 0; z-index: 1; background: var(--sf); text-align: left; font-weight: 600; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.sg-t td{ text-align: center; min-width: 40px; }
+.sg-t td.n0, .sg-key i.n0{ background: var(--sf3); }
+.sg-t td.n2, .sg-key i.n2{ background: color-mix(in srgb, var(--accent) 16%, var(--sf)); font-weight: 700; }
+.sg-t td.n3, .sg-key i.n3{ background: color-mix(in srgb, var(--accent) 30%, var(--sf)); font-weight: 800; }
+.sg-t tfoot th, .sg-t tfoot td{ font-weight: 700; border-top: 1px solid currentColor; border-bottom: 0; }
+.sg-t td.sg-none{ text-align: left; padding: 14px 10px; }
+.sg-t .sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sg-key{ display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 0; font-size: 12px; }
+.sg-key i{ display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; border: 1px solid var(--line); }
+@media (max-width: 520px){ .sg-t{ font-size: 12px; } .sg-t th, .sg-t td{ padding: 6px 5px; } .sg-t td{ min-width: 34px; } .sg-t tbody th, .sg-t tfoot th{ max-width: 104px; } }
 .pl-bar{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .pl-seg{ display: inline-flex; background: var(--sf3); border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; }
 .pl-seg button{ border: 0; background: none; font: inherit; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -7312,6 +7334,20 @@ const WK_NAMES = [["2026-11-23", "2026-11-29", "Feast Week"], ["2026-12-21", "20
 function wkName(n) { const w = +n; if (!w || typeof CURW === "undefined" || !CURW || !CURW.s || !CURW.s.startDate) return `Week ${n}`; const r = weekRange(CURW.s, w), hit = WK_NAMES.find(([a, b]) => r.start <= b && r.end >= a); return hit ? hit[2] : `Week ${n}`; }
 function weekNo(settings, d) { for (let w = 1; w <= (settings.weeks || 20) + 1; w++) { const r = weekRange(settings, w); if (d >= r.start && d <= r.end) return w; } return 0; }
 function weekLabel(settings, w) { const r = weekRange(settings, w); return `${fmtD(r.start)} – ${fmtD(r.end)}`; }
+/** Schedule grid (display only): how many games each school in the built-in schedule plays in each fantasy week.
+    Facts from SCHED and the league's own week dates. No projections, no league data. */
+function schedGrid(sched, settings, weeks) {
+  const ranges = (weeks || []).map(w => ({ w, ...weekRange(settings, w) }));
+  const rows = Object.keys(sched || {}).sort((a, b) => a.localeCompare(b)).map(team => ({ team, counts: ranges.map(r => (sched[team] || []).filter(g => g && g[0] >= r.start && g[0] <= r.end).length) }));
+  const sum = ranges.map((r, i) => ({ w: r.w, off: rows.filter(x => x.counts[i] === 0).length, two: rows.filter(x => x.counts[i] >= 2).length }));
+  return { ranges, rows, sum };
+}
+/** the current week and the next ones, up to n; empty once the regular season is over */
+function schedWeeks(settings, today, n) {
+  const last = settings.weeks || 20; let now = weekNo(settings, today);
+  if (!now) now = today < weekRange(settings, 1).start ? 1 : last + 1;
+  return Array.from({ length: n || 6 }, (_, i) => now + i).filter(w => w >= 1 && w <= last);
+}
 
 /* teams, colors, logos */
 const TEAM_INDEX = (() => {
@@ -10412,6 +10448,30 @@ function StandingsBody({ S, sw }) {
 }
 
 /* ---------- Players (season stats) ---------- */
+/* ---------- Schedule grid (display only): games per school per fantasy week, this week and the next five ---------- */
+const sgShort = iso => { const [, m, d] = iso.split("-").map(Number); return `${m}/${d}`; };
+function SchedGrid({ S }) {
+  const { settings } = S;
+  const [q, setQ] = useState("");
+  const weeks = useMemo(() => schedWeeks(settings, todayISO(), 6), [settings]);
+  const g = useMemo(() => schedGrid(SCHED, settings, weeks), [settings, weeks]);
+  if (!weeks.length || !g.rows.length) return null;
+  const nq = q.trim().toLowerCase();
+  const rows = nq ? g.rows.filter(r => r.team.toLowerCase().includes(nq)) : g.rows;
+  const evOf = r => EVENTS.find(e => e.id !== "feast" && e.from <= r.end && e.to >= r.start);
+  const label = r => { const e = evOf(r); return e ? (e.id === "xmas" ? "Xmas" : "Champ") : "Wk " + r.w; };
+  return html`<details className="sg"><summary>Games per week<small>${weeks.length > 1 ? `Weeks ${weeks[0]}–${weeks[weeks.length - 1]}` : `Week ${weeks[0]}`}</small></summary>
+    <p className="sg-sub">How many games each school plays in each fantasy week, from the built-in schedule.</p>
+    <input className="pl-q sg-q" type="search" placeholder="Find a school" aria-label="Find a school" value=${q} onChange=${e => setQ(e.target.value)} />
+    <div className="sg-wrap"><table className="sg-t">
+      <thead><tr><th scope="col">School</th>${g.ranges.map(r => { const e = evOf(r); return html`<th key=${r.w} scope="col" title=${`${e ? e.label + ", " : ""}${weekLabel(settings, r.w)}`}><span aria-hidden=${e ? "true" : null}>${label(r)}</span>${e ? html`<span className="sr">${e.label}</span>` : null}<small>${sgShort(r.start)}</small></th>`; })}</tr></thead>
+      <tbody>${rows.length ? rows.map(r => html`<tr key=${r.team}><th scope="row">${r.team}</th>${r.counts.map((n, i) => html`<td key=${i} className=${"n" + Math.min(n, 3)}>${n}</td>`)}</tr>`)
+        : html`<tr><td colSpan=${g.ranges.length + 1} className="sg-none">No school matches.</td></tr>`}</tbody>
+      <tfoot><tr><th scope="row">Schools off</th>${g.sum.map(x => html`<td key=${x.w}>${x.off}</td>`)}</tr><tr><th scope="row">Schools with 2+</th>${g.sum.map(x => html`<td key=${x.w}>${x.two}</td>`)}</tr></tfoot>
+    </table></div>
+    <p className="sg-key"><span><i className="n0"></i>No games</span><span><i className="n2"></i>2 games</span><span><i className="n3"></i>3 or more</span></p>
+  </details>`;
+}
 function Players({ S }) {
   const { settings, weeks, index, pstats } = S;
   const league = useMemo(() => playerSeason(settings, weeks), [settings, weeks]);
@@ -10506,6 +10566,7 @@ function Players({ S }) {
       <div className="pl-pager"><span className="muted small">${shown.length ? `${fmtN(pg * PER + 1)}–${fmtN(Math.min(shown.length, pg * PER + PER))} of ${fmtN(shown.length)} players` : ""}</span>
         ${pages > 1 ? html`<div className="pl-pages"><button type="button" disabled=${pg === 0} onClick=${() => setPage(pg - 1)} aria-label="Previous page">‹</button>${pageBtns.map((i, k) => i === "…" ? html`<span key=${"e" + k}>…</span>` : html`<button key=${i} type="button" className=${i === pg ? "on" : ""} onClick=${() => setPage(i)}>${i + 1}</button>`)}<button type="button" disabled=${pg >= pages - 1} onClick=${() => setPage(pg + 1)} aria-label="Next page">›</button></div>` : null}</div>
     </section>
+    <${SchedGrid} S=${S} />
   </div>`;
 }
 
