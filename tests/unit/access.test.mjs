@@ -60,3 +60,27 @@ test("the editor lists rows in manager order", () => {
   assert.deepEqual(rows.map(r => r.email), ["z@example.test", "b@example.test", "a@example.test", "c@example.test"]);
   assert.deepEqual(plain(accessRows(null, MGRS)), []);
 });
+
+// Step 3: the app reads who is who from access/roster instead of addresses written in the page.
+import { readFileSync } from "node:fs";
+const accessRead = app.get("accessRead");
+const fakeDb = (snap, fail) => ({ doc: path => ({ get: async () => { if (fail) throw new Error("denied"); assert.equal(path, "access/roster"); return snap; } }) });
+
+test("accessRead returns the doc, or null for no database, no doc, a bad doc or an error", async () => {
+  const good = { owner: "boss@example.test", members: { "a@example.test": "mw" } };
+  assert.deepEqual(plain(await accessRead(fakeDb({ exists: true, data: () => good }))), good);
+  assert.equal(await accessRead(null), null);
+  assert.equal(await accessRead(fakeDb({ exists: false, data: () => undefined })), null);
+  assert.equal(await accessRead(fakeDb({ exists: true, data: () => ({ owner: "x@example.test" }) })), null);
+  assert.equal(await accessRead(fakeDb({ exists: true, data: () => ({ members: ["a@example.test"] }) })), null);
+  assert.equal(await accessRead(fakeDb(null, true)), null);
+});
+
+test("the page holds no member addresses and every lookup goes through the members doc", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  assert.equal(/[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud)\.com/i.test(src), false);
+  assert.equal(src.includes("PR_MGR"), false);
+  assert.match(src, /accessWho\(await accessRead\(db\), em\)/); // first-visit match in getMe
+  assert.match(src, /meId = roster === undefined \? "" : \(accessWho\(roster, em\)/); // presence waits for the doc
+  assert.match(src, /\$\{accessWho\(store\.roster, window\.FCBB_EMAIL\) && meNow/); // header picker
+});

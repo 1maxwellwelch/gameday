@@ -168,3 +168,28 @@ test.describe("members list (commissioner only)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("who is who comes from the members list (fail closed)", () => {
+  test("a listed manager is matched on first visit and the picker hides", async ({ page }) => {
+    const fixture = leagueFixture({ owner: false });
+    fixture.docs["access/roster"] = { owner: "owner@example.test", members: { "manager@example.test": "sv" } };
+    const errors = await openApp(page, { theme: "light", hash: "home", fixture });
+    await expect.poll(() => page.evaluate(() => window.claude.use("db").then(db => db.doc("data/users/me/cbb").get()).then(s => (s.data() || {}).me)), { timeout: 10_000 }).toBe("sv");
+    await expect(page.locator(".hdr-me")).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => (window.__writes || []).some(w => w.path === "presence/sv")), { timeout: 10_000 }).toBe(true);
+    const writes = await page.evaluate(() => window.__writes || []);
+    expect(writes.some(w => /^presence\/u_/.test(w.path))).toBe(false);
+    expect(writes.filter(w => PROTECTED.test(w.path))).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("with no members list nobody is matched and the picker stays", async ({ page }) => {
+    const errors = await openApp(page, { theme: "dark", hash: "home", fixture: leagueFixture({ owner: false }) });
+    await expect(page.locator(".hdr-me")).toBeVisible({ timeout: 10_000 });
+    await page.waitForTimeout(1000);
+    const writes = await page.evaluate(() => window.__writes || []);
+    expect(writes.some(w => /^data\/users\/[^/]+\/cbb$/.test(w.path))).toBe(false);
+    expect(writes.some(w => /^presence\/(mw|sv|pw)$/.test(w.path))).toBe(false);
+    expect(errors).toEqual([]);
+  });
+});
