@@ -6017,15 +6017,14 @@ html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:10px !im
 /* v338 (Max: fill the cards, ditch the colored bottom lines) */
 .dx-grid .dx-cell.full::after{ display:none !important; }
 .dx-grid .dx-cell.full{ grid-template-columns:74px minmax(0,1fr) auto; }
-.dx-grid .dx-cell.full .dx-cwk{ position:relative; z-index:2; align-self:stretch; display:flex; flex-direction:column; align-items:flex-end; justify-content:flex-end; gap:5px; padding:18px 2px 0 8px; text-shadow:0 1px 3px rgba(0,0,0,.3); }
-.dx-grid .dx-cell.full .dx-cg{ display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 7px 0 8px; border-radius:6px; background:rgba(0,0,0,.22); font:700 11px/1 var(--font); color:#fff; white-space:nowrap; }
-.dx-grid .dx-cell.full .dx-cg b{ font:800 11px/1 var(--cond); letter-spacing:.06em; text-transform:uppercase; }
-.dx-grid .dx-cell.full .dx-cg i{ font-style:normal; opacity:.75; font-size:10.5px; }
-.dx-grid .dx-cell.full .dx-cg em{ font-style:normal; font-size:10.5px; opacity:.8; }
-.dx-grid .dx-cell.full .dx-cg .tm.xs{ width:16px !important; height:16px !important; border-radius:3px; background:#fff !important; padding:1.5px; }
-.dx-grid .dx-cell.full .dx-cf{ font:600 11px/1 var(--font); color:rgba(255,255,255,.8); white-space:nowrap; margin-top:2px; }
-.dx-grid .dx-cell.full .dx-cf b{ font:800 18px/1 var(--cond); color:#fff; margin-right:2px; }
-.dx-grid .dx-cell.full:has(.wr-cf) .dx-cwk{ justify-content:flex-start; padding-bottom:30px; }
+.dx-grid .dx-cell.full .dx-cwk{ position:relative; z-index:2; align-self:stretch; display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:4px; padding:0 0 0 6px; margin:-2px 0 -3px; text-shadow:0 1px 3px rgba(0,0,0,.3); }
+.dx-grid .dx-cell.full .dx-cf{ font:600 10.5px/1 var(--font); color:rgba(255,255,255,.78); white-space:nowrap; padding-right:16px; letter-spacing:.02em; }
+.dx-grid .dx-cell.full .dx-cf b{ font:800 18px/1 var(--cond); color:#fff; margin-right:3px; }
+.dx-grid .dx-cell.full .dx-cgs{ display:flex; gap:4px; margin-top:auto; }
+.dx-grid .dx-cell.full .dx-cg{ display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 5px 0 6px; border-radius:6px; background:rgba(0,0,0,.24); color:#fff; white-space:nowrap; }
+.dx-grid .dx-cell.full .dx-cg b{ font:800 10.5px/1 var(--cond); letter-spacing:.06em; text-transform:uppercase; }
+.dx-grid .dx-cell.full .dx-cg em{ font:700 10px/1 var(--font); font-style:normal; opacity:.8; }
+.dx-grid .dx-cell.full .dx-cg .tm.xs{ width:15px !important; height:15px !important; border-radius:3px; background:#fff !important; padding:1px; }
 .dx-grid .dx-cell.full:has(.dx-cwk) .dx-cnm{ padding-right:4px; }
 @media (max-width:640px){ .dx-grid .dx-cell.full .dx-cwk{ display:none; } .dx-grid .dx-cell.full{ grid-template-columns:1fr; } }
 html[data-skin="kenpom"] .dx-grid .dx-cell.full .dx-cwk{ display:none !important; }
@@ -9061,7 +9060,7 @@ function Lineups({ S }) {
       <span className="dx-cav">${hd ? html`<img className="dx-hs" src=${hd.url} alt="" decoding="async" />` : html`<${TeamMark} team=${x.p.team} size="lg" />`}</span>
       <span className="dx-ctx">${fn ? html`<span className="dx-cfn">${fn}</span>` : null}<span className="dx-cnm">${ln}${sx ? html`<small>${sx}</small>` : null}</span><span className="dx-csub"><${TeamMark} team=${x.p.team} size="xs" /><span>${[x.p.pos, tl.name || x.p.team].filter(Boolean).join(" · ")}</span></span>${(() => { const r = weekRange(settings, dw), ev = evOf(x.p.team, r.start, r.end); return ev ? html`<span className="ev-pt">${ev.n}</span>` : null; })()}</span>
       ${(() => { /* v338 (Max: fill the empty side): this week's games + season FPTS/G */ const gs = schedOf(x.p.team).length ? weekGamesX(x.p.team, settings, dw) : [], ps = psFind(pstats, x.p.name, x.p.team), f = ps && ps.gp ? Math.round(ps.fp / ps.gp * 10) / 10 : null;
-        return gs.length || (f != null && !l) ? html`<span className="dx-cwk">${gs.slice(0, 3).map(g => html`<span key=${g[0]} className=${"dx-cg" + (g[1] === "TBD" ? " tbd" : "")}><b>${dow(g[0])}</b><i>${g[2] === "A" ? "@" : "vs"}</i>${g[1] === "TBD" ? html`<em>TBD</em>` : html`<${TeamMark} team=${g[1]} size="xs" />`}</span>`)}${gs.length > 3 ? html`<span className="dx-cg"><b>+${gs.length - 3}</b></span>` : null}${f != null && !l ? html`<span className="dx-cf"><b>${fmtN(f)}</b> FPTS/G</span>` : null}</span>` : null; })()}
+        return gs.length || (f != null && !l) ? html`<span className="dx-cwk">${f != null && !l ? html`<span className="dx-cf"><b>${fmtN(f)}</b> FPTS/G</span>` : null}<span className="dx-cgs">${gs.slice(0, 3).map(g => html`<span key=${g[0]} className=${"dx-cg" + (g[1] === "TBD" ? " tbd" : "")} title=${`${dow(g[0])} ${g[2] === "A" ? "at" : "vs"} ${g[1]}`}><b>${g[2] === "A" ? "@" : ""}${dow(g[0])}</b>${g[1] === "TBD" ? html`<em>TBD</em>` : html`<${TeamMark} team=${g[1]} size="xs" />`}</span>`)}</span></span>` : null; })()}
       ${l ? html`<span className="wr-cf">${fmtN(l.fp)}</span>` : null}
       ${best && !isProt && best.k === k ? html`<span className="wr-bv">Best value</span>` : null}
       ${isCommish && !isProt ? html`<${ConfirmX} cls="db-x dx-cx" title=${`Delete pick ${k + 1}`} label=${`Delete ${x.p.name}`} disabled=${S.readOnly} onYes=${() => { setPick(m.id, x.r - 1, emptyPick()); S.toast(`Deleted ${x.p.name}. ${m.short} is back on the clock at pick ${k + 1}.`); }} />` : null}
