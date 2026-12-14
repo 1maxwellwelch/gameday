@@ -6030,6 +6030,10 @@ html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:10px !im
 .dx-grid .dx-cell.full:has(.dx-cwk) .dx-cnm{ padding-right:0; }
 @media (max-width:640px){ .dx-grid .dx-cell.full .dx-cwk{ display:none; } .dx-grid .dx-cell.full:has(.dx-cwk) .dx-ctx{ padding-right:0; } }
 html[data-skin="kenpom"] .dx-grid .dx-cell.full .dx-cwk{ display:none !important; }
+/* v339 recruits class switch */
+.rc .rc-segs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rc-hs0{display:block;border-radius:50%;background:var(--sf3)}
+.tq-cls-r .rc-hs0{width:38px;height:38px;flex:none}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -11110,13 +11114,16 @@ const ARENAS={"Abilene Christian":["abilene-christian","Moody Coliseum","","Abil
 /* v248 team card: tap any school logo. Broadcast look like the player card. Arena photo fills the hero when saved in league/media.arenas[school] = { url, n: arena name, b: blurb } */
 /* v321 Recruits (Max: "i periodically go to 247 for this list and i want to make it so i dont have to anymore"). Data: recruits/2027.json, saved from 247's top 150 + team class rankings, refreshed weekly. */
 const RC_FIX = { "Ole Miss": "Mississippi", "UConn": "Connecticut" };
-let RC_P = null;
-function useRecruits() {
-  const [d, setD] = useState(RC_P && RC_P.v || null);
-  useEffect(() => { if (d) return; if (!RC_P) { RC_P = fetch("recruits/2027.json", { cache: "no-cache" }).then(r => r.json()).then(j => {
-      const rows = j.players.map(a => ({ r: a[0], n: a[1], u: "https://247sports.com" + a[2], img: "recruits/hs/" + a[3] + ".jpg", sc: a[4], from: a[5], pos: a[6], htwt: a[7], st: a[8], rt: a[9], pr: a[10], sr: a[11], c: a[12] }));
-      RC_P.v = { ...j, rows, cls: j.teams.map(a => ({ r: a[0], t: a[1], n: a[2], avg: a[3], s5: a[4], s4: a[5], s3: a[6], pts: a[7] })) }; return RC_P.v; }).catch(() => null); }
-    let on = true; RC_P.then(v => { if (on && v) setD(v); }); return () => { on = false; }; }, []);
+/* v339: one file per class (recruits/<year>.json); RC_YRS is the switch on the Recruits page */
+const RC_YRS = [2027, 2028];
+const RC_P = {};
+function useRecruits(yr = 2027) {
+  const P0 = RC_P[yr];
+  const [d, setD] = useState(P0 && P0.v || null);
+  useEffect(() => { const c = RC_P[yr]; if (c && c.v) { setD(c.v); return; } setD(null); if (!RC_P[yr]) { const P = RC_P[yr] = fetch("recruits/" + yr + ".json", { cache: "no-cache" }).then(r => r.json()).then(j => {
+      const rows = j.players.map(a => ({ r: a[0], n: a[1], u: "https://247sports.com" + a[2], img: a[3] ? "recruits/hs/" + a[3] + ".jpg" : "", sc: a[4], from: a[5], pos: a[6], htwt: a[7], st: a[8], rt: a[9], pr: a[10], sr: a[11], c: a[12] }));
+      P.v = { ...j, rows, cls: (j.teams || []).map(a => ({ r: a[0], t: a[1], n: a[2], avg: a[3], s5: a[4], s4: a[5], s3: a[6], pts: a[7] })) }; return P.v; }).catch(() => null); }
+    let on = true; RC_P[yr].then(v => { if (on && v) setD(v); }); return () => { on = false; }; }, [yr]);
   return d;
 }
 const rcTeam = c => RC_FIX[c] || c;
@@ -11125,16 +11132,19 @@ const rcConf = (d, c) => (d && d.conf && d.conf[c]) || "Other";
 const rcOpen = c => window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: rcTeam(c) } }));
 const RcStars = ({ n }) => html`<span className="rc-st" aria-label=${n + " stars"}>${[1, 2, 3, 4, 5].map(i => i <= n ? "★" : html`<i key=${i}>★</i>`)}</span>`;
 function Recruits({ S }) {
-  const d = useRecruits();
-  const [view, setView] = useState("players"), [q, setQ] = useState(""), [pos, setPos] = useState("All"), [stat, setStat] = useState("all"), [conf, setConf] = useState("all");
+  const [yr, setYr] = useState(RC_YRS[0]);
+  const d = useRecruits(yr);
+  const [view0, setView] = useState("players"), [q, setQ] = useState(""), [pos, setPos] = useState("All"), [stat, setStat] = useState("all"), [conf, setConf] = useState("all");
   const confs = useMemo(() => d ? [...new Set(d.rows.filter(r => r.c).map(r => rcConf(d, r.c)))].sort((a, b) => { const P = ["ACC", "Big East", "Big Ten", "Big 12", "SEC", "Pac-12"], x = P.indexOf(a), y = P.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a.localeCompare(b); }) : [], [d]);
   const rows = useMemo(() => { if (!d) return []; const k = q.trim().toLowerCase();
     return d.rows.filter(r => (pos === "All" || r.pos === pos) && (stat === "all" || (stat === "in" ? !!r.c : !r.c)) && (conf === "all" || (r.c && rcConf(d, r.c) === conf))
       && (!k || [r.n, r.sc, r.from, r.c || "uncommitted"].some(x => String(x).toLowerCase().includes(k)))); }, [d, q, pos, stat, conf]);
   const upd = d && d.updated ? fmtD(d.updated, true) : "";
+  const hasCls = !d || d.cls.length > 0, view = hasCls ? view0 : "players";
   return html`<section className="rc">
-    <div className="sec-head"><div><h2>2027 Recruits</h2><p className="sub">247Sports top 150${upd ? " | updated " + upd : ""}</p></div>
-      <div className="seg" role="tablist" aria-label="View">${[["players", "Players"], ["classes", "Classes"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${view === k} className="segb" onClick=${() => setView(k)}>${l}</button>`)}</div></div>
+    <div className="sec-head"><div><h2>${yr} Recruits</h2><p className="sub">247Sports top 150${upd ? " | updated " + upd : ""}</p></div>
+      <div className="rc-segs"><div className="seg" role="tablist" aria-label="Class">${RC_YRS.map(y => html`<button key=${y} type="button" role="tab" aria-selected=${yr === y} className="segb" onClick=${() => { setYr(y); setQ(""); setConf("all"); }}>${y}</button>`)}</div>
+      ${hasCls ? html`<div className="seg" role="tablist" aria-label="View">${[["players", "Players"], ["classes", "Classes"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${view === k} className="segb" onClick=${() => setView(k)}>${l}</button>`)}</div>` : null}</div></div>
     ${!d ? html`<p className="rc-none">Loading the class…</p>` : view === "players" ? html`
       <div className="rc-top">
         <input className="rc-q" type="search" placeholder="Search player, school, college" value=${q} onInput=${e => setQ(e.target.value)} aria-label="Search recruits" />
@@ -11146,7 +11156,7 @@ function Recruits({ S }) {
         <div className="rc-hd"><span>Rk</span><span></span><span>Player</span><span>Pos</span><span>Ht / Wt</span><span className="n">Rating</span><span>Committed</span></div>
         ${rows.length ? rows.map(r => { const lg = r.c && rcLogo(d, r.c); return html`<div key=${r.r} className="rc-r">
           <span className="rc-rk">${r.r}</span>
-          <img className="rc-hs" src=${r.img} alt="" loading="lazy" />
+          ${r.img ? html`<img className="rc-hs" src=${r.img} alt="" loading="lazy" />` : html`<span className="rc-hs rc-hs0"></span>`}
           <span className="rc-nm"><a href=${r.u} target="_blank" rel="noopener">${r.n}</a><span>${r.sc} | ${r.from}<span className="rc-mob"> | ${r.pos} | ${r.htwt}</span></span></span>
           <span className="rc-ps">${r.pos}<small>#${r.pr} ${r.pos}</small></span>
           <span className="rc-ht">${r.htwt}</span>
@@ -11176,7 +11186,7 @@ function TqClass({ team }) {
   if (!mine.length && !cl) return null;
   return html`<div className="tq-cls">
     <div className="uc-k"><span>2027 class</span><em>${cl ? `#${cl.r} class | ${cl.n} commit${cl.n === 1 ? "" : "s"}` : `${mine.length} in the top 150`}</em></div>
-    ${mine.map(r => html`<div key=${r.r} className="tq-cls-r"><img src=${r.img} alt="" loading="lazy" /><span><a href=${r.u} target="_blank" rel="noopener">${r.n}</a><small>${r.pos} | ${r.htwt} | ${r.sc}, ${r.from.split(", ").pop()}</small></span><em>#${r.r}<small> 247</small></em></div>`)}
+    ${mine.map(r => html`<div key=${r.r} className="tq-cls-r">${r.img ? html`<img src=${r.img} alt="" loading="lazy" />` : html`<span className="rc-hs0"></span>`}<span><a href=${r.u} target="_blank" rel="noopener">${r.n}</a><small>${r.pos} | ${r.htwt} | ${r.sc}, ${r.from.split(", ").pop()}</small></span><em>#${r.r}<small> 247</small></em></div>`)}
   </div>`;
 }
 /* ===== v322 card makeover (Max 2026-12-08: "lets do it all. all 13. and make it perfect"): shared frame, deep links, search, ESPN data for rosters, team stats, previews, shots, careers ===== */
