@@ -1284,6 +1284,7 @@ background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--bc0) 45%
 .rc-btns{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
 .rc-k{ font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
 .tn{ margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--sf); padding: 12px 14px; }
+.cal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-size:13px;color:inherit}.cal-row span{min-width:0}.cal-row .btn{flex:none}
 .tn-h{ display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .tn-h b{ font-family: var(--cond); font-size: 22px; font-weight: 800; text-transform: uppercase; }
 .tn-h span{ font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -7963,6 +7964,52 @@ function weekGames(team,s,w){const r=weekRange(s,w);const g=schedOf(team).filter
 function weekGamesX(team,s,w){const r=weekRange(s,w),g=weekGames(team,s,w);if(g.length)evMaybe(team,r.start,r.end).forEach(m=>{if(!g.some(x=>x[0]===m.d))g.push([m.d,"TBD","N",{ev:m.k,maybe:true}]);});return g.sort((a,b)=>a[0].localeCompare(b[0]));}
 let CURW = null;
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+/* ---- calendar file: the games of the schools on one roster for one week (facts only; built on the device, no writes) ---- */
+/** RFC 5545 text value: escape backslash, semicolon, comma and line breaks */
+const icsText = v => String(v == null ? "" : v).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+/** fold a content line at 75 octets with CRLF + space, never splitting a character */
+function icsFold(line) {
+  const out = []; let cur = "", n = 0;
+  for (const ch of String(line)) {
+    const c = ch.codePointAt(0), b = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+    if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; n = 0; }
+    cur += ch; n += b;
+  }
+  out.push(cur); return out.join("\r\n ");
+}
+/** one event per school game in [range.start, range.end]; players from the same school share it. tipOf(date, team, opp) -> ISO time or null; skip(date, team, opp) -> true for a cancelled game */
+function calWeekEvents({ roster, sched, range, tipOf, skip, teamName }) {
+  const by = new Map(), nm = teamName || (t => t);
+  (roster || []).forEach(p => {
+    if (!p || !p.name || !p.team) return;
+    (sched(p.team) || []).forEach(g => {
+      if (!g || !g[0] || g[0] < range.start || g[0] > range.end || (skip && skip(g[0], p.team, g[1]))) return;
+      const key = g[0] + "|" + nm(p.team) + "|" + g[1];
+      const e = by.get(key) || { date: g[0], team: nm(p.team), raw: p.team, opp: g[1] || "TBD", site: g[2] || "", players: [] };
+      if (!e.players.includes(p.name)) e.players.push(p.name);
+      by.set(key, e);
+    });
+  });
+  return [...by.values()].map(e => { const t = tipOf ? tipOf(e.date, e.raw, e.opp) : null; const ms = t ? new Date(t).getTime() : NaN; return { date: e.date, team: e.team, opp: e.opp, site: e.site, players: e.players, tip: isFinite(ms) ? new Date(ms).toISOString() : null }; })
+    .sort((a, b) => (a.date + (a.tip || "~")).localeCompare(b.date + (b.tip || "~")) || a.team.localeCompare(b.team));
+}
+/** the .ics text: timed events (2 hours) when the tip is known, all-day otherwise; stable ids so a second import updates */
+function buildIcs(events, { name, now, hours } = {}) {
+  const st = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""), ymd = x => x.replace(/-/g, "");
+  const next = x => { const d = new Date(x + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fantasy CBB//Week games//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + icsText(name || "Fantasy CBB")];
+  (events || []).forEach(e => {
+    const vs = e.site === "A" ? "at" : e.site === "N" ? "vs" : "vs", uid = `${ymd(e.date)}-${e.team}-${e.opp}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-") + "@fantasycbb";
+    L.push("BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + st(now || new Date()));
+    if (e.tip) { const t = new Date(e.tip); L.push("DTSTART:" + st(t), "DTEND:" + st(new Date(t.getTime() + (hours || 2) * 3600e3))); }
+    else L.push("DTSTART;VALUE=DATE:" + ymd(e.date), "DTEND;VALUE=DATE:" + ymd(next(e.date)));
+    L.push("SUMMARY:" + icsText(`${e.team} ${vs} ${e.opp}: ${e.players.join(", ")}`));
+    L.push("DESCRIPTION:" + icsText(`Your players: ${e.players.join(", ")}.` + (e.site === "N" ? " Neutral site." : "") + (e.tip ? "" : " Tip time not listed yet.")));
+    L.push("TRANSP:TRANSPARENT", "END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.map(icsFold).join("\r\n") + "\r\n";
+}
 /* ==== Fantasy CBB — UI ==== */
 function TeamMark({ team, size, card }) {
   const t = teamLook(team);
@@ -9581,8 +9628,32 @@ function ThisWeekExtras({ S }) {
     <div className="sec-head"><div><h2>This week</h2><p className="sub">${wkName(current.week)} | ${weekLabel(S.settings, current.week)}</p></div><${RecapButton} S=${S} /></div>
     <${BadgeMoment} S=${S} />
     <${TonightStrip} S=${S} />
+    <${CalendarButton} S=${S} />
     ${started ? html`<${PerfectCard} S=${S} week=${current.week} scores=${w.scores} live=${true} />` : !S.settings.managers.some(m => (current.rosters[m.id] || []).some(p => p.team && schedOf(p.team).some(g => g[0] === todayISO()))) ? html`<p className="twx-none">Nothing yet. Tonight's games, the Perfect 8 and new badges show up here once ${wkName(current.week)} tips off.</p>` : null}
   </section>`;
+}
+/* Calendar file (Dec 14): your roster's games for the rest of this week, for the phone's calendar. Facts only, nothing saved to the league */
+function CalendarButton({ S }) {
+  const { settings, current } = S; const [busy, setBusy] = useState(false);
+  const me = settings.managers.find(m => m.id === S.me); if (!me) return null;
+  const r = weekRange(settings, current.week), t0 = todayISO(), range = { start: t0 > r.start ? t0 : r.start, end: r.end };
+  if (range.start > range.end) return null;
+  const ev = calWeekEvents({ roster: current.rosters[me.id] || [], sched: schedOf, range, teamName: t => (teamLook(t) || {}).name || t,
+    tipOf: (d, t, o) => { const tv = tvFor(d, t, o); return tv && tv.tip ? tv.tip : null; },
+    skip: (d, t, o) => /^(Canceled|Postponed|Forfeit)$/.test(deadTxt(tvFor(d, t, o), d, t, o) || "") });
+  if (!ev.length) return null;
+  const go = async () => {
+    setBusy(true);
+    try {
+      const name = `fantasy-cbb-week${current.week}.ics`, text = buildIcs(ev, { name: `Fantasy CBB: ${wkName(current.week)}` });
+      const blob = new Blob([text], { type: "text/calendar" }), file = typeof File === "function" ? new File([blob], name, { type: "text/calendar" }) : null;
+      if (file && navigator.canShare && matchMedia("(pointer: coarse)").matches && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else { const dl = await claude.use("downloads"); if (dl) { await dl.save({ filename: name, data: blob }); S.toast(`Saved ${ev.length} game${ev.length === 1 ? "" : "s"}. Open the file to add them to your calendar.`); } else S.toast("Saving isn't available here."); }
+    } catch (e) { if (!e || e.name !== "AbortError") S.toast("Couldn't make the calendar file."); }
+    setBusy(false);
+  };
+  return html`<div className="cal-row"><span>${ev.length} game${ev.length === 1 ? "" : "s"} left for your roster this week</span>
+    <button type="button" className="btn sm" id="cal-add" disabled=${busy} onClick=${go}>Add to calendar</button></div>`;
 }
 /* Trophy Room: every badge, with who's earned it */
 /* recent S-tier (and shame) badges earned in the last 2 days */

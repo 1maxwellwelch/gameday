@@ -119,3 +119,23 @@ test.describe("gamecast", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("calendar file", () => {
+  for (const [vp, size] of Object.entries(VIEWPORTS)) {
+    test(`a manager gets the rest of the week's games as a calendar file (${vp})`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const fixture = leagueFixture({ owner: false });
+      fixture.docs["data/users/test-uid/cbb"] = { me: "mw", at: 1 };
+      const errors = await openApp(page, { theme: vp === "phone" ? "dark" : "light", hash: "standings", fixture });
+      const btn = page.locator("#cal-add");
+      await expect(btn).toBeVisible({ timeout: 10_000 });
+      await expect(page.locator(".cal-row span")).toContainText(/\d+ games? left for your roster this week/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+      await btn.click();
+      await expect(page.locator("body")).toContainText(/Saved \d+ games?\. Open the file/);
+      const writes = await page.evaluate(() => window.__writes || []);
+      expect(writes.filter(w => PROTECTED.test(w.path))).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+});
