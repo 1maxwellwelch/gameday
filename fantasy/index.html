@@ -6032,6 +6032,8 @@ html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:10px !im
 html[data-skin="kenpom"] .dx-grid .dx-cell.full .dx-cwk{ display:none !important; }
 /* v339 recruits class switch */
 .rc .rc-segs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rc-hs0{display:block;border-radius:50%;background:var(--sf3)}
+.tq-cls-r .rc-hs0{width:38px;height:38px;flex:none}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -11119,7 +11121,7 @@ function useRecruits(yr = 2027) {
   const P0 = RC_P[yr];
   const [d, setD] = useState(P0 && P0.v || null);
   useEffect(() => { const c = RC_P[yr]; if (c && c.v) { setD(c.v); return; } setD(null); if (!RC_P[yr]) { const P = RC_P[yr] = fetch("recruits/" + yr + ".json", { cache: "no-cache" }).then(r => r.json()).then(j => {
-      const rows = j.players.map(a => ({ r: a[0], n: a[1], u: "https://247sports.com" + a[2], img: "recruits/hs/" + a[3] + ".jpg", sc: a[4], from: a[5], pos: a[6], htwt: a[7], st: a[8], rt: a[9], pr: a[10], sr: a[11], c: a[12] }));
+      const rows = j.players.map(a => ({ r: a[0], n: a[1], u: "https://247sports.com" + a[2], img: a[3] ? "recruits/hs/" + a[3] + ".jpg" : "", sc: a[4], from: a[5], pos: a[6], htwt: a[7], st: a[8], rt: a[9], pr: a[10], sr: a[11], c: a[12] }));
       P.v = { ...j, rows, cls: (j.teams || []).map(a => ({ r: a[0], t: a[1], n: a[2], avg: a[3], s5: a[4], s4: a[5], s3: a[6], pts: a[7] })) }; return P.v; }).catch(() => null); }
     let on = true; RC_P[yr].then(v => { if (on && v) setD(v); }); return () => { on = false; }; }, [yr]);
   return d;
@@ -11154,7 +11156,7 @@ function Recruits({ S }) {
         <div className="rc-hd"><span>Rk</span><span></span><span>Player</span><span>Pos</span><span>Ht / Wt</span><span className="n">Rating</span><span>Committed</span></div>
         ${rows.length ? rows.map(r => { const lg = r.c && rcLogo(d, r.c); return html`<div key=${r.r} className="rc-r">
           <span className="rc-rk">${r.r}</span>
-          <img className="rc-hs" src=${r.img} alt="" loading="lazy" />
+          ${r.img ? html`<img className="rc-hs" src=${r.img} alt="" loading="lazy" />` : html`<span className="rc-hs rc-hs0"></span>`}
           <span className="rc-nm"><a href=${r.u} target="_blank" rel="noopener">${r.n}</a><span>${r.sc} | ${r.from}<span className="rc-mob"> | ${r.pos} | ${r.htwt}</span></span></span>
           <span className="rc-ps">${r.pos}<small>#${r.pr} ${r.pos}</small></span>
           <span className="rc-ht">${r.htwt}</span>
@@ -11184,7 +11186,7 @@ function TqClass({ team }) {
   if (!mine.length && !cl) return null;
   return html`<div className="tq-cls">
     <div className="uc-k"><span>2027 class</span><em>${cl ? `#${cl.r} class | ${cl.n} commit${cl.n === 1 ? "" : "s"}` : `${mine.length} in the top 150`}</em></div>
-    ${mine.map(r => html`<div key=${r.r} className="tq-cls-r"><img src=${r.img} alt="" loading="lazy" /><span><a href=${r.u} target="_blank" rel="noopener">${r.n}</a><small>${r.pos} | ${r.htwt} | ${r.sc}, ${r.from.split(", ").pop()}</small></span><em>#${r.r}<small> 247</small></em></div>`)}
+    ${mine.map(r => html`<div key=${r.r} className="tq-cls-r">${r.img ? html`<img src=${r.img} alt="" loading="lazy" />` : html`<span className="rc-hs0"></span>`}<span><a href=${r.u} target="_blank" rel="noopener">${r.n}</a><small>${r.pos} | ${r.htwt} | ${r.sc}, ${r.from.split(", ").pop()}</small></span><em>#${r.r}<small> 247</small></em></div>`)}
   </div>`;
 }
 /* ===== v322 card makeover (Max 2026-12-08: "lets do it all. all 13. and make it perfect"): shared frame, deep links, search, ESPN data for rosters, team stats, previews, shots, careers ===== */
