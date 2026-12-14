@@ -6016,8 +6016,7 @@ html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:10px !im
 
 /* v338 (Max: fill the cards, ditch the colored bottom lines) */
 .dx-grid .dx-cell.full::after{ display:none !important; }
-.dx-grid .dx-cell.full{ grid-template-columns:74px minmax(0,1fr) auto; }
-.dx-grid .dx-cell.full .dx-cwk{ position:relative; z-index:2; align-self:stretch; display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:4px; padding:0 0 0 6px; margin:-2px 0 -3px; text-shadow:0 1px 3px rgba(0,0,0,.3); }
+.dx-grid .dx-cell.full .dx-cwk{ position:absolute; z-index:2; right:8px; top:6px; bottom:7px; display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:4px; text-shadow:0 1px 3px rgba(0,0,0,.3); }
 .dx-grid .dx-cell.full .dx-cf{ font:600 10.5px/1 var(--font); color:rgba(255,255,255,.78); white-space:nowrap; padding-right:16px; letter-spacing:.02em; }
 .dx-grid .dx-cell.full .dx-cf b{ font:800 18px/1 var(--cond); color:#fff; margin-right:3px; }
 .dx-grid .dx-cell.full .dx-cgs{ display:flex; flex-wrap:nowrap; gap:3px; margin-top:auto; }
@@ -6026,8 +6025,10 @@ html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:10px !im
 .dx-grid .dx-cell.full .dx-cg b{ font:800 10.5px/1 var(--cond); letter-spacing:.06em; text-transform:uppercase; }
 .dx-grid .dx-cell.full .dx-cg em{ font:700 10px/1 var(--font); font-style:normal; opacity:.8; }
 .dx-grid .dx-cell.full .dx-cg .tm.xs{ width:15px !important; height:15px !important; border-radius:3px; background:#fff !important; padding:1px; }
-.dx-grid .dx-cell.full:has(.dx-cwk) .dx-cnm{ padding-right:4px; }
-@media (max-width:640px){ .dx-grid .dx-cell.full .dx-cwk{ display:none; } .dx-grid .dx-cell.full{ grid-template-columns:1fr; } }
+.dx-grid .dx-cell.full:has(.dx-cwk) .dx-ctx{ padding-right:104px; }
+.dx-grid .dx-cell.full:has(.dx-cg:nth-child(3)) .dx-ctx{ padding-right:132px; }
+.dx-grid .dx-cell.full:has(.dx-cwk) .dx-cnm{ padding-right:0; }
+@media (max-width:640px){ .dx-grid .dx-cell.full .dx-cwk{ display:none; } .dx-grid .dx-cell.full:has(.dx-cwk) .dx-ctx{ padding-right:0; } }
 html[data-skin="kenpom"] .dx-grid .dx-cell.full .dx-cwk{ display:none !important; }
 </style>
 <style id="prs-v1">
