@@ -6948,6 +6948,52 @@ html[data-theme="dark"]:not([data-skin]) .wr .dx-gut b{ color: #5d636b !importan
 html[data-theme="dark"]:not([data-skin]) .wr .wr-acts .wr-btn{ border-color: rgba(255,255,255,.14) !important; }
 html[data-theme="dark"]:not([data-skin]) .wr .wr-clock > b{ color: var(--mcl, var(--ink)) !important; }
 </style>
+<style id="pcard-aa">
+/* Player card: every text color at WCAG AA 4.5:1 (Max, Dec 12). Light card #fff (kenpom #f2fafd) and dark card #0f0f12.
+   Light rules repeat the original selectors so they win by order only; dark rules use :where() so .own/.fa/.on/.sel keep their colors. */
+html[data-theme="dark"] .pcard.uc.bx{ --faint:rgba(255,255,255,.5); }
+html:not([data-theme="dark"]) .pcard.uc.bx{ --faint:rgba(18,20,24,.6); }
+:where(html[data-theme="dark"] .pcard.uc.bx) .bx-col small,:where(html[data-theme="dark"] .pcard.uc.bx) .bx-wkc,:where(html[data-theme="dark"] .pcard.uc.bx) .gc-x span,:where(html[data-theme="dark"] .pcard.uc.bx) .bx-wt,:where(html[data-theme="dark"] .pcard.uc.bx) .bc-pl i,:where(html[data-theme="dark"] .pcard.uc.bx) .bc-cap{color:rgba(255,255,255,.6)}
+:where(html[data-theme="dark"] .pcard.uc.bx) .bx-wt.fut{color:rgba(255,255,255,.5)}
+html:not([data-theme="dark"]) .pcard.uc.bx .gc-x span{color:rgba(18,20,24,0.62)}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-sc small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pr:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pf b small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-pf em:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-nw small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-lbl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-fa:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-tabs button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc-k:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wk span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-col small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-xl span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-leg span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-cl:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wkc:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-hw:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-hf small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wt.fut:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.60) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bx-wsum:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-pl i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-wsw span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-ld:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-lo i:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-lm:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .bc-cap:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-ld1 small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-inj small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-cn:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-co:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .tq-sb small:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-cap span:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-l2:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.66) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-src:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.70) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .hl-empty svg:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs button:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *),html:not([data-theme="dark"]) .pcard.uc.bx .uc .uc-tabs .uc-cmp:not(.bx-hero *, .bc-hero *, .mcw *, .hl-img *){color:rgba(18,20,24,0.62) !important}
+</style>
 <script src="shim.js?v=10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
