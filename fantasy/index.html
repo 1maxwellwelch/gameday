@@ -4004,6 +4004,8 @@ html:not([data-skin]) .top:not(.scrolled){ background: transparent; -webkit-back
 .gc-x span{ flex:1 1 0; min-width:0; max-width:46px; text-align:center; font:600 10.5px/1 var(--cond); letter-spacing:.03em; color:rgba(255,255,255,.42); white-space:nowrap; overflow:hidden; }
 .gc-x span.on{ color:#fff; }
 .gc-x.ends{ justify-content:space-between; }
+.gc-sum{ margin:8px 0 2px; font-size:12px; line-height:1.45; font-weight:500; color:rgba(255,255,255,.78); }
+.gc-sum b{ color:#fff; font-weight:700; }
 .gc-x.ends span{ flex:none; max-width:none; }
 /* v314: History as a week grid; chart avg line without a label (header says AVG) */
 .bx-wg{ display:grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:5px; }
@@ -7984,6 +7986,18 @@ function weekGames(team,s,w){const r=weekRange(s,w);const g=schedOf(team).filter
 function weekGamesX(team,s,w){const r=weekRange(s,w),g=weekGames(team,s,w);if(g.length)evMaybe(team,r.start,r.end).forEach(m=>{if(!g.some(x=>x[0]===m.d))g.push([m.d,"TBD","N",{ev:m.k,maybe:true}]);});return g.sort((a,b)=>a[0].localeCompare(b[0]));}
 let CURW = null;
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+/* Game spread (Dec 14 research): facts about games already played, no projection.
+   typicalGame = median FPTS of every drafted player's game in finished weeks; gameSpread = his low, median, high and games above it. */
+function fpMedian(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return round2(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2); }
+function typicalGame(weeks) {
+  const fps = []; (weeks || []).filter(w => w && !w.live).forEach(w => Object.values(w.rosters || {}).forEach(ps => (ps || []).forEach(p => (p.games || []).forEach(g => { if (g && Number.isFinite(+g.fp)) fps.push(+g.fp); }))));
+  return fpMedian(fps);
+}
+function gameSpread(games, typical) {
+  const fps = (games || []).filter(g => g && !g.live && Number.isFinite(+g.fp)).map(g => +g.fp), gp = fps.length;
+  if (!gp) return null;
+  return { gp, low: Math.min(...fps), med: fpMedian(fps), high: Math.max(...fps), typical: typical == null ? null : typical, above: typical == null ? null : fps.filter(v => v > typical).length };
+}
 /* ==== Fantasy CBB — UI ==== */
 function TeamMark({ team, size, card }) {
   const t = teamLook(team);
@@ -10905,6 +10919,8 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                 ${few ? html`<div className="gc-x">${gs.map((g, i) => html`<span key=${i} className=${i === si ? "on" : ""}>${fmtD(g.date).replace(/^(\w{3})\w*/, "$1")}</span>`)}</div>`
                   : html`<div className="gc-x ends"><span>${fmtD(gs[0].date)}</span><span>${fmtD(gs[n - 1].date)}</span></div>`}
               </div>
+              ${(() => { const sp = gameSpread(games, typicalGame(weeks)); if (!sp || sp.gp < 3) return null; const r1 = v => fmtN(Math.round(v * 10) / 10);
+                return html`<p className="gc-sum" id="gc-sum">Low <b>${r1(sp.low)}</b> · Median <b>${r1(sp.med)}</b> · High <b>${r1(sp.high)}</b>${sp.typical != null ? html` · <b>${sp.above}</b> of ${sp.gp} above a typical rostered game (${r1(sp.typical)})` : null}</p>`; })()}
               ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
