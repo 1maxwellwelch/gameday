@@ -6132,6 +6132,9 @@ html[data-theme="dark"]:not([data-skin]) .apr-mv.up{ color: #6FD39A; } html[data
 .apl-h{ display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .apl-h b{ display: block; font: 800 26px/1 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
 .apl-h span{ display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.apl-tb{ display: inline-flex; gap: 4px; padding: 3px; margin: -4px 0 12px; border-radius: 999px; background: var(--sf2); }
+.apl-tb button{ border: 0; border-radius: 999px; padding: 7px 14px; background: transparent; color: var(--ink); font: 700 12.5px/1 var(--font); cursor: pointer; }
+.apl-tb button[aria-pressed="true"]{ background: var(--ink); color: var(--bg); }
 .apl-x{ flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--sf2); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
 .apl-g{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 .apl-col{ display: flex; flex-direction: column; }
@@ -7984,6 +7987,24 @@ function weekGames(team,s,w){const r=weekRange(s,w);const g=schedOf(team).filter
 function weekGamesX(team,s,w){const r=weekRange(s,w),g=weekGames(team,s,w);if(g.length)evMaybe(team,r.start,r.end).forEach(m=>{if(!g.some(x=>x[0]===m.d))g.push([m.d,"TBD","N",{ev:m.k,maybe:true}]);});return g.sort((a,b)=>a[0].localeCompare(b[0]));}
 let CURW = null;
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+/* v_coaches: Coaches Poll from ESPN's rankings feed, read in the browser, display only. Same row shape as nwApRows, plus
+   the team's AP rank (ap) so the two polls sit side by side. ESPN files the Coaches Poll as type "usa". */
+function coachesPoll(j, apRows) {
+  const list = (j && Array.isArray(j.rankings)) ? j.rankings : [];
+  const r = list.find(x => x && /usa|coach/i.test([x.type, x.name, x.shortName].join(" "))) || null;
+  if (!r || !Array.isArray(r.ranks) || !r.ranks.length) return null;
+  const key = t => { t = t || {}; const c = [t.location, t.shortDisplayName, t.displayName, t.nickname].filter(Boolean);
+    for (const s of c) { const rec = resolveTeam(s) || resolveTeam(String(s).replace(/ State$/, " St.")); if (rec) return rec.name; } return c[0] || ""; };
+  const apOf = {}; (apRows || []).forEach(x => { const rec = resolveTeam(x.t); apOf[rec ? rec.name : x.t] = x.r; });
+  const pre = /pre/i.test(((r.occurrence || {}).displayValue) || "");
+  const row = x => { const t = x.team || {}, n = key(t), cur = Number(x.current) || 0, pv = Number(x.previous) || 0;
+    const lg = (Array.isArray(t.logos) && t.logos[0] && t.logos[0].href) || t.logo || "";
+    return { r: cur, t: n, rec: x.recordSummary || "", d: pre || !pv ? null : pv - cur, nu: !pre && (!pv || pv > 25), pts: Number(x.points) || 0, fv: Number(x.firstPlaceVotes) || 0, ap: apOf[n] || null, lg }; };
+  const rows = r.ranks.map(row).filter(x => x.r > 0 && x.t).sort((a, b) => a.r - b.r);
+  if (!rows.length) return null;
+  return { name: "Coaches Poll", label: (r.occurrence || {}).displayValue || "", date: r.date || "", rows,
+    others: (r.others || []).map(row).filter(x => x.t), drop: (r.droppedOut || []).map(row).filter(x => x.t) };
+}
 /* ==== Fantasy CBB — UI ==== */
 function TeamMark({ team, size, card }) {
   const t = teamLook(team);
@@ -14378,12 +14399,16 @@ const NW_SHORT = { "Connecticut": "UConn", "Michigan St.": "Mich. St.", "North C
 const nwShort = t => NW_SHORT[t] || (t.length > 10 ? t.replace(/^North /, "N. ").replace(/^South /, "S. ").replace(/^West /, "W. ") : t);
 /** the full AP Top 25 (v205): a card that flips in to a list of 25 school-color rectangles; tap a team and it flips to that team's card */
 function ApSheet({ ap, cpt, onClose, S, hist }) {
-  const [team, setTeam] = useState(null), [flip, setFlip] = useState(false), [inn, setInn] = useState(false), rows = nwApRows(ap, cpt);
+  const [team, setTeam] = useState(null), [flip, setFlip] = useState(false), [inn, setInn] = useState(false), apRows = nwApRows(ap, cpt);
+  // Coaches Poll beside the AP poll (ESPN rankings, read in the browser; the switch only shows once it loads)
+  const [which, setWhich] = useState("ap"), [co, setCo] = useState(null);
+  useEffect(() => { let dead = false; espnJ(EB2 + "rankings").then(j => { if (!dead) setCo(coachesPoll(j, apRows)); }).catch(() => {}); return () => { dead = true; }; }, [ap]);
+  const isCo = which === "co" && !!co, rows = isCo ? co.rows : apRows, P = isCo ? co : ap, ttl = isCo ? "Coaches Poll" : "AP Top 25";
   const C = useMemo(() => S ? nwCtx(S.settings, S.current, S.index) : null, [S && S.current]);
   useEffect(() => { const t = requestAnimationFrame(() => setInn(true)); return () => cancelAnimationFrame(t); }, []);
   useEffect(() => { const k = e => { if (e.key === "Escape") { if (flip) setFlip(false); else onClose(); } }; window.addEventListener("keydown", k); const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = o; }; }, [onClose, flip]);
   const open = x => { setTeam(x); setFlip(true); };
-  const dt = ap.date ? new Date(ap.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  const dt = P.date ? new Date(P.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
   const mv = x => x.nu ? html`<em className="nu">New</em>` : x.d > 0 ? html`<em className="up">▲ ${x.d}</em>` : x.d < 0 ? html`<em className="dn">▼ ${-x.d}</em>` : html`<em className="eq">–</em>`;
   const t = team, tl = t ? teamLook(t.t) : null, mine = t && C ? [...C.P.values()].filter(p => p.team === t.t) : [];
   const go = x => { onClose(); window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: x.t } })); };
@@ -14395,19 +14420,20 @@ function ApSheet({ ap, cpt, onClose, S, hist }) {
   const mvz = x => x.nu ? html`<span className="nu">NEW</span>` : x.d > 0 ? html`<span className="up">▲${x.d}</span>` : x.d < 0 ? html`<span className="dn">▼${-x.d}</span>` : html`<span className="eq">–</span>`;
   const n = v => (v == null ? "" : Number(v).toLocaleString("en-US"));
   // v258 draft-board grid: 5 x 5 school-color rectangles (rank, logo, name + record, move)
-  return html`<div className="nw-ov" onClick=${onClose}><div className="apb apl" role="dialog" aria-label="AP Top 25" onClick=${stopProp}>
-    <div className="apl-h"><div><b>AP Top 25</b><span>${[ap.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
+  return html`<div className="nw-ov" onClick=${onClose}><div className="apb apl" role="dialog" aria-label=${ttl} onClick=${stopProp}>
+    <div className="apl-h"><div><b>${ttl}</b><span>${[P.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
       <button type="button" className="apl-x" aria-label="Close" onClick=${onClose}>×</button></div>
+    ${co ? html`<div className="apl-tb" role="group" aria-label="Poll">${[["ap", "AP Top 25"], ["co", "Coaches Poll"]].map(([k, lab]) => html`<button type="button" key=${k} aria-pressed=${(k === "co") === isCo} onClick=${() => setWhich(k)}>${lab}</button>`)}</div>` : null}
     <div className="apl-g">${[rows.slice(0, 9), rows.slice(9, 18), rows.slice(18)].map((col, ci) => html`<div key=${ci} className="apl-col">${col.map(x => { const l = teamLook(x.t) || {}, own = ownOf(x.t);
       return html`<button type="button" key=${x.r + x.t} className="apl-r" onClick=${() => go(x)} title=${`Open ${l.name || x.t}`}>
         <span className="apl-rk">${x.r}</span>
-        <span className="apl-lg">${l.logo ? html`<img src=${l.logo} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>
-        <span className="apl-nm"><b>${l.name || x.t}</b><small>${x.rec || ""}${x.pts ? ` · ${n(x.pts)} pts` : ""}</small></span>
+        <span className="apl-lg">${l.logo || x.lg ? html`<img src=${l.logo || x.lg} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>
+        <span className="apl-nm"><b>${l.name || x.t}</b><small>${isCo ? (x.ap ? `AP ${x.ap} · ` : "Not in AP · ") : ""}${x.rec || ""}${x.pts ? ` · ${n(x.pts)} pts` : ""}</small></span>
         <span className=${"apl-mv" + (x.nu ? " nu" : x.d > 0 ? " up" : x.d < 0 ? " dn" : "")}>${x.nu ? "New" : x.d > 0 ? "▲ " + x.d : x.d < 0 ? "▼ " + -x.d : "–"}</span>
         <i className="apl-go" aria-hidden="true">›</i>
       </button>`; })}</div>`)}</div>
-    ${ap.others && ap.others.length ? html`<p className="apb-o apl-o"><b>Others receiving votes</b> ${ap.others.slice(0, 12).map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t} <i>${x.pts}</i></span>`)}</p>` : null}
-    ${ap.drop && ap.drop.length ? html`<p className="apb-o apl-o"><b>Dropped out</b> ${ap.drop.map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t}${x.pv ? html` <i>(${x.pv})</i>` : null}</span>`)}</p>` : null}
+    ${P.others && P.others.length ? html`<p className="apb-o apl-o"><b>Others receiving votes</b> ${P.others.slice(0, 12).map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t} <i>${x.pts}</i></span>`)}</p>` : null}
+    ${P.drop && P.drop.length ? html`<p className="apb-o apl-o"><b>Dropped out</b> ${P.drop.map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t}${x.pv ? html` <i>(${x.pv})</i>` : null}</span>`)}</p>` : null}
   </div></div>`;
 }
 /* v207 team card: poll path, results, next games (with opponents' AP rank), the school's top fantasy players, league rosters, ballots */
