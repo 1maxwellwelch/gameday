@@ -7498,6 +7498,25 @@ function teamAbbr(name) {
   return words.map(w => (/^st$/i.test(w) ? "S" : w[0])).join("").slice(0, 4).toUpperCase();
 }
 
+/* v_coaches: Coaches Poll from ESPN's rankings feed, read in the browser, display only. Same row shape as nwApRows, plus
+   the team's AP rank (ap) so the two polls sit side by side. ESPN files the Coaches Poll as type "usa". */
+function coachesPoll(j, apRows) {
+  const list = (j && Array.isArray(j.rankings)) ? j.rankings : [];
+  const r = list.find(x => x && /usa|coach/i.test([x.type, x.name, x.shortName].join(" "))) || null;
+  if (!r || !Array.isArray(r.ranks) || !r.ranks.length) return null;
+  const key = t => { t = t || {}; const c = [t.location, t.shortDisplayName, t.displayName, t.nickname].filter(Boolean);
+    for (const s of c) { const rec = resolveTeam(s) || resolveTeam(String(s).replace(/ State$/, " St.")); if (rec) return rec.name; } return c[0] || ""; };
+  const apOf = {}; (apRows || []).forEach(x => { const rec = resolveTeam(x.t); apOf[rec ? rec.name : x.t] = x.r; });
+  const pre = /pre/i.test(((r.occurrence || {}).displayValue) || "");
+  const row = x => { const t = x.team || {}, n = key(t), cur = Number(x.current) || 0, pv = Number(x.previous) || 0;
+    const lg = (Array.isArray(t.logos) && t.logos[0] && t.logos[0].href) || t.logo || "";
+    return { r: cur, t: n, rec: x.recordSummary || "", d: pre || !pv ? null : pv - cur, nu: !pre && (!pv || pv > 25), pts: Number(x.points) || 0, fv: Number(x.firstPlaceVotes) || 0, ap: apOf[n] || null, lg }; };
+  const rows = r.ranks.map(row).filter(x => x.r > 0 && x.t).sort((a, b) => a.r - b.r);
+  if (!rows.length) return null;
+  return { name: "Coaches Poll", label: (r.occurrence || {}).displayValue || "", date: r.date || "", rows,
+    others: (r.others || []).map(row).filter(x => x.t), drop: (r.droppedOut || []).map(row).filter(x => x.t) };
+}
+
 /* player search */
 function buildPlayerIndex(dbPlayers, games) {
   const out = []; const seen = new Set();
@@ -7987,24 +8006,6 @@ function weekGames(team,s,w){const r=weekRange(s,w);const g=schedOf(team).filter
 function weekGamesX(team,s,w){const r=weekRange(s,w),g=weekGames(team,s,w);if(g.length)evMaybe(team,r.start,r.end).forEach(m=>{if(!g.some(x=>x[0]===m.d))g.push([m.d,"TBD","N",{ev:m.k,maybe:true}]);});return g.sort((a,b)=>a[0].localeCompare(b[0]));}
 let CURW = null;
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-/* v_coaches: Coaches Poll from ESPN's rankings feed, read in the browser, display only. Same row shape as nwApRows, plus
-   the team's AP rank (ap) so the two polls sit side by side. ESPN files the Coaches Poll as type "usa". */
-function coachesPoll(j, apRows) {
-  const list = (j && Array.isArray(j.rankings)) ? j.rankings : [];
-  const r = list.find(x => x && /usa|coach/i.test([x.type, x.name, x.shortName].join(" "))) || null;
-  if (!r || !Array.isArray(r.ranks) || !r.ranks.length) return null;
-  const key = t => { t = t || {}; const c = [t.location, t.shortDisplayName, t.displayName, t.nickname].filter(Boolean);
-    for (const s of c) { const rec = resolveTeam(s) || resolveTeam(String(s).replace(/ State$/, " St.")); if (rec) return rec.name; } return c[0] || ""; };
-  const apOf = {}; (apRows || []).forEach(x => { const rec = resolveTeam(x.t); apOf[rec ? rec.name : x.t] = x.r; });
-  const pre = /pre/i.test(((r.occurrence || {}).displayValue) || "");
-  const row = x => { const t = x.team || {}, n = key(t), cur = Number(x.current) || 0, pv = Number(x.previous) || 0;
-    const lg = (Array.isArray(t.logos) && t.logos[0] && t.logos[0].href) || t.logo || "";
-    return { r: cur, t: n, rec: x.recordSummary || "", d: pre || !pv ? null : pv - cur, nu: !pre && (!pv || pv > 25), pts: Number(x.points) || 0, fv: Number(x.firstPlaceVotes) || 0, ap: apOf[n] || null, lg }; };
-  const rows = r.ranks.map(row).filter(x => x.r > 0 && x.t).sort((a, b) => a.r - b.r);
-  if (!rows.length) return null;
-  return { name: "Coaches Poll", label: (r.occurrence || {}).displayValue || "", date: r.date || "", rows,
-    others: (r.others || []).map(row).filter(x => x.t), drop: (r.droppedOut || []).map(row).filter(x => x.t) };
-}
 /* ==== Fantasy CBB — UI ==== */
 function TeamMark({ team, size, card }) {
   const t = teamLook(team);
