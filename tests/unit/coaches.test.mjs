@@ -65,3 +65,13 @@ test("the poll sheet only offers the switch once the Coaches Poll loads, and rea
   assert.match(sheet, /\$\{co \? html`<div className="apl-tb"/);
   assert.doesNotMatch(sheet, /\.set\(|\.update\(|\.add\(/, "no database writes in the poll sheet");
 });
+
+test("phone layout: the switch uses full-strength text and the AP-rank line cuts off instead of wrapping", () => {
+  const html = fs.readFileSync(appPath("fantasy/index.html"), "utf8");
+  const css = html.slice(html.indexOf('<style id="apl-v1">'), html.indexOf("</style>", html.indexOf('<style id="apl-v1">')));
+  assert.match(css, /\.apl-tb button\{[^}]*color: var\(--ink\)/, "unselected switch text is ink, not muted");
+  assert.match(css, /\.apl-tb button\[aria-pressed="true"\]\{[^}]*background: var\(--ink\); color: var\(--bg\)/);
+  assert.match(css, /\.apl-nm small\{[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis/);
+  const a = html.indexOf("function ApSheet("), sheet = html.slice(a, html.indexOf("\nfunction ", a + 10));
+  assert.match(sheet, /aria-pressed=\$\{/, "each switch button reports its state");
+});
