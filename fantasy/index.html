@@ -3638,7 +3638,7 @@ html:not([data-skin]) .top:not(.scrolled){ background: transparent; -webkit-back
 .tq .bx-hero{ overflow: hidden; }
 .tq-arena{ position: absolute; inset: 0; z-index: 0; }
 .tq-arena img{ width: 100%; height: 100%; object-fit: cover; display: block; max-width: none; }
-.tq-arena::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--tf) 70%, rgba(0,0,0,.55)) 0%, color-mix(in srgb, var(--tf) 30%, rgba(0,0,0,.35)) 55%, rgba(0,0,0,.55) 100%), linear-gradient(180deg, transparent 40%, rgba(0,0,0,.45)); }
+.tq-arena::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--tfd, var(--tf)) 70%, rgba(0,0,0,.55)) 0%, color-mix(in srgb, var(--tfd, var(--tf)) 30%, rgba(0,0,0,.35)) 55%, rgba(0,0,0,.55) 100%), linear-gradient(180deg, transparent 40%, rgba(0,0,0,.45)); }
 .tq-logo{ position: absolute; left: 24px; top: 40px; z-index: 2; width: 112px; height: 112px; border-radius: 26px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 14px 30px rgba(0,0,0,.4); }
 .tq-logo img{ width: 80%; height: 80%; object-fit: contain; }
 .tq-logo b{ font: 800 30px/1 var(--cond); color: var(--tf); }
@@ -3920,7 +3920,7 @@ html:not([data-skin]) .top:not(.scrolled){ background: transparent; -webkit-back
 /* v255 player card "Broadcast" (.bc-) */
 .pcard.uc.bx{ transform:none !important; background:#0f0f12 !important; box-shadow:0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06) inset !important; }
 .pcard.uc.bx:not(.tq) .bx-clip{ display:none; }
-.pcard.tq .bx-hero{ background:radial-gradient(80% 90% at 75% 30%, color-mix(in srgb,var(--tf) 70%,#fff 18%) 0%, var(--tf) 55%, color-mix(in srgb,var(--tf) 80%,#000) 100%); border-radius:20px 20px 0 0; }
+.pcard.tq .bx-hero{ background:radial-gradient(80% 90% at 75% 30%, color-mix(in srgb,var(--tfh, var(--tf)) 70%,#fff 18%) 0%, var(--tfh, var(--tf)) 55%, color-mix(in srgb,var(--tfh, var(--tf)) var(--tfx, 80%),#000) 100%); border-radius:20px 20px 0 0; }
 .pcard.tq .bx-hero::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--ac); z-index:5; }
 .pcard.uc.bx:not(.tq){ overflow-y:auto !important; overscroll-behavior:contain; }
 .bc-hero{ position:relative; height:206px; flex-shrink:0; overflow:hidden; border-radius:20px 20px 0 0; background:linear-gradient(105deg, color-mix(in srgb,var(--tf) 88%,#fff 12%) 0%, var(--tf) 46%, color-mix(in srgb,var(--tf) 62%,#000) 100%); }
@@ -5863,13 +5863,13 @@ html body .pcard.uc.bx.bx.bx.tq .pc-scroll.tq-scroll > *{ width:auto !important;
 html body .pcard.uc.bx.bx.bx.tq .pc-side.tq-id{ position:static !important; top:auto !important; flex:none; border:0 !important; padding:0 !important; width:auto !important; max-height:none; overflow:visible; display:grid; grid-template-columns:minmax(0,1fr) auto; }
 html body .pcard.uc.bx.bx.bx.tq .tq-idh{ grid-column:1 / -1; position:relative; display:grid; grid-template-columns:150px minmax(0,1fr); align-items:center; column-gap:26px; height:auto !important; min-height:0 !important; padding:24px 132px 24px 30px; border-radius:20px 20px 0 0; }
 html body .pcard.uc.bx.bx.bx.tq .tq-idh .tq-logo{ position:relative !important; left:auto !important; top:auto !important; z-index:2; width:150px !important; height:150px !important; border-radius:0; }
-html body .pcard.uc.bx.bx.bx.tq .tq-idt{ position:relative; z-index:2; min-width:0; color:#fff; display:flex; flex-direction:column; gap:6px; }
-html body .pcard.uc.bx.bx.bx.tq .tq-idk{ font:700 12px/1.2 var(--font); letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.82); }
-html body .pcard.uc.bx.bx.bx.tq .tq-idn{ margin:0; font:800 48px/.95 var(--cond); letter-spacing:.01em; text-transform:uppercase; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-html body .pcard.uc.bx.bx.bx.tq .tq-idr{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; font:600 13.5px/1.3 var(--font); color:rgba(255,255,255,.86); }
-html body .pcard.uc.bx.bx.bx.tq .tq-idr b{ color:#fff; }
+html body .pcard.uc.bx.bx.bx.tq .tq-idt{ position:relative; z-index:2; min-width:0; color:var(--thi, #fff); display:flex; flex-direction:column; gap:6px; }
+html body .pcard.uc.bx.bx.bx.tq .tq-idk{ font:700 12px/1.2 var(--font); letter-spacing:.1em; text-transform:uppercase; color:var(--thi, #fff); }
+html body .pcard.uc.bx.bx.bx.tq .tq-idn{ margin:0; font:800 48px/.95 var(--cond); letter-spacing:.01em; text-transform:uppercase; color:var(--thi, #fff); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body .pcard.uc.bx.bx.bx.tq .tq-idr{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; font:600 13.5px/1.3 var(--font); color:var(--thi, #fff); }
+html body .pcard.uc.bx.bx.bx.tq .tq-idr b{ color:var(--thi, #fff); }
 html body .pcard.uc.bx.bx.bx.tq .tq-idr .tq-rec{ font:800 34px/1 var(--cond); letter-spacing:.02em; }
-html body .pcard.uc.bx.bx.bx.tq .tq-fr{ cursor:help; text-decoration:underline dotted rgba(255,255,255,.45); text-underline-offset:4px; }
+html body .pcard.uc.bx.bx.bx.tq .tq-fr{ cursor:help; text-decoration:underline dotted color-mix(in srgb, var(--thi, #fff) 45%, transparent); text-underline-offset:4px; }
 html body .pcard.uc.bx.bx.bx.tq .tq-watch{ z-index:3; }
 html body .pcard.uc.bx.bx.bx.tq .pc-side.tq-id > .bx-tick{ grid-column:1; min-width:0; border-bottom:1px solid var(--line); }
 html body .pcard.uc.bx.bx.bx.tq .pc-side.tq-id > .tq-ks{ grid-column:2; margin:0; padding:6px 18px; display:grid; grid-template-columns:repeat(5, auto); column-gap:22px; align-items:center; border-bottom:1px solid var(--line); background:transparent; }
@@ -7485,6 +7485,23 @@ function teamLook(team) {
   const logo = MEDIA.logos[name];
   const pc = POWER_COLORS[name];
   return { name, fill: over.fill || (pc && pc.fill) || (rec && rec.fill) || "#D9D9D9", text: over.text || (pc && pc.text) || (rec && rec.text) || "#121212", logo: logo && logo.url, conf: pc && pc.conf };
+}
+/* Team page hero (Dec 16): text color and hero color that keep every line at WCAG AA 4.5:1 on the team-color gradient.
+   The gradient runs from a highlight (up to 18% white under the text) to the team color to a darker edge (80% of it,
+   or 90% behind dark text). White text stays where it passes over the highlight; otherwise dark text where it passes
+   on that edge (gold, light blue, orange); otherwise the color is deepened just enough for white text. Photo heroes always
+   use white text over the deepened color. Display only. */
+function heroInk(fill) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(fill || "").trim()), c = m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)) : [95, 102, 112];
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = x => 0.2126 * lin(x[0]) + 0.7152 * lin(x[1]) + 0.0722 * lin(x[2]);
+  const ratio = (x, y) => { const a = L(x), b = L(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  const W = [255, 255, 255], D = [18, 18, 18], lit = x => x.map(v => v * 0.82 + 255 * 0.18), edge = x => x.map(v => v * 0.9);
+  const hx = x => "#" + x.map(v => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase(), okW = x => ratio(W, lit(x)) >= 4.5;
+  let k = 1; while (k > 0.2 && !okW(c.map(v => v * k))) k -= 0.02;
+  const deep = hx(c.map(v => v * k)), own = hx(c);
+  if (okW(c)) return { ink: "#FFFFFF", fill: own, deep: own, edge: "80%" };
+  if (ratio(D, edge(c)) >= 4.5) return { ink: "#121212", fill: own, deep, edge: "90%" };
+  return { ink: "#FFFFFF", fill: deep, deep, edge: "80%" };
 }
 function teamAbbr(name) {
   const n = String(name || "").replace(/[.()']/g, "").trim();
@@ -11613,6 +11630,7 @@ function TqConf({ team, conf, group, label }) {
 function TeamCard({ S, team, onClose, onTeam }) {
   const { settings, current, weeks } = S;
   const t = teamLook(team) || { name: team, fill: "#5f6670", text: "#fff" }, name = t.name;
+  const hk = heroInk(t.fill);
   const season = useSeasonGames(S), nw = useNewsDocs(S), t0 = todayISO();
   const sc = settings.scoring || DEFAULT_SCORING, seventy = settings.seventy || 70;
   const arena = ((MEDIA && MEDIA.arenas) || {})[name] || (ARENAS[name] ? { url: "arenas/" + ARENAS[name][0] + ".jpg", n: ARENAS[name][1], b: ARENAS[name][2] || "", c: ARENAS[name][3] || "" } : null);
@@ -11710,12 +11728,12 @@ function TeamCard({ S, team, onClose, onTeam }) {
   return html`<div className="pc-back tq-back" onClick=${onClose}>
     <div className=${"pcard uc bx tq" + (tab === "roster" && !tcmp ? " tq-wide" : "")} role="dialog" aria-label=${name} onClick=${e => { e.stopPropagation(); const c = e.target; if (!c.closest || c.closest("button, a, select, input")) return;
       const tc = c.closest("[data-tcard]"); if (tc) { const n = tc.getAttribute("data-tcard"); if (n && n !== name) onTeam(n); return; }
-      const pl = c.closest("[data-player]"); if (pl) { window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: pl.getAttribute("data-player"), team: pl.getAttribute("data-team") || "" } })); /* v332: the team card stays open underneath (tab + scroll) */ } }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--ac0": acc, "--aci": accInk }}>
+      const pl = c.closest("[data-player]"); if (pl) { window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: pl.getAttribute("data-player"), team: pl.getAttribute("data-team") || "" } })); /* v332: the team card stays open underneath (tab + scroll) */ } }} onTouchStart=${onTS} onTouchEnd=${onTE} style=${{ "--tf": t.fill, "--ac": acc, "--ac0": acc, "--aci": accInk, "--tfh": hk.fill, "--tfd": hk.deep, "--thi": hk.ink, "--tfx": hk.edge }}>
       <span className="uc-grab" aria-hidden="true"></span>
       <button type="button" className="pc-x" aria-label="Close" onClick=${onClose}>×</button>
       <${CardShare} kind="team" name=${name} />
       <div className="pc-scroll tq-scroll" ref=${pcFit}><div className="pc-side tq-id">
-      <div className=${"bx-hero tq-idh" + (arena && arena.url || heroV ? " tq-has" : "")}>
+      <div className=${"bx-hero tq-idh" + (arena && arena.url || heroV ? " tq-has" : "")} style=${arena && arena.url || heroV ? { "--thi": "#FFFFFF" } : null}>
         ${heroV ? html`<span className="tq-arena tq-vid" aria-hidden="true"><video src=${heroV.src} poster=${heroV.img} autoPlay muted loop playsInline preload="metadata"></video></span><button type="button" className="tq-watch" onClick=${() => setTab("hl")}><i><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></i>${heroV.opp ? `${heroV.site} ${(teamLook(heroV.opp) || {}).name || heroV.opp}` : "Highlights"}</button>`
         : arena && arena.url ? html`<span className="tq-arena" aria-hidden="true"><img src=${arena.url} alt="" /></span>` : html`<span className="bx-ghost" aria-hidden="true"><${TeamMark} team=${name} size="lg" /></span><span className="bx-slash" aria-hidden="true"></span>`}
         <span className="tq-logo">${t.logo ? html`<img src=${t.logo} alt="" />` : html`<b>${teamAbbr(name)}</b>`}</span>
