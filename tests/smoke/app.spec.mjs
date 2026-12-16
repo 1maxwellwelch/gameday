@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { leagueFixture } from "./fixture.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -120,6 +121,9 @@ test.describe("gamecast", () => {
   });
 });
 
+/** a member's own lookup row (access/who_<SHA-256 of the address>) */
+const whoKey = e => "access/who_" + createHash("sha256").update(e).digest("hex");
+
 test.describe("members list (commissioner only)", () => {
   test("the commissioner adds addresses and saves only the members doc", async ({ page }) => {
     const errors = await openApp(page, { theme: "light", hash: "setup", fixture: leagueFixture({ owner: true }) });
@@ -143,7 +147,10 @@ test.describe("members list (commissioner only)", () => {
     expect(doc.owner).toBe("owner@example.test");
     expect(doc.members).toEqual({ "first@example.test": "mw", "second@example.test": "sv" });
     const writes = await page.evaluate(() => window.__writes || []);
-    expect(writes.filter(w => !/^log\//.test(w.path)).map(w => w.path)).toEqual(["access/roster"]);
+    expect(writes.filter(w => !/^log\//.test(w.path)).map(w => w.path)).toEqual(["access/roster", whoKey("first@example.test"), whoKey("second@example.test")]);
+    const row = await page.evaluate(k => window.claude.use("db").then(db => db.doc(k).get()).then(s => s.data()), whoKey("first@example.test"));
+    expect(Object.keys(row).sort()).toEqual(["at", "id"]); // only the manager id, never the address
+    expect(row.id).toBe("mw");
     expect(errors).toEqual([]);
   });
 
@@ -172,7 +179,7 @@ test.describe("members list (commissioner only)", () => {
 test.describe("who is who comes from the members list (fail closed)", () => {
   test("a listed manager is matched on first visit and the picker hides", async ({ page }) => {
     const fixture = leagueFixture({ owner: false });
-    fixture.docs["access/roster"] = { owner: "owner@example.test", members: { "manager@example.test": "sv" } };
+    fixture.docs[whoKey("manager@example.test")] = { id: "sv" }; // only the member's own row; the full list isn't needed
     const errors = await openApp(page, { theme: "light", hash: "home", fixture });
     await expect.poll(() => page.evaluate(() => window.claude.use("db").then(db => db.doc("data/users/me/cbb").get()).then(s => (s.data() || {}).me)), { timeout: 10_000 }).toBe("sv");
     await expect(page.locator(".hdr-me")).toHaveCount(0);
@@ -180,6 +187,15 @@ test.describe("who is who comes from the members list (fail closed)", () => {
     const writes = await page.evaluate(() => window.__writes || []);
     expect(writes.some(w => /^presence\/u_/.test(w.path))).toBe(false);
     expect(writes.filter(w => PROTECTED.test(w.path))).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("an id the list gave is cleared once the address leaves the list", async ({ page }) => {
+    const fixture = leagueFixture({ owner: false });
+    fixture.docs["data/users/test-uid/cbb"] = { me: "sv", src: "list", at: 1 };
+    const errors = await openApp(page, { theme: "light", hash: "home", fixture });
+    await expect.poll(() => page.evaluate(() => window.claude.use("db").then(db => db.doc("data/users/me/cbb").get()).then(s => (s.data() || {}).me)), { timeout: 10_000 }).toBe("");
+    await expect(page.locator(".hdr-me")).toBeVisible({ timeout: 10_000 });
     expect(errors).toEqual([]);
   });
 

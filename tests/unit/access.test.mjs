@@ -80,7 +80,63 @@ test("the page holds no member addresses and every lookup goes through the membe
   const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
   assert.equal(/[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud)\.com/i.test(src), false);
   assert.equal(src.includes("PR_MGR"), false);
-  assert.match(src, /accessWho\(await accessRead\(db\), em\)/); // first-visit match in getMe
+  assert.match(src, /accessMeFrom\(c, em \? await accessReadMine\(db, em\) : null, em\)/); // getMe re-checks the account's own row
   assert.match(src, /meId = roster === undefined \? "" : \(accessWho\(roster, em\)/); // presence waits for the doc
   assert.match(src, /\$\{accessWho\(store\.roster, window\.FCBB_EMAIL\) && meNow/); // header picker
+});
+
+// Dec 16: per-person lookups (members review finding 1) and clearing a stale "me" (finding 3)
+import { webcrypto, createHash } from "node:crypto";
+const sub = webcrypto.subtle;
+const accessKey = app.get("accessKey"), accessLookupPlan = app.get("accessLookupPlan"), accessReadMine = app.get("accessReadMine"), accessMeFrom = app.get("accessMeFrom");
+const sha = e => "who_" + createHash("sha256").update(e).digest("hex");
+const rowsDb = rows => ({ doc: path => ({ get: async () => { if (rows === "error") throw new Error("denied"); const k = path.slice("access/".length); return k in rows ? { exists: true, data: () => rows[k] } : { exists: false, data: () => undefined }; } }) });
+
+test("each address gets its own lookup key: SHA-256 of the trimmed, lowercased address, never the address itself", async () => {
+  assert.equal(await accessKey(" A@Example.test ", sub), sha("a@example.test"));
+  assert.equal(await accessKey("a@example.test", sub), await accessKey("A@EXAMPLE.TEST", sub));
+  assert.notEqual(await accessKey("a@example.test", sub), await accessKey("b@example.test", sub));
+  assert.equal(await accessKey("", sub), null);
+  assert.equal((await accessKey("a@example.test", sub)).includes("example"), false);
+});
+
+test("saving the list writes one row per address with only the manager id, and removes rows for addresses that left", async () => {
+  const prev = { owner: "boss@example.test", members: { "a@example.test": "mw", "gone@example.test": "sv" } };
+  const next = { owner: "boss@example.test", members: { "a@example.test": "mw", "b@example.test": "sv" } };
+  const plan = plain(await accessLookupPlan(next, prev, sub));
+  assert.deepEqual(plan.put, { [sha("a@example.test")]: { id: "mw" }, [sha("b@example.test")]: { id: "sv" } });
+  assert.deepEqual(plan.drop, [sha("gone@example.test")]);
+  assert.equal(JSON.stringify(plan).includes("@"), false, "no address in any row or key");
+  assert.deepEqual(plain(await accessLookupPlan(next, null, sub)).drop, []);
+});
+
+test("a member reads only their own row; missing reads as not listed, an error or a bad row reads as nobody", async () => {
+  const rows = { [sha("a@example.test")]: { id: "mw" }, [sha("bad@example.test")]: { id: 7 } };
+  assert.deepEqual(plain(await accessReadMine(rowsDb(rows), "A@example.test", sub)), { members: { "a@example.test": "mw" } });
+  assert.equal(accessWho(await accessReadMine(rowsDb(rows), "a@example.test", sub), "a@example.test"), "mw");
+  assert.deepEqual(plain(await accessReadMine(rowsDb(rows), "b@example.test", sub)), { members: {} });
+  assert.equal(await accessReadMine(rowsDb(rows), "bad@example.test", sub), null);
+  assert.equal(await accessReadMine(rowsDb("error"), "a@example.test", sub), null);
+  assert.equal(await accessReadMine(null, "a@example.test", sub), null);
+  assert.equal(await accessReadMine(rowsDb(rows), "", sub), null);
+});
+
+test("the saved 'me' follows the list: list wins, a list id clears once the address leaves, a menu pick stays, errors change nothing", () => {
+  const listed = { members: { "a@example.test": "mw" } }, gone = { members: {} };
+  assert.deepEqual(plain(accessMeFrom({}, listed, "a@example.test")), { me: "mw", src: "list" });
+  assert.deepEqual(plain(accessMeFrom({ me: "sv", src: "" }, listed, "a@example.test")), { me: "mw", src: "list" });
+  assert.deepEqual(plain(accessMeFrom({ me: "mw", src: "list" }, gone, "a@example.test")), { me: "", src: "", cleared: true });
+  assert.deepEqual(plain(accessMeFrom({ me: "sv", src: "" }, gone, "a@example.test")), { me: "sv", src: "" });
+  assert.deepEqual(plain(accessMeFrom({ me: "mw", src: "list" }, null, "a@example.test")), { me: "mw", src: "list" });
+  assert.equal(accessMeFrom({}, gone, "a@example.test"), null);
+  assert.equal(accessMeFrom(undefined, null, ""), null);
+});
+
+test("the app never reads the whole list for identity; only the commissioner's editor and save read it", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  const uses = src.split("accessRead(").length - 1, def = src.includes("async function accessRead(db)");
+  assert.equal(def, true);
+  assert.equal(uses, 2, "the definition plus saveAccess only");
+  assert.match(src, /accessReadMine\(dbRef\.current, window\.FCBB_EMAIL\)/);
+  assert.match(src, /else if \(v === false\) \{ setMeLocal\(""\); \}/, "a cleared id also clears the device copy");
 });

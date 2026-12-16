@@ -7854,15 +7854,20 @@ function useLeagueStore() {
       logIt("correction", `ESPN stat fix, ${g.score.a} vs ${g.score.b} (${g.date}): ${diff.slice(0, 6).join(", ") || "no FPTS change"}`);
     },
     /** the manager this claude.ai account is (private to the viewer; follows them to every device) */
-    async getMe() { const db = dbRef.current; if (!db) return null; try { const s = await db.doc("data/users/me/cbb").get(); if (s.exists && (s.data() || {}).me) return s.data().me;
-      /* first visit on this account: each manager's Google email says who they are */ const u = window.claude && window.claude.use ? await window.claude.use("user") : null, em = u && u.email ? String(await u.email()).toLowerCase() : "";
-      const id = em ? accessWho(await accessRead(db), em) : null; if (id) { await db.doc("data/users/me/cbb").set({ me: id, at: Date.now() }).catch(() => {}); return id; } return s.exists ? "" : null; } catch (e) { return null; } },
-    async saveMe(v) { const db = dbRef.current; if (!db) return; try { await db.doc("data/users/me/cbb").set({ me: v || "", at: Date.now() }); } catch (e) { } },
+    async getMe() { const db = dbRef.current; if (!db) return null; try { const s = await db.doc("data/users/me/cbb").get(), c = s.exists ? (s.data() || {}) : {};
+      /* each load re-checks this account's own row: the list wins when it names the address, and an id the list gave is cleared once the address leaves it */ const u = window.claude && window.claude.use ? await window.claude.use("user") : null, em = u && u.email ? String(await u.email()).toLowerCase() : "";
+      const next = accessMeFrom(c, em ? await accessReadMine(db, em) : null, em);
+      if (next && (next.me !== (c.me || "") || next.src !== (c.src || ""))) await db.doc("data/users/me/cbb").set({ me: next.me, src: next.src, at: Date.now() }).catch(() => {});
+      if (next && next.cleared) return false; return next ? next.me : (s.exists ? "" : null); } catch (e) { return null; } },
+    async saveMe(v) { const db = dbRef.current; if (!db) return; try { await db.doc("data/users/me/cbb").set({ me: v || "", src: "", at: Date.now() }); } catch (e) { } }, // a pick in the "I'm" menu is the person's own
     /** the members doc (commissioner only); null when there's no database, {} when the doc doesn't exist yet */
     async readAccess() { const db = dbRef.current; if (!db || ownerRef.current !== true) return null; const s = await db.doc("access/roster").get(); return s.exists ? (s.data() || {}) : {}; },
     async saveAccess(roster) {
       const db = dbRef.current; if (!db || ownerRef.current !== true || !roster || !roster.owner || !roster.members) throw new Error("not allowed");
-      await db.doc("access/roster").set({ owner: roster.owner, members: roster.members, at: Date.now() });
+      const prev = await accessRead(db), plan = await accessLookupPlan(roster, prev), at = Date.now();
+      await db.doc("access/roster").set({ owner: roster.owner, members: roster.members, at });
+      for (const [k, v] of Object.entries(plan.put)) await db.doc("access/" + k).set({ ...v, at }); // one row per address, holding only the manager id
+      for (const k of plan.drop) await db.doc("access/" + k).delete().catch(() => {}); // addresses that left the list
       logIt("members", `Members list saved (${Object.keys(roster.members).length} addresses)`); // the log never holds the addresses
     },
     async readLog() { const db = dbRef.current; if (!db) return []; const q = await db.collection("log").orderBy("at", "desc").limit(300).get(); return q.docs.map(d => d.data()); },
@@ -7927,10 +7932,10 @@ function useLeagueStore() {
     const un = db.collection("games").where("date", ">=", gwStart).onSnapshot(q => { const g = {}; q.docs.forEach(d => (g[d.id] = { ...d.data(), id: d.id })); setGames(g); }, () => {});
     return () => { try { un(); } catch (e) { } };
   }, [mode, gwStart]);
-  // who is which manager: read access/roster once; anything that goes wrong reads as "nobody" (fail closed)
+  // who is which manager: read this account's own lookup row once; anything that goes wrong reads as "nobody" (fail closed)
   useEffect(() => {
     if (mode !== "db") { if (mode === "local") setRoster(null); return; }
-    let dead = false; accessRead(dbRef.current).then(d => { if (!dead) setRoster(d); });
+    let dead = false; accessReadMine(dbRef.current, window.FCBB_EMAIL).then(d => { if (!dead) setRoster(d); }); // only this account's own row, never the whole list
     return () => { dead = true; };
   }, [mode]);
   // commissioner = the artifact's owner (Max's claude.ai account), not the "I'm" picker
@@ -8023,6 +8028,39 @@ async function accessRead(db) {
   if (!db) return null;
   try { const s = await db.doc("access/roster").get(); const d = s && s.exists ? s.data() : null;
     return d && typeof d === "object" && d.members && typeof d.members === "object" && !Array.isArray(d.members) ? d : null; } catch (e) { return null; }
+}
+/* ---- per-person lookups (Dec 16, members review findings 1 and 3) ----
+   Members never read the whole list: each address has its own row, access/who_<SHA-256 of the address>, holding only the
+   manager id. The full list stays commissioner-only. Rows are written with the list and removed when an address leaves it. */
+async function accessKey(email, sub) {
+  const e = accessEmail(email), s = sub || (typeof crypto !== "undefined" && crypto && crypto.subtle);
+  if (!e || !s) return null;
+  const bytes = Uint8Array.from(unescape(encodeURIComponent(e)), ch => ch.charCodeAt(0));
+  const h = new Uint8Array(await s.digest("SHA-256", bytes));
+  return "who_" + Array.from(h, b => b.toString(16).padStart(2, "0")).join("");
+}
+/** the lookup rows a saved list needs ({key: {id}}) and the old rows to remove ([key]) */
+async function accessLookupPlan(next, prev, sub) {
+  const put = {}, drop = [];
+  for (const [e, id] of Object.entries((next && next.members) || {})) { const k = await accessKey(e, sub); if (k && typeof id === "string" && id) put[k] = { id }; }
+  for (const e of Object.keys((prev && prev.members) || {})) { const k = await accessKey(e, sub); if (k && !put[k] && !drop.includes(k)) drop.push(k); }
+  return { put, drop };
+}
+/** this account's own row, shaped like the list so accessWho reads it: {members:{address:id}} when listed,
+    {members:{}} when the row is confirmed missing, null on any error or malformed row (fail closed) */
+async function accessReadMine(db, email, sub) {
+  const e = accessEmail(email); if (!db || !e) return null;
+  try { const k = await accessKey(e, sub); if (!k) return null; const s = await db.doc("access/" + k).get();
+    if (!s || !s.exists) return { members: {} };
+    const d = s.data() || {}; return typeof d.id === "string" && d.id ? { members: { [e]: d.id } } : null; } catch (x) { return null; }
+}
+/** what the saved "me" becomes: the list wins when it names this address; an id that came from the list is cleared once the
+    list confirms the address is gone; a pick the person made in the "I'm" menu stays; on a lookup error nothing changes */
+function accessMeFrom(cached, mine, email) {
+  const c = cached && typeof cached === "object" ? cached : {}, id = accessWho(mine, email);
+  if (id) return { me: id, src: "list" };
+  if (mine && c.src === "list" && c.me) return { me: "", src: "", cleared: true };
+  return c.me ? { me: c.me, src: c.src || "" } : null;
 }
 /* ==== Fantasy CBB — UI ==== */
 function TeamMark({ team, size, card }) {
@@ -14575,7 +14613,7 @@ function App() {
   const meNow = settings.managers.some(m => m.id === meRaw) ? meRaw : "";
   const setMeLocal = v => { setMeRaw(v); try { v ? localStorage.setItem(ME_KEY, v) : localStorage.removeItem(ME_KEY); } catch (e) { } };
   const setMe = v => { setMeLocal(v); if (api.saveMe) api.saveMe(v); };
-  useEffect(() => { if (mode !== "db" || !api.getMe) return; let dead = false; api.getMe().then(v => { if (dead) return; if (v && settings.managers.some(m => m.id === v)) { if (v !== meRaw) setMeLocal(v); } else if (v == null || v === "") { if (meRaw) api.saveMe(meRaw); else if (store.isOwner === true) { setMeLocal(COMMISH_ID); api.saveMe(COMMISH_ID); } } }); return () => { dead = true; }; }, [mode, store.isOwner]);
+  useEffect(() => { if (mode !== "db" || !api.getMe) return; let dead = false; api.getMe().then(v => { if (dead) return; if (v && settings.managers.some(m => m.id === v)) { if (v !== meRaw) setMeLocal(v); } else if (v === false) { setMeLocal(""); } else if (v == null || v === "") { if (meRaw) api.saveMe(meRaw); else if (store.isOwner === true) { setMeLocal(COMMISH_ID); api.saveMe(COMMISH_ID); } } }); return () => { dead = true; }; }, [mode, store.isOwner]);
   // v263: red dot on the Draft tab when it's your pick (an unfinished draft this week, or next week's draft from Friday on)
   const myPick = (() => { if (!meNow || !current || !current.rosters) return false; try {
     const c = draftState(settings, current.rosters, current.week); if (c.clock) return c.clock.id === meNow;
