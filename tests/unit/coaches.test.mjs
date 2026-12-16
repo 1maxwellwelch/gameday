@@ -62,6 +62,7 @@ test("the poll sheet only offers the switch once the Coaches Poll loads, and rea
   const html = fs.readFileSync(appPath("fantasy/index.html"), "utf8");
   const a = html.indexOf("function ApSheet("), b = html.indexOf("\nfunction ", a + 10), sheet = html.slice(a, b);
   assert.match(sheet, /espnJ\(EB2 \+ "rankings"\)/);
-  assert.match(sheet, /\$\{co \? html`<div className="apl-tb"/);
+  assert.match(sheet, /\.\.\.\(co \? \[\["co", "Coaches Poll"\]\] : \[\]\)/, "the Coaches tab joins only once the poll loads");
+  assert.match(sheet, /\$\{tabs\.length > 1 \? html`<div className="apl-tb"/, "no switch with only one poll");
   assert.doesNotMatch(sheet, /\.set\(|\.update\(|\.add\(/, "no database writes in the poll sheet");
 });

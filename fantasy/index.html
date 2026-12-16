@@ -5341,6 +5341,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 @media (max-width:640px){ .rs-h,.rs-r{ grid-template-columns:34px minmax(0,1fr) 38px 36px 36px 44px; } .rs-bio,.rs-h span:nth-child(5),.rs-r > span:nth-child(5){ display:none; } .rs-h span:nth-child(n+5),.rs-r > span:nth-child(n+5){ text-align:right; } }
 
 /* ===== team stats ===== */
+.ts-net{ margin:-4px 0 12px; font:600 12.5px/1.4 var(--font); color:var(--ink); } .ts-net span{ color:var(--ink); font-weight:500; }
 .ts-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:2px 0 12px; }
 .ts-sum div{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .ts-sum b{ display:block; font:800 18px/1.1 var(--font); color:var(--ink); } .ts-sum span{ display:block; margin-top:3px; font:600 11px/1 var(--font); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
 .ts-best{ margin:0 0 6px; font:500 13px/1.45 var(--font); color:var(--muted); } .ts-best b{ color:var(--ink); }
@@ -7518,6 +7519,41 @@ function coachesPoll(j, apRows) {
 }
 
 /* player search */
+/* NET rankings and Quad 1-4 records (Dec 16; facts only, dated). Reads news/polls.net = { through: "YYYY-MM-DD", rows: [{ rank, prev,
+   school, conf, record, road, neutral, home, q: [q1, q2, q3, q4] }] } once the poll refresh writes it (that change is Max's call).
+   Fails closed: a row whose road/neutral/home or quadrant records don't add up to its record is dropped, and the whole list is
+   ignored unless its ranks run 1..N with N >= 300. "(FL)"/"(NY)" names must match a school exactly, so Miami (OH) never becomes Miami FL. */
+function netData(net) {
+  if (!net || typeof net !== "object" || !Array.isArray(net.rows)) return null;
+  const wl = v => { const m = /^(\d+)-(\d+)$/.exec(String(v == null ? "" : v).trim()); return m ? [+m[1], +m[2]] : null; };
+  const sum = a => a.reduce((x, y) => [x[0] + y[0], x[1] + y[1]], [0, 0]), same = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const ok = net.rows.filter(r => { if (!r || !Number.isInteger(r.rank) || !Array.isArray(r.q) || r.q.length !== 4) return false;
+    const t = wl(r.record), l = [r.road, r.neutral, r.home].map(wl), q = r.q.map(wl);
+    return !!t && l.every(Boolean) && q.every(Boolean) && same(sum(l), t) && same(sum(q), t); });
+  const rows = ok.sort((a, b) => a.rank - b.rank).filter((r, i, a) => !i || a[i - 1].rank !== r.rank);
+  if (rows.length < 300 || !rows.every((r, i) => r.rank === i + 1)) return null;
+  const key = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, ""), by = {};
+  const exact = x => { const rec = resolveTeam(x); return rec && key(rec.name) === key(x) ? rec : null; };
+  const out = rows.map(r => { const s = String(r.school || ""), pf = s.replace(/ \((\w+)\)$/, " $1"), bare = s.replace(/ \(\w+\)$/, "");
+    const rec = resolveTeam(s) || resolveTeam(pf) || resolveTeam(s.replace(/ St\.$/, " State")) || (bare !== s ? exact(bare) : null);
+    const x = { r: r.rank, pv: Number.isInteger(r.prev) ? r.prev : null, t: rec ? rec.name : s, rec: r.record, conf: r.conf || "", q: r.q.slice() };
+    if (rec && !by[rec.name]) by[rec.name] = x; return x; });
+  return { through: /^\d{4}-\d{2}-\d{2}$/.test(net.through || "") ? net.through : "", rows: out, by };
+}
+/** one facts line: NET rank, move since the last list, quadrant records */
+function netLine(x) {
+  if (!x) return "";
+  const mv = x.pv == null || x.pv === x.r ? "" : x.pv > x.r ? ` (up ${x.pv - x.r})` : ` (down ${x.r - x.pv})`;
+  return `NET ${x.r}${mv} · Q1 ${x.q[0]} · Q2 ${x.q[1]} · Q3 ${x.q[2]} · Q4 ${x.q[3]}`;
+}
+/** the top 25 of the NET list shaped like the poll rows the poll sheet draws */
+function netTop(nd, apRows) {
+  if (!nd) return null;
+  const apOf = {}; (apRows || []).forEach(x => { const rec = resolveTeam(x.t); apOf[rec ? rec.name : x.t] = x.r; });
+  const rows = nd.rows.slice(0, 25).map(x => ({ r: x.r, t: x.t, rec: x.rec, d: x.pv == null ? null : x.pv - x.r, nu: false, pts: null, fv: 0, q: x.q, ap: apOf[x.t] || null }));
+  const dt = nd.through ? new Date(nd.through + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  return { name: "NET", label: dt ? "Through games " + dt : "", date: "", rows, others: [], drop: [] };
+}
 function buildPlayerIndex(dbPlayers, games) {
   const out = []; const seen = new Set();
   dbPlayers.forEach(p => { const k = p.k + "|" + teamKey(p.t); if (!seen.has(k)) { seen.add(k); out.push(p); } });
@@ -8533,7 +8569,7 @@ function Home({ S }) {
       })()}
       ${teamHl ? (() => { const tm = settings.managers.find(q => q.id === teamHl); return tm ? html`<${TeamHlSheet} m=${tm} mine=${tm.id === meId} players=${(current.rosters[tm.id] || []).filter(p => p && p.name && p.team)} range=${weekRange(settings, current.week)} wk=${wkName(current.week)} onClose=${() => setTeamHl(null)} />` : null; })() : null}
       ${nwAll ? html`<${NewsSheet} list=${NWS.all} onOpen=${id => { setNwAll(false); setNwOpen(id); }} onClose=${() => setNwAll(false)} />` : null}
-      ${apOpen && NWS.ap ? html`<${ApSheet} ap=${NWS.ap} cpt=${NWS.cpt} hist=${NWS.hist} S=${S} onClose=${apClose} />` : null}
+      ${apOpen && NWS.ap ? html`<${ApSheet} ap=${NWS.ap} net=${NWS.net} cpt=${NWS.cpt} hist=${NWS.hist} S=${S} onClose=${apClose} />` : null}
       ${nwOpen && NWS.all.some(x => x.id === nwOpen) ? html`<${NwReader} it=${NWS.all.find(x => x.id === nwOpen)} S=${S} db=${NWS.db} list=${NWS.all} onMove=${nwMove} onClose=${nwClose} />` : null}
 
       <${TcSwitch} ms=${meId ? [settings.managers.find(m => m.id === meId), ...ranked.filter(m => m.id !== meId)] : ranked} />
@@ -11361,7 +11397,7 @@ function useTeamStats(name) {
   const eid = useTeamEid(name), d = useJ(eid ? `${ECORE}seasons/${espnYr()}/types/2/teams/${eid}/statistics` : null);
   return useMemo(() => { if (!d) return d; const m = {}; ((d.splits || {}).categories || []).forEach(c => (c.stats || []).forEach(x => (m[x.name] = x))); return m; }, [d]);
 }
-function TqStats({ S, name, myRk }) {
+function TqStats({ S, name, myRk, net, through }) {
   const m = useTeamStats(name);
   if (m === undefined) return html`<p className="uc-empty">Loading team stats…</p>`;
   if (!m || !m.avgPoints) return html`<p className="uc-empty">ESPN has no team stats for ${name} yet.</p>`;
@@ -11369,6 +11405,7 @@ function TqStats({ S, name, myRk }) {
   const top = Object.values(m).filter(x => x.rank && !TS_LOW.has(x.name) && TS_ROWS.some(g => g[1].some(r => r[0] === x.name))).sort((a, b) => a.rank - b.rank).slice(0, 3);
   return html`<div className="ts">
     <div className="ts-sum">${[["AP poll", myRk ? "No. " + myRk : "Unranked"], ["Games", gp || "–"], ["Pace", pace ? pace + " poss/G" : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
+    ${net ? html`<p className="ts-net">${netLine(net)}${through ? html` <span>through ${new Date(through + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>` : null}</p>` : null}
     ${top.length ? html`<p className="ts-best">Best in D1: ${top.map((x, i) => html`<span key=${x.name}>${i ? ", " : ""}<b>${ordN(x.rank)}</b> in ${(TS_ROWS.flatMap(g => g[1]).find(r => r[0] === x.name) || [])[1].toLowerCase()}</span>`)}</p>` : null}
     ${TS_ROWS.map(([g, rows]) => html`<div key=${g}><div className="uc-k"><span>${g}</span><em>D1 rank</em></div>
       ${rows.filter(([k]) => m[k]).map(([k, l]) => { const x = m[k], r = x.rank || 0, pct = r ? Math.max(.03, 1 - (r - 1) / 364) : 0;
@@ -11677,6 +11714,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const ppg = avgOf(r => r.a), opp = avgOf(r => r.b), tfp = avgOf(r => r.fp);
   // AP rank (this school and its opponents)
   const apRows = nw.ap ? nwApRows(nw.ap, nw.cpt) : [], rk = n => { const x = apRows.find(a => sameTeam(a.t, n)); return x ? x.r : 0; }, myRk = rk(name);
+  const myNet = nw.net ? nw.net.by[name] || null : null;
   /* v294 (Max: team cards too): bracket events only list the opener, so add the later rounds (and a possible title game) as TBD,
      with the opponent filled from the TV schedule or saved results when it's known */
   const upcoming = (() => { const has = d => res.some(r => r.d === d) || liveRes.some(r => r.d === d), base = schedOf(name).filter(x => x[0] >= t0 && !has(x[0])).map(x => tbdFix(name, x));
@@ -11742,7 +11780,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
         : arena && arena.url ? html`<span className="tq-arena" aria-hidden="true"><img src=${arena.url} alt="" /></span>` : html`<span className="bx-ghost" aria-hidden="true"><${TeamMark} team=${name} size="lg" /></span><span className="bx-slash" aria-hidden="true"></span>`}
         <span className="tq-logo">${t.logo ? html`<img src=${t.logo} alt="" />` : html`<b>${teamAbbr(name)}</b>`}</span>
         <div className="tq-idt">
-          <span className="tq-idk">${[myRk ? `No. ${myRk} AP` : "", conf, arena && arena.c].filter(Boolean).join(" · ")}</span>
+          <span className="tq-idk">${[myRk ? `No. ${myRk} AP` : "", myNet ? `NET ${myNet.r}` : "", conf, arena && arena.c].filter(Boolean).join(" · ")}</span>
           <h2 className="tq-idn">${name}</h2>
           <div className="tq-idr"><b className="tq-rec">${res.length ? `${W}-${L}` : "0-0"}</b>${strk ? html`<span>Streak <b>${strk}</b></span>` : null}${fRank ? html`<span className="tq-fr" title=${fRankWhy}><b>${fmtN(Math.round(fRank.v))}</b> team FPTS/G · <b>${ordinal(fRank.r)}</b> of ${fRank.n} Power-conference teams</span>` : null}</div>
         </div>
@@ -11783,7 +11821,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
                 <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}` : null}
           </div>`
         : tab === "roster" ? html`<${TqRoster} S=${S} name=${name} ps=${ps} own=${own} />`
-        : tab === "stats" ? html`<${TqStats} S=${S} name=${name} myRk=${myRk} />`
+        : tab === "stats" ? html`<${TqStats} S=${S} name=${name} myRk=${myRk} net=${myNet} through=${nw.net ? nw.net.through : ""} />`
         : tab === "players" ? (ps.length ? html`<div>
             <div className="uc-k"><span>Season FPTS</span><em>${ps.length} player${ps.length === 1 ? "" : "s"}</em></div>
             ${ps.map((p, i) => { const o = own.get(normName(p.n)); return html`<div key=${p.n} className="tq-p" data-player=${p.n} data-team=${name} style=${o ? { "--mc": o.color } : null}>
@@ -14293,7 +14331,8 @@ function useNewsDocs(S) {
   const ap = ((polls && polls.polls) || []).find(p => /ap/i.test(p.type + " " + p.name)) || null;
   const injOf = useMemo(() => injIndex(inj, (feed && feed.items) || []), [inj, feed]);
   const all = useMemo(() => { const seen = new Set(list.map(x => x.id)); return [...list, ...((feed && feed.items) || []).filter(x => !seen.has(x.id) && !nwWomen(x) && !NW_SKIP.test(x.h || ""))]; }, [list, feed]);
-  return { db, list, all, ap, cpt: (polls && polls.cpt && polls.cpt.rows) || {}, hist: (polls && polls.hist) || {}, injOf };
+  const net = useMemo(() => netData(polls && polls.net), [polls]);
+  return { db, list, all, ap, net, cpt: (polls && polls.cpt && polls.cpt.rows) || {}, hist: (polls && polls.hist) || {}, injOf };
 }
 /* v302: a player's injury status: RotoWire's report first (official status), else a story from the last 3 days that names him with injury words
    (ESPN / CBS / Yahoo feed). Returns { s: short status, why, src, h } or null */
@@ -14399,12 +14438,13 @@ function HmAp({ ap, cpt, onOpen }) {
 const NW_SHORT = { "Connecticut": "UConn", "Michigan St.": "Mich. St.", "North Carolina": "UNC", "Miami FL": "Miami", "Mississippi": "Ole Miss", "Mississippi St.": "Miss. St.", "Vanderbilt": "Vandy", "Saint Mary's": "St. Mary's", "San Diego St.": "SDSU", "Oklahoma St.": "Okla. St.", "Arizona St.": "ASU", "West Virginia": "WVU", "Wake Forest": "Wake", "Northwestern": "N'western", "Boston College": "BC", "Georgia Tech": "Ga. Tech", "Virginia Tech": "Va. Tech", "South Carolina": "S. Carolina", "Kansas St.": "K-State", "Florida St.": "FSU", "Saint Louis": "SLU", "Colorado St.": "Colo. St.", "Louisiana St.": "LSU", "Southern California": "USC", "Washington St.": "Wash. St." };
 const nwShort = t => NW_SHORT[t] || (t.length > 10 ? t.replace(/^North /, "N. ").replace(/^South /, "S. ").replace(/^West /, "W. ") : t);
 /** the full AP Top 25 (v205): a card that flips in to a list of 25 school-color rectangles; tap a team and it flips to that team's card */
-function ApSheet({ ap, cpt, onClose, S, hist }) {
+function ApSheet({ ap, net, cpt, onClose, S, hist }) {
   const [team, setTeam] = useState(null), [flip, setFlip] = useState(false), [inn, setInn] = useState(false), apRows = nwApRows(ap, cpt);
   // Coaches Poll beside the AP poll (ESPN rankings, read in the browser; the switch only shows once it loads)
   const [which, setWhich] = useState("ap"), [co, setCo] = useState(null);
   useEffect(() => { let dead = false; espnJ(EB2 + "rankings").then(j => { if (!dead) setCo(coachesPoll(j, apRows)); }).catch(() => {}); return () => { dead = true; }; }, [ap]);
-  const isCo = which === "co" && !!co, rows = isCo ? co.rows : apRows, P = isCo ? co : ap, ttl = isCo ? "Coaches Poll" : "AP Top 25";
+  const nt = useMemo(() => netTop(net, apRows), [net, ap]), tabs = [["ap", "AP Top 25"], ...(co ? [["co", "Coaches Poll"]] : []), ...(nt ? [["net", "NET"]] : [])];
+  const isCo = which === "co" && !!co, isNet = which === "net" && !!nt, rows = isNet ? nt.rows : isCo ? co.rows : apRows, P = isNet ? nt : isCo ? co : ap, ttl = isNet ? "NET Rankings" : isCo ? "Coaches Poll" : "AP Top 25";
   const C = useMemo(() => S ? nwCtx(S.settings, S.current, S.index) : null, [S && S.current]);
   useEffect(() => { const t = requestAnimationFrame(() => setInn(true)); return () => cancelAnimationFrame(t); }, []);
   useEffect(() => { const k = e => { if (e.key === "Escape") { if (flip) setFlip(false); else onClose(); } }; window.addEventListener("keydown", k); const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = o; }; }, [onClose, flip]);
@@ -14424,12 +14464,12 @@ function ApSheet({ ap, cpt, onClose, S, hist }) {
   return html`<div className="nw-ov" onClick=${onClose}><div className="apb apl" role="dialog" aria-label=${ttl} onClick=${stopProp}>
     <div className="apl-h"><div><b>${ttl}</b><span>${[P.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
       <button type="button" className="apl-x" aria-label="Close" onClick=${onClose}>×</button></div>
-    ${co ? html`<div className="apl-tb" role="group" aria-label="Poll">${[["ap", "AP Top 25"], ["co", "Coaches Poll"]].map(([k, lab]) => html`<button type="button" key=${k} aria-pressed=${(k === "co") === isCo} onClick=${() => setWhich(k)}>${lab}</button>`)}</div>` : null}
+    ${tabs.length > 1 ? html`<div className="apl-tb" role="group" aria-label="Poll">${tabs.map(([k, lab]) => html`<button type="button" key=${k} aria-pressed=${k === (isNet ? "net" : isCo ? "co" : "ap")} onClick=${() => setWhich(k)}>${lab}</button>`)}</div>` : null}
     <div className="apl-g">${[rows.slice(0, 9), rows.slice(9, 18), rows.slice(18)].map((col, ci) => html`<div key=${ci} className="apl-col">${col.map(x => { const l = teamLook(x.t) || {}, own = ownOf(x.t);
       return html`<button type="button" key=${x.r + x.t} className="apl-r" onClick=${() => go(x)} title=${`Open ${l.name || x.t}`}>
         <span className="apl-rk">${x.r}</span>
         <span className="apl-lg">${l.logo || x.lg ? html`<img src=${l.logo || x.lg} alt="" />` : html`<b>${teamAbbr(x.t)}</b>`}</span>
-        <span className="apl-nm"><b>${l.name || x.t}</b><small>${isCo ? (x.ap ? `AP ${x.ap} · ` : "Not in AP · ") : ""}${x.rec || ""}${x.pts ? ` · ${n(x.pts)} pts` : ""}</small></span>
+        <span className="apl-nm"><b>${l.name || x.t}</b><small>${isNet ? `${x.rec || ""} · Q1 ${x.q[0]}${x.ap ? ` · AP ${x.ap}` : ""}` : html`${isCo ? (x.ap ? `AP ${x.ap} · ` : "Not in AP · ") : ""}${x.rec || ""}${x.pts ? ` · ${n(x.pts)} pts` : ""}`}</small></span>
         <span className=${"apl-mv" + (x.nu ? " nu" : x.d > 0 ? " up" : x.d < 0 ? " dn" : "")}>${x.nu ? "New" : x.d > 0 ? "▲ " + x.d : x.d < 0 ? "▼ " + -x.d : "–"}</span>
         <i className="apl-go" aria-hidden="true">›</i>
       </button>`; })}</div>`)}</div>
