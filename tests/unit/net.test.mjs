@@ -92,3 +92,11 @@ test("NET is display only: the helpers write nothing and the scraper is unchange
 test("NET text uses full-strength ink", () => {
   assert.match(html, /\.ts-net\{[^}]*color:var\(--ink\)/);
 });
+
+test("phones keep the NET record and Q1 line (other polls hide it), in full-strength ink", () => {
+  assert.match(html, /className=\$\{"apb apl" \+ \(isNet \? " apl-net" : ""\)\}/);
+  assert.match(html, /\.apl-net \.apl-nm small\{ color: var\(--ink\);/);
+  assert.match(html, /@media \(max-width: 760px\)\{ \.apl-net \.apl-nm small\{ display: block;[^}]*\} \.apl-net \.apl-r\{ height: 46px !important; \} \}/);
+  // the phone rule that hides the line for AP and Coaches comes first, so the NET rule (more specific) wins
+  assert.ok(html.indexOf(".apl-nm small{ display: none; }") < html.indexOf(".apl-net .apl-nm small{ display: block;"));
+});

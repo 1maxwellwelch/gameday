@@ -6207,6 +6207,9 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 .apl-lg, .apl-lg img{ max-width: 28px; max-height: 28px; }
 @media (max-width: 900px){ .apl-g{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (max-width: 760px){ .apb.apl{ max-height: 92vh !important; overflow-y: auto !important; } .apl-g{ gap: 0 14px !important; } .apl-r{ height: 40px !important; grid-template-columns: 18px 24px minmax(0, 1fr) 30px !important; gap: 6px !important; } .apl-nm small{ display: none; } .apl-nm b{ font-size: 14px; } .apl-lg img{ max-width: 22px; max-height: 22px; } }
+/* NET view: the record and Q1 line is the point of the list, so it stays on phones, in full-strength ink */
+.apl-net .apl-nm small{ color: var(--ink); font-weight: 500; }
+@media (max-width: 760px){ .apl-net .apl-nm small{ display: block; font-size: 10.5px; } .apl-net .apl-r{ height: 46px !important; } }
 /* News pop-out: equal cards, no hero, no blank space */
 .ns{ width: min(1100px, 100%) !important; }
 .ns-g{ grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px 16px !important; }
@@ -14461,7 +14464,7 @@ function ApSheet({ ap, net, cpt, onClose, S, hist }) {
   const mvz = x => x.nu ? html`<span className="nu">NEW</span>` : x.d > 0 ? html`<span className="up">▲${x.d}</span>` : x.d < 0 ? html`<span className="dn">▼${-x.d}</span>` : html`<span className="eq">–</span>`;
   const n = v => (v == null ? "" : Number(v).toLocaleString("en-US"));
   // v258 draft-board grid: 5 x 5 school-color rectangles (rank, logo, name + record, move)
-  return html`<div className="nw-ov" onClick=${onClose}><div className="apb apl" role="dialog" aria-label=${ttl} onClick=${stopProp}>
+  return html`<div className="nw-ov" onClick=${onClose}><div className=${"apb apl" + (isNet ? " apl-net" : "")} role="dialog" aria-label=${ttl} onClick=${stopProp}>
     <div className="apl-h"><div><b>${ttl}</b><span>${[P.label, dt].filter(Boolean).join(" · ")}${voters && one ? ` · ${(teamLook(one.t) || {}).name || one.t} ${one.fv || 0} of ${voters} first-place votes` : ""}</span></div>
       <button type="button" className="apl-x" aria-label="Close" onClick=${onClose}>×</button></div>
     ${tabs.length > 1 ? html`<div className="apl-tb" role="group" aria-label="Poll">${tabs.map(([k, lab]) => html`<button type="button" key=${k} aria-pressed=${k === (isNet ? "net" : isCo ? "co" : "ap")} onClick=${() => setWhich(k)}>${lab}</button>`)}</div>` : null}
