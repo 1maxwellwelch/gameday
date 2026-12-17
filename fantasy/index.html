@@ -11866,7 +11866,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
               ${upcoming.slice(0, 6).map((x, i) => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${"u" + i} className="tq-g up">
                 <span className="tq-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span>
                 ${x[1] === "TBD" ? html`<span className="tq-m"><span className="tq-o"><b>${x[3] && x[3].maybe ? "Title game" : "TBD"}</b></span><small>${(x[3] && x[3].ev) || "Bracket"} | ${x[3] && x[3].maybe ? "only if they win their side" : `round ${(x[3] && x[3].rd) || 2}, set by ${dowLong(x[3] && x[3].after)}'s results`}</small></span>`
-                : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${[oppQuadTxt(oppQuad(nw.net, x[1], x[2])), x[2] === "N" ? "Neutral site" : "", tv && tv.tip ? tipTxt(tv.tip) : ""].filter(Boolean).join(" | ")}</small></span>`}
+                : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${[tv && tv.tip ? tipTxt(tv.tip) : "", oppQuadTxt(oppQuad(nw.net, x[1], x[2])), x[2] === "N" ? "Neutral site" : ""].filter(Boolean).join(" | ")}</small></span>`}
                 <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}` : null}
           </div>`
         : tab === "roster" ? html`<${TqRoster} S=${S} name=${name} ps=${ps} own=${own} />`

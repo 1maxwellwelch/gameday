@@ -74,3 +74,31 @@ test("without a NET list the team page shows nothing new, and the code only read
   assert.match(html, /oppQuadTxt\(oppQuad\(nw\.net, x\[1\], x\[2\]\)\)/, "upcoming rows show the line");
   assert.match(html, /if \(!nw\.net\) return "";/, "the Quadrant 1 count hides without NET");
 });
+
+test("phones keep the tip time: it comes first, then NET and quadrant, then Neutral site, on one line", () => {
+  const m = /<small>\$\{\[tv && tv\.tip \? tipTxt\(tv\.tip\) : "", oppQuadTxt\(oppQuad\(nw\.net, x\[1\], x\[2\]\)\), x\[2\] === "N" \? "Neutral site" : ""\]\.filter\(Boolean\)\.join\(" \| "\)\}<\/small>/.exec(html);
+  assert.ok(m, "the upcoming row line keeps this order");
+  // the longest case a phone sees: "10:30 PM | NET 365 · Q4 | Neutral site"
+  assert.ok(["10:30 PM", oppQuadTxt({ r: 365, q: 4 }), "Neutral site"].join(" | ").length <= 40);
+});
+
+test("the schedule line reads at 4.5:1 or better for all 88 teams, dark and light", () => {
+  // these are the styles the numbers below rely on; if one changes, re-check the ratios
+  assert.match(html, /\.tq-m small\{ font-size: 12px; color: rgba\(255,255,255,\.62\);/);
+  assert.match(html, /\.tq-g\.up\{ background: rgba\(255,255,255,\.035\); \}/);
+  assert.match(html, /\.pcard\.uc\.bx\.tq\{ --pc-bg:color-mix\(in srgb, var\(--tf\) 26%, #07050c\); \}/);
+  assert.match(html, /\.tq-m small:not\([^)]*\)\{color:rgba\(18,20,24,0\.62\) !important\}/);
+  assert.match(html, /\.tq-g\.up:not\([^)]*\)\{background:rgba\(18,20,24,0\.032\) !important\}/);
+  const teamLook = app.get("teamLook");
+  const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const mix = (a, b, t) => a.map((v, i) => v * t + b[i] * (1 - t));
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const [r, g, b] = c.map(f); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const W = [255, 255, 255], INK = [18, 20, 24];
+  for (const t of Object.keys(SCHED)) {
+    const row = mix(W, mix(hex((teamLook(t) || {}).fill || "#D9D9D9"), hex("#07050c"), 0.26), 0.035);
+    assert.ok(cr(mix(W, row, 0.62), row) >= 4.5, `${t} dark`);
+  }
+  const lrow = mix(INK, W, 0.032);
+  assert.ok(cr(mix(INK, lrow, 0.62), lrow) >= 4.5, "light");
+});
