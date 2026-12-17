@@ -100,3 +100,12 @@ test("phones keep the NET record and Q1 line (other polls hide it), in full-stre
   // the phone rule that hides the line for AP and Coaches comes first, so the NET rule (more specific) wins
   assert.ok(html.indexOf(".apl-nm small{ display: none; }") < html.indexOf(".apl-net .apl-nm small{ display: block;"));
 });
+
+test("every one of the app's 88 Power schools gets its own NET row, so every team card can show it", () => {
+  const nd = plain(netData(fresh())), SCHED = plain(app.run("SCHED")), teams = Object.keys(SCHED);
+  assert.equal(teams.length, 88);
+  const missing = teams.filter(t => !nd.by[name(t)]);
+  assert.deepEqual(missing, []);
+  const ranks = teams.map(t => nd.by[name(t)].r);
+  assert.equal(new Set(ranks).size, 88, "no two schools share a row");
+});
