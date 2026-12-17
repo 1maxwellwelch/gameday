@@ -7539,7 +7539,7 @@ function netData(net) {
   const exact = x => { const rec = resolveTeam(x); return rec && key(rec.name) === key(x) ? rec : null; };
   const out = rows.map(r => { const s = String(r.school || ""), pf = s.replace(/ \((\w+)\)$/, " $1"), bare = s.replace(/ \(\w+\)$/, "");
     const rec = resolveTeam(s) || resolveTeam(pf) || resolveTeam(s.replace(/ St\.$/, " State")) || (bare !== s ? exact(bare) : null);
-    const x = { r: r.rank, pv: Number.isInteger(r.prev) ? r.prev : null, t: rec ? rec.name : s, rec: r.record, conf: r.conf || "", q: r.q.slice() };
+    const x = { r: r.rank, pv: Number.isInteger(r.prev) ? r.prev : null, t: rec ? rec.name : s, s, rec: r.record, conf: r.conf || "", q: r.q.slice() };
     if (rec && !by[rec.name]) by[rec.name] = x; return x; });
   return { through: /^\d{4}-\d{2}-\d{2}$/.test(net.through || "") ? net.through : "", rows: out, by };
 }
@@ -7557,6 +7557,52 @@ function netTop(nd, apRows) {
   const dt = nd.through ? new Date(nd.through + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
   return { name: "NET", label: dt ? "Through games " + dt : "", date: "", rows, others: [], drop: [] };
 }
+/* Opponent quality (Dec 17; facts only). The NCAA's own Quadrant 1-4 cut-offs by site, from the opponent's current NET rank,
+   so a schedule row can say "NET 12 · Q1". Any of the 365 D-I schools on the NET list can be found by the names the schedule uses;
+   a name two schools could share finds nothing, and schools outside Division I (no NET rank) find nothing. Display only, no writes. */
+const QUAD_CUT = { H: [30, 75, 160], N: [50, 100, 200], A: [75, 135, 240] };
+function quadOf(rank, site) {
+  const c = QUAD_CUT[site]; if (!c || !Number.isInteger(rank) || rank < 1) return null;
+  return rank <= c[0] ? 1 : rank <= c[1] ? 2 : rank <= c[2] ? 3 : 4;
+}
+const OQ_KEY = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+const OQ_ABBR = [["N.C. ", "North Carolina "], ["Ky.", "Kentucky"], ["Ill.", "Illinois"], ["Mich.", "Michigan"], ["Ariz.", "Arizona"], ["Colo.", "Colorado"], ["Wash.", "Washington"], ["Caro.", "Carolina"],
+  ["Ala.", "Alabama"], ["Ga.", "Georgia"], ["Fla.", "Florida"], ["Tenn.", "Tennessee"], ["Ark.", "Arkansas"], ["Mo.", "Missouri"], ["La.", "Louisiana"], ["Ind.", "Indiana"], ["Conn.", "Connecticut"],
+  ["So.", "Southern"], ["Val.", "Valley"], ["Col. of", "College of"], ["Southern Miss.", "Southern Miss"]];
+const OQ_ALIAS = { pennsylvania: "penn", connecticut: "uconn", mississippi: "olemiss", louisianastate: "lsu", southernmethodist: "smu", texaschristian: "tcu", centralflorida: "ucf", brighamyoung: "byu",
+  virginiacommonwealth: "vcu", floridainternational: "fiu", miami: "miamifl", northcarolinastate: "ncstate", stmarys: "saintmarys", usc: "southerncalifornia", pitt: "pittsburgh", umass: "massachusetts",
+  appstate: "appalachianstate", uncg: "uncgreensboro", unca: "uncasheville", americanuniversity: "american", army: "armywestpoint", bostonuniversity: "bostonu", fairleighdickinson: "fdu",
+  floridagulfcoast: "fgcu", longislanduniversity: "liu", marylandeasternshore: "umes", southcarolinaupstate: "uscupstate", easttennesseestate: "etsu", northernillinois: "niu", northerniowa: "uni",
+  stephenfaustin: "sfa", calstatenorthridge: "csun", calstatefullerton: "calstfullerton", middletennessee: "middletenn", southeastmissouristate: "southeastmostate", selouisiana: "southeasternlouisiana",
+  ulmonroe: "ulm", louisianamonroe: "ulm", utriograndevalley: "utrgv", texasaandmcorpuschristi: "aandmcorpuschristi", texasaandmcorpuschris: "aandmcorpuschristi", tamucc: "aandmcorpuschristi",
+  prairieviewaandm: "prairieview", centralconnecticut: "centralconnecticutstate", mississippivalleystate: "mississippivalley", alcornstate: "alcorn", queensuniversity: "queensnc", southern: "southernu",
+  siuedwardsville: "siue", incarnateword: "uiw", lamar: "lamaruniversity", iupui: "iuindy", iuindianapolis: "iuindy" };
+const OQ_FIND = new WeakMap();
+/** the NET row for an opponent named as the schedule names it, or null (never a guess) */
+function netFind(nd, name) {
+  if (!nd || !Array.isArray(nd.rows) || !name) return null;
+  let f = OQ_FIND.get(nd);
+  if (!f) {
+    const by = new Map(), dup = new Set(), spell = s => OQ_ABBR.reduce((t, [a, b]) => t.split(a).join(b), s);
+    const put = (k, r) => { if (!k) return; if (by.has(k) && by.get(k) !== r) dup.add(k); else by.set(k, r); };
+    nd.rows.forEach(r => { const s = String(r.s || r.t || ""), paren = /\((\w+)\)$/.exec(s), bare = s.replace(/ \(\w+\)$/, "");
+      put(OQ_KEY(s), r);
+      if (paren) put(OQ_KEY(bare + paren[1]), r);
+      put(OQ_KEY(bare.replace(/ St\.$/, " State")), r); put(OQ_KEY(bare.replace(/^St\. /, "Saint ")), r);
+      const sp = spell(bare); if (sp !== bare) { put(OQ_KEY(sp), r); put(OQ_KEY(sp.replace(/ St\.$/, " State")), r); } });
+    dup.forEach(k => by.delete(k));
+    f = n => { const raw = OQ_KEY(n), k = OQ_KEY(String(n).replace(/ St\.$/, " State")), a = OQ_ALIAS[k] || OQ_ALIAS[raw];
+      return (a && by.get(a)) || by.get(k) || by.get(raw) || null; };
+    OQ_FIND.set(nd, f);
+  }
+  return f(name);
+}
+/** "NET 12 · Q1" for one game: the opponent's NET rank and the quadrant that game falls in at that site ("" without NET) */
+function oppQuad(nd, opp, site) {
+  const x = netFind(nd, opp); if (!x) return null;
+  return { r: x.r, q: quadOf(x.r, site) };
+}
+const oppQuadTxt = o => (o ? `NET ${o.r}${o.q ? ` · Q${o.q}` : ""}` : "");
 function buildPlayerIndex(dbPlayers, games) {
   const out = []; const seen = new Set();
   dbPlayers.forEach(p => { const k = p.k + "|" + teamKey(p.t); if (!seen.has(k)) { seen.add(k); out.push(p); } });
@@ -11816,11 +11862,11 @@ function TeamCard({ S, team, onClose, onTeam }) {
                 <span className="tq-m"><span className="tq-o">${vsAt(r.site)} <${TeamMark} team=${r.o} size="xs" card />${rk(r.o) ? html`<i>#${rk(r.o)}</i>` : null}<b>${oName(r.o)}</b></span>
                   <small>${r.top ? html`<span data-player=${r.top.n} data-team=${name}>${r.top.n} ${fmtN(r.top.fp)}</span>` : null}</small></span>
                 <span className="tq-sc"><b>${r.live ? html`<i className="tq-ld"></i>LIVE` : r.r}</b>${r.a != null ? `${r.a}-${r.b}` : ""}<small>${r.live && r.gd ? r.gd + " | " : ""}${r.fp != null ? fmtN(r.fp) + " FPTS" : r.espn ? "ESPN box ›" : ""}</small></span></div>`) : html`<p className="uc-empty">No results yet.</p>`}
-            ${upcoming.length ? html`<div className="uc-k"><span>Schedule</span><em>${upcoming.filter(x => !(x[3] && x[3].maybe)).length} left${upcoming.some(x => x[3] && x[3].maybe) ? " + a possible title game" : ""}</em></div>
+            ${upcoming.length ? html`<div className="uc-k"><span>Schedule</span><em>${upcoming.filter(x => !(x[3] && x[3].maybe)).length} left${upcoming.some(x => x[3] && x[3].maybe) ? " + a possible title game" : ""}${(() => { if (!nw.net) return ""; const q1 = upcoming.filter(x => x[1] !== "TBD" && (oppQuad(nw.net, x[1], x[2]) || {}).q === 1).length; return ` | ${q1} in Quadrant 1`; })()}</em></div>
               ${upcoming.slice(0, 6).map((x, i) => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${"u" + i} className="tq-g up">
                 <span className="tq-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span>
                 ${x[1] === "TBD" ? html`<span className="tq-m"><span className="tq-o"><b>${x[3] && x[3].maybe ? "Title game" : "TBD"}</b></span><small>${(x[3] && x[3].ev) || "Bracket"} | ${x[3] && x[3].maybe ? "only if they win their side" : `round ${(x[3] && x[3].rd) || 2}, set by ${dowLong(x[3] && x[3].after)}'s results`}</small></span>`
-                : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${x[2] === "N" ? "Neutral site" : ""}${tv && tv.tip ? (x[2] === "N" ? " | " : "") + tipTxt(tv.tip) : ""}</small></span>`}
+                : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${[oppQuadTxt(oppQuad(nw.net, x[1], x[2])), x[2] === "N" ? "Neutral site" : "", tv && tv.tip ? tipTxt(tv.tip) : ""].filter(Boolean).join(" | ")}</small></span>`}
                 <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}` : null}
           </div>`
         : tab === "roster" ? html`<${TqRoster} S=${S} name=${name} ps=${ps} own=${own} />`
