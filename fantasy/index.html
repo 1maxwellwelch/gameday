@@ -6034,6 +6034,26 @@ html[data-skin="kenpom"] .dx-grid .dx-cell.full .dx-cwk{ display:none !important
 .rc .rc-segs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .rc-hs0{display:block;border-radius:50%;background:var(--sf3)}
 .tq-cls-r .rc-hs0{width:38px;height:38px;flex:none}
+/* v340 (Max: fix the spacing while drafting) narrow pick cells: name gets the full width, FPTS/G joins the sub line, games sit on the photo */
+.dx-grid .dx-cell.full{ container: dxc / inline-size; }
+.dx-grid .dx-cell.full .dx-csf{ display:none; }
+@container dxc (max-width: 340px){
+  .dx-grid .dx-cell.full .dx-ctx{ padding-right:0 !important; }
+  .dx-grid .dx-cell.full .dx-csub:has(.dx-csf) .dx-cst{ display:none; }
+  .dx-grid .dx-cell.full .dx-csf{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .dx-grid .dx-cell.full .dx-csf b{ font-weight:800; }
+  .dx-grid .dx-cell.full .dx-cwk{ left:9px; right:auto; top:auto; bottom:5px; width:74px; flex-direction:row; justify-content:center; align-items:flex-end; text-shadow:none; }
+  .dx-grid .dx-cell.full .dx-cf{ display:none; }
+  .dx-grid .dx-cell.full .dx-cgs{ margin-top:0; gap:2px; }
+  .dx-grid .dx-cell.full .dx-cg, .dx-grid .dx-cell.full .dx-cgs:has(.dx-cg:nth-child(3)) .dx-cg{ height:17px; padding:0 4px; gap:3px; border-radius:5px; background:rgba(0,0,0,.58); }
+  .dx-grid .dx-cell.full .dx-cg b{ font-size:9.5px; }
+  .dx-grid .dx-cell.full .dx-cg .tm.xs{ width:12px !important; height:12px !important; padding:1px; }
+  .dx-grid .dx-cell.full .dx-cgs:has(.dx-cg:nth-child(2)) .dx-cg .tm, .dx-grid .dx-cell.full .dx-cgs:has(.dx-cg:nth-child(2)) .dx-cg em{ display:none; }
+  .dx-grid .dx-cell.full .dx-cgs:has(.dx-cg:nth-child(3)) .dx-cg{ padding:0 3px; }
+}
+/* v340 My board: tier badge and rank side by side on the name line */
+.wr-bb, .wr-bbh{ grid-template-columns: 42px minmax(0, 1fr) 64px 18px; }
+.wr-bb .wr-brk{ grid-row: 1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 4px; }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -9061,10 +9081,11 @@ function Lineups({ S }) {
   const ord = k => { const s = ["th", "st", "nd", "rd"], v = k % 100; return k + (s[(v - 20) % 10] || s[v] || s[0]); };
   const filledCell = (m, x, k, isProt) => { const tl = teamLook(x.p.team) || {}, l = lvP(m, x.r - 1), hd = headFor(x.p.name);
     const { fn, ln, sx } = nameParts(x.p.name);
+    const ps0 = psFind(pstats, x.p.name, x.p.team), f0 = ps0 && ps0.gp && !l ? Math.round(ps0.fp / ps0.gp * 10) / 10 : null; /* v340: FPTS/G moves into the sub line when the cell is narrow */
     return html`<div key=${isProt ? "p" + m.id : k} className=${"dx-cell full" + (isProt ? " prot" : "") + (!isProt && k === (lp && lp.k) && !done ? " last" : "") + (best && !isProt && best.k === k ? " best" : "")} style=${{ "--mc": m.color, "--tf": tl.fill || "#5f6670", ...dxAlt(tl) }} data-player=${x.p.name} data-team=${x.p.team || ""} title=${isProt ? `Protected | ${m.short}: ${x.p.name}` : `Pick ${k + 1} | ${m.short}: ${x.p.name}`}>
       <span className="dx-cno">${isProt ? html`<${Lock} /><b>Protected</b>` : k + 1}</span>
       <span className="dx-cav">${hd ? html`<img className="dx-hs" src=${hd.url} alt="" decoding="async" />` : html`<${TeamMark} team=${x.p.team} size="lg" />`}</span>
-      <span className="dx-ctx">${fn ? html`<span className="dx-cfn">${fn}</span>` : null}<span className="dx-cnm">${ln}${sx ? html`<small>${sx}</small>` : null}</span><span className="dx-csub"><${TeamMark} team=${x.p.team} size="xs" /><span>${[x.p.pos, tl.name || x.p.team].filter(Boolean).join(" · ")}</span></span>${(() => { const r = weekRange(settings, dw), ev = evOf(x.p.team, r.start, r.end); return ev ? html`<span className="ev-pt">${ev.n}</span>` : null; })()}</span>
+      <span className="dx-ctx">${fn ? html`<span className="dx-cfn">${fn}</span>` : null}<span className="dx-cnm">${ln}${sx ? html`<small>${sx}</small>` : null}</span><span className="dx-csub"><${TeamMark} team=${x.p.team} size="xs" /><span className="dx-cst">${[x.p.pos, tl.name || x.p.team].filter(Boolean).join(" · ")}</span>${f0 != null ? html`<span className="dx-csf">${x.p.pos ? x.p.pos + " · " : ""}<b>${fmtN(f0)}</b> FPTS/G</span>` : null}</span>${(() => { const r = weekRange(settings, dw), ev = evOf(x.p.team, r.start, r.end); return ev ? html`<span className="ev-pt">${ev.n}</span>` : null; })()}</span>
       ${(() => { /* v338 (Max: fill the empty side): this week's games + season FPTS/G */ const gs = schedOf(x.p.team).length ? weekGamesX(x.p.team, settings, dw) : [], ps = psFind(pstats, x.p.name, x.p.team), f = ps && ps.gp ? Math.round(ps.fp / ps.gp * 10) / 10 : null;
         return gs.length || (f != null && !l) ? html`<span className="dx-cwk">${f != null && !l ? html`<span className="dx-cf"><b>${fmtN(f)}</b> FPTS/G</span>` : null}<span className="dx-cgs">${gs.slice(0, 3).map(g => html`<span key=${g[0]} className=${"dx-cg" + (g[1] === "TBD" ? " tbd" : "")} title=${`${dow(g[0])} ${g[2] === "A" ? "at" : "vs"} ${g[1]}`}><b>${g[2] === "A" ? "@" : ""}${dow(g[0])}</b>${g[1] === "TBD" ? html`<em>TBD</em>` : html`<${TeamMark} team=${g[1]} size="xs" />`}</span>`)}</span></span>` : null; })()}
       ${l ? html`<span className="wr-cf">${fmtN(l.fp)}</span>` : null}
