@@ -88,4 +88,13 @@ test("display only, behind the NET line, in the readable ink color", () => {
   const css = /\.ts-sheet\{[^\n]*/.exec(html)[0];
   for (const m of css.matchAll(/color:([^;}]+)/g)) assert.equal(m[1].trim(), "var(--ink)");
   const net = /\.ts-net\{[^}]*color:([^;}]+)/.exec(html); assert.equal(net[1].trim(), "var(--ink)");
+  for (const m of html.matchAll(/\.ts-sh-g[^{]*\{([^}]*)\}/g)) for (const c of m[1].matchAll(/(?:^|[;\s])color:([^;}]+)/g)) assert.equal(c[1].trim(), "var(--ink)");
+});
+
+test("phones: one game per line, the label stacks above the games", () => {
+  assert.match(html, /className="ts-sh-g"><b>\$\{k\}<\/b><ul>\$\{L\.map\(x => html`<li key=\$\{x\.d \+ x\.o\}>\$\{sheetGame\(x\)\}<\/li>`\)\}<\/ul>/);
+  assert.doesNotMatch(html, /sheet\.(best|worst)\.map\(sheetGame\)\.join/);
+  const phone = /@media \(max-width:640px\)\{ \.ts-sh-g\{ grid-template-columns:minmax\(0,1fr\); \}/.exec(html);
+  assert.ok(phone, "phone rule stacks the label above the games");
+  assert.match(html, /\.ts-sh-g li\{[^}]*overflow-wrap:anywhere/);
 });

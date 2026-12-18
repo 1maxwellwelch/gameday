@@ -5343,6 +5343,10 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 /* ===== team stats ===== */
 .ts-net{ margin:-4px 0 12px; font:600 12.5px/1.4 var(--font); color:var(--ink); } .ts-net span{ color:var(--ink); font-weight:500; }
 .ts-sheet{ margin:-6px 0 12px; font:500 12.5px/1.45 var(--font); color:var(--ink); } .ts-sheet p{ margin:0 0 3px; color:var(--ink); } .ts-sheet b{ font-weight:650; color:var(--ink); }
+/* Team sheet games: one game per line so long names and scores never split mid-game; label beside on wide screens, above on phones. */
+.ts-sh-g{ display:grid; grid-template-columns:92px minmax(0,1fr); gap:0 10px; margin:0 0 5px; }
+.ts-sh-g ul{ margin:0; padding:0; list-style:none; } .ts-sh-g li{ margin:0 0 1px; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+@media (max-width:640px){ .ts-sh-g{ grid-template-columns:minmax(0,1fr); } .ts-sh-g b{ display:block; margin:0 0 1px; } }
 .ts-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:2px 0 12px; }
 .ts-sum div{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .ts-sum b{ display:block; font:800 18px/1.1 var(--font); color:var(--ink); } .ts-sum span{ display:block; margin-top:3px; font:600 11px/1 var(--font); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
 .ts-best{ margin:0 0 6px; font:500 13px/1.45 var(--font); color:var(--muted); } .ts-best b{ color:var(--ink); }
@@ -11478,8 +11482,7 @@ function TqStats({ S, name, myRk, net, through, sheet }) {
     <div className="ts-sum">${[["AP poll", myRk ? "No. " + myRk : "Unranked"], ["Games", gp || "–"], ["Pace", pace ? pace + " poss/G" : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
     ${net ? html`<p className="ts-net">${netLine(net)}${through ? html` <span>through ${new Date(through + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>` : null}</p>` : null}
     ${net && sheet && (sheet.best.length || sheet.worst.length) ? html`<div className="ts-sheet">
-      ${sheet.best.length ? html`<p><b>Best wins:</b> ${sheet.best.map(sheetGame).join("; ")}</p>` : null}
-      ${sheet.worst.length ? html`<p><b>Worst losses:</b> ${sheet.worst.map(sheetGame).join("; ")}</p>` : null}
+      ${[["Best wins", sheet.best], ["Worst losses", sheet.worst]].filter(([, L]) => L.length).map(([k, L]) => html`<div key=${k} className="ts-sh-g"><b>${k}</b><ul>${L.map(x => html`<li key=${x.d + x.o}>${sheetGame(x)}</li>`)}</ul></div>`)}
       ${sheet.other ? html`<p>${sheet.other} game${sheet.other === 1 ? "" : "s"} against schools outside Division I, not counted</p>` : null}</div>` : null}
     ${top.length ? html`<p className="ts-best">Best in D1: ${top.map((x, i) => html`<span key=${x.name}>${i ? ", " : ""}<b>${ordN(x.rank)}</b> in ${(TS_ROWS.flatMap(g => g[1]).find(r => r[0] === x.name) || [])[1].toLowerCase()}</span>`)}</p>` : null}
     ${TS_ROWS.map(([g, rows]) => html`<div key=${g}><div className="uc-k"><span>${g}</span><em>D1 rank</em></div>
