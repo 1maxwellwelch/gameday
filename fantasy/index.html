@@ -5342,6 +5342,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 
 /* ===== team stats ===== */
 .ts-net{ margin:-4px 0 12px; font:600 12.5px/1.4 var(--font); color:var(--ink); } .ts-net span{ color:var(--ink); font-weight:500; }
+.ts-sheet{ margin:-6px 0 12px; font:500 12.5px/1.45 var(--font); color:var(--ink); } .ts-sheet p{ margin:0 0 3px; color:var(--ink); } .ts-sheet b{ font-weight:650; color:var(--ink); }
 .ts-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:2px 0 12px; }
 .ts-sum div{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .ts-sum b{ display:block; font:800 18px/1.1 var(--font); color:var(--ink); } .ts-sum span{ display:block; margin-top:3px; font:600 11px/1 var(--font); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
 .ts-best{ margin:0 0 6px; font:500 13px/1.45 var(--font); color:var(--muted); } .ts-best b{ color:var(--ink); }
@@ -7603,6 +7604,27 @@ function oppQuad(nd, opp, site) {
   return { r: x.r, q: quadOf(x.r, site) };
 }
 const oppQuadTxt = o => (o ? `NET ${o.r}${o.q ? ` · Q${o.q}` : ""}` : "");
+/* Team sheet (Dec 18; facts only, no seeds). The NCAA's own way of reading a season: every finished game placed in Quadrant 1-4
+   by the opponent's NET rank and the site, then the best wins (lowest opponent NET) and worst losses (highest opponent NET).
+   Only games through the list's date count. Shown only when our four records equal the NCAA's own quadrant records for the team
+   on the same list; anything else (a game we can't place, a site we don't know, a newer game) gives null. Display only, no writes. */
+function teamSheet(nd, me, results) {
+  if (!nd || !me || !Array.isArray(me.q) || me.q.length !== 4 || !Array.isArray(results)) return null;
+  const cut = nd.through || "", g = [[], [], [], []]; let other = 0;
+  for (const x of results) {
+    if (!x || (x.r !== "W" && x.r !== "L") || (cut && !(String(x.d || "") <= cut))) continue;
+    const o = netFind(nd, x.o), q = o ? quadOf(o.r, x.site) : null;
+    if (q) g[q - 1].push({ d: x.d, o: x.o, site: x.site, r: x.r, a: x.a, b: x.b, net: o.r }); else other++;
+  }
+  const rec = L => `${L.filter(x => x.r === "W").length}-${L.filter(x => x.r === "L").length}`;
+  if (!g.every((L, i) => rec(L) === String(me.q[i]).trim())) return null;
+  const all = [].concat(...g), sw = { A: 0, N: 1, H: 2 };
+  const best = all.filter(x => x.r === "W").sort((a, b) => a.net - b.net || sw[a.site] - sw[b.site]).slice(0, 3);
+  const worst = all.filter(x => x.r === "L").sort((a, b) => b.net - a.net || sw[b.site] - sw[a.site]).slice(0, 3);
+  return { best, worst, other };
+}
+/** "W at Duke (NET 10) 78-70": one game of the team sheet */
+const sheetGame = x => `${x.r} ${x.site === "A" ? "at" : "vs"} ${x.o} (NET ${x.net}${x.site === "N" ? ", neutral" : ""})${Number.isFinite(+x.a) && Number.isFinite(+x.b) && x.a !== "" && x.b !== "" && x.a != null && x.b != null ? ` ${x.a}-${x.b}` : ""}`;
 function buildPlayerIndex(dbPlayers, games) {
   const out = []; const seen = new Set();
   dbPlayers.forEach(p => { const k = p.k + "|" + teamKey(p.t); if (!seen.has(k)) { seen.add(k); out.push(p); } });
@@ -11446,7 +11468,7 @@ function useTeamStats(name) {
   const eid = useTeamEid(name), d = useJ(eid ? `${ECORE}seasons/${espnYr()}/types/2/teams/${eid}/statistics` : null);
   return useMemo(() => { if (!d) return d; const m = {}; ((d.splits || {}).categories || []).forEach(c => (c.stats || []).forEach(x => (m[x.name] = x))); return m; }, [d]);
 }
-function TqStats({ S, name, myRk, net, through }) {
+function TqStats({ S, name, myRk, net, through, sheet }) {
   const m = useTeamStats(name);
   if (m === undefined) return html`<p className="uc-empty">Loading team stats…</p>`;
   if (!m || !m.avgPoints) return html`<p className="uc-empty">ESPN has no team stats for ${name} yet.</p>`;
@@ -11455,6 +11477,10 @@ function TqStats({ S, name, myRk, net, through }) {
   return html`<div className="ts">
     <div className="ts-sum">${[["AP poll", myRk ? "No. " + myRk : "Unranked"], ["Games", gp || "–"], ["Pace", pace ? pace + " poss/G" : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
     ${net ? html`<p className="ts-net">${netLine(net)}${through ? html` <span>through ${new Date(through + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>` : null}</p>` : null}
+    ${net && sheet && (sheet.best.length || sheet.worst.length) ? html`<div className="ts-sheet">
+      ${sheet.best.length ? html`<p><b>Best wins:</b> ${sheet.best.map(sheetGame).join("; ")}</p>` : null}
+      ${sheet.worst.length ? html`<p><b>Worst losses:</b> ${sheet.worst.map(sheetGame).join("; ")}</p>` : null}
+      ${sheet.other ? html`<p>${sheet.other} game${sheet.other === 1 ? "" : "s"} against schools outside Division I, not counted</p>` : null}</div>` : null}
     ${top.length ? html`<p className="ts-best">Best in D1: ${top.map((x, i) => html`<span key=${x.name}>${i ? ", " : ""}<b>${ordN(x.rank)}</b> in ${(TS_ROWS.flatMap(g => g[1]).find(r => r[0] === x.name) || [])[1].toLowerCase()}</span>`)}</p>` : null}
     ${TS_ROWS.map(([g, rows]) => html`<div key=${g}><div className="uc-k"><span>${g}</span><em>D1 rank</em></div>
       ${rows.filter(([k]) => m[k]).map(([k, l]) => { const x = m[k], r = x.rank || 0, pct = r ? Math.max(.03, 1 - (r - 1) / 364) : 0;
@@ -11764,6 +11790,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
   // AP rank (this school and its opponents)
   const apRows = nw.ap ? nwApRows(nw.ap, nw.cpt) : [], rk = n => { const x = apRows.find(a => sameTeam(a.t, n)); return x ? x.r : 0; }, myRk = rk(name);
   const myNet = nw.net ? nw.net.by[name] || null : null;
+  const sheet = useMemo(() => teamSheet(nw.net, nw.net ? nw.net.by[name] || null : null, res), [nw.net, res, name]);
   /* v294 (Max: team cards too): bracket events only list the opener, so add the later rounds (and a possible title game) as TBD,
      with the opponent filled from the TV schedule or saved results when it's known */
   const upcoming = (() => { const has = d => res.some(r => r.d === d) || liveRes.some(r => r.d === d), base = schedOf(name).filter(x => x[0] >= t0 && !has(x[0])).map(x => tbdFix(name, x));
@@ -11870,7 +11897,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
                 <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}` : null}
           </div>`
         : tab === "roster" ? html`<${TqRoster} S=${S} name=${name} ps=${ps} own=${own} />`
-        : tab === "stats" ? html`<${TqStats} S=${S} name=${name} myRk=${myRk} net=${myNet} through=${nw.net ? nw.net.through : ""} />`
+        : tab === "stats" ? html`<${TqStats} S=${S} name=${name} myRk=${myRk} net=${myNet} through=${nw.net ? nw.net.through : ""} sheet=${sheet} />`
         : tab === "players" ? (ps.length ? html`<div>
             <div className="uc-k"><span>Season FPTS</span><em>${ps.length} player${ps.length === 1 ? "" : "s"}</em></div>
             ${ps.map((p, i) => { const o = own.get(normName(p.n)); return html`<div key=${p.n} className="tq-p" data-player=${p.n} data-team=${name} style=${o ? { "--mc": o.color } : null}>
