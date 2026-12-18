@@ -102,3 +102,12 @@ test("the schedule line reads at 4.5:1 or better for all 88 teams, dark and ligh
   const lrow = mix(INK, W, 0.032);
   assert.ok(cr(mix(INK, lrow, 0.62), lrow) >= 4.5, "light");
 });
+
+test("a name two schools could share finds nothing, and Southern U. never takes Southern Utah's row", () => {
+  const tiny = { rows: [{ r: 7, s: "Foo St.", t: "Foo St." }, { r: 9, s: "Foo State", t: "Foo State" }, { r: 11, s: "Bar", t: "Bar" }] };
+  assert.equal(netFind(tiny, "Foo State"), null, "shared key is dropped, never guessed");
+  assert.equal(netFind(tiny, "Bar").r, 11);
+  const su = raw.rows.find(r => r.school === "Southern Utah"), sou = raw.rows.find(r => r.school === "Southern U.");
+  assert.equal(netFind(nd, "Southern Utah").r, su.rank);
+  assert.equal(netFind(nd, "Southern").r, sou.rank);
+});
