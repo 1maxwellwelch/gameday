@@ -4578,6 +4578,25 @@ html[data-event="xmas"] .brand::after,
 .tr-bn .ev{ font: 400 12.5px/1.15 Graduate, serif; letter-spacing: .03em; text-transform: uppercase; margin-top: 2px; }
 .tr-bn .stripe{ position: absolute; left: 8px; right: 8px; bottom: 12px; height: 7px; background: linear-gradient(#fff 0 2px,transparent 2px 5px,#fff 5px); }
 .tr-two{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; }
+/* Every game on our rosters (Dec 19): all text in the theme's ink so it reads at 4.5:1 in light and dark; one game per row on phones. */
+.tr-gx{ border-top: 1px solid var(--line); padding-top: 10px; color: var(--ink); }
+.tr-gx summary{ cursor: pointer; display: flex; align-items: baseline; gap: 8px; font: 900 italic 16px/1.2 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--ink); }
+.tr-gx summary em{ font: 600 11px Figtree, sans-serif; font-style: normal; text-transform: none; color: var(--ink); }
+.tr-gxf{ display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.tr-gxf select, .tr-gxf input[type=search]{ font: 600 13px Figtree, sans-serif; color: var(--ink); background: var(--sf); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.tr-gxf input[type=search]{ flex: 1 1 120px; }
+.tr-gxf label{ display: inline-flex; align-items: center; gap: 5px; font: 600 13px Figtree, sans-serif; color: var(--ink); }
+.tr-gxs{ margin: 2px 0 6px; font: 500 12.5px/1.4 Figtree, sans-serif; color: var(--ink); }
+.tr-gxl{ list-style: none; margin: 0; padding: 0; }
+.tr-gxl li{ display: grid; grid-template-columns: 22px 46px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+.tr-gxl .rk{ font: 800 12px/1 Figtree, sans-serif; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tr-gxl b{ font: 900 italic 20px/1 "Barlow Condensed", sans-serif; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tr-gxl .nm{ display: block; font: 800 13px/1.2 Figtree, sans-serif; color: var(--ink); }
+.tr-gxl .sb{ display: block; font: 500 11.5px/1.35 Figtree, sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+.tr-gxl .mg{ display: inline-flex; align-items: center; gap: 4px; font: 800 11px/1 Figtree, sans-serif; color: var(--ink); }
+.tr-gxl .mg i{ width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tr-gxm{ margin-top: 8px; font: 700 12.5px Figtree, sans-serif; color: var(--ink); background: var(--sf2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+@media (max-width:640px){ .tr-gxf select{ flex: 1 1 45%; } .tr-gxl li{ grid-template-columns: 18px 40px minmax(0,1fr) auto; gap: 6px; } }
 .tr-h{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; font: 900 italic 16px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .tr-h em{ font: 600 11px Figtree, sans-serif; font-style: normal; color: #77777f; text-transform: none; }
 .tr-seg{ margin-left: auto; display: inline-flex; background: #f1f1f4; border-radius: 999px; padding: 2px; flex: none; }
@@ -7677,6 +7696,19 @@ function allGames(settings, weeks) {
   weeks.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => (p.games || []).forEach(g => out.push({ ...g, week: w.week, live: !!w.live, manager: m.id, player: p.name, team: p.team })))));
   return out.sort((a, b) => b.fp - a.fp);
 }
+/* Game finder (Dec 19; facts only, display only, no writes). Every final game a drafted player scored for a roster, from allGames,
+   filtered by manager, week, school (name or short name) and double-doubles, ranked by FPTS; ties go to the earlier date, then the name.
+   A game with no finite FPTS, no date or no W/L result is left out and counted, never guessed. */
+function gameFinder(games, f) {
+  f = f || {}; let bad = 0;
+  const q = String(f.school || "").trim().toLowerCase(), lim = Number.isInteger(f.limit) && f.limit > 0 ? f.limit : 25;
+  const ok = (games || []).filter(g => { if (!g || g.live || !Number.isFinite(g.fp) || !g.date || (g.result !== "W" && g.result !== "L")) { bad++; return false; } return true; });
+  const keep = ok.filter(g => (!f.manager || g.manager === f.manager) && (!f.week || g.week === f.week) && (!f.dd || g.dd || g.td) &&
+    (!q || [g.team, (teamLook(g.team) || {}).name].some(t => String(t || "").toLowerCase().includes(q))));
+  const top = keep.slice().sort((a, b) => b.fp - a.fp || String(a.date).localeCompare(String(b.date)) || String(a.player).localeCompare(String(b.player)));
+  return { total: keep.length, bad, dd: keep.filter(g => g.dd && !g.td).length, td: keep.filter(g => g.td).length, top: top.slice(0, lim), more: Math.max(0, keep.length - lim) };
+}
+const gfLine = g => `${(teamLook(g.team) || {}).name || g.team} ${g.result === "W" ? "beat" : "lost to"} ${g.opp} | ${[g.pts != null ? g.pts + " pts" : "", g.reb != null ? g.reb + " reb" : "", g.ast != null ? g.ast + " ast" : ""].filter(Boolean).join(", ")}${g.td ? ", triple-double" : g.dd ? ", double-double" : ""} | Wk ${g.week}`;
 const fmtN = v => (v == null || v === "" ? "" : Number.isInteger(v) ? v.toLocaleString("en-US") : Number(v).toLocaleString("en-US", { maximumFractionDigits: 1 }));
 const mgrOf = (settings, id) => settings.managers.find(m => m.id === id) || { short: id, color: "#999", abbr: id };
 function recapText(settings, current, live, table) {
@@ -12513,6 +12545,26 @@ function TrLore({ S, onClose, rec, rec1 }) {
   </aside>`;
 }
 
+/* Every game on our rosters (Dec 19): the Top 5 list, searchable. Folded so the room stays quiet. */
+function TrGames({ S, games }) {
+  const { settings } = S;
+  const [mgr, setMgr] = useState(""), [wk, setWk] = useState(0), [sch, setSch] = useState(""), [dd, setDd] = useState(false), [lim, setLim] = useState(25);
+  const weeksIn = useMemo(() => [...new Set(games.map(g => g.week))].filter(Boolean).sort((a, b) => a - b), [games]);
+  const r = useMemo(() => gameFinder(games, { manager: mgr, week: wk, school: sch, dd, limit: lim }), [games, mgr, wk, sch, dd, lim]);
+  return html`<details className="tr-gx"><summary>Every game on our rosters<em>${r.total} game${r.total === 1 ? "" : "s"}</em></summary>
+    <div className="tr-gxf">
+      <select aria-label="Manager" value=${mgr} onChange=${e => { setMgr(e.target.value); setLim(25); }}><option value="">All managers</option>${settings.managers.map(m => html`<option key=${m.id} value=${m.id}>${m.short}</option>`)}</select>
+      <select aria-label="Week" value=${wk} onChange=${e => { setWk(+e.target.value); setLim(25); }}><option value="0">All weeks</option>${weeksIn.map(w => html`<option key=${w} value=${w}>${wkName(w)}</option>`)}</select>
+      <input type="search" aria-label="School" placeholder="School" value=${sch} onInput=${e => { setSch(e.target.value); setLim(25); }} />
+      <label><input type="checkbox" checked=${dd} onChange=${e => { setDd(e.target.checked); setLim(25); }} /> Double-doubles</label>
+    </div>
+    ${r.total ? html`<p className="tr-gxs">${r.dd} double-double${r.dd === 1 ? "" : "s"}, ${r.td} triple-double${r.td === 1 ? "" : "s"}</p>` : null}
+    <ol className="tr-gxl">${r.top.map((g, i) => { const m = mgrOf(settings, g.manager);
+      return html`<li key=${g.player + g.date}><span className="rk">${i + 1}</span><b>${fmtN(g.fp)}</b><div><span className="nm">${g.player}</span><span className="sb">${gfLine(g)}</span></div><span className="mg"><i style=${{ background: m.color }}></i>${m.abbr}</span></li>`; })}</ol>
+    ${!r.total ? html`<p className="tr-gxs">No finished games match.</p>` : null}
+    ${r.more ? html`<button type="button" className="tr-gxm" onClick=${() => setLim(lim + 25)}>Show ${Math.min(25, r.more)} more</button>` : null}
+  </details>`;
+}
 function Trophies({ S }) {
   const { settings, weeks, history, table, media, readOnly } = S;
   const [gMode, setGMode] = useState("ours"), [pMode, setPMode] = useState("week"), [lore, setLore] = useState(false), [edit70, setEdit70] = useState(false);
@@ -12557,6 +12609,7 @@ function Trophies({ S }) {
       <section><div className="tr-h">Top 5 players<em>${pMode === "week" ? "most FPTS by one player in one week" : pMode === "ours" ? "FPTS scored while on our rosters" : "season FPTS, every player"}</em><${TrSeg} v=${pMode} set=${setPMode} opts=${[["week", "Best week"], ["ours", "For us"], ["season", "Season"]]} /></div>
         <${TrRank} rows=${pMode === "week" ? pWeek : pMode === "ours" ? pOurs : pSea} pick="Waiting for tip-off." /></section>
     </div>
+    <${TrGames} S=${S} games=${games} />
 
     <section className="tr-70">
       <div className="tr-70h"><h3>${settings.seventy} Club</h3>
