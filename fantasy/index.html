@@ -5343,6 +5343,9 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 /* ===== team stats ===== */
 .ts-net{ margin:-4px 0 12px; font:600 12.5px/1.4 var(--font); color:var(--ink); } .ts-net span{ color:var(--ink); font-weight:500; }
 .ts-sheet{ margin:-6px 0 12px; font:500 12.5px/1.45 var(--font); color:var(--ink); } .ts-sheet p{ margin:0 0 3px; color:var(--ink); } .ts-sheet b{ font-weight:650; color:var(--ink); }
+/* Player card: FPTS per game by opponent quadrant (Dec 19). The card sets its own --ink for light and dark, so every line uses it (4.5:1). */
+.pc-quad{ margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); font:500 12.5px/1.45 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
+.pc-quad b, .pc-quad span{ display:block; color:var(--ink); } .pc-quad b{ font-weight:700; margin-bottom:2px; } .pc-quad span + span{ margin-top:2px; }
 /* Team sheet games: one game per line so long names and scores never split mid-game; label beside on wide screens, above on phones. */
 .ts-sh-g{ display:grid; grid-template-columns:92px minmax(0,1fr); gap:0 10px; margin:0 0 5px; }
 .ts-sh-g ul{ margin:0; padding:0; list-style:none; } .ts-sh-g li{ margin:0 0 1px; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
@@ -7608,6 +7611,21 @@ function oppQuad(nd, opp, site) {
   return { r: x.r, q: quadOf(x.r, site) };
 }
 const oppQuadTxt = o => (o ? `NET ${o.r}${o.q ? ` · Q${o.q}` : ""}` : "");
+/* Points by opponent quadrant (Dec 19; facts only, display only, no writes). A player's finished games grouped by the NCAA quadrant of the
+   opponent (current NET rank + that game's site from the schedule), with FPTS per game in each. A game whose site or opponent can't be placed
+   is left out and counted, never guessed; no NET list = nothing. */
+function playerQuads(nd, games, siteOf) {
+  if (!nd || !Array.isArray(games) || typeof siteOf !== "function") return null;
+  const q = [0, 1, 2, 3].map(() => ({ g: 0, f: 0 })); let other = 0;
+  for (const x of games) {
+    if (!x || x.live || (x.result !== "W" && x.result !== "L") || !Number.isFinite(x.fp)) continue;
+    const o = netFind(nd, x.opp), k = o ? quadOf(o.r, siteOf(x.date, x.opp)) : null;
+    if (k) { q[k - 1].g++; q[k - 1].f += x.fp; } else other++;
+  }
+  const n = q.reduce((a, r) => a + r.g, 0);
+  return n ? { rows: q.map((r, i) => ({ q: i + 1, g: r.g, avg: r.g ? Math.round((r.f / r.g) * 10) / 10 : null })), other, n } : null;
+}
+const pqLine = pq => pq.rows.map(r => `Q${r.q} ${r.g ? `${r.avg} (${r.g} G)` : "–"}`).join(" · ");
 /* Team sheet (Dec 18; facts only, no seeds). The NCAA's own way of reading a season: every finished game placed in Quadrant 1-4
    by the opponent's NET rank and the site, then the best wins (lowest opponent NET) and worst losses (highest opponent NET).
    Only games through the list's date count. Shown only when our four records equal the NCAA's own quadrant records for the team
@@ -10842,6 +10860,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const NW = W + 1, nwr = NW <= settings.weeks ? weekRange(settings, NW) : null;
   const nxSlate = nwr ? weekGamesX(team, settings, NW).map((g, i) => ({ date: g[0], opp: g[1], site: g[2], meta: g[3] || {}, tv: g[1] && g[1] !== "TBD" ? tvFor(g[0], team, g[1]) : null, counts: i < settings.maxGames })) : [];
   const NWS = useNewsDocs(S), apR = NWS.ap ? Object.fromEntries(nwApRows(NWS.ap, NWS.cpt).map(x => [(teamLook(x.t) || {}).name || x.t, x.r])) : {};
+  const pq = useMemo(() => playerQuads(NWS.net, games, (d, o) => { const x = schedOf(team).find(y => y[0] === d); return x && x[2] ? x[2] : ""; }), [NWS.net, games, team]);
   const kpN = kpNetRank(kp);
   const oppStr = o => { const on = (teamLook(o) || {}).name || o; const r = kpN && kpN[on]; if (r) return { k: "KP", r, c: r <= 30 ? "h" : r < 100 ? "m" : "e", tip: `KenPom No. ${r}${kt && kp.t[on] ? ` | ${Math.round(bbPhi(bbKp(kp, kt, kp.t[on], "N", (kp.ff || {})[on]).m / 10.5) * 100)}% win on a neutral floor` : ""}` };
     const a = apR[on]; return a ? { k: "AP", r: a, c: "h", tip: `No. ${a} in the AP poll` } : null; };
@@ -11039,6 +11058,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                   : html`<div className="gc-x ends"><span>${fmtD(gs[0].date)}</span><span>${fmtD(gs[n - 1].date)}</span></div>`}
               </div>
               ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
+            ${pq ? html`<p className="pc-quad"><b>FPTS per game by opponent quadrant</b><span>${pqLine(pq)}</span>${pq.other ? html`<span>${pq.other} game${pq.other === 1 ? "" : "s"} not placed (neutral-site details or a school outside Division I)</span>` : null}<span>Opponents' NET${NWS.net && NWS.net.through ? ` through ${fmtD(NWS.net.through)}` : ""}</span></p>` : null}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
         : FAN_T.includes(tab) ? html`<div className="pc-fan">
