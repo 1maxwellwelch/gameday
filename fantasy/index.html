@@ -5345,7 +5345,13 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 .ts-sheet{ margin:-6px 0 12px; font:500 12.5px/1.45 var(--font); color:var(--ink); } .ts-sheet p{ margin:0 0 3px; color:var(--ink); } .ts-sheet b{ font-weight:650; color:var(--ink); }
 /* Player card: FPTS per game by opponent quadrant (Dec 19). The card sets its own --ink for light and dark, so every line uses it (4.5:1). */
 .pc-quad{ margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); font:500 12.5px/1.45 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
-.pc-quad b, .pc-quad span{ display:block; color:var(--ink); } .pc-quad b{ font-weight:700; margin-bottom:2px; } .pc-quad span + span{ margin-top:2px; }
+.pc-quad b, .pc-quad span{ display:block; color:var(--ink); } .pc-quad b{ font-weight:700; margin-bottom:6px; } .pc-quad > span + span{ margin-top:4px; }
+/* Four even cells (Q1-Q4) so the line never splits mid-figure on a phone. */
+.pc-qg{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.pc-qg > span{ border:1px solid var(--line); border-radius:8px; padding:6px 4px; text-align:center; color:var(--ink); }
+.pc-qg i{ display:block; font:700 10.5px/1 var(--font); font-style:normal; letter-spacing:.06em; color:var(--ink); }
+.pc-qg strong{ display:block; font:800 17px/1.15 var(--font); color:var(--ink); margin-top:3px; }
+.pc-qg em{ display:block; font:600 11px/1.2 var(--font); font-style:normal; color:var(--ink); }
 /* Team sheet games: one game per line so long names and scores never split mid-game; label beside on wide screens, above on phones. */
 .ts-sh-g{ display:grid; grid-template-columns:92px minmax(0,1fr); gap:0 10px; margin:0 0 5px; }
 .ts-sh-g ul{ margin:0; padding:0; list-style:none; } .ts-sh-g li{ margin:0 0 1px; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
@@ -11058,7 +11064,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                   : html`<div className="gc-x ends"><span>${fmtD(gs[0].date)}</span><span>${fmtD(gs[n - 1].date)}</span></div>`}
               </div>
               ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
-            ${pq ? html`<p className="pc-quad"><b>FPTS per game by opponent quadrant</b><span>${pqLine(pq)}</span>${pq.other ? html`<span>${pq.other} game${pq.other === 1 ? "" : "s"} not placed (neutral-site details or a school outside Division I)</span>` : null}<span>Opponents' NET${NWS.net && NWS.net.through ? ` through ${fmtD(NWS.net.through)}` : ""}</span></p>` : null}
+            ${pq ? html`<p className="pc-quad" aria-label=${"FPTS per game by opponent quadrant: " + pqLine(pq)}><b>FPTS per game by opponent quadrant</b><span className="pc-qg">${pq.rows.map(r => html`<span key=${r.q}><i>Q${r.q}</i><strong>${r.g ? fmtN(r.avg) : "–"}</strong><em>${r.g} G</em></span>`)}</span>${pq.other ? html`<span>${pq.other} game${pq.other === 1 ? "" : "s"} not placed (neutral-site details or a school outside Division I)</span>` : null}<span>Opponents' NET${NWS.net && NWS.net.through ? ` through ${fmtD(NWS.net.through)}` : ""}</span></p>` : null}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
         : FAN_T.includes(tab) ? html`<div className="pc-fan">

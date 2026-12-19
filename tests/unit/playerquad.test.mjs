@@ -45,9 +45,16 @@ test("display only, in the Form tab, every text color the card's ink", () => {
   const a = html.indexOf("function playerQuads("), b = html.indexOf("const pqLine");
   assert.ok(a > 0 && b > a);
   assert.doesNotMatch(html.slice(a, b), /\.set\(|\.add\(|setDoc|updateDoc|fbSet|fbWrite|writeBatch/);
-  assert.match(html, /\$\{pq \? html`<p className="pc-quad"><b>FPTS per game by opponent quadrant<\/b>/);
+  assert.match(html, /\$\{pq \? html`<p className="pc-quad" aria-label=\$\{"FPTS per game by opponent quadrant: " \+ pqLine\(pq\)\}><b>FPTS per game by opponent quadrant<\/b>/);
   assert.ok(html.indexOf("const pq = useMemo") > html.indexOf("const NWS = useNewsDocs(S), apR"), "reads NET after the news hook");
   const css = [...html.matchAll(/^\.pc-quad[^\n]*$/gm)].map(m => m[0]).join("\n");
   for (const m of css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g)) assert.equal(m[1].trim(), "var(--ink)");
   assert.doesNotMatch(html.slice(a, b), /project|likely|expect|chance/i);
+});
+
+test("phones: four even cells, one per quadrant, so a figure never splits across lines", () => {
+  assert.match(html, /<span className="pc-qg">\$\{pq\.rows\.map\(r => html`<span key=\$\{r\.q\}><i>Q\$\{r\.q\}<\/i><strong>/);
+  assert.match(html, /\.pc-qg\{ display:grid !important; grid-template-columns:repeat\(4,minmax\(0,1fr\)\);/);
+  const css = [...html.matchAll(/^\.pc-qg[^\n]*$/gm)].map(m => m[0]).join("\n");
+  for (const m of css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g)) assert.equal(m[1].trim(), "var(--ink)");
 });
