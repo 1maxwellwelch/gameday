@@ -60,3 +60,11 @@ test("display only, folded in the Trophy Room, every text color is the theme's i
   for (const m of css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g)) assert.equal(m[1].trim(), "var(--ink)");
   assert.doesNotMatch(html.slice(c, d), /className="mg" style=/, "the manager chip is a dot plus ink text, not text on the manager's color");
 });
+
+test("phones: fields are 16px so iPhone Safari doesn't zoom, controls are at least 40px tall", () => {
+  const m = /@media \(max-width:640px\)\{ \.tr-gxf select\{[^\n]*\n[^\n]*\}/.exec(html);
+  assert.ok(m, "phone rule for the game list");
+  assert.match(m[0], /\.tr-gxf select, \.tr-gxf input\[type=search\]\{ font-size: 16px; min-height: 40px; \}/);
+  assert.match(m[0], /\.tr-gxm\{ min-height: 40px;/);
+  assert.match(m[0], /grid-template-columns: 24px/);
+});

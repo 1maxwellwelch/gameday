@@ -4596,7 +4596,10 @@ html[data-event="xmas"] .brand::after,
 .tr-gxl .mg{ display: inline-flex; align-items: center; gap: 4px; font: 800 11px/1 Figtree, sans-serif; color: var(--ink); }
 .tr-gxl .mg i{ width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .tr-gxm{ margin-top: 8px; font: 700 12.5px Figtree, sans-serif; color: var(--ink); background: var(--sf2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-@media (max-width:640px){ .tr-gxf select{ flex: 1 1 45%; } .tr-gxl li{ grid-template-columns: 18px 40px minmax(0,1fr) auto; gap: 6px; } }
+.tr-gxl .nm{ overflow-wrap: anywhere; }
+/* Phones (Dec 19 design): 16px fields so iPhone Safari doesn't zoom the page on focus; 40px-tall controls for thumbs; the rank column fits three digits. */
+@media (max-width:640px){ .tr-gxf select{ flex: 1 1 45%; } .tr-gxf select, .tr-gxf input[type=search]{ font-size: 16px; min-height: 40px; } .tr-gxf label{ min-height: 40px; font-size: 14px; } .tr-gxf input[type=checkbox]{ width: 20px; height: 20px; }
+  .tr-gxm{ min-height: 40px; width: 100%; font-size: 14px; } .tr-gxl li{ grid-template-columns: 24px 40px minmax(0,1fr) auto; gap: 6px; } }
 .tr-h{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; font: 900 italic 16px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .tr-h em{ font: 600 11px Figtree, sans-serif; font-style: normal; color: #77777f; text-transform: none; }
 .tr-seg{ margin-left: auto; display: inline-flex; background: #f1f1f4; border-radius: 999px; padding: 2px; flex: none; }
