@@ -119,3 +119,20 @@ test.describe("gamecast", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("70 Club history (commissioner only)", () => {
+  test("a manager sees no Edit buttons on the 70 Club", async ({ page }) => {
+    const errors = await openApp(page, { theme: "light", hash: "trophies" });
+    await expect(page.locator("main.wrap")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(page.locator(".tr-70e")).toHaveCount(0);
+    await expect(page.locator(".ac-editb")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("the commissioner still sees the 70 Club Edit button", async ({ page }) => {
+    const errors = await openApp(page, { theme: "light", hash: "trophies", fixture: leagueFixture({ owner: true }) });
+    await expect(page.locator(".tr-70e")).toBeVisible({ timeout: 10_000 });
+    expect(errors).toEqual([]);
+  });
+});
