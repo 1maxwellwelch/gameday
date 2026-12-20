@@ -7693,8 +7693,8 @@ function fpRuns(games, mark) {
   return { mark: m, games: L.length, current: run, longest: best };
 }
 const runTxt = r => !r || !r.longest ? "" : r.current && r.current.n >= 2
-  ? `${r.current.n} straight games at or above the season average (${r.mark} FPTS)${r.longest.n > r.current.n ? `; season best ${r.longest.n}` : ", the longest run this season"}`
-  : `Season best: ${r.longest.n} straight game${r.longest.n === 1 ? "" : "s"} at or above the season average (${r.mark} FPTS)`;
+  ? `${r.current.n} games in a row at or above the ${r.mark} FPTS average · ${r.longest.n > r.current.n ? `season best ${r.longest.n}` : "season best"}`
+  : `Season best: ${r.longest.n} game${r.longest.n === 1 ? "" : "s"} in a row at or above the ${r.mark} FPTS average`;
 function recapText(settings, current, live, table) {
   const scores = {}; settings.managers.forEach(m => (scores[m.id] = live[m.id].fp));
   const pl = places(settings, scores);

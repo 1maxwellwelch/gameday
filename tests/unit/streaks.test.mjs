@@ -31,9 +31,9 @@ test("under the mark ends a run; exactly the mark counts; bad lines are skipped"
 });
 
 test("one plain line; nothing under two straight games except the season best", () => {
-  assert.equal(runTxt(fpRuns(a, 25)), "4 straight games at or above the season average (25 FPTS), the longest run this season");
-  assert.equal(runTxt(fpRuns([G("d1", 30), G("d2", 30), G("d3", 30), G("d4", 1), G("d5", 30), G("d6", 30)], 20)), "2 straight games at or above the season average (20 FPTS); season best 3");
-  assert.equal(runTxt(fpRuns([G("d1", 30), G("d2", 30), G("d3", 1)], 20)), "Season best: 2 straight games at or above the season average (20 FPTS)");
+  assert.equal(runTxt(fpRuns(a, 25)), "4 games in a row at or above the 25 FPTS average · season best");
+  assert.equal(runTxt(fpRuns([G("d1", 30), G("d2", 30), G("d3", 30), G("d4", 1), G("d5", 30), G("d6", 30)], 20)), "2 games in a row at or above the 20 FPTS average · season best 3");
+  assert.equal(runTxt(fpRuns([G("d1", 30), G("d2", 30), G("d3", 1)], 20)), "Season best: 2 games in a row at or above the 20 FPTS average");
   assert.equal(runTxt(null), "");
   assert.doesNotMatch(runTxt(fpRuns(a, 25)), /\b(will|likely|expect|chance|due|his)\b/i);
 });
@@ -45,4 +45,9 @@ test("display only, under the Form chart, card ink color", () => {
   assert.match(html, /const r = fpRuns\(games\); const t = runTxt\(r\); return t && r\.games >= 3 \? html`<p className="pc-run">/);
   const css = /^\.pc-run\{[^\n]*$/m.exec(html)[0];
   for (const m of css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g)) assert.equal(m[1].trim(), "var(--ink)");
+});
+
+test("short enough for one or two lines on a phone", () => {
+  const long = runTxt(fpRuns([G("d1", 30), G("d2", 30), G("d3", 30), G("d4", 1), G("d5", 30), G("d6", 30)], 20.5));
+  assert.ok(long.length <= 70, long);
 });
