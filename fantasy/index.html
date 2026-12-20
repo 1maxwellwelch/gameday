@@ -4578,6 +4578,8 @@ html[data-event="xmas"] .brand::after,
 .tr-bn .ev{ font: 400 12.5px/1.15 Graduate, serif; letter-spacing: .03em; text-transform: uppercase; margin-top: 2px; }
 .tr-bn .stripe{ position: absolute; left: 8px; right: 8px; bottom: 12px; height: 7px; background: linear-gradient(#fff 0 2px,transparent 2px 5px,#fff 5px); }
 .tr-two{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; }
+/* Player card scoring streak line (Dec 20): the card's own ink color in light and dark (4.5:1); wraps as words, never mid-figure. */
+.pc-run{ margin:10px 0 0; font:600 12.5px/1.45 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
 .tr-h{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; font: 900 italic 16px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .tr-h em{ font: 600 11px Figtree, sans-serif; font-style: normal; color: #77777f; text-transform: none; }
 .tr-seg{ margin-left: auto; display: inline-flex; background: #f1f1f4; border-radius: 999px; padding: 2px; flex: none; }
@@ -7677,6 +7679,20 @@ function allGames(settings, weeks) {
   weeks.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => (p.games || []).forEach(g => out.push({ ...g, week: w.week, live: !!w.live, manager: m.id, player: p.name, team: p.team })))));
   return out.sort((a, b) => b.fp - a.fp);
 }
+/* Scoring streaks (Dec 20; facts only, display only, no writes). A player's finished games in date order: the current and longest run of
+   games at or above a mark (by default the average of those finished games). Live games and lines without FPTS or a date are skipped,
+   never guessed; a game under the mark ends a run; exactly the mark counts. */
+function fpRuns(games, mark) {
+  const L = (games || []).filter(g => g && !g.live && (g.result === "W" || g.result === "L") && Number.isFinite(g.fp) && g.date).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if (!L.length) return null;
+  const m = Number.isFinite(mark) ? mark : Math.round((L.reduce((a, g) => a + g.fp, 0) / L.length) * 10) / 10;
+  let run = null, best = null;
+  for (const g of L) { if (g.fp >= m) { run = run ? { n: run.n + 1, from: run.from, to: g.date } : { n: 1, from: g.date, to: g.date }; if (!best || run.n > best.n) best = run; } else run = null; }
+  return { mark: m, games: L.length, current: run, longest: best };
+}
+const runTxt = r => !r || !r.longest ? "" : r.current && r.current.n >= 2
+  ? `${r.current.n} straight games at or above the season average (${r.mark} FPTS)${r.longest.n > r.current.n ? `; season best ${r.longest.n}` : ", the longest run this season"}`
+  : `Season best: ${r.longest.n} straight game${r.longest.n === 1 ? "" : "s"} at or above the season average (${r.mark} FPTS)`;
 const fmtN = v => (v == null || v === "" ? "" : Number.isInteger(v) ? v.toLocaleString("en-US") : Number(v).toLocaleString("en-US", { maximumFractionDigits: 1 }));
 const mgrOf = (settings, id) => settings.managers.find(m => m.id === id) || { short: id, color: "#999", abbr: id };
 function recapText(settings, current, live, table) {
@@ -10927,6 +10943,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                   : html`<div className="gc-x ends"><span>${fmtD(gs[0].date)}</span><span>${fmtD(gs[n - 1].date)}</span></div>`}
               </div>
               ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
+            ${(() => { const r = fpRuns(games); const t = runTxt(r); return t && r.games >= 3 ? html`<p className="pc-run">${t}</p>` : null; })()}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
         : FAN_T.includes(tab) ? html`<div className="pc-fan">
