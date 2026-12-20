@@ -380,6 +380,8 @@ box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -2px 3px rgba(0,0,0,.
 [data-player]{ cursor: pointer; }
 .pc-back{ position: fixed; inset: 0; z-index: 70; background: rgba(15,18,26,.28); display: flex; align-items: center; justify-content: center; padding: 16px; animation: drFade .15s ease-out; }
 .pcard{ position: relative; width: min(420px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--sf); border-radius: 20px; box-shadow: 0 30px 70px -24px rgba(15,18,26,.45), 0 0 0 1px rgba(15,18,26,.06); padding: 20px; animation: pcIn .22s cubic-bezier(.2,1,.4,1); }
+/* Player card scoring streak line (Dec 20): the card's own ink color in light and dark (4.5:1); wraps as words, never mid-figure. */
+.pc-run{ margin:8px 0 10px; font:600 12.5px/1.45 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
 @keyframes pcIn { from { transform: translateY(10px); opacity: 0; } }
 .pcard::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 72px; background: linear-gradient(180deg, color-mix(in srgb, var(--tfl, var(--tf)) 18%, var(--sf)), var(--sf)); pointer-events: none; }
 .pcard > *{ position: relative; }
@@ -4578,8 +4580,6 @@ html[data-event="xmas"] .brand::after,
 .tr-bn .ev{ font: 400 12.5px/1.15 Graduate, serif; letter-spacing: .03em; text-transform: uppercase; margin-top: 2px; }
 .tr-bn .stripe{ position: absolute; left: 8px; right: 8px; bottom: 12px; height: 7px; background: linear-gradient(#fff 0 2px,transparent 2px 5px,#fff 5px); }
 .tr-two{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; }
-/* Player card scoring streak line (Dec 20): the card's own ink color in light and dark (4.5:1); wraps as words, never mid-figure. */
-.pc-run{ margin:10px 0 0; font:600 12.5px/1.45 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
 .tr-h{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; font: 900 italic 16px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .tr-h em{ font: 600 11px Figtree, sans-serif; font-style: normal; color: #77777f; text-transform: none; }
 .tr-seg{ margin-left: auto; display: inline-flex; background: #f1f1f4; border-radius: 999px; padding: 2px; flex: none; }
@@ -7679,6 +7679,8 @@ function allGames(settings, weeks) {
   weeks.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => (p.games || []).forEach(g => out.push({ ...g, week: w.week, live: !!w.live, manager: m.id, player: p.name, team: p.team })))));
   return out.sort((a, b) => b.fp - a.fp);
 }
+const fmtN = v => (v == null || v === "" ? "" : Number.isInteger(v) ? v.toLocaleString("en-US") : Number(v).toLocaleString("en-US", { maximumFractionDigits: 1 }));
+const mgrOf = (settings, id) => settings.managers.find(m => m.id === id) || { short: id, color: "#999", abbr: id };
 /* Scoring streaks (Dec 20; facts only, display only, no writes). A player's finished games in date order: the current and longest run of
    games at or above a mark (by default the average of those finished games). Live games and lines without FPTS or a date are skipped,
    never guessed; a game under the mark ends a run; exactly the mark counts. */
@@ -7693,8 +7695,6 @@ function fpRuns(games, mark) {
 const runTxt = r => !r || !r.longest ? "" : r.current && r.current.n >= 2
   ? `${r.current.n} straight games at or above the season average (${r.mark} FPTS)${r.longest.n > r.current.n ? `; season best ${r.longest.n}` : ", the longest run this season"}`
   : `Season best: ${r.longest.n} straight game${r.longest.n === 1 ? "" : "s"} at or above the season average (${r.mark} FPTS)`;
-const fmtN = v => (v == null || v === "" ? "" : Number.isInteger(v) ? v.toLocaleString("en-US") : Number(v).toLocaleString("en-US", { maximumFractionDigits: 1 }));
-const mgrOf = (settings, id) => settings.managers.find(m => m.id === id) || { short: id, color: "#999", abbr: id };
 function recapText(settings, current, live, table) {
   const scores = {}; settings.managers.forEach(m => (scores[m.id] = live[m.id].fp));
   const pl = places(settings, scores);
@@ -10929,6 +10929,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         : tab === "form" ? (gp ? html`<div className="pc-panel pc-games">
             <div className="bx-ftop"><div><span className="bx-lbl">${formN > 1 ? "Last 3 vs his avg" : "Last game vs his avg"}</span>${fTag ? html`<span className=${"bx-tag " + fTag.toLowerCase()}>${fTag === "HOT" ? "▲ " : fTag === "COLD" ? "▼ " : ""}${fTag}${Math.abs(fDelta) >= 0.05 ? ` ${fDelta > 0 ? "+" : "−"}${fmtN(Math.abs(round2(Math.round(fDelta * 10) / 10)))}` : ""}</span>` : null}</div>
               <div className="bx-avg"><b>${ld ? html`<i className="bc-sk"></i>` : fmtN(Math.round(fAvg * 10) / 10)}</b><span>avg FPTS | ${gp} GP${games.some(g => g.live) ? " incl. live" : ""}</span></div></div>
+            ${(() => { const r = fpRuns(games); const t = runTxt(r); return t && r.games >= 3 ? html`<p className="pc-run">${t}</p>` : null; })()}
             ${(() => { /* v317 (Max picked #1): shorter bars in the manager's color (gray = undrafted), number inside each bar top, average as a pill on the left;
                  every game fits the width (numbers and dates drop off past 12 games); tap a bar for that game */
               const gs = games, n = gs.length, few = n <= 12, mx = Math.max(seventy * 0.8, ...gs.map(g => g.fp || 0)) * 1.06, si = selG == null || selG >= n ? n - 1 : selG, sg = gs[si], ap = Math.max(0, Math.min(100, 100 * fAvg / mx));
@@ -10943,7 +10944,6 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                   : html`<div className="gc-x ends"><span>${fmtD(gs[0].date)}</span><span>${fmtD(gs[n - 1].date)}</span></div>`}
               </div>
               ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
-            ${(() => { const r = fpRuns(games); const t = runTxt(r); return t && r.games >= 3 ? html`<p className="pc-run">${t}</p>` : null; })()}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
         : FAN_T.includes(tab) ? html`<div className="pc-fan">
