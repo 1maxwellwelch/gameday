@@ -2733,6 +2733,8 @@ html[data-event="xmas"] body::after { content: ""; position: fixed; inset: 0; po
 .mm-27l span { font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
 .mm-27l em { grid-column: 1 / -1; font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--ink); }
 .mm-27l li.done b, .mm-27l li.done span { text-decoration: line-through; }
+.mm-27l li.now { box-shadow: inset 3px 0 0 var(--ink); padding-left: 10px; }
+@media (max-width:640px){ .mm-27l li { padding: 10px 0; } .mm-27l li.now { padding-left: 10px; } .mm-27l b { font-size: 15px; } }
 .mm-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; padding: 18px 20px; border-radius: 18px; background: var(--sf); border: 1px solid var(--line); border-top: 4px solid var(--mcf, var(--mcl, var(--mc))); }
 @media (max-width: 760px) { .mm-hero { grid-template-columns: minmax(0, 1fr); } }
 .mm-k { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); } .mm-hero h2 { font: 800 32px/1 var(--cond); text-transform: uppercase; margin: 4px 0 6px; } .mm-hero p { margin: 0; color: var(--muted); font-size: 13px; }
@@ -12430,7 +12432,7 @@ function March({ S }) {
   return html`<div className="mm">
     <div className="mm-head"><h2>March Madness</h2><div className="mm-cd" title="Selection Sunday | bracket reveal 6 PM ET">${left ? html`<span>Selection Sunday</span><b>${d}d ${h}h ${mi}m</b>` : html`<b>Bracket is out</b>`}</div></div>
     <section className="mm-27"><div className="mm-sh"><span className="mm-k">2027 tournament</span><span className="mm-meta">76 teams</span></div>
-      <ol className="mm-27l">${mm27Rows(settings, todayISO()).map(r => html`<li key=${r.k} className=${r.st}><b>${r.k}</b><span>${mmDays(r.a, r.b)}</span>${r.wk20 ? html`<em>Also counts in Week 20</em>` : null}</li>`)}</ol></section>
+      <ol className="mm-27l">${mm27Rows(settings, todayISO()).map(r => html`<li key=${r.k} className=${r.st} aria-current=${r.st === "now" ? "date" : null}><b>${r.k}</b><span>${mmDays(r.a, r.b)}</span>${r.st === "now" || r.wk20 ? html`<em>${[r.st === "now" ? "Under way" : "", r.wk20 ? "Also counts in Week 20" : ""].filter(Boolean).join(" · ")}</em>` : null}</li>`)}</ol></section>
     ${pk === "ff" ? html`<${FinalFour} S=${S} sw=${sw} />` : html`<${ConfChamps} S=${S} sw=${sw} />`}
     <section className="mm-26">
       <div className="mm-sh"><span className="mm-k">2026 recap</span><span className="mm-meta">${MM26_TITLE.champ} over ${MM26_TITLE.runner}</span></div>

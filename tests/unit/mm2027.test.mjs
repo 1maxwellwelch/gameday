@@ -50,3 +50,9 @@ test("display only, on the March page, all text in ink", () => {
   const a = html.indexOf("const MM27_ROUNDS"), b = html.indexOf("const mmDays");
   assert.doesNotMatch(html.slice(a, b), /\.set\(|setDoc|updateDoc|writeBatch|seed|project|favorite/i);
 });
+
+test("the round under way says so, in words and for screen readers; not by color alone", () => {
+  assert.match(html, /aria-current=\$\{r\.st === "now" \? "date" : null\}/);
+  assert.match(html, /r\.st === "now" \? "Under way" : ""/);
+  assert.match(html, /\.mm-27l li\.now \{ box-shadow: inset 3px 0 0 var\(--ink\);/);
+});
