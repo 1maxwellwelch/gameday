@@ -6062,6 +6062,20 @@ html[data-theme="dark"] .wr-hot.usage{ color:#f6b48a; background:rgba(246,140,80
 .wr-inj.bx{ background:var(--sf3) !important; color:var(--muted) !important; }
 .wr-bb .wr-bx small{ font-variant-numeric: tabular-nums; }
 .wr-bb .wr-pt small:has(.wr-hot) > span:not(:has(em)), .wr-bb .wr-pt small:has(.wr-inj) > span:not(:has(em)){ display:none; } /* the logo already names the school */
+/* v342 (Max: AP poll on the phone): the poll comes in three blocks of 9 for the 3-column desktop layout. Under 900px two columns
+   made the third block wrap under the first (1-9, then 19-25 on the left). Two columns now run straight down 1-13 | 14-25,
+   and phones get one column with full names, record and points. */
+@media (max-width: 900px){
+  .apb.apl .apl-g{ grid-auto-flow: column; grid-template-rows: repeat(13, auto); }
+  .apb.apl .apl-col{ display: contents; }
+}
+@media (max-width: 560px){
+  .apb.apl .apl-g{ grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row; grid-template-rows: none; }
+  .apb.apl .apl-r{ height: 50px !important; grid-template-columns: 24px 30px minmax(0, 1fr) 40px !important; gap: 10px !important; }
+  .apb.apl .apl-nm small{ display: block; }
+  .apb.apl .apl-nm b{ font-size: 16px; }
+  .apb.apl .apl-lg img{ max-width: 26px; max-height: 26px; }
+}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
