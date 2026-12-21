@@ -6077,6 +6077,7 @@ html[data-theme="dark"] .wr-hot.usage{ color:#f6b48a; background:rgba(246,140,80
   .apb.apl .apl-lg img{ max-width: 26px; max-height: 26px; }
 }
 /* v343 Game sheet */
+.bc-lt.tap{ cursor:pointer; } .bc-lt.tap:hover{ background:var(--sf2); }
 .gs-ov{ position:fixed; inset:0; z-index:96; display:grid; place-items:center; padding:24px; background:rgba(10,12,16,.52); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); animation:gsIn .16s ease-out; }
 @keyframes gsIn{ from{ opacity:0; } to{ opacity:1; } }
 .gs{ width:min(760px,100%); max-height:min(920px,92vh); overflow-y:auto; overscroll-behavior:contain; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:18px; box-shadow:0 40px 90px -30px rgba(0,0,0,.55); }
@@ -11025,7 +11026,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
             ${nwr ? html`<div className="bc-wsw" role="tablist" aria-label="Week">${[["this", W, thisWk.filter(g => !(g.meta && g.meta.maybe)).length], ["next", NW, nxSlate.filter(g => !g.meta.maybe).length]].map(([v, w, n]) => html`<button key=${v} type="button" role="tab" aria-selected=${view === v} className=${view === v ? "on" : ""} onClick=${() => setWkV(v)}><b>${wkLbl(w)}</b><span>${weekLabel(settings, w)} | ${n} game${n === 1 ? "" : "s"}</span></button>`)}</div>` : null}
             ${view === "next" && nwr ? html`<div className="bc-nx">
               ${nxSlate.length ? html`<div className=${"bc-lu" + (nxSlate.length === 1 ? " one" : "")} style=${{ "--n": Math.min(nxSlate.length, 4) }}>${nxSlate.map((g, i) => { const tb = g.opp === "TBD", st = tb ? null : oppStr(g.opp), ot = teamLook(g.opp), ev = (EVT[g.meta.ev] || {}).n || "";
-                  return html`<div key=${i} className=${"bc-lt" + (g.meta.maybe ? " maybe" : "") + (g.counts ? "" : " nc")} title=${tb ? (g.meta.maybe ? `${ev}: title game, only if they win their side` : `${ev}: opponent set by earlier results`) : `${g.site === "A" ? "at" : "vs"} ${(ot && ot.name) || g.opp}${g.site === "N" ? " (neutral site)" : ""}${g.counts ? "" : " | over the 4-game cap"}`}>
+                  return html`<div key=${i} className=${"bc-lt" + (g.meta.maybe ? " maybe" : "") + (g.counts ? "" : " nc") + (tb ? "" : " tap")} role=${tb ? null : "button"} tabIndex=${tb ? null : 0} onClick=${tb ? null : (e => { if (e.target.closest && e.target.closest("[data-tcard]")) return; gsOpen({ d: g.date, a: team, b: g.opp }); })} onKeyDown=${tb ? null : (e => { if (e.key === "Enter") gsOpen({ d: g.date, a: team, b: g.opp }); })} title=${tb ? (g.meta.maybe ? `${ev}: title game, only if they win their side` : `${ev}: opponent set by earlier results`) : `${g.site === "A" ? "at" : "vs"} ${(ot && ot.name) || g.opp}${g.site === "N" ? " (neutral site)" : ""}${g.counts ? "" : " | over the 4-game cap"}`}>
                     <span className="bc-ld"><b>${dow(g.date)}</b>${fmtD(g.date)}</span>
                     <span className="bc-ll">${tb ? html`<b>?</b>` : html`<${TeamMark} team=${g.opp} size="lg" card />`}</span>
                     <span className="bc-lo"><i>${tb ? "" : g.site === "A" ? "at" : "vs"}</i>${tb ? (g.meta.maybe ? "Title game" : "TBD") : shortOpp(g.opp)}</span>
