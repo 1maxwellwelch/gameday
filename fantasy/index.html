@@ -6206,8 +6206,19 @@ html body .pcard.uc.bx.bx.bx.tq .rs-r.none{ opacity:.55; }
 /* fantasy tab: two columns on the wide card */
 .tq-fl{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 14px; }
 @media (min-width: 980px){ html body .pcard.uc.bx.bx.bx.tq .tq-fl{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+/* Overview has no Next bar: the splits run the full width */
+html body .pcard.uc.bx.bx.bx.tq .pc-side.tq-id:not(:has(> .bx-tick)) > .tq-ks{ grid-column:1 / -1; grid-template-columns:repeat(6, minmax(0,1fr)); padding:8px 18px; }
+.pv button.pv-gc{ border:0; background:none; padding:0; font:700 12px/1 var(--font); color:var(--accent); cursor:pointer; }
+.pv button.pv-gc:hover{ text-decoration:underline; }
 /* video: the player never fills the whole screen */
 @media (min-width: 700px){ html body .pcard.uc.bx .hl-feat{ max-width:min(100%, calc(58vh * 16 / 9)); margin-inline:auto; } }
+/* v343 player card polish */
+html body .pcard.uc.bx.bx.bx:not(.tq):has(.uc-foot .uc-go) .uc-body{ padding-bottom:84px !important; } /* the Protect bar never covers the last row */
+html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .sp-r > span:not(:first-child){ text-align:right !important; font-variant-numeric:tabular-nums; }
+.uc-tvt{ justify-self:end; padding:3px 7px; border-radius:5px; background:var(--sf2); color:var(--muted); font:700 10.5px/1 var(--font); letter-spacing:.03em; white-space:nowrap; }
+html body .pcard.uc.bx.bx.bx .uc-gcb.lv svg{ color:#E5322D; }
+@media (max-width:600px){ html body .pcard.uc.bx.bx.bx .uc-m small{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.35; } }
+html body .pcard.uc.bx.bx.bx .bc-form{ text-transform:none; letter-spacing:.02em; }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -9499,8 +9510,8 @@ const ESPN_TEAM = {"Alabama":["333","BAMA"],"Arizona":["12","ARIZ"],"Arizona St.
 const espnTeamId = team => { const n = teamCanon(team); return ((MEDIA && MEDIA.espnTeams) || {})[n] || ESPN_IDS[n] || (ESPN_TEAM[n] || [])[0] || ""; };
 const espnAbbr = team => { const n = teamCanon(team); return (ESPN_TEAM[n] || [])[1] || n; };
 const espnTeamUrl = team => { const id = espnTeamId(team), n = teamCanon(team); return id ? `https://www.espn.com/mens-college-basketball/team/_/id/${id}` : n ? `https://www.espn.com/search/_/q/${encodeURIComponent(n + " basketball")}` : ""; };
-const EspnLink = ({ team, label }) => { const u = espnTeamUrl(team); return u ? html`<a className="kp-link espn" href=${u} target="_blank" rel="noopener" onClick=${stopProp} title=${"ESPN: " + teamCanon(team)}>${label || espnAbbr(team) + " | ESPN"}<i aria-hidden="true">↗</i></a>` : null; };
-const EspnPlayerLink = ({ id, name }) => (id ? html`<a className="kp-link espn" href=${`https://www.espn.com/mens-college-basketball/player/_/id/${id}`} target="_blank" rel="noopener" onClick=${stopProp}>${name ? lastName(name) + " | ESPN" : "Player | ESPN"}<i aria-hidden="true">↗</i></a>` : null);
+const EspnLink = ({ team, label }) => { const u = espnTeamUrl(team); return u ? html`<a className="kp-link espn" href=${u} target="_blank" rel="noopener" onClick=${stopProp} title=${"ESPN: " + teamCanon(team)}>${label || teamCanon(team) + " on ESPN"}<i aria-hidden="true">↗</i></a>` : null; };
+const EspnPlayerLink = ({ id, name }) => (id ? html`<a className="kp-link espn" href=${`https://www.espn.com/mens-college-basketball/player/_/id/${id}`} target="_blank" rel="noopener" onClick=${stopProp}>${name ? name + " on ESPN" : "Player on ESPN"}<i aria-hidden="true">↗</i></a>` : null);
 const KpLink = ({ team, label }) => { const u = kpTeamUrl(team); return u ? html`<a className="kp-link" href=${u} target="_blank" rel="noopener" onClick=${stopProp} title=${"KenPom: " + teamCanon(team)}>${label || espnAbbr(team) + " | KenPom"}<i aria-hidden="true">↗</i></a>` : null; };
 
 /* Perfect 8: the best legal roster anyone could have drafted, from the week's actual FPTS (first 4 games), in hindsight */
@@ -10954,7 +10965,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       <span className="uc-d"><b>${g.date === t0 ? "Today" : dow(g.date)}</b>${fmtD(g.date)}</span>
       <span className="uc-m"><span className="uc-o">${up && g.site === "A" ? "at" : "vs"} <${TeamMark} team=${g.opp} size="xs" /><b>${(ot && ot.name) || g.opp}</b>${l && l.live ? html` <span className="uc-lv"><span className="ws-pulse"></span>${gdTxt(l.gd) || "Live"}</span>` : l && l.result ? html` <${WL} r=${l.result} />` : null}</span>
         <small>${l ? statLine(l) : g.tv && g.tv.tip ? tipTxt(g.tv.tip) : "Tip time TBA"}${up && !g.counts ? " | over the 4-game cap" : ""}</small></span>
-      ${l ? html`<span className="uc-fx" title=${l.fix ? fixTip(l.fix) : null}><b className="uc-f">${fmtN(l.fp)}</b>${l.fix ? html`<span className="uc-fixt"><i></i>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</span>` : null}<span className="uc-chev" aria-hidden="true">FPTS<i></i></span></span>` : g.tv && g.tv.tv && g.tv.tv.length ? html`<${TvChip} name=${g.tv.tv[0]} short=${true} />` : html`<span></span>`}
+      ${l ? html`<span className="uc-fx" title=${l.fix ? fixTip(l.fix) : null}><b className="uc-f">${fmtN(l.fp)}</b>${l.fix ? html`<span className="uc-fixt"><i></i>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</span>` : null}<span className="uc-chev" aria-hidden="true">FPTS<i></i></span></span>` : g.tv && g.tv.tv && g.tv.tv.length ? html`<span className="uc-tvt">${g.tv.tv[0]}</span>` : html`<span></span>`}
       ${isOpen ? html`<${FpBreak} l=${l} sc=${settings.scoring} />` : null}</div>
       ${gcG ? html`<button type="button" className=${"uc-gcb" + (l && l.live ? " lv" : "")} aria-label=${`${gLbl}: ${(ot && ot.name) || g.opp}, ${fmtD(g.date)}`} onClick=${e => { e.stopPropagation(); gsOpen(gcG); }}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L10 6z" fill="currentColor"/></svg><span>${gLbl}</span></button>` : null}</div>`; };
   // v237 broadcast card: hero + chapters (Now · Form · Anatomy · Moment · History), team-color drenched, ambient sheen
@@ -10974,6 +10985,10 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const formN = gp >= 5 ? 3 : 1, recent = gp ? games.slice(-formN).reduce((a, g) => a + (+g.fp || 0), 0) / Math.min(formN, gp) : 0;
   const ld = !olderOk; /* v332: season numbers wait for the full log */
   const fDelta = recent - fAvg, fTag = ld || gp < 2 ? null : fDelta >= 0.15 * fAvg ? "HOT" : fDelta <= -0.15 * fAvg ? "COLD" : "STEADY";
+  /* v343: say what's behind the streak, like My board: more (or fewer) shots and minutes, or the same volume shooting hot (or cold) */
+  const fKind = (() => { if (!fTag || fTag === "STEADY" || formN < 3 || gp < 6) return ""; const u = g => (+g.fga || 0) + 0.44 * (+g.fta || 0) + (+g.to || 0), L = games.slice(-3), av = (a, f) => a.reduce((x, g) => x + f(g), 0) / a.length;
+    const u3 = av(L, u), uS = av(games, u), m3 = av(L, g => +g.min || 0), mS = av(games, g => +g.min || 0); if (!uS || !mS) return "";
+    return fTag === "HOT" ? (u3 >= uS * 1.2 || m3 >= mS + 4 ? "usage" : "shooting") : (u3 <= uS * 0.8 || m3 <= mS - 4 ? "role" : "shooting"); })();
   // anatomy: where his season FPTS come from
   const anat = (() => { if (!gp) return null;
     const plus = [["AST", sumG(g => g.ast) * scS.ast], ["PTS", sumG(g => g.pts) * scS.pts + sumG(g => g.tpm) * scS.tpm], ["STL", sumG(g => g.stl) * scS.stl], ["BLK", sumG(g => g.blk) * scS.blk], ["REB", sumG(rebOf) * scS.reb],
@@ -11023,7 +11038,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         <div className="bc-big">
           ${!bigWeek && ld ? html`<span>FPTS / game</span><b className="bc-sk" aria-label="Loading"></b>` : big !== "–" ? html`<span>${bigWeek ? `${wkName(current.week)} FPTS` : "FPTS / game"}</span>
           <b>${big}</b>` : null}
-          <span className="bc-sub">${fTag && fTag !== "STEADY" ? html`<span className="bc-fwhy">Last ${formN === 1 ? "game" : formN} ${fmtN(Math.round(recent * 10) / 10)} vs ${fmtN(Math.round(fAvg * 10) / 10)} avg</span>` : null}${fTag && fTag !== "STEADY" ? html`<span className=${"bc-form " + fTag.toLowerCase()} title=${`Last ${formN === 1 ? "game" : formN + " games"}: ${fmtN(Math.round(recent * 10) / 10)} FPTS/G vs his season average of ${fmtN(Math.round(fAvg * 10) / 10)}. HOT/COLD = 15% above/below.`}>${fTag === "HOT" ? "▲ HOT" : "▼ COLD"}</span>` : null}${bigWeek && thisWk.length ? html`<span className="bc-gp">${playedWk.length} of ${capWk} games</span>` : null}</span>
+          <span className="bc-sub">${fTag && fTag !== "STEADY" ? html`<span className="bc-fwhy">Last ${formN === 1 ? "game" : formN} ${fmtN(Math.round(recent * 10) / 10)} vs ${fmtN(Math.round(fAvg * 10) / 10)} avg</span>` : null}${fTag && fTag !== "STEADY" ? html`<span className=${"bc-form " + fTag.toLowerCase()} title=${`Last ${formN === 1 ? "game" : formN + " games"}: ${fmtN(Math.round(recent * 10) / 10)} FPTS/G vs his season average of ${fmtN(Math.round(fAvg * 10) / 10)}. HOT/COLD = 15% above/below.${fKind === "usage" ? " More shots and minutes lately." : fKind === "role" ? " Fewer shots or minutes lately." : fKind === "shooting" ? " Same shot volume, so it's mostly shooting." : ""}`}>${fTag === "HOT" ? "▲ Hot" : "▼ Cold"}${fKind ? " · " + fKind : ""}</span>` : null}${bigWeek && thisWk.length ? html`<span className="bc-gp">${playedWk.length} of ${capWk} games</span>` : null}</span>
         </div>
       </div>
       <div className="bc-bar">
@@ -11043,7 +11058,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       </div>
       ${gp || ld ? html`<div className=${"bc-stats" + (ld ? " ld" : "")} aria-busy=${ld}>
         <div><b>${ld ? html`<i className="bc-sk"></i>` : gp ? fmtN(seasonFp) : "–"}</b><span>Season</span></div>
-        <div><b>${ld ? html`<i className="bc-sk"></i>` : gp ? fmtN(Math.round(fAvg * 10) / 10) : "–"}</b><span>FPTS / G</span></div>
+        <div><b>${ld ? html`<i className="bc-sk"></i>` : gp || "–"}</b><span>Games</span></div>
         <div><b>${rank ? "#" + rank.r : "–"}</b><span>${rank ? `of ${fmtN(rank.n)}` : "Rank"}</span></div>
         <div><b>${ld ? html`<i className="bc-sk"></i>` : best ? fmtN(best.fp) : "–"}</b><span>Best game</span></div>
       </div>` : null}
@@ -11107,7 +11122,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
               return html`<div className="bx-wg">${Array.from({ length: settings.weeks }, (_, i) => { const w = i + 1, r = hist.by[w], f = !r ? fa(w) : null, past = w <= current.week;
                   return html`<button type="button" key=${w} className=${"bx-wt" + (r ? " own" : f ? " fa" : past ? " none" : " fut") + (w === current.week ? " cur" : "") + (w === sel ? " sel" : "")} style=${r ? { "--oc": r.m.color } : null}
                     disabled=${!r && !f} onClick=${() => setHW(w)} title=${r ? `Wk ${w}: ${r.m.short}${r.prot ? " (protected)" : ""} | ${fmtN(r.fp)} FPTS` : f ? `Wk ${w}: undrafted | ${fmtN(f.fp)} FPTS` : `Wk ${w}`}>
-                    <span className="bx-wn">${w}${r && r.prot ? html`<${Lock} />` : null}</span>${r || f ? html`<b>${fmtN(Math.round((r || f).fp))}</b>` : null}</button>`; })}</div>
+                    <span className="bx-wn">${w}${r && r.prot ? html`<${Lock} />` : null}</span>${r || f ? html`<b>${w === current.week && !(r || f).fp ? "–" : fmtN(Math.round((r || f).fp))}</b>` : null}</button>`; })}</div>
                 ${sr ? html`<div className="bx-wd"><span className="bx-hw">${wkName(sel).toUpperCase()}</span>
                   <span className=${"bx-hwho" + (sr.m ? "" : " fa")}>${sr.m ? html`<span className="mono sm" style=${{ background: sr.m.color }}>${sr.m.abbr}</span>${sr.m.short}${sr.prot ? html` <${Lock} />` : null}` : html`<i className="bx-dash"></i>Undrafted`}</span>
                   <span className="bx-hf">${fmtN(sr.fp)}<small>${sr.gp} GP${sr.live ? " | live" : ""}</small></span></div>` : html`<p className="uc-empty">No games yet.</p>`}
@@ -11691,7 +11706,7 @@ function PlSplits({ S, games, eid, team, name }) {
     ...[...new Set(G.map(g => mon(g.date)))].map(m => [m, G.filter(g => mon(g.date) === m)])].filter(x => x[1].length);
   const hasMin = G.some(g => +g.min > 0);
   const cols = ["GP", ...(hasMin ? ["MIN"] : []), "PTS", "REB", "AST", "STL", "BLK", "TO", "FG%", "3PM", "3P%", "FT%", "FPTS"];
-  const row = L => { const n = L.length, s = k => L.reduce((a, g) => a + (+g[k] || 0), 0), pg = k => fmtN(Math.round((s(k) / n) * 10) / 10), pc = (m, a) => (s(a) ? fmtN(Math.round((s(m) / s(a)) * 1000) / 10) : "–");
+  const row = L => { const n = L.length, s = k => L.reduce((a, g) => a + (+g[k] || 0), 0), pg = k => (s(k) / n).toFixed(1), pc = (m, a) => (s(a) ? ((s(m) / s(a)) * 100).toFixed(1) : "–"); /* v343: one decimal in every cell */
     return [n, ...(hasMin ? [pg("min")] : []), pg("pts"), pg("reb"), pg("ast"), pg("stl"), pg("blk"), pg("to"), pc("fgm", "fga"), pg("tpm"), pc("tpm", "tpa"), pc("ftm", "fta"), pg("fp")]; };
   return html`<div>
     ${G.length ? html`<div className="sp" style=${{ "--nc": cols.length }}><div className="sp-r sp-h"><span></span>${cols.map(k => html`<span key=${k} className=${"c-" + k.replace("%", "p")}>${k}</span>`)}</div>
