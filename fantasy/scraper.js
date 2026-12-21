@@ -343,12 +343,30 @@ async function newsPass(db, M, live, hot) {
     if (ap || cpt) { const { poll, ...cptRows } = cpt || {}; await db.doc("news/polls").set({ at: now, polls: ap ? [ap] : (prev && prev.polls) || [], cpt: cpt ? cptRows : (prev && prev.cpt) || null, hist }); }
     if (ap && ap.date) { N.pollHave = Date.parse(ap.date); N.pollSrc = ap.src || ""; }
   }
-  // v302 (Max: injury data instead of only "did not play"): ESPN has no college injuries, so read RotoWire's free college report (status + injury) every 2 h, hourly on game nights
-  if (N.injAt == null) { try { const d = await db.doc("news/inj").get(); N.injAt = d.exists ? +((d.data() || {}).at || 0) : 0; } catch (e) { N.injAt = 0; } } // v307: go by the saved report's time, so a reload or a second window doesn't re-read RotoWire
+  // v341 (Max: My board played through injuries): RotoWire's free report stopped at 5 players, so read Covers' full college report
+  // (every team, status, injury, date of the update) every 2 h, hourly on game nights
+  if (N.injAt == null) { try { const d = await db.doc("news/inj").get(); N.injAt = d.exists ? +((d.data() || {}).at || 0) : 0; } catch (e) { N.injAt = 0; } } // v307: go by the saved report's time, so a reload or a second window doesn't re-read it
   if (!N.injAt || now - N.injAt > (live ? 60 : 120) * 60e3) { N.injAt = now;
-    try { const t = await ebFetch("https://www.rotowire.com/cbasketball/tables/injury-report.php?team=ALL&pos=ALL&conf=ALL&site=other&slateID=null", 300000, { text: true });
-      const i = t ? t.indexOf("[") : -1, a = i >= 0 ? JSON.parse(t.slice(i, t.lastIndexOf("]") + 1)) : null;
-      if (Array.isArray(a)) await db.doc("news/inj").set({ at: now, src: "RotoWire", p: a.filter(x => x && x.player).map(x => ({ n: x.player, t: x.team || "", pos: x.position || "", inj: x.injury || "", st: x.status || "" })) }); } catch (e) { soft(e); } }
+    try { const t = await ebFetch("https://www.covers.com/sport/basketball/ncaab/injuries", 400000, { text: true }); const a = covInjParse(t, new Date(now));
+      if (a && a.length >= 20) await db.doc("news/inj").set({ at: now, src: "Covers", p: a }); } catch (e) { soft(e); } }
+}
+/** v341: Covers' college injury report as page text → [{ n: "C. Chandler", t: "BYU", pos, inj, st, d: "2026-12-08" }].
+   Each team: school, nickname, "(count)", a header row, then "Name<TAB>POS<TAB>Status - Injury" and "( Tue, Dec 8)" lines. */
+const COV_MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function covInjParse(text, now) {
+  if (!text) return null; const L = String(text).split(/\r?\n/), out = []; let team = "", last = null;
+  const t0 = now instanceof Date ? now : new Date(), y0 = t0.getFullYear(), m0 = t0.getMonth();
+  const day = (mon, d) => { const m = COV_MON[mon.slice(0, 3).toLowerCase()]; if (m == null) return ""; let y = y0; if (m > m0 + 1) y--; // a December date read in January is last year's
+    return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"); };
+  for (let i = 0; i < L.length; i++) { const ln = L[i], tr = ln.trim();
+    if (/^\(\d+\)$/.test(tr) && i >= 2) { team = L[i - 2].trim(); last = null; continue; }
+    const dm = /^\(\s*\w{3},\s*([A-Za-z]{3,})\s+(\d{1,2})\s*\)$/.exec(tr); if (dm) { if (last && !last.d) last.d = day(dm[1], +dm[2]); continue; }
+    const c = ln.split("\t").map(x => x.trim()); if (c.length < 3 || !team) continue;
+    const [n, pos, stx] = c; if (!n || n === "Player" || !/^[A-Z]{1,3}(\/[A-Z]{1,2})?$/.test(pos) || !stx) continue;
+    const k = stx.indexOf(" - "), st = (k >= 0 ? stx.slice(0, k) : stx).trim(), inj = k >= 0 ? stx.slice(k + 3).trim() : "";
+    if (!/out|question|doubt|probable|day|game|suspend|season/i.test(st)) continue;
+    last = { n, t: team, pos, inj, st, d: "" }; out.push(last); }
+  return out;
 }
 /* ---- the engine (owner only, one window at a time) ---- */
 function useEspnSync(store, settings, current) {

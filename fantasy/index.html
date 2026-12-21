@@ -6054,6 +6054,13 @@ html[data-skin="kenpom"] .dx-grid .dx-cell.full .dx-cwk{ display:none !important
 /* v340 My board: tier badge and rank side by side on the name line */
 .wr-bb, .wr-bbh{ grid-template-columns: 42px minmax(0, 1fr) 64px 18px; }
 .wr-bb .wr-brk{ grid-row: 1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 4px; }
+/* v341 My board: honest streak tags, softer box-score signs */
+.wr-hot{ flex:none; font-style:normal; font-size:9px; font-weight:800; line-height:1.2; letter-spacing:.02em; text-transform:uppercase; border-radius:4px; padding:2px 5px; margin-right:5px; }
+.wr-hot.usage{ color:#8a3b12; background:#fde8d7; }
+.wr-hot.shooting{ color:var(--muted); background:var(--sf3); }
+html[data-theme="dark"] .wr-hot.usage{ color:#f6b48a; background:rgba(246,140,80,.16); }
+.wr-inj.bx{ background:var(--sf3) !important; color:var(--muted) !important; }
+.wr-bb .wr-bx small{ font-variant-numeric: tabular-nums; }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -8816,7 +8823,8 @@ function Lineups({ S }) {
   const posOfK = useMemo(() => { const m = new Map(); index.forEach(p => { if (!m.has(p.k)) m.set(p.k, fixPos(p.n, p.p || "")); }); return k => m.get(k) || ""; }, [index]);
   const logs = useMemo(() => (own ? bbLogs(recent || [], posOfK, settings.scoring) : null), [own, recent, posOfK, settings.scoring]);
   const Mset = { ...BBM0, ...((bd && bd.m) || {}) };
-  const bbM = useMemo(() => (own && logs ? bbModel({ pool, stat, pmap, cache: kpD && kpD.t ? { ...cache, kp: kpD } : cache, settings, dw, t0, roster: bbR, noPac, M: Mset, logs, index, outMarks: (bd && bd.out) || {} }) : null), [own, logs, pool, stat, pmap, cache, kpD, settings, dw, t0, bbR.map(x => x.name).join("|"), noPac, JSON.stringify(Mset), index, JSON.stringify((bd && bd.out) || {})]);
+  const NWS = useNewsDocs(S), injOfD = NWS.injOf; // v341: the injury report (Covers) feeds the board and autopick
+  const bbM = useMemo(() => (own && logs ? bbModel({ pool, stat, pmap, cache: kpD && kpD.t ? { ...cache, kp: kpD } : cache, settings, dw, t0, roster: bbR, noPac, M: Mset, logs, index, outMarks: (bd && bd.out) || {}, injOf: injOfD }) : null), [own, logs, pool, stat, pmap, cache, kpD, settings, dw, t0, bbR.map(x => x.name).join("|"), noPac, JSON.stringify(Mset), index, JSON.stringify((bd && bd.out) || {}), injOfD]);
   const bbBase = bbM;
   const scoreOf = useMemo(() => { const m = new Map(); if (bbM) bbM.forEach((r, k) => m.set(k, r.score)); return m; }, [bbM]);
   const adjOf = k => (bbM && bbM.get(k) ? bbM.get(k).adj : 0);
@@ -8872,7 +8880,7 @@ function Lineups({ S }) {
   // the owner's queue (for autopick and the Draft button) = the top of his board
   useEffect(() => {
     if (!own || !bd || !bbMe || !qLoaded || S.readOnly || done || !boardOrder.length) return;
-    const want = boardOrder.slice(0, 40), have = keysOf(bbMe.id).filter(k => poolMap.has(k));
+    const want = boardOrder.filter(k => { const r = bbM && bbM.get(k); return !r || !(r.avail <= 0.3); }).slice(0, 40), have = keysOf(bbMe.id).filter(k => poolMap.has(k)); // v341: Out/Doubtful never go in the autopick queue
     if (have.join("|") !== want.join("|")) writeQ(bbMe.id, { keys: want });
   }, [own, !!bd, qLoaded, dw, done, boardOrder.slice(0, 40).join("|")]);
   // ESPN extras (news, injuries, opponents' records) through the desktop app's browser, once a day per draft
@@ -8944,7 +8952,8 @@ function Lineups({ S }) {
   const clockAuto = clock ? autoOf(clock.id) : null;
   const clockSince = !clock ? 0 : lp ? lp.p.at || 0 : isNextD ? tipAt : dw > 1 ? weekFirstTip(settings, dw - 1) : 0;
   const autoAt = clockAuto && clockAuto.on ? Math.max(clockSince || 0, clockAuto.at || 0) + (clockAuto.g || 60) * 60000 : null;
-  const autoNext = clock && autoAt ? keysOf(clock.id).map(k => poolMap.get(k)).find(p => p && !whyClock(p)) || null : null;
+  const injOut = p => { const ij = injOfD ? injOfD(p.n, p.t) : null; return !!(ij && (ij.src === "Covers" || ij.src === "RotoWire") && /^(out|doubtful)/i.test(ij.s)); }; // v341
+  const autoNext = clock && autoAt ? keysOf(clock.id).map(k => poolMap.get(k)).find(p => p && !whyClock(p) && !injOut(p)) || null : null;
   const fired = useRef("");
   useEffect(() => {
     if (!clock || done || S.readOnly || !autoAt || !autoNext || Date.now() < autoAt) return;
@@ -9056,7 +9065,12 @@ function Lineups({ S }) {
     return html`<span className="wr-wk" title=${s.gs.length ? s.gs.map(g => `${dow(g[0])} ${g[2] === "A" ? "at" : "vs"} ${(resolveTeam(g[1]) || {}).name || g[1]}${g[3] && g[3].maybe ? " (only if they win their bracket)" : g[3] && g[3].ev && g[1] === "TBD" ? " (" + ((BRK.find(e => e.k === g[3].ev) || {}).n || "bracket") + " round)" : ""}`).join("\n") : `No games in ${wkName(dw)}`}>
       <span className="wr-pips">${days.map(d => html`<i key=${d} className=${on.get(d) || ""}></i>`)}</span><b className=${!s.ng ? "g0" : ""}>${s.ng}${s.nm ? html`<sup className="wr-mb" title="Plus a possible title game">+</sup>` : null}</b></span>`; };
   const fmtF = v => (v == null ? "–" : fmtN(v));
-  const injChip = p => { const r = own && bbBase ? bbBase.get(p.k) : null; if (!r || r.avail >= 1) return null; return html`<i className=${"wr-inj" + (r.avail > 0.3 ? " q" : "")} title=${r.availWhy}>${r.avail <= 0.15 ? "Out" : r.avail <= 0.35 ? "Doubtful" : "Questionable"}</i>`; };
+  const injChip = p => { const r = own && bbBase ? bbBase.get(p.k) : null; if (!r || r.avail >= 1) return null; /* v341: the report's own word (or the box-score sign), not a label guessed from a number */
+    const lb = r.availS || (r.avail <= 0.15 ? "Out" : r.avail <= 0.35 ? "Doubtful" : "Questionable");
+    return html`<i className=${"wr-inj" + (r.avail > 0.3 ? " q" : "") + (r.availSrc === "box" && r.avail >= 0.8 ? " bx" : "")} title=${`${r.availWhy} | ${Math.round(r.avail * 100)}% chance he plays each game`}>${lb}</i>`; };
+  const streakTag = r => !r || !r.streak ? null : html`<i className=${"wr-hot " + r.streak.t} title=${r.streak.t === "usage"
+    ? `Last 3: ${fmtN(Math.round(r.streak.f3))}/g vs ${fmtN(Math.round(r.streak.fS))} season, on more shots and minutes (${fmtN(Math.round(r.streak.u3))} vs ${fmtN(Math.round(r.streak.uS))} usage/g, ${Math.round(r.streak.m3)} vs ${Math.round(r.streak.mS)} min). This season, streaks like this still ran about 2 under the season average the next week. The projection already counts the bigger role.`
+    : `Last 3: ${fmtN(Math.round(r.streak.f3))}/g vs ${fmtN(Math.round(r.streak.fS))} season, on the same shot volume. This season, streaks like this ran about 5 under the season average the next week. The projection uses his normal shooting.`}>Hot · ${r.streak.t}</i>`;
   const row = (p, i) => { const s = sOf(p), why = whyOf(p), qi = qIdx.has(p.k) ? qIdx.get(p.k) : -1, ti = undefined;
     return html`<div key=${p.k + "|" + p.t} className=${"wr-row" + (why ? " no" : "")} style=${{ transform: `translateY(${i * WR_ROW}px)` }} role="button" tabIndex="0" aria-haspopup="dialog"
       aria-label=${`${p.n}, ${s.tm}${why ? `. ${why}` : ""}`} onClick=${() => setOpen(p)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(p); } }}>
@@ -9187,14 +9201,14 @@ function Lineups({ S }) {
     const pinned = k in pinsW, isD = bdrag && bdrag.k === k, note = ((bd && bd.notes) || {})[noteKey(p)], gs = r.games || [], cc = (confCnt[s.conf] || 0) + 1;
     const tb = gs.filter(o => o.nm === "TBD" && !o.maybe), mb = gs.find(o => o.maybe), sure = gs.length - (mb ? 1 : 0);
     const tbdTxt = tb.length ? `${tb[0].ev} ${tb.map(o => dow(o.d)).join("/")}: foe set by results` : ""; // v289: say plainly what TBD means
-    const facts = [s.gp ? `${r1(s.f)} act (${s.gp}g)` : s.ly != null ? `LY ${r1(s.ly)}` : "no games yet", tbdTxt || (r.mins ? `${Math.round(r.mins)} min` : ""), mb ? `${Math.round(mb.q * 100)}% title game` : ""].filter(Boolean);
+    const facts = [r.xG != null && gs.length ? `${r1(r.xG)}/g × ${sure}${mb ? "+?" : ""}` : "", s.gp ? `${r1(s.f)} act (${s.gp}g)` : s.ly != null ? `LY ${r1(s.ly)}` : "no games yet", tbdTxt || (r.mins ? `${Math.round(r.mins)} min` : ""), mb ? `${Math.round(mb.q * 100)}% title game` : ""].filter(Boolean);
     return html`<div key=${k} className=${"wr-bb" + (r.why ? " no" : "") + (isD ? " drag" : "")} style=${{ "--tc": TIER_C[t], transform: `translateY(${10 + i * BROW}px)` }}
       role="button" tabIndex="0" onClick=${() => setOpenB(p)} onKeyDown=${e => { if (e.key === "Enter") setOpenB(p); }}>
       <span className="wr-brk">${newT ? html`<i className="wr-tl2">${TIER_N[t]}</i>` : null}<span>${pinned ? html`<button type="button" className="wr-pin" title="You moved him here. Tap to put him back where the model has him" aria-label=${`Put ${p.n} back in the model's spot`} onClick=${e => { e.stopPropagation(); unpin(k); }} onKeyDown=${e => e.stopPropagation()}><svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M10.6 1.4 14.6 5.4 13.2 6.1 10.9 8.4 10.4 12 9 13.4 6.3 10.7 2.6 14.4 1.6 13.4 5.3 9.7 2.6 7 4 5.6 7.6 5.1 9.9 2.8z"/></svg></button>` : null}${rankOf.get(k)}</span></span>
       <span className="wr-pl"><span className="ws-face"><${Avatar} name=${p.n} team=${p.t} /><span className="ws-badge"><${TeamMark} team=${p.t} size="xs" /></span></span>
         <span className="wr-pt"><b>${p.n}${note ? html`<i className="wr-nt" title=${note}>✎</i>` : null}</b>
-          <small>${injChip(p)}<i className="dx-pos">${s.pos || "?"}</i><span>${r.why ? html`<em>${r.why}</em>` : schoolFull(s.tm)}</span>${s.conf && !r.why ? html`<b className=${"wr-cf" + (cc >= settings.maxConf ? " full" : "")} title=${`He'd be your ${ord(cc)} ${s.conf} player (max ${settings.maxConf})`}>${s.conf} ${cc}/${settings.maxConf}</b>` : null}</small></span></span>
-      <span className="wr-bx" title="Projected FPTS this week (the games that count). The order also plays out the rest of the draft: who's best for your whole roster, not just this pick."><b>${r.xWk != null ? r1(r.xWk) : "–"}</b><small>${r.xG != null && gs.length ? `${r1(r.xG)}/g × ${sure}${mb ? "+?" : ""}` : "no games"}</small></span>
+          <small>${injChip(p)}<i className="dx-pos">${s.pos || "?"}</i>${streakTag(r)}<span>${r.why ? html`<em>${r.why}</em>` : schoolFull(s.tm)}</span>${s.conf && !r.why ? html`<b className=${"wr-cf" + (cc >= settings.maxConf ? " full" : "")} title=${`He'd be your ${ord(cc)} ${s.conf} player (max ${settings.maxConf})`}>${s.conf} ${cc}/${settings.maxConf}</b>` : null}</small></span></span>
+      <span className="wr-bx" title="Projected FPTS this week (the games that count). The order also plays out the rest of the draft: who's best for your whole roster, not just this pick."><b>${r.xWk != null ? r1(r.xWk) : "–"}</b><small title="Likely range this week: 8 in 10 weeks land inside it">${r.xG != null && gs.length && r.hi != null ? `${Math.round(r.lo)}–${Math.round(r.hi)}` : "no games"}</small></span>
       <span className="wr-grip" aria-label=${`Move ${p.n}`} onPointerDown=${e => startBoardDrag(e, k)} onClick=${e => e.stopPropagation()}><i></i><i></i><i></i></span>
       <span className="wr-bl2"><span className="wr-gcs">${gs.map((o, j) => { const q = r.xG ? o.xf / r.xG : 1, T = o.nm === "TBD"; return T ? html`<i key=${j} className=${"wr-gc tbd" + (o.maybe ? " mb" : "")} title=${o.maybe ? `${dowLong(o.d)}: ${o.ev} title game, only if he wins out (${Math.round(o.q * 100)}%) | ${r1(o.xf)} proj counted` : `${dowLong(o.d)}: ${o.ev} round ${o.rd || 2}. Opponent set by ${dowLong(o.after)}'s results | projected as the average of ${o.field} possible teams | ${r1(o.xf)} proj`}>${dow(o.d).slice(0, 2)} ${o.maybe ? "Title?" : "TBD"}</i>`
         : html`<i key=${j} className=${"wr-gc" + (q >= 1.07 ? " up" : q <= 0.93 ? " dn" : "")} title=${`${dowLong(o.d)}: ${o.site === "A" ? "at" : "vs"} ${o.nm} | ${Math.round(o.pWin * 100)}% to win | ${r1(o.xf)} proj`}>${dow(o.d).slice(0, 2)} ${o.site === "A" ? "@" : ""}${teamAbbr(o.nm)}</i>`; })}</span><span className="wr-fx">${facts.join(" | ")}</span></span>
@@ -13970,7 +13984,7 @@ function bbLogs(games, posOf, sc) {
   return { T, P, L };
 }
 /** the model: one row per available player */
-function bbModel({ pool, stat, pmap, cache, settings, dw, t0, roster, noPac, M, logs, index, outMarks }) {
+function bbModel({ pool, stat, pmap, cache, settings, dw, t0, roster, noPac, M, logs, index, outMarks, injOf }) {
   const sc = settings.scoring || DEFAULT_SCORING, W = { ...BBM0, ...(M || {}) };
   const out = new Map(), { T, P, L } = logs;
   const bpi = cache.bpi || {}, odds = cache.odds || {}, inj = cache.inj || {}, kp = cache.kp && cache.kp.t ? cache.kp : null;
@@ -13988,15 +14002,33 @@ function bbModel({ pool, stat, pmap, cache, settings, dw, t0, roster, noPac, M, 
   // He hasn't played while his team has → out; he sat his team's latest game(s) → doubtful; Max can mark a player out himself.
   const marks = outMarks || {};
   const lgKey = p => (p.nk || p.k) + "|" + teamKey(tcanP(p.t));
+  /* v341 (Max: it played me through injuries): the injury report first (Covers, saved by the sync engine), then box-score signs.
+     Backtest, weeks 3-7: of 13 top-40 projections who missed games, box scores flagged 1 beforehand; Covers listed the others' injuries.
+     A player who played under 60% of his usual minutes sat the whole next week 17% of the time (1% for everyone else).
+     Every sign gives a chance he plays; the lowest one wins. */
+  const BB_ST = st => /season|^out\b|suspen/i.test(st) ? 0 : /doubt/i.test(st) ? 0.25 : /question|game.?time|gtd/i.test(st) ? 0.55 : /day.?to.?day/i.test(st) ? 0.7 : /probable/i.test(st) ? 0.95 : /injury news/i.test(st) ? 0.85 : 1;
+  const dS = d => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
   const availOf = p => { const team = (teamLook(p.t) || {}).name || p.t, tx = T[team], s = pmap.get(p.k), gp = s ? s.gp || 0 : 0;
-    const mine = (P.get(lgKey(p)) || []).filter(g => g.min > 0).map(g => g.d).sort(), last = mine[mine.length - 1] || "";
-    if (marks[p.k] && !(last && last > marks[p.k])) return { a: 0, why: "Marked out by you", src: "mark" };
-    const e = p.id && inj[String(p.id)]; if (e) { const a = BB_INJ(e.s); if (a < 1) return { a, why: `${e.s}${e.d ? ": " + e.d : ""}`, src: "espn" }; }
-    const td = tx ? [...tx.dates].sort() : []; if (!td.length) return { a: 1 };
-    if (!gp && !mine.length) return { a: td.length >= 2 ? 0.05 : 0.12, why: `Hasn't played yet (0 of ${td.length} ${team} game${td.length === 1 ? "" : "s"})`, src: "box" };
-    const missed = td.filter(d => d > last).length;
-    if (missed >= 1) return { a: missed >= 2 ? 0.35 : 0.6, why: `Missed ${team}'s last ${missed === 1 ? "game" : missed + " games"}`, src: "box" };
-    return { a: 1 }; };
+    const gl = (P.get(lgKey(p)) || []).filter(g => g.min > 0), mine = gl.map(g => g.d).sort(), last = mine[mine.length - 1] || "";
+    if (marks[p.k] && !(last && last > marks[p.k])) return { a: 0, why: "Marked out by you", src: "mark", s: "Out" };
+    const c = [];
+    const ij = injOf ? injOf(p.n, p.t) : null;
+    if (ij && ij.s) { const rep = ij.src === "Covers" || ij.src === "RotoWire", since = !!(ij.d && last && last > ij.d); let a = BB_ST(ij.s);
+      if (since) a = a === 0 ? 1 : Math.min(0.9, a + 0.3); // he has played since the report: a stale "out" is dropped, anything else eases
+      else if (!rep) a = Math.max(a, 0.3); // a news story alone counts less than a report
+      if (a < 1) c.push({ a, s: ij.s, src: rep ? "report" : "news", why: `${ij.s}${ij.why ? " (" + ij.why.toLowerCase() + ")" : ""}${ij.d ? " since " + dS(ij.d) : ""}${since ? ", but played " + dS(last) : ""} | ${ij.src}` }); }
+    const e = p.id && inj[String(p.id)]; if (e) { const a = BB_INJ(e.s); if (a < 1) c.push({ a, s: INJ_ST(e.s), src: "espn", why: `${e.s}${e.d ? ": " + e.d : ""}` }); }
+    const td = tx ? [...tx.dates].sort() : [];
+    if (td.length) {
+      if (!gp && !mine.length) c.push({ a: td.length >= 2 ? 0.05 : 0.12, s: "Out", src: "box", why: `Hasn't played yet (0 of ${td.length} ${team} game${td.length === 1 ? "" : "s"})` });
+      else { const missed = td.filter(d => d > last).length;
+        if (missed >= 1) c.push({ a: missed >= 2 ? 0.35 : 0.6, s: missed >= 2 ? "Doubtful" : "Questionable", src: "box", why: `Missed ${team}'s last ${missed === 1 ? "game" : missed + " games"}` });
+        else { const g0 = gl[0], rest = gl.slice(1), avgM = rest.length ? rest.reduce((x, g) => x + g.min, 0) / rest.length : 0;
+          if (g0 && rest.length >= 2 && avgM >= 15 && g0.min < 0.6 * avgM) c.push({ a: 0.85, s: "Left early", src: "box", why: `Played ${g0.min} of his usual ${Math.round(avgM)} min last game (${dS(g0.d)})` });
+          const before = td.filter(d => d < last).slice(-2);
+          if (before.length === 2 && before.every(d => !mine.includes(d))) c.push({ a: 0.9, s: "1st game back", src: "box", why: `Back ${dS(last)} after missing ${team}'s 2+ games before it` }); } } }
+    if (!c.length) return { a: 1 };
+    c.sort((x, y) => x.a - y.a); return c[0]; };
   const AV = new Map(); pool.forEach(p => AV.set(p.k, availOf(p)));
   const outT = {}; index.forEach(p => { const av = AV.get(p.k) || (p.id && inj[String(p.id)] ? { a: BB_INJ(inj[String(p.id)].s) } : null); if (!av || av.a > 0.3) return;
     const s0 = pmap.get(p.k), tn = (teamLook(p.t) || {}).name || p.t; const ok = s0 && s0.gp ? s0.min / s0.gp >= 15 : ((p.hist || []).find(x => x.s === PREV_SEASON) || {}).min >= 18; if (!ok) return; const o = outT[tn] || (outT[tn] = { min: 0, fp: 0, n: 0, who: [] });
@@ -14102,7 +14134,16 @@ function bbModel({ pool, stat, pmap, cache, settings, dw, t0, roster, noPac, M, 
     const actual = gp ? s.fp / gp : null; let luck = null;
     if (ob && gp && ob.fga) { const sv = (fm, tm, fa, fma, ta, tma) => (2 * fm + tm + fma) * sc.pts + tm * sc.tpm + (fa - fm) * sc.fgMiss + (ta - fma) * sc.ftMiss;
       luck = (sv(ob.fgm, ob.tpm, ob.fga, ob.ftm, ob.fta) - sv(ob.fga * fgp, ob.tpa * tpp, ob.fga, ob.fta * ftp, ob.fta)) / gp; }
-    out.set(p.k, { xWk, xG, adj, adj0, games, nG, mins, fppm, sd, fit, why, inj: p.id ? inj[String(p.id)] || null : null, avail: selfOut, availWhy: avx.why || "", availSrc: avx.src || "", tmOut: to_ && minAdd ? to_ : null, minAdd, tmBoost, actual, luck, fgp, tpp, ftp, pr: !!h, lvl, prTeam: h ? h.t : "", per36: Object.fromEntries(["pts", "reb", "ast", "stl", "blk", "to"].map(k => [k, base[k] * 36])), blend: gp < 3 && !!h });
+    /* v341: range for the week, 10th to 90th percentile. Backtest (weeks 3-7, 2,114 player-weeks): ±1.79 × the single-game spread × √games
+       held 80% of actual weeks, 10% above and 10% below */
+    const half = 1.79 * sd * Math.sqrt(Math.max(1, nG)), lo = Math.max(0, xWk - half), hi = xWk + half;
+    /* v341 streaks, labeled honestly: last 3 games 8+ FPTS and 30% over his season. "usage" = more shots or minutes; "shooting" = same volume.
+       Backtest: usage streaks ran about 2 under the season average the next week (like everyone), shooting streaks about 5 under. The model
+       already projects makes from attempts × his normal percentages, so shooting luck never moves the number much. */
+    let streak = null;
+    if (gp >= 6 && l3.length === 3 && ob) { const f3 = l3.reduce((a, g) => a + g.fp, 0) / 3, fS = s.fp / gp, u3 = l3.reduce((a, g) => a + g.fga + 0.44 * g.fta + g.to, 0) / 3, uS = (ob.fga + 0.44 * ob.fta + ob.to) / gp, m3 = l3m / 3, mS = omin / gp;
+      if (f3 >= fS + 8 && f3 >= fS * 1.3) streak = { t: u3 >= uS * 1.2 || m3 >= mS + 4 ? "usage" : "shooting", f3, fS, u3, uS, m3, mS }; }
+    out.set(p.k, { lo, hi, streak, xWk, xG, adj, adj0, games, nG, mins, fppm, sd, fit, why, inj: p.id ? inj[String(p.id)] || null : null, avail: selfOut, availWhy: avx.why || "", availSrc: avx.src || "", availS: avx.s || "", tmOut: to_ && minAdd ? to_ : null, minAdd, tmBoost, actual, luck, fgp, tpp, ftp, pr: !!h, lvl, prTeam: h ? h.t : "", per36: Object.fromEntries(["pts", "reb", "ast", "stl", "blk", "to"].map(k => [k, base[k] * 36])), blend: gp < 3 && !!h });
   });
     // score: this week's adjusted value as a share of the best one available (100 = the best player left)
   let top = 0; out.forEach(r => { if (!r.why && r.adj > top) top = r.adj; }); if (!top) out.forEach(r => { if (r.adj > top) top = r.adj; });
@@ -14301,9 +14342,13 @@ const INJ_WORDS = /\b(injur\w*|ruled out|out (for|indefinitely|vs\.?)|will miss|
 const injSents = x => ((x.h || "") + ". " + (x.d || "")).split(/(?<=[.!?])\s+|\s+[|\u2014-]\s+/).filter(Boolean);
 function injIndex(doc, items) {
   const by = new Map();
-  (doc && Array.isArray(doc.p) ? doc.p : []).forEach(x => { if (!x) return; const k = normName(x.n); if (k) by.set(k, { s: INJ_ST(x.st), why: x.inj && !/^undisclosed$/i.test(x.inj) ? x.inj : "", src: doc.src || "RotoWire", t: x.t }); });
+  /* v341: Covers lists "C. Chandler": those match on first initial + last name + school */
+  const ab = (n, t) => { const m = /^\s*([a-z])[a-z]*\.?\s+(.+)$/i.exec(String(n || "")); return m ? m[1].toLowerCase() + " " + normName(m[2]) + "|" + teamKey(teamCanon(t || "")) : ""; };
+  (doc && Array.isArray(doc.p) ? doc.p : []).forEach(x => { if (!x) return; const r = { s: INJ_ST(x.st), why: x.inj && !/^undisclosed$/i.test(x.inj) ? x.inj : "", src: doc.src || "RotoWire", t: x.t, d: x.d || "" };
+    if (/^[a-z]\.\s/i.test(x.n || "")) { const k = ab(x.n, x.t); if (k) by.set(k, r); } else { const k = normName(x.n); if (k) by.set(k, r); } });
   const now = Date.now(), recent = items.filter(x => now - (x.at || 0) < 3 * 864e5 && INJ_WORDS.test((x.h || "") + " " + (x.d || ""))).sort((a, b) => (b.at || 0) - (a.at || 0));
   return (name, team) => { const k = normName(name); if (!k) return null; const r = by.get(k); if (r && (!team || !r.t || teamKey(teamCanon(r.t)) === teamKey(teamCanon(team)))) return r;
+    const ra = team ? by.get(ab(name, team)) : null; if (ra) return ra;
     /* v312 (Max: why is Krivas injured): the story has to tie the injury to HIM: a sentence that names him and has an injury word
        (a Krivas recap mentioned a teammate's "potentially devastating injury" and tagged him) */
     const nm = " " + k + " ", hit = x => injSents(x).find(z => (" " + normName(z) + " ").includes(nm) && INJ_WORDS.test(z));
