@@ -10868,6 +10868,8 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const [older, setOlder] = useState([]), [olderOk, setOlderOk] = useState(false);
   /* v332 (Max: 3.2 FPTS/G flashed before 33.6): until his full season log is in, only this week's box scores are in memory - nothing season-wide is final yet */
   useEffect(() => { let dead = false; setOlderOk(false); setOlder([]); const q = S.api && S.api.queryGames ? S.api.queryGames({ player: key }) : Promise.resolve([]); q.then(gs => { if (!dead) { setOlder(gs || []); setOlderOk(true); } }).catch(() => { if (!dead) setOlderOk(true); }); return () => { dead = true; }; }, [key]);
+  /* v344: a mid-major player's games come from ESPN's box scores too (the league only saves games with a Power school) */
+  const midP = !!team && !POWER.has(((teamLook(team) || {}).conf) || ix.c || ""), ESp = useEspnSeason(team, midP);
   const games = useMemo(() => {
     const out = [];
     [...Object.values(liveRecords(S.liveDoc, S.games)), ...older, ...Object.values(S.games || {})].forEach(g => (g.teams || []).forEach(tt => {
@@ -10880,8 +10882,11 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       });
     }));
     allGames(settings, weeks).filter(g => normName(g.player) === key && !out.some(o => o.date === g.date)).forEach(g => out.push(g));
+    if (midP && ESp.g) (ESp.es.done || []).forEach(r => { const x = ESp.g[r.espn], p = x && x.pl.find(q => normName(q.name) === key); if (!p || out.some(o => o.date === r.d)) return;
+      if (!(p.min > 0 || p.pts || p.fga || p.fta || p.oreb || p.dreb || p.ast || p.stl || p.blk || p.to)) return; const sl = scoreLine(p, r.r, settings.scoring);
+      out.push({ ...p, key, date: r.d, opp: r.o, result: r.r, sa: r.a, sb: r.b, reb: sl.reb, fp: sl.fp, dd: sl.dd, td: sl.td, live: false, gd: "", fix: null, gid: r.k, espnId: r.espn }); });
     return out.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-  }, [S.games, S.liveDoc, older, weeks, key, tk]);
+  }, [S.games, S.liveDoc, older, weeks, key, tk, midP, ESp.g]);
   // who had him the week of a game (that manager's color on the bar; nobody = dotted)
   const barOwner = date => { if (!date) return null; let w = 0; for (let i = 1; i <= settings.weeks; i++) { const r = weekRange(settings, i); if (date >= r.start && date <= r.end) { w = i; break; } } if (!w) return null;
     const ros = w === current.week ? current.rosters : ((history.weeks || {})[w] || {}).rosters; if (!ros) return null; return settings.managers.find(m => (ros[m.id] || []).some(p => p && p.name && normName(p.name) === key)) || null; };
@@ -11007,7 +11012,8 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const playedWk = thisWk.filter(g => g.line && g.counts), capWk = Math.min(settings.maxGames, thisWk.length || settings.maxGames);
   const liveNow = thisWk.some(g => g.line && g.line.live), weekOver = !nxG && !liveNow;
   const view = wkV || (weekOver && nxSlate.length ? "next" : "this");
-  const hs = headFor(who.name);
+  const [hsBad, setHsBad] = useState(""), eHs = espnEid(who.name); /* v344: ESPN's headshot when the league has no photo (every mid-major player) */
+  const hs = headFor(who.name) || (eHs && hsBad !== eHs ? { url: `https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/${eHs}.png`, espn: eHs } : null);
   // ambient foil sheen: drifts on its own, follows the pointer / phone tilt; off for reduced motion
   const cardRef = useRef(null);
   useEffect(() => { const el = cardRef.current; if (!el || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
@@ -11034,7 +11040,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       <div className="pc-scroll" ref=${pcFit} onScroll=${pcScroll}><div className="pc-side">
       <div className="bc-hero">
         ${t.logo ? html`<img className="bc-wm" src=${t.logo} alt="" aria-hidden="true" />` : null}
-        ${hs ? html`<img className="bc-shot" src=${hs.url} alt="" />` : html`<span className="bc-face"><${TeamMark} team=${team} size="lg" /></span>`}
+        ${hs ? html`<img className="bc-shot" src=${hs.url} alt="" onError=${() => hs.espn && setHsBad(hs.espn)} />` : html`<span className="bc-face"><${TeamMark} team=${team} size="lg" /></span>`}
         <div className="bc-big">
           ${!bigWeek && ld ? html`<span>FPTS / game</span><b className="bc-sk" aria-label="Loading"></b>` : big !== "–" ? html`<span>${bigWeek ? `${wkName(current.week)} FPTS` : "FPTS / game"}</span>
           <b>${big}</b>` : null}
@@ -11412,11 +11418,48 @@ const TEAM_EID = (() => { try { return JSON.parse(localStorage.getItem("fcbb-eid
 function eidSave(name, id) { if (!name || !id || TEAM_EID[name] === id) return; TEAM_EID[name] = String(id); try { localStorage.setItem("fcbb-eid", JSON.stringify(TEAM_EID)); } catch (e) { } }
 const espnHit = (d, kind) => { const out = []; ((d && d.results) || []).filter(r => r.type === kind).forEach(r => (r.contents || []).forEach(c => { if (/~l:41~/.test(c.uid || "")) out.push(c); })); return out; };
 /** ESPN team id for any D1 school: the app's table, then this browser's cache, then ESPN search */
+/* v344 (Max: "fix these mid majors. no full record. no headshots" - USC Upstate): ESPN calls some schools by another name
+   (USC Upstate = "South Carolina Upstate"), so its search found nothing and the whole card went blank. Try ESPN's spellings,
+   then read the id off any game the league has saved for the school. */
+const eidAlts = nm => { const s = new Set(), add = x => { if (x && x !== nm) s.add(x); };
+  add(nm.replace(/^USC /, "South Carolina ")); add(nm.replace(/\bSt\.$/, "State")); add(nm.replace(/^St\. /, "Saint ")); add(nm.replace(/\bSt\.\s/g, "State "));
+  add(nm.replace(/^Cal St\. /, "Cal State ")); add(nm.replace(/^UT /, "Texas ")); add(nm.replace(/^UNC /, "North Carolina ")); add(nm.replace(/^SIU /, "Southern Illinois "));
+  try { add(gcEspnName(nm)); } catch (e) { } return [...s]; };
+async function eidFind(nm) {
+  for (const q of [nm, ...eidAlts(nm)]) { const d = await espnJ(ESRCH + encodeURIComponent(q) + "&type=team"); const c = espnHit(d, "team")[0], v = c ? String(c.uid).split("t:")[1] : ""; if (v) return v; }
+  for (let k = 0; k < 2; k++) { // a saved game with an ESPN id: the competitor that isn't the other school
+    const gs = [...Object.values((window.__cbbS && window.__cbbS.games) || {}), ...((typeof NW_SEASON === "object" && NW_SEASON.games) || [])];
+    const g = gs.find(x => x && x.espnId && (x.teams || []).some(t => sameTeam(t.team, nm)));
+    if (g) { const other = ((g.teams || []).find(t => !sameTeam(t.team, nm)) || {}).team || ""; const j = await espnJ(EB2 + "summary?event=" + g.espnId);
+      const cs = ((((j || {}).header || {}).competitions || [])[0] || {}).competitors || []; const m = cs.find(x => sameTeam(appTeam(x), nm)) || cs.find(x => other && !sameTeam(appTeam(x), other));
+      if (m && m.team && m.team.id) return String(m.team.id); }
+    await new Promise(r => setTimeout(r, 2500)); } // the season's games may still be loading
+  return "";
+}
+/* v344: a mid-major's season from ESPN's box scores (the league only saves games with a Power school), cached for the session.
+   Every finished game: both teams' lines, so the card has the full record, every player's stats and FPTS, and ESPN ids for headshots. */
+const ESEAS = {};
+function useEspnSeason(name, on) {
+  const es = useEspnSched(on ? name : ""), [v, setV] = useState(on && ESEAS[name] ? ESEAS[name].g : null);
+  const ids = on ? (es.done || []).map(r => r.espn).filter(Boolean) : [];
+  useEffect(() => { if (!on || !ids.length) return; const c = ESEAS[name]; if (c && c.n === ids.length) { setV(c.g); return; } let dead = false;
+    const sum = r => espnJ(EB2 + "summary?event=" + r.espn).then(j => { const bl = ((j && j.boxscore) || {}).players || [];
+      const mine = bl.find(b => sameTeam(appTeam(b.team || {}), name)) || bl.find(b => !sameTeam(appTeam(b.team || {}), r.o)), oth = bl.find(b => b !== mine);
+      const pl = mine && mine.statistics && mine.statistics[0] ? espnPlayers(mine.statistics[0]) : [], opl = oth && oth.statistics && oth.statistics[0] ? espnPlayers(oth.statistics[0]) : [];
+      pl.concat(opl).forEach(p => { if (p.eid) ESPN_HS.set(headKey(p.name), p.eid); }); return [r.espn, { pl, opl }]; }).catch(() => [r.espn, null]);
+    (async () => { const out = {}, todo = (es.done || []).filter(r => r.espn); for (let i = 0; i < todo.length; i += 4) { const got = await Promise.all(todo.slice(i, i + 4).map(sum)); got.forEach(([k, x]) => { if (x) out[k] = x; }); if (dead) return; }
+      ESEAS[name] = { n: ids.length, g: out }; if (!dead) setV(out); })();
+    return () => { dead = true; }; }, [on, name, ids.join(",")]);
+  return { es, g: v };
+}
+/** a player's season line from game lines (same fields as the league's pstats) */
+function psFromLines(n, t, L, sc) { const o = { n, t, gp: 0, min: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fga: 0, fgm: 0, fta: 0, ftm: 0, tpm: 0, fp: 0 };
+  L.forEach(({ p, r }) => { o.gp++; o.min += +p.min || 0; ["pts", "ast", "stl", "blk", "to", "fga", "fgm", "fta", "ftm", "tpm"].forEach(k => (o[k] += +p[k] || 0)); o.reb += (+p.oreb || 0) + (+p.dreb || 0); o.fp += scoreLine(p, r, sc).fp; }); return o; }
 function useTeamEid(name) {
   const nm = (teamLook(name) || {}).name || name, known = ((typeof ESPN_TEAM === "object" && ESPN_TEAM[nm]) || [])[0] || TEAM_EID[nm] || TEAM_EID[name] || "";
   const [id, setId] = useState(known || undefined);
   useEffect(() => { if (known) { setId(known); return; } if (!name) { setId(null); return; } let on = true;
-    espnJ(ESRCH + encodeURIComponent(nm) + "&type=team").then(d => { const c = espnHit(d, "team")[0], v = c ? String(c.uid).split("t:")[1] : ""; if (v) eidSave(nm, v); if (on) setId(v || null); });
+    eidFind(nm).then(v => { if (v) eidSave(nm, v); if (on) setId(v || null); }); /* v344: ESPN's other spellings, then a saved game */
     return () => { on = false; }; }, [nm]);
   return id;
 }
@@ -11929,11 +11972,14 @@ function TeamCard({ S, team, onClose, onTeam }) {
     .filter(Boolean).sort((a, b) => String(a.d).localeCompare(String(b.d))), [all, name]);
   /* v327 (Max: every team, not just ours): ESPN's schedule fills in every game the league didn't save */
   const es = useEspnSched(name), lead = useEspnLeaders(name);
+  const midM = !POWER.has(t.conf || ""), ESg = useEspnSeason(name, midM).g; /* v344: mid-majors get every game's box score from ESPN */
   const tEid = useTeamEid(name), tRos = useJ(tEid ? EB2 + "teams/" + tEid + "/roster" : null); /* warms the headshot map for this school */
   ((tRos && tRos.athletes) || []).forEach(a => { if (a.id && a.displayName) ESPN_HS.set(headKey(a.displayName), String(a.id)); });
   /* v332 (Max: splits added to 5-2 on a 6-3 team): a saved game takes its home/away/neutral from the app's schedule, and tournament games aren't in it - so take the site ESPN has for that game day */
   const res = useMemo(() => { const have = new Set(res0.map(r => r.d)), eSite = new Map([...(es.done || []).map(r => [r.d, r.site]), ...(es.up || []).map(x => [x[0], x[2]])]);
-    return [...res0.map(r => (r.site ? r : { ...r, site: eSite.get(r.d) || "" })), ...(es.done || []).filter(r => !have.has(r.d))].sort((a, b) => String(a.d).localeCompare(String(b.d))); }, [res0, es]);
+    const fill = r => { const x = ESg && r.espn && ESg[r.espn]; if (!x) return r; let top = null; x.pl.forEach(p => { const f = scoreLine(p, r.r, sc).fp; if (!top || f > top.fp) top = { n: p.name, fp: f }; });
+      return { ...r, pl: x.pl, opl: x.opl, or: r.r === "W" ? "L" : "W", fp: round2(fpOf(x.pl, r.r)), top }; };
+    return [...res0.map(r => (r.site ? r : { ...r, site: eSite.get(r.d) || "" })), ...(es.done || []).filter(r => !have.has(r.d)).map(fill)].sort((a, b) => String(a.d).localeCompare(String(b.d))); }, [res0, es, ESg]);
   /* v304 (Max: even for live): games in progress (and finals not saved yet) from the live doc, same shape as res */
   const liveRes = useMemo(() => Object.values(liveRecords(S.liveDoc, S.games)).map(g => { const me = g.teams.find(x => sameTeam(x.team, name)); if (!me || res.some(r => r.d === g.date)) return null;
     const o = g.teams.find(x => x !== me) || {}, sch = schedOf(name).find(x => x[0] === g.date), fin = me.result === "W" || me.result === "L"; let top = null;
@@ -11967,7 +12013,10 @@ function TeamCard({ S, team, onClose, onTeam }) {
   /* who had each player the week of that game (badges in the box score popout) */
   const ownOn = d => { const m = new Map(); for (let w = 1; w <= (settings.weeks || 20); w++) { const r = weekRange(settings, w); if (d < r.start || d > r.end) continue;
       const ro = w === current.week ? current.rosters : ((weeks.find(x => x.week === w) || {}).rosters || {}); settings.managers.forEach(mg => (ro[mg.id] || []).forEach(p => p && p.name && m.set(normName(p.name), mg))); break; } return m; };
-  const ps = Object.values((S.pstats && S.pstats.players) || {}).filter(p => p.gp && sameTeam(p.t, name)).sort((a, b) => (b.fp || 0) - (a.fp || 0));
+  const ps = useMemo(() => { /* v344: a mid-major's players from every game (the league's saved ones plus ESPN's), not only its games against Power schools */
+    if (midM && ESg) { const by = new Map(); res.forEach(r => (r.pl || []).forEach(p => { if (!(+p.min > 0 || p.pts || p.fga || p.ast || p.oreb || p.dreb)) return; const k = normName(p.name); if (!by.has(k)) by.set(k, { n: p.name, L: [] }); by.get(k).L.push({ p, r: r.r }); }));
+      return [...by.values()].map(x => psFromLines(x.n, name, x.L, sc)).filter(p => p.gp).sort((a, b) => (b.fp || 0) - (a.fp || 0)); }
+    return Object.values((S.pstats && S.pstats.players) || {}).filter(p => p.gp && sameTeam(p.t, name)).sort((a, b) => (b.fp || 0) - (a.fp || 0)); }, [S.pstats, name, midM, ESg, res]);
   // league: picks from this school by manager (finished weeks + this week), FPTS they delivered
   const lg = useMemo(() => { const by = {}, pk = {}; let n = 0;
     const add = (w, m, p, live) => { if (!p || !p.name || !sameTeam(p.team, name)) return; n++; const b = by[m.id] = by[m.id] || { m, n: 0, fp: 0 }; b.n++; if (!live) b.fp = round2(b.fp + (+p.fp || 0)); const k = normName(p.name); pk[k] = pk[k] || { n: p.name, c: 0 }; pk[k].c++; };
@@ -11999,7 +12048,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const inj = nw && nw.injOf ? ps.map(p => ({ p, i: nw.injOf(p.n, name) })).filter(x => x.i) : [];
   const TABS = [["team", "Overview"], ["sched", "Schedule"], ["roster", "Roster"], ["stats", "Stats"], ["hl", "Video"], ["league", "Fantasy"]];
   const conf = t.conf || "";
-  const wkRow = html`<div className="bx-wk tq-ks" style=${{ "--n": 6 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)], [fRank ? `FPTS/G · ${ordinalN(fRank.r)}` : "FPTS/G", fRank ? fmtN(Math.round(fRank.v)) : "–", fRank ? fRankWhy : ""]].map(([k, v, ti]) => html`<div key=${k} title=${ti || null}><b>${v}</b><span>${k}</span></div>`)}</div>`; /* v343: team FPTS rank sits with the splits, not in the title */
+  const wkRow = html`<div className="bx-wk tq-ks" style=${{ "--n": 6 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)], [fRank ? `FPTS/G · ${ordinalN(fRank.r)}` : "FPTS/G", fRank ? fmtN(Math.round(fRank.v)) : (() => { const L = res.filter(r => r.fp != null); return L.length ? fmtN(Math.round(L.reduce((a, r) => a + r.fp, 0) / L.length)) : "–"; })(), fRank ? fRankWhy : "Team FPTS per game: every player's fantasy points in a game, added up"]].map(([k, v, ti]) => html`<div key=${k} title=${ti || null}><b>${v}</b><span>${k}</span></div>`)}</div>`; /* v343: team FPTS rank sits with the splits, not in the title */
   const sumB = html`<div className="tq-sum">
             ${res.length || wkG || coach ? html`<p className="tq-facts">${[coach ? html`<span key="hc"><b>${coach.n}</b> head coach${coach.y ? `, ${coach.y} season${coach.y === 1 ? "" : "s"}` : ""}</span>` : null, ...[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, res.some(r => r.site === "A") ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b> ${k}</span>`)].filter(Boolean)}</p>` : null}
             ${leaders.length ? html`<div className="tq-lead">${leaders.map(x => html`<div key=${x.k} className="tq-ld1" data-player=${x.p.n} data-team=${name}><${Avatar} name=${x.p.n} team=${name} size="sm" /><span><b>${fmtN(x.v)}</b><small>${x.k} · ${lastName(x.p.n)}</small></span></div>`)}</div>` : null}
