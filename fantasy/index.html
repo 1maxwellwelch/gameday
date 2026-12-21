@@ -10984,6 +10984,10 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const rank = useMemo(() => { const E = Object.entries((S.pstats && S.pstats.players) || {}); if (!E.length) return null;
     const me = E.find(([k, p]) => (String(k).split("|")[0] === key || normName(p.n || "") === key) && (!team || !p.t || sameTeam(p.t, team))); if (!me) return null;
     const f = +me[1].fp || 0; return { r: 1 + E.filter(([, p]) => (+p.fp || 0) > f).length, n: E.length }; }, [S.pstats, key, team]);
+  /* v344: the league ranks only saved games, so a mid-major player is ranked on his own team (every game from ESPN) */
+  const rankT = useMemo(() => { if (!midP || !ESp.g) return null; const by = new Map(); (ESp.es.done || []).forEach(r => { const x = ESp.g[r.espn]; (x ? x.pl : []).forEach(p => { if (!(+p.min > 0)) return; const k = normName(p.name), o = by.get(k) || { f: 0, n: 0 }; o.f += scoreLine(p, r.r, scS).fp; o.n++; by.set(k, o); }); });
+    const L = [...by.entries()].filter(([, o]) => o.n >= 3).map(([k, o]) => [k, o.f / o.n]).sort((a, b) => b[1] - a[1]), i = L.findIndex(([k]) => k === key); return i >= 0 ? { r: i + 1, n: L.length, team: true } : null; }, [midP, ESp.g, key]);
+  const rankS = midP ? rankT : rank;
   const rebOf = g => (g.reb != null ? +g.reb : (+g.oreb || 0) + (+g.dreb || 0));
   const sumG = f => games.reduce((a, g) => a + (+f(g) || 0), 0);
   // form: last 3 (or last game early on) vs his own season average; actual results only
@@ -11065,7 +11069,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       ${gp || ld ? html`<div className=${"bc-stats" + (ld ? " ld" : "")} aria-busy=${ld}>
         <div><b>${ld ? html`<i className="bc-sk"></i>` : gp ? fmtN(seasonFp) : "–"}</b><span>Season</span></div>
         <div><b>${ld ? html`<i className="bc-sk"></i>` : gp || "–"}</b><span>Games</span></div>
-        <div><b>${rank ? "#" + rank.r : "–"}</b><span>${rank ? `of ${fmtN(rank.n)}` : "Rank"}</span></div>
+        <div title=${rankS && rankS.team ? "FPTS per game rank on his team, every game this season" : null}><b>${rankS ? "#" + rankS.r : "–"}</b><span>${rankS ? (rankS.team ? "on team" : `of ${fmtN(rankS.n)}`) : "Rank"}</span></div>
         <div><b>${ld ? html`<i className="bc-sk"></i>` : best ? fmtN(best.fp) : "–"}</b><span>Best game</span></div>
       </div>` : null}
       </div><div className="pc-main"><div className="pc-stick">
@@ -11499,7 +11503,7 @@ function TqPreview({ S, name, rk }) {
   const hp = pr && pr.homeTeam ? +pr.homeTeam.gameProjection : NaN, ap = pr && pr.awayTeam ? +pr.awayTeam.gameProjection : NaN;
   const l5 = id => (((sm.lastFiveGames || []).find(x => String((x.team || {}).id) === String(id)) || {}).events || []).map(e => e.gameResult);
   const side = (c, al) => { const n = appTeam(c), r = +((c.curatedRank || {}).current || 0) || rk(n), rec = ((c.record || c.records || [])[0] || {}).summary || "", f = l5((c.team || {}).id);
-    return html`<div className=${"pv-t " + al} data-tcard=${n}><img src=${(c.team || {}).logo || eLogo((c.team || {}).id)} alt="" loading="lazy" />
+    return html`<div className=${"pv-t " + al} data-tcard=${n}><img src=${(c.team || {}).logo || eLogo((c.team || {}).id)} alt="" loading="lazy" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} />
       <span className="pv-tx"><b>${r && r <= 25 ? html`<i>${r}</i>` : null}${n}</b><span>${rec}${f.length ? html` · <span className="pv-f">${f.map((g, i) => html`<i key=${i} className=${g === "W" ? "w" : "l"}>${g}</i>`)}</span>` : null}</span></span>${live ? html`<em>${c.score}</em>` : null}</div>`; };
   const names = [appTeam(home), appTeam(away)], fan = [];
   S.settings.managers.forEach(m => (S.current.rosters[m.id] || []).forEach(p => { if (p && p.name && names.some(n => sameTeam(p.team, n))) fan.push({ p, m }); }));
@@ -11566,7 +11570,7 @@ function GameSheet({ S, q, onClose }) {
   const chip = m => html`<span className="mono sm" style=${{ background: m.color }}>${m.abbr}</span>`;
   const espnU = "https://www.espn.com/mens-college-basketball/game/_/gameId/" + id;
   const teamB = (c, al) => { const n = nameOf(c), r = rkOf(c); return html`<button type="button" className=${"gs-tm " + al + (fin && !won(c) ? " lost" : "")} onClick=${() => toTeam(n)} title=${`Open ${n}`}>
-    <img src=${(c.team || {}).logo || eLogo((c.team || {}).id)} alt="" /><span className="gs-tn"><b>${r ? html`<i>${r}</i>` : null}${n}</b><small>${recOf(c)}</small></span></button>`; };
+    <img src=${(c.team || {}).logo || eLogo((c.team || {}).id)} alt="" onError=${e => { e.currentTarget.style.visibility = "hidden"; }} /><span className="gs-tn"><b>${r ? html`<i>${r}</i>` : null}${n}</b><small>${recOf(c)}</small></span></button>`; };
   const head = html`<div className="gs-top">
       <span className="gs-st">${live ? html`<span className="gs-lv"><i></i>Live</span>${st.shortDetail || ""}` : fin ? (st.shortDetail || "Final") + " · " + dayTxt : `${dayTxt} · ${tip}`}${tv.length ? " · " + tv.join(", ") : ""}</span>
       <span className="gs-acts">${!pre ? html`<button type="button" className="gs-gc" onClick=${() => gcOpen({ espnId: id })}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L10 6z" fill="currentColor"/></svg>Gamecast</button>` : null}
