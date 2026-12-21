@@ -6352,8 +6352,9 @@ html[data-theme="dark"].sw:not([data-skin]) .brand small{ color: #9AA0A8 !import
 }
 @media (min-width: 1000px){ html:not([data-skin]) body .top #tabs.chips{ overflow-x: auto !important; scrollbar-width: none; } html:not([data-skin]) .top #tabs::-webkit-scrollbar{ display: none; } }
 /* a long name keeps its letters; position and conference give way first */
-.home .rl-n .rl-full{ flex: 0 0 auto; max-width: 100%; }
-.home .rl-n .rl-pc{ flex: none !important; }
+/* a long name gives way with an ellipsis; the lock, injury and 70-watch tags and pos/conf always show whole */
+.home .rl-n .rl-full{ flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home .rl-n > :not(.rl-full){ flex: none !important; }
 @media (min-width: 641px) and (max-width: 1259px){ .home .tc .rl-n .rl-pc{ display: none !important; } } /* three cards across a narrow screen: name first, no half-cut labels */
 html:not([data-skin]) .when .gcp:not(.on){ background: var(--sf) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
 html:not([data-skin]) .when .gcp:not(.on) b{ color: var(--ink) !important; }
