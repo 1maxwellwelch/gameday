@@ -11462,6 +11462,7 @@ function GameSheet({ S, q, onClose }) {
   const tip = when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   const nameOf = c => appTeam(c) || ((c.team || {}).location) || "", rkOf = c => { const r = +(((c.curatedRank || {}).current) || c.rank || 0); return r && r <= 25 ? r : 0; };
   const recOf = c => (((c.record || c.records || [])[0]) || {}).summary || "";
+  const AB = {}; cs.forEach(c => { AB[appTeam(c) || ((c.team || {}).location) || ""] = (c.team || {}).abbreviation || ""; }); const abOf = n => AB[n] || teamAbbr(n); // ESPN's own short names (OKST, not OS)
   const won = c => fin && (c.winner === true || (+c.score > +((c === home ? away : home).score)));
   // who had each player this week
   const { settings, current } = S, sc = settings.scoring, wk = weekNo(settings, gd);
@@ -11483,7 +11484,7 @@ function GameSheet({ S, q, onClose }) {
       <div className="gs-sc">${pre ? html`<span className="gs-at">${comp.neutralSite ? "vs" : "at"}</span>` : html`<b className=${won(away) ? "w" : ""}>${away.score}</b><span>–</span><b className=${won(home) ? "w" : ""}>${home.score}</b>`}</div>
       ${teamB(home, "h")}</div>
     ${!pre && (away.linescores || []).length ? html`<div className="gs-ls" style=${{ "--n": (away.linescores || []).length + 1 }}><span></span>${(away.linescores || []).map((_, i) => html`<em key=${i}>${i < 2 ? (i ? "2nd" : "1st") : i === 2 ? "OT" : (i - 1) + "OT"}</em>`)}<em>T</em>
-      ${[away, home].map(c => html`<${React.Fragment} key=${nameOf(c)}><span>${teamAbbr(nameOf(c))}</span>${(c.linescores || []).map((l, i) => html`<b key=${i}>${l.displayValue != null ? l.displayValue : l.value}</b>`)}<b className="t">${c.score}</b><//>`)}</div>` : null}`;
+      ${[away, home].map(c => html`<${React.Fragment} key=${nameOf(c)}><span>${abOf(nameOf(c))}</span>${(c.linescores || []).map((l, i) => html`<b key=${i}>${l.displayValue != null ? l.displayValue : l.value}</b>`)}<b className="t">${c.score}</b><//>`)}</div>` : null}`;
   const art = fin && sm.article && sm.article.headline ? sm.article : null;
   const artU = art && art.links && art.links.web && art.links.web.href ? art.links.web.href : espnU;
   const vids = (sm.videos || []).map(v => ({ id: String(v.id), h: v.headline || "", src: ((((v.links || {}).source || {}).HD || {}).href) || (((v.links || {}).source || {}).href) || "", img: v.thumbnail || "", dur: v.duration || 0 })).filter(v => v.src).slice(0, 8);
@@ -11497,10 +11498,10 @@ function GameSheet({ S, q, onClose }) {
     ${art ? html`<section className="gs-rc">${art.images && art.images[0] && art.images[0].url ? html`<img src=${art.images[0].url} alt="" loading="lazy" />` : null}
       <div><span className="gs-k">Recap</span><h3>${art.headline}</h3>${art.description ? html`<p>${String(art.description).replace(/^[\s—–-]+/, "")}</p>` : null}<a href=${artU} target="_blank" rel="noopener">Full story on ESPN ›</a></div></section>` : null}
     ${ours.length ? html`<section><div className="gs-k">Our players<em>${live ? "live FPTS" : pre ? "" : "FPTS"}</em></div>
-      ${ours.map(x => html`<button type="button" key=${x.p.name} className="gs-pr" onClick=${() => toPlayer(x.p.name, x.t)}>${chip(x.m)}<span className="gs-pn"><b>${x.p.name}</b><small>${teamAbbr(x.t)} · ${x.p.min} min · ${gsLine(x.p)}</small></span><b className="gs-f">${fmtN(x.f)}</b></button>`)}</section>` : null}
+      ${ours.map(x => html`<button type="button" key=${x.p.name} className="gs-pr" onClick=${() => toPlayer(x.p.name, x.t)}>${chip(x.m)}<span className="gs-pn"><b>${x.p.name}</b><small>${abOf(x.t)} · ${x.p.min} min · ${gsLine(x.p)}</small></span><b className="gs-f">${fmtN(x.f)}</b></button>`)}</section>` : null}
     ${pre ? html`<section><div className="gs-k">Matchup</div>
       ${isFinite(hp) && isFinite(ap) ? html`<div className="gs-wp"><div className="gs-bar"><i style=${{ flex: ap, background: eHex((away.team || {}).color) }}></i><i style=${{ flex: hp, background: eHex((home.team || {}).color) }}></i></div>
-        <div className="gs-wl"><span><b>${ap.toFixed(1)}%</b> ${teamAbbr(nameOf(away))}</span><em>ESPN win odds</em><span>${teamAbbr(nameOf(home))} <b>${hp.toFixed(1)}%</b></span></div></div>` : null}
+        <div className="gs-wl"><span><b>${ap.toFixed(1)}%</b> ${abOf(nameOf(away))}</span><em>ESPN win odds</em><span>${abOf(nameOf(home))} <b>${hp.toFixed(1)}%</b></span></div></div>` : null}
       <dl className="gs-facts">${pc && pc.details ? html`<div><dt>Spread</dt><dd>${pc.details}</dd></div>` : null}${pc && pc.overUnder != null ? html`<div><dt>Total</dt><dd>${pc.overUnder}</dd></div>` : null}
         <div><dt>Tip</dt><dd>${dayTxt} ${tip}</dd></div>${tv.length ? html`<div><dt>TV</dt><dd>${tv.join(", ")}</dd></div>` : null}${venue.fullName ? html`<div><dt>Arena</dt><dd>${venue.fullName}${venue.address && venue.address.city ? `, ${venue.address.city}` : ""}</dd></div>` : null}</dl></section>
       <section><div className="gs-k">Players to watch<em>season FPTS/G</em></div><div className="gs-two">${[away, home].map(c => html`<div key=${nameOf(c)}><span className="gs-sub">${nameOf(c)}</span>
@@ -11510,7 +11511,7 @@ function GameSheet({ S, q, onClose }) {
     ${vids.length ? html`<section><div className="gs-k">Highlights<em>${vids.length} clip${vids.length === 1 ? "" : "s"}</em></div>
       ${vNow ? html`<div className="gs-vid"><video key=${vNow.id} src=${vNow.src} poster=${vNow.img} controls autoplay playsInline></video><span>${vNow.h}</span></div>` : null}
       <div className="gs-th">${vids.map(v => html`<button type="button" key=${v.id} className=${"gs-tc" + (v.id === vid ? " on" : "")} onClick=${() => setVid(v.id)}><span className="gs-ti"><img src=${v.img} alt="" loading="lazy" /><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>${v.dur ? html`<em>${Math.floor(v.dur / 60)}:${String(v.dur % 60).padStart(2, "0")}</em>` : null}</span><span className="gs-tt">${v.h}</span></button>`)}</div></section>` : null}
-    ${!pre && (R[0].length || R[1].length) ? html`<section><div className="gs-k">Box score<span className="gs-sw">${[away, home].map((c, i) => html`<button type="button" key=${i} className=${side === i ? "on" : ""} aria-pressed=${side === i} onClick=${() => setSide(i)}>${teamAbbr(nameOf(c))}</button>`)}</span></div>
+    ${!pre && (R[0].length || R[1].length) ? html`<section><div className="gs-k">Box score<span className="gs-sw">${[away, home].map((c, i) => html`<button type="button" key=${i} className=${side === i ? "on" : ""} aria-pressed=${side === i} onClick=${() => setSide(i)}>${abOf(nameOf(c))}</button>`)}</span></div>
       <div className="gs-bx" role="table"><div className="gs-bh" role="row"><span>Player</span><span>MIN</span><span>PTS</span><span>REB</span><span>AST</span><span>STL</span><span>BLK</span><span>TO</span><span>FPTS</span></div>
         ${R[side].map(x => html`<button type="button" key=${x.p.name} className="gs-br" role="row" onClick=${() => toPlayer(x.p.name, x.t)}><span className="gs-bn">${x.m ? chip(x.m) : null}<b>${x.p.name}</b></span><span>${x.p.min}</span><span>${x.p.pts}</span><span>${(x.p.oreb || 0) + (x.p.dreb || 0)}</span><span>${x.p.ast}</span><span>${x.p.stl}</span><span>${x.p.blk}</span><span>${x.p.to}</span><b>${fmtN(x.f)}</b></button>`)}</div></section>` : null}
   </div>`;
