@@ -646,6 +646,77 @@
   .yt-days .dt { flex: none; border: 0; background: none; color: #9fc3ff; font: 800 calc(var(--u)*1.7)/1 var(--ui); padding: 0 calc(var(--u)*.6); }
   @media (max-width: 700px) { .yt-days .dl button { flex-basis: calc(var(--u)*10); } .yr { flex-basis: 100%; } .yr:not(.wide) .yr-s { display: grid; grid-template-columns: 1fr; gap: calc(var(--u)*2); } .yr:not(.wide) .yc { width: auto; min-width: 0; max-width: none; } }
 .yt-b.dead{ background: #6b7078; color: #fff; }
+  /* ---------------------------------------------------------------- v2 league pass (Max, 2026-12-21: "extensive audit on gamecast") */
+  .hid { min-width: 0; } .hnm { overflow: hidden; text-overflow: ellipsis; }   /* a long school name stops before its score */
+  .bx table.fxt th:first-child { width: 27%; }
+  /* the league list: one section, a grid in tip order; conference headers a size down */
+  .yr-h { height: calc(var(--u)*5); } .yr-h img { width: calc(var(--u)*4.8); height: calc(var(--u)*4.8); } .yr-h b { font-size: calc(var(--u)*3.4); }
+  .yr.all { flex-basis: 100%; } .yr.all .yr-nav { display: none; }
+  .yr.all .yr-s { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cw), 1fr)); overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .yr.all .yc { width: auto !important; }
+  .yt-pl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(var(--u)*.6) calc(var(--u)*1.4); margin-top: calc(var(--u)*.8); }
+  .yt-pl span { display: inline-flex; align-items: center; gap: calc(var(--u)*.6); font: 700 calc(var(--u)*1.8)/1 var(--ui); color: #e8e8e8; }
+  .yt-pl em { font: 800 calc(var(--u)*1.3)/1 var(--ui); font-style: normal; letter-spacing: .04em; color: #fff; background: var(--mc); border-radius: calc(var(--u)*.5); padding: calc(var(--u)*.35) calc(var(--u)*.6); }
+  .fx-st { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u)*1) calc(var(--u)*2.4); margin: calc(var(--u)*1.4) calc(var(--u)*3.2) calc(var(--u)*.4); padding: calc(var(--u)*1.2) calc(var(--u)*1.8); border: 1px solid #262626; border-radius: calc(var(--u)*1.4); background: #101010; }
+  .fx-st .fx-k { font: 800 calc(var(--u)*1.5)/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #8a8a8a; }
+  .fx-r { display: inline-flex; align-items: baseline; gap: calc(var(--u)*.8); padding-left: calc(var(--u)*1); border-left: calc(var(--u)*.45) solid var(--mc); }
+  .fx-r i { font: 800 calc(var(--u)*1.6)/1 var(--ui); font-style: normal; color: #8a8a8a; }
+  .fx-r b { font: 700 calc(var(--u)*2)/1 var(--ui); color: #f0f0f0; }
+  .fx-r em { font: italic 900 calc(var(--u)*2.8)/1 var(--disp); color: #fff; font-style: italic; }
+  .fx-r small { font: 700 calc(var(--u)*1.5)/1 var(--ui); color: #4cd07d; } .fx-r small.neg { color: #ff6b6b; }
+  .pk-head .fx-home { flex: none; display: inline-flex; align-items: center; height: calc(var(--u)*5.2); padding: 0 calc(var(--u)*1.6); border-radius: calc(var(--u)*3); border: 1px solid #333; background: #141414; color: #e6e6e6; font: 800 calc(var(--u)*1.9)/1 var(--ui); text-decoration: none; white-space: nowrap; }
+  html.fx .pk-head .x { display: none; }
+  html.fx #picker .pk-head .x.on-game { display: grid; }
+  /* the original board's office-TV controls, other sports and TV delay stay out of the league's copy */
+  html.fx .pk-head .tvf, html.fx .tvp, html.fx .yt-sp, html.fx .yt-more, html.fx #meta .dn:not(.fs), html.fx #meta .dv { display: none !important; }
+  .pre-fx { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1.2); margin-top: calc(var(--u)*1); }
+  .pre-fx small { font: 800 calc(var(--u)*1.6)/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: #ffd84a; }
+  .pre-fx span { display: inline-flex; align-items: center; gap: calc(var(--u)*1); font: 700 calc(var(--u)*2.6)/1 var(--ui); color: #fff; }
+  .pre-fx span em:not(.fxm) { font: 600 calc(var(--u)*1.9)/1 var(--ui); font-style: normal; color: #9a9a9a; }
+  /* ---------------------------------------------------------------- phones: a real layout (the board's unit is sized for a 1920x1200 TV) */
+  @media (max-width: 700px) {
+    :root { --u: 5.6px; }
+    html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+    #app, #app.hoops { height: auto; min-height: 100vh; width: 100%; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: auto; align-content: start; padding: calc(var(--u)*1.4); gap: 10px; }
+    #app.hoops > *, #app.hoops #bug, #app.hoops #rail, #app.hoops #field, #app.hoops > #spot, #app.hoops #body { grid-row: auto !important; grid-column: 1 !important; }
+    #app.hoops #ticker { display: none; }
+    #app.hoops #bug { height: calc(var(--u)*13); max-height: none; }
+    #app, #app.hoops { padding-top: 60px; }   /* the back button sits above the scorebug, not on the away logo */
+    .hk, .hk.away { padding: 0 calc(var(--u)*1.2) !important; column-gap: calc(var(--u)*.8); }
+    .hmid { padding: 0 calc(var(--u)*.6); } .hpill { padding: 4px 8px; gap: 6px; } .hp { font-size: 12px; } .hc { font-size: 22px; } .hnet { font-size: 10px; }
+    .hsc .num { font-size: 38px; }
+    #app.hoops #rail { height: 26px; margin: -6px 12px 0; } #rail .ri { font-size: 12px; gap: 8px; } #rail .ri .k { font-size: 9px; }
+    .sp-name { font-size: 22px !important; white-space: normal; line-height: 1.05; }
+    .hid { display: none; } .hk { grid-template-columns: auto 1fr !important; } .hk.home { grid-template-columns: 1fr auto !important; } .hk .hsc { justify-self: center; }
+    .hlg { width: 42px; height: 42px; }
+    #app.hoops #field { height: 62vw; min-height: 0; }
+    #app.hoops > #spot { grid-template-columns: 112px minmax(0, 1fr); min-height: 0; }
+    #app.hoops #body, #app.hoops #stats { height: auto !important; overflow: visible !important; }
+    /* phone box score: the counting stats and FPTS fit; MIN and the shooting splits step aside */
+    .bx table.fxt th:nth-child(2), .bx table.fxt td:nth-child(2), .bx table.fxt th:nth-child(n+9):nth-child(-n+11), .bx table.fxt td:nth-child(n+9):nth-child(-n+11) { display: none; }
+    .bx table.fxt th:first-child { width: 34%; }
+    .bxt { overflow-x: auto; } .bx table { font-size: 13px; } .bx table:not(.fxt) { min-width: 520px; } .bx th { font-size: 10px; } .bx td { height: 30px; } .bx td.pt { font-size: 15px; } .bx tr td.fxf { font-size: 16px; }
+    #back { width: 44px; height: 44px; left: 10px; top: 10px; }
+    #pre { min-height: 100vh; height: auto; padding: 72px 16px 32px; }
+    /* the list */
+    #picker { overflow-y: auto; }
+    .pk-head { padding: 14px 16px 8px; flex-wrap: wrap; }
+    .pk-head h1 { font-size: 24px; } .pk-head .hint { font-size: 13px; }
+    .pk-head .fx-home, .pk-head .x { height: 40px; font-size: 14px; }
+    .yt-days { padding: 10px 12px 0; } .yt-days .dn { width: 40px; height: 40px; } .yt-days .dl button { flex-basis: 64px; min-height: 48px; } .yt-days .dl button small { font-size: 10px; } .yt-days .dl button b { font-size: 16px; }
+    .yt-f { padding: 12px 16px 4px; } .yt-seg button { font-size: 13px; padding: 10px 12px; min-height: 40px; } .yt-q { height: 40px; } .yt-q input { font-size: 15px; }
+    .fx-st { margin: 10px 16px 2px; padding: 10px 12px; gap: 8px 16px; } .fx-st .fx-k { font-size: 10px; flex-basis: 100%; } .fx-r b { font-size: 14px; } .fx-r em { font-size: 18px; } .fx-r small { font-size: 11px; } .fx-r i { font-size: 11px; }
+    .pk-grid.yt-g { padding: 8px 16px 32px; gap: 14px; }
+    .yr { padding: 12px; } .yr-h { height: 28px; margin-bottom: 10px; } .yr-h img { width: 26px; height: 26px; } .yr-h b { font-size: 18px; } .yr-n { font-size: 10px; }
+    .yr:not(.wide) .yr-s, .yr.all .yr-s, .yr.wide .yr-s { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .yr-nav { display: none !important; }
+    .yc, .yc:has(.yt-fxr) { width: auto !important; display: grid !important; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-items: center; align-content: center; }
+    .yc > .yt-th, .yc:has(.yt-fxr) > .yt-th { grid-column: 1; grid-row: 1 / span 4; }
+    .yc > .yt-m, .yc > .yt-t, .yc > .yt-pl, .yc:has(.yt-fxr) > .yt-m, .yc:has(.yt-fxr) > .yt-t { grid-column: 2; margin: 0; }
+    .yt-fxr { display: none !important; }
+    .yt-m { font-size: 11px; } .yt-t { font-size: 15px; } .yt-pl span { font-size: 12px; } .yt-pl em { font-size: 10px; padding: 2px 4px; }
+    .yt-sc b { font-size: 17px; } .yt-b { font-size: 10px; padding: 3px 5px; }
+  }
 </style>
 
 <meta name="robots" content="noindex, nofollow"></head><body>
@@ -835,7 +906,7 @@ function render() {
   const cf = home.team.groups?.id;   // the ticker follows the home team's conference (ESPN's designated home on a neutral court)
   if (TK.home !== home.id) { TK.home = home.id; TK.homeTeam = home.team; TK.t = {}; tickExtras(); }
   if (SP[SPORT].college && renderTicker.lab !== eventId) { renderTicker.lab = eventId; const el = $('tlabel'); if (el) el.dataset.k = ''; }
-  if (SP[SPORT].college && cf && cf != GROUP) { if (SPORT === 'fb') CONF = cf; else CONFB = cf; GROUP = cf; renderTicker.last = null; pollSb(); const im = document.querySelector('#tlabel img'); }
+  if (SP[SPORT].college && cf && cf != GROUP && !(FX && SPORT === 'bb')) { if (SPORT === 'fb') CONF = cf; else CONFB = cf; GROUP = cf; renderTicker.last = null; pollSb(); const im = document.querySelector('#tlabel img'); }
   const sbEv = snap.sb?.events?.find(e => e.id == eventId);
   const sit = FB ? situation(S, sbEv, home) : null;
 
@@ -1681,6 +1752,7 @@ function saveBase(key, v) {
   h.callService('input_text', 'set_value', { entity_id: 'input_text.gameday_delay_base', value: js }).catch(() => {});
 }
 function autoDelay() {
+  if (typeof FX !== 'undefined' && FX) return;
   const h = parentHass(); if (!h?.callService) return;
   const tvEv = String(h.states?.['sensor.tv_game']?.attributes?.event_id || '');
   if (!eventId || tvEv !== String(eventId) || h.states?.['media_player.appletv']?.state !== 'playing') { AD.lag = 0; return; }   // only the game on the TV
@@ -1936,7 +2008,7 @@ function renderBugHoops(S, home, away, comp, st, brk, changed, sbEv) {
   const side = (c, k, o) => {
     const col = SOC ? kitColor(c) : teamColor(c.team), n = pf[c.id] || 0, bon = st.state === 'post' || SOC ? '' : bonusOf(+(pf[o.id] || 0)), rk = SOC ? null : c.curatedRank?.current || c.rank;
     const maxTo = SPORT === 'bb' ? 4 : 7, used = SOC ? null : c.timeoutsUsed ?? null, reds = SOC ? socReds(S, c) : 0;
-    const tos = used == null ? '' : `<div class="hto">${Array.from({ length: maxTo }, (_, i) => `<i class="${i < maxTo - used ? 'on' : ''}"></i>`).join('')}</div>`;
+    const tos = used == null ? '' : `<div class="hto" title="Timeouts left: ${maxTo - used}">${Array.from({ length: maxTo }, (_, i) => `<i class="${i < maxTo - used ? 'on' : ''}"></i>`).join('')}</div>`;
     return `<div class="hk ${k}${changed && changed.id === c.id ? ' flash' : ''}" style="--c:${col};--cd:${shade(col, .35)}">
       ${tl(c.team, 'hlg')}
       <div class="hid"><div class="hnm">${rk && rk <= 25 ? `<em class="rk">${rk}</em>` : ''}${esc((c.team.shortDisplayName || c.team.location || '').toUpperCase())}</div>
@@ -1991,7 +2063,8 @@ function renderBoxHoops(S, home, away) {
   const over = T.length * (4.6 + 2.6 + 1.4) * u + (T.length - 1) * 1.6 * u;
   const MIN_R = 2.7 * u, MAX_R = 4.8 * u;
   let n = T.reduce((k, t) => k + t.rows.length, 0);
-  while (n > 0 && (H - over) / n < MIN_R) {
+  const PH = matchMedia('(max-width: 700px)').matches;
+  while (!PH && n > 0 && (H - over) / n < MIN_R) {
     const big = T.reduce((x, y) => y.rows.length > x.rows.length ? y : x);
     const i = big.rows.reduce((lo, a, j) => (!a.starter && (lo < 0 || big.min(a) <= big.min(big.rows[lo]))) ? j : lo, -1);
     big.rows.splice(i >= 0 ? i : big.rows.length - 1, 1); n--;
@@ -1999,9 +2072,9 @@ function renderBoxHoops(S, home, away) {
   const rh = Math.max(MIN_R, Math.min(MAX_R, (H - over) / Math.max(n, 1)));
   const fs = Math.max(1.85 * u, Math.min(2.7 * u, rh * .52));
   const tbl = ({ c, rows, v }) => `<div class="bxt" style="--c:${hoopColor(c.team)}"><div class="bxh">${tl(c.team)}<b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b></div>
-      <table><tr><th></th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>FG</th><th>3PT</th>${FX ? '<th class="fxh">FPTS</th>' : ''}</tr>${rows.map(a => { const o = fxOwner(a.athlete.displayName), f = FX ? fxFp(a.stats, L0(c), resOf(c)) : null; return `<tr class="${a.starter ? 'st' : ''}${a.athlete.id === on ? ' on' : ''}${o ? ' fxo' : ''}"${o ? ` style="--mc:${esc(o.m.c)}"` : ''}><td><i>${esc(a.athlete.jersey || '')}</i>${esc(a.athlete.shortName || a.athlete.displayName)}${o ? fxChip(o.m) : ''}</td><td>${v(a, 'MIN')}</td><td class="pt">${v(a, 'PTS')}</td><td>${v(a, 'REB')}</td><td>${v(a, 'AST')}</td><td>${v(a, 'FG')}</td><td>${v(a, '3PT')}</td>${f ? `<td class="fxf">${fxN(f.fp)}</td>` : ''}</tr>`; }).join('')}</table></div>`;
+      <table class="${FX ? 'fxt' : ''}"><tr><th></th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th>${FX ? '<th>STL</th><th>BLK</th><th>TO</th>' : ''}<th>FG</th><th>3PT</th>${FX ? '<th>FT</th><th class="fxh">FPTS</th>' : ''}</tr>${rows.map(a => { const o = fxOwner(a.athlete.displayName), f = FX ? fxFp(a.stats, L0(c), resOf(c)) : null; return `<tr class="${a.starter ? 'st' : ''}${a.athlete.id === on ? ' on' : ''}${o ? ' fxo' : ''}"${o ? ` style="--mc:${esc(o.m.c)}"` : ''}><td><i>${esc(a.athlete.jersey || '')}</i>${esc(a.athlete.shortName || a.athlete.displayName)}${o ? fxChip(o.m) : ''}</td><td>${v(a, 'MIN')}</td><td class="pt">${v(a, 'PTS')}</td><td>${v(a, 'REB')}</td><td>${v(a, 'AST')}</td>${FX ? `<td>${v(a, 'STL')}</td><td>${v(a, 'BLK')}</td><td>${v(a, 'TO')}</td>` : ''}<td>${v(a, 'FG')}</td><td>${v(a, '3PT')}</td>${FX ? `<td>${v(a, 'FT')}</td>` : ''}${f ? `<td class="fxf">${fxN(f.fp)}</td>` : ''}</tr>`; }).join('')}</table></div>`;
   
-  $('stats').innerHTML = `<div class="bx" style="--rh:${rh.toFixed(1)}px;--fs:${fs.toFixed(1)}px">${T.map(tbl).join('')}</div>`;
+  $('stats').innerHTML = PH ? `<div class="bx">${T.map(tbl).join('')}</div>` : `<div class="bx" style="--rh:${rh.toFixed(1)}px;--fs:${fs.toFixed(1)}px">${T.map(tbl).join('')}</div>`;   // phone: everyone listed, rows sized by CSS
 }
 // ---------------------------------------------------------------- other sports
 function perName() { return FB ? 'Qtr' : KIND === 'mlb' ? 'Inning' : KIND === 'nhl' ? 'Period' : SPORT === 'bb' || KIND === 'soc' ? 'Half' : 'Qtr'; }
@@ -2052,10 +2125,16 @@ function otherScore(b) {
 }
 function pickOther(S) {
   const plays = S.plays || [];
+  // v2 (Max): in the league, a league player's play from the last six beats a stranger's newer one
+  if (SPORT === 'bb' && FX) for (let i = plays.length - 1; i >= Math.max(0, plays.length - 6); i--) { const p = plays[i];
+    if (/foul|substitution|timeout|period|jump ball|official/i.test(p.type?.text || '')) continue;
+    const x = (p.participants || []).find(y => y.athlete?.id && roster.byId[y.athlete.id] && fxOwner(roster.byId[y.athlete.id].displayName));
+    if (x) return { a: roster.byId[x.athlete.id], play: p }; }
   for (let i = plays.length - 1; i >= 0; i--) {
     const p = plays[i], ty = p.type?.text || '';
     if (/substitution|timeout|period (start|end)|end (of|batter|inning)|start|stoppage|face ?off|jump ball|official|challenge/i.test(ty + ' ' + (p.type?.type || ''))) continue;
     if (KIND === 'mlb' && p.type?.type !== 'play-result') continue;
+    if (SPORT === 'bb' && /foul/i.test(ty)) continue;   // v2 (Max): fouls put 0-point players in the spotlight
     if (KIND === 'soc' && !/shot|goal|card|penalty|save/.test(p.type?.type || '') || /kick/.test(p.type?.type || '')) continue;
     const parts = (p.participants || []).filter(x => x.athlete?.id && roster.byId[x.athlete.id] && us(roster.byId[x.athlete.id].teamId));
     if (KIND === 'mlb') { const bat = parts.find(x => x.type === 'batter'), pit = parts.find(x => x.type === 'pitcher'); const x = bat || pit; if (x) return { a: roster.byId[x.athlete.id], play: p }; continue; }
@@ -2354,7 +2433,7 @@ function renderRail(S, comp, me, opp, sit) {
 setInterval(() => { const r = document.querySelectorAll('#rail .ri'); if (r.length < 2) return; renderRail.i = ((renderRail.i || 0) + 1) % r.length; r.forEach((x, i) => x.classList.toggle('on', i === renderRail.i)); }, 8000);
 
 function renderTicker(sb) {
-  const evs = (sb?.events || []).filter(e => e.id != eventId);
+  const evs = (sb?.events || []).filter(e => e.id != eventId && (!FX || SPORT !== 'bb' || e.competitions?.[0]?.competitors?.some(c => fxTeamHit(c.team))));
   const item = e => {
     const c = e.competitions[0], a = c.competitors.find(x => x.homeAway === 'away'), h = c.competitors.find(x => x.homeAway === 'home'), st = c.status.type;
     const pre = st.state === 'pre', fin = st.state === 'post';
@@ -2443,7 +2522,7 @@ function tickCycle() {
   if (!TK.data[seg[0]]) { TK.seg = -1; el.innerHTML = ''; return; }
   const lab = (seg[0] === 'standings' || seg[0] === 'league') && TK.label[seg[0]] ? `${seg[1]} <em>${esc(TK.label[seg[0]])}</em>` : seg[1];
   { const L = $('tlabel'); if (L && SP[SPORT].college) { const sp = SPORT === 'bb' ? 'bb' : 'fb', cf = String(TK.homeTeam?.groups?.id || GROUP || '');
-      const want = seg[0] === 'league' ? 'fx' : (seg[0] === 'top25' || seg[0] === 'poll') ? 'ncaa' : 'c' + cf;
+      const want = seg[0] === 'league' || (FX && SPORT === 'bb' && seg[0] === 'scores') ? 'fx' : (seg[0] === 'top25' || seg[0] === 'poll') ? 'ncaa' : 'c' + cf;
       if (L.dataset.k !== want) { L.dataset.k = want; L.classList.remove('two'); L.classList.toggle('fx', want === 'fx');
         L.innerHTML = want === 'fx' ? '<img class="fxlogo" src="https://fantasycbb.web.app/icon-192.png" alt="Fantasy CBB">' : want === 'ncaa' ? `<img src="${esc(SP[SPORT].icon)}" alt="" style="object-fit:contain">` : confImg(sp, cf); } } }
   el.innerHTML = `<span class="tseg">${lab}</span>${TK.data[seg[0]]}`;
@@ -2506,7 +2585,9 @@ function renderPre(S) {
   const tv = (comp.broadcasts || []).map(b => b.media?.shortName || b.names?.[0]).filter(Boolean)[0] || '';
   const rec = c => (c.record || [])[0]?.summary || (c.records || [])[0]?.summary || '';
   const tm = c => `<div>${tl(c.team)}<div>${c.rank && c.rank <= 25 ? `<span style="color:var(--gold)">${c.rank}</span> ` : ''}${esc(c.team.abbreviation)}</div><div class="info">${esc(rec(c))}</div></div>`;
-  $('pre').innerHTML = `<div class="match">${tm(away)}<div style="color:var(--dim)">at</div>${tm(home)}</div><div class="when">${esc(cd)}</div><div class="info">${esc(tv)}${pk?.details ? ` · ${esc(pk.details)} · O/U ${pk.overUnder}` : ''}<br>${esc(S?.gameInfo?.venue?.fullName || '')}</div>`;
+  const fxp = FX && SPORT === 'bb' ? FX.P.filter(p => [home, away].some(c => [c.team.location, c.team.shortDisplayName, c.team.displayName].some(n => FX.tk(n) === p.t))) : [];
+  const lg = fxp.length ? `<div class="pre-fx"><small>Your league in this game</small>${fxp.map(p => `<span style="--mc:${esc(p.m.c)}"><b>${esc(p.n)}</b>${fxChip(p.m)}${p.wfp ? `<em>${fxN(p.wfp)} FPTS this week</em>` : ''}</span>`).join('')}</div>` : '';
+  $('pre').innerHTML = `<div class="match">${tm(away)}<div style="color:var(--dim)">at</div>${tm(home)}</div><div class="when">${esc(cd)}</div><div class="info">${esc(tv)}<br>${esc(S?.gameInfo?.venue?.fullName || '')}</div>${lg}`;   // v2: no betting lines (the league's no-odds rule)
 }
 
 
@@ -2540,7 +2621,7 @@ async function openPicker() {
   // Max (2026-12-01): nothing live (same test as the Live tab) → open on Fantasy CBB
   if (!PK.filter[sp]) { const PWd = { bb: ['2', '7', '8', '23', '4', '21'], fb: ['1', '4', '5', '8'] }[sp];
     const anyLive = (PK.data[k]?.events || []).some(e => e.competitions?.[0]?.status?.type?.state === 'in' && (!PWd || e.competitions[0].competitors.some(c => PWd.includes(String(c.team?.conferenceId || '')))));
-    PK.filter[sp] = anyLive && !PK.day ? 'live' : sp === 'bb' && (() => { try { return !!FX; } catch (e) { return false; } })() ? 'league' : 'all'; }
+    PK.filter[sp] = sp === 'bb' && (() => { try { return !!FX; } catch (e) { return false; } })() ? 'league' : anyLive && !PK.day ? 'live' : 'all'; }   // v2 (Max, 2026-12-21): the league opens first, live or not
   if (PKS[sp].college) await confNames(sp, PK.data[k]);
   if (sp === PK.sport && k === pkKey(PK.sport)) renderPicker();
 }
@@ -2588,7 +2669,7 @@ function renderPicker() {
   const st = e => e.competitions?.[0]?.status?.type?.state || e.status?.type?.state || 'pre';
   const PW = { bb: ['2', '7', '8', '23', '4', '21'], fb: ['1', '4', '5', '8'] }[sp], pwr = c => !!PW && PW.includes(String(c.team?.conferenceId || ''));
   const pwGame = e => !PW || e.competitions[0].competitors.some(pwr);
-  const live = evs.filter(e => st(e) === 'in' && pwGame(e)).length;
+  const live = evs.filter(e => st(e) === 'in').length;   // every D-I game on now (the count used to mean power games only)
   const rank = c => (c.curatedRank?.current || 99) <= 25;
   const hexc = t => { for (const h of [t?.color, t?.alternateColor]) if (/^[0-9a-f]{6}$/i.test(h || '') && lum(h) > .004 && lum(h) < .85) return '#' + h; return '#3a3f47'; };
   const ord = { in: 0, pre: 1, post: 2 };
@@ -2609,7 +2690,7 @@ function renderPicker() {
   } else {
     const keep = e => { const cs = e.competitions[0].competitors, s = st(e);
       if (q && !cs.some(c => teamNames(c.team).some(n => n.includes(q)))) return false;
-      return f === 'live' ? s === 'in' && pwGame(e) : f === 'power' ? pwGame(e) : f === 'league' ? cs.some(c => fxTeamHit(c.team)) : true; };
+      return f === 'live' ? s === 'in' : f === 'power' ? pwGame(e) : f === 'league' ? cs.some(c => fxTeamHit(c.team)) : true; };
     const list = [...new Map(evs.filter(keep).map(e => [String(e.id), e])).values()].sort((a, b) => ord[st(a)] - ord[st(b)] || Date.parse(a.date) - Date.parse(b.date));
     const card = e => {
       const c = e.competitions[0], s = st(e), cs = [c.competitors.find(x => x.homeAway === 'away'), c.competitors.find(x => x.homeAway === 'home')];
@@ -2617,12 +2698,15 @@ function renderPicker() {
       const rk = x => rank(x) ? `<em>${x.curatedRank.current}</em>` : '';
       const fx = FX && sp === 'bb' ? FX.P.filter(p => cs.some(x => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t))) : [];
       const sc = s !== 'pre' ? `<span class="yt-sc"><b class="${s === 'post' && +cs[0].score < +cs[1].score ? 'lose' : ''}">${esc(cs[0].score)}</b><b class="${s === 'post' && +cs[1].score < +cs[0].score ? 'lose' : ''}">${esc(cs[1].score)}</b></span>` : '';
+      const pl = fx.length ? `<div class="yt-pl">${fx.map(p => `<span style="--mc:${esc(p.m.c)}"><b>${esc(lastNm(p.n))}</b><em>${esc(p.m.a)}</em></span>`).join('')}</div>` : '';
       const badge = deadLbl(e) ? `<span class="yt-b dead">${deadLbl(e)}</span>` : s === 'in' ? `<span class="yt-b live">LIVE · ${esc(c.status.type.shortDetail || '')}</span>` : s === 'post' ? '<span class="yt-b">Final</span>' : `<span class="yt-b">${esc(new Date(e.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span>`;
-      return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}${fx.length ? `<span class="yt-mg">${[...new Map(fx.map(p => [p.m.a, p.m])).values()].map(m => `<i style="background:${esc(m.c)}"></i>`).join('')}</span>` : ''}</div>
+      return `<button class="yc${e.id == eventId ? ' cur' : ''}${s === 'in' ? ' is-live' : ''}" onclick="choose('${e.id}','both','${sp}')"><div class="yt-th" style="--a:${hexc(cs[0].team)};--h:${hexc(cs[1].team)}"><span class="yt-l a">${tl(cs[0].team)}</span><span class="yt-l h">${tl(cs[1].team)}</span>${sc}${badge}${e.id == tvEv ? '<span class="yt-tv">On TV</span>' : ''}</div>
         <div class="yt-m">${esc([tvOf(c), when(e)].filter(Boolean).join(' · '))}</div><div class="yt-t">${cs.map(x => { const mine = fx.filter(p => [x.team.location, x.team.shortDisplayName, x.team.displayName].some(n => FX.tk(n) === p.t));
-          return `<span class="yt-tr"><span class="tn">${rk(x)}${esc(nm(x))}</span></span>`; }).join('')}</div>${fx.length ? `<div class="yt-fxr">${fx.map(p => { const x = cs.find(c => [c.team.location, c.team.shortDisplayName, c.team.displayName].some(n => FX.tk(n) === p.t)) || cs[0]; return `<i class="fxh" style="--mc:${esc(p.m.c)}" data-t="${esc(x.team.id)}" data-k="${esc(p.k)}" title="${esc(p.n)} · ${esc(p.m.n || p.m.a)}"><b>${esc(p.m.a)}</b></i>`; }).join('')}</div>` : ''}</button>`;
+          return `<span class="yt-tr"><span class="tn">${rk(x)}${esc(nm(x))}</span></span>`; }).join('')}</div>${pl}${fx.length ? `<div class="yt-fxr">${fx.map(p => { const x = cs.find(c => [c.team.location, c.team.shortDisplayName, c.team.displayName].some(n => FX.tk(n) === p.t)) || cs[0]; return `<i class="fxh" style="--mc:${esc(p.m.c)}" data-t="${esc(x.team.id)}" data-k="${esc(p.k)}" title="${esc(p.n)} · ${esc(p.m.n || p.m.a)}"><b>${esc(p.m.a)}</b></i>`; }).join('')}</div>` : ''}</button>`;
     };
-    if (P.college) {
+    if (P.college && f === 'league') {   // the league's games in one list, live first, then by tip time
+      if (list.length) rows.push(pkRow('yr-league', '<b>Your league</b>', list.length).replace('class="yr', 'class="yr all') + list.map(card).join('') + '</div></section>');
+    } else if (P.college) {
       const C = PK.conf[sp] || {}, by = new Map();
       let rest = list;
       if (f === 'all' || f === 'power') { const lv = list.filter(e => st(e) === 'in'); if (lv.length) { rows.push(pkRow('yr-live-' + sp, '<i class="tvdot live"></i><b>Live now</b>', lv.length) + lv.map(card).join('') + '</div></section>'); rest = list.filter(e => st(e) !== 'in'); } }
@@ -2647,15 +2731,17 @@ function renderPicker() {
   const moreMenu = PK.more ? `<div class="yt-more">${more.map(([k, v]) => `<button class="${sp === k ? 'on' : ''}" onclick="PK.more=false;pickSport('${k}')"><img src="${v.icon || SP[k]?.icon || ''}" alt="" onerror="this.remove()">${v.label}</button>`).join('')}</div>` : '';
   const schools = P.college ? [...new Set(evs.flatMap(e => e.competitions[0].competitors.map(c => c.team.shortDisplayName || c.team.location)))].sort() : [];
   const tvSrc = TV.src === 'yt' ? 'YouTube TV (this computer)' : 'Office TV';
-  $('picker').innerHTML = `<div class="pk-head"><button class="x" onclick="$('picker').classList.remove('on')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  $('picker').innerHTML = `<div class="pk-head">${FX ? `<a class="fx-home" href="https://fantasycbb.web.app/" aria-label="Back to Fantasy CBB">‹ Fantasy CBB</a>` : ''}<button class="x${eventId ? ' on-game' : ''}" onclick="$('picker').classList.remove('on')" aria-label="Back to the game"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ttl"><h1>${PK.day === 0 ? (new Date().getHours() >= 16 ? "Tonight's games" : "Today's games") : PK.day === 1 ? "Tomorrow's games" : PK.day === -1 ? "Yesterday's games" : 'Games'}</h1><div class="hint">${esc((() => { const d = new Date(); d.setDate(d.getDate() + PK.day); return d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); })())}</div></div>
     <button class="tvf${TV.on ? ' on' : ''}" onclick="PK.tvOpen=!PK.tvOpen;renderPicker()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2"/></svg><span><b>${esc(tvSrc)}</b><small>${esc(TV.src === 'yt' ? (TV.yt ? TV.yt.split(' | ')[0] : TV.ext ? 'Nothing playing' : 'Extension not installed') : !TV.on ? 'Off' : TV.title ? TV.title : TV.noAccess && !parentHass() ? 'Can\'t see the TV from here' : TV.state && TV.state !== 'playing' ? 'TV ' + TV.state : 'Nothing playing')}</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
     ${PK.tvOpen ? tvPanel() : ''}
     <nav class="yt-sp">${seg}</nav>${moreMenu}
     ${dayBar}
     ${P.ext ? '' : `<div class="yt-f"><div class="yt-seg">${filt.map(([k, lab]) => `<button class="${f === k ? 'on' : ''}" onclick="PK.filter['${sp}']='${k}';renderPicker()">${lab}</button>`).join('')}</div>${P.college ? `<label class="yt-q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="pkq" list="pkql" placeholder="School" value="${esc(PK.q[sp] || '')}" oninput="PK.q['${sp}']=this.value;clearTimeout(PK.qt);PK.qt=setTimeout(()=>{renderPicker();const i=$('pkq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">${PK.q[sp] ? `<button aria-label="Clear" onclick="PK.q['${sp}']='';renderPicker()">×</button>` : ''}<datalist id="pkql">${schools.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>` : ''}</div>`}
+    ${FX && sp === 'bb' ? `<div class="fx-st" id="fxst">${fxStandHTML()}</div>` : ''}
     <div class="pk-grid yt-g">${body}</div>`;
   fxHeads($('picker'));
+  { const on = $('picker').querySelector('.yt-days .dl .on'), dl = on && on.parentElement; if (dl) dl.scrollLeft = on.offsetLeft - (dl.clientWidth - on.offsetWidth) / 2; }   // today's chip stays in view on a phone
 }
 /** league players on the chooser: ESPN headshot from the team roster (cached per team), manager initials until then */
 const FXH = {};
@@ -2783,6 +2869,7 @@ async function openDefault() {
   PK.sport = 'bb'; openPicker(); return false;
 }
 async function watchTV() {
+  if (typeof FX !== 'undefined' && FX) return;   // the office TV / Home Assistant link is the original board's, not the league's
   if (!TV.on || watchTV.busy || TV.src === 'yt') return;   // YouTube TV comes from the extension instead
   watchTV.busy = true;
   try {
@@ -2860,7 +2947,7 @@ const FX = (() => {
   const sc = { pts: 1, tpm: 1, fgMiss: -1, ftMiss: -1, reb: 1, ast: 2, stl: 3, blk: 3, to: -2, dd: 3, td: 5, win: 3, ...(d.sc || {}) };   // league scoring; defaults if the link left it out
   return { ...d, sc, M, P, byK, schools, key, tk };
 })();
-if (FX) document.documentElement.classList.add('fx');
+if (FX) { document.documentElement.classList.add('fx'); if (SPORT === 'bb') { GROUP = 50; TK_ORDER[1][1] = 'League games'; } }   // v2: the scores ticker carries the league's games
 const fxOwner = name => (FX ? FX.byK.get(FX.key(name)) || null : null);
 const fxTeamHit = t => !!FX && [t?.location, t?.shortDisplayName, t?.displayName, t?.name && t?.location ? t.location : ''].some(x => x && FX.schools.has(FX.tk(x)));
 /** FPTS from an ESPN box line (labels MIN PTS FG 3PT FT REB AST TO STL BLK ...), league scoring */
@@ -2939,11 +3026,19 @@ function fxTicker() {
   const pl = rows.map((r, i) => { const ps = FX.P.filter(p => p.m === r.m).map(p => ({ p, t: p.wfp == null && !now[p.k] ? null : Math.round(((p.wfp || 0) + (now[p.k]?.fp || 0)) * 100) / 100, x: now[p.k] })).sort((a, b) => (b.x?.live ? 1 : 0) - (a.x?.live ? 1 : 0) || (b.t ?? -1) - (a.t ?? -1));
     return `<span class="ts fxmh" style="--mc:${esc(r.m.c)}"><i>${i + 1}</i>${fxChip(r.m)}<b class="num">${fxN(r.t)}</b>${r.live ? `<small>+${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`
       + ps.map(({ p, t, x }) => { const h = fxHeadURL(p); return `<span class="ts fxp2${x?.live ? ' on' : ''}" style="--mc:${esc(r.m.c)}" title="${esc(p.n)}">${h ? `<img src="${esc(h)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('em'),{textContent:'${esc(ini(p.n))}'}))">` : `<em>${esc(ini(p.n))}</em>`}${t == null ? '' : `<b class="num">${fxN(t)}</b>`}${x?.live ? `<small>${esc(x.live)}</small>` : ''}</span>`; }).join(''); }).join('');
+  FXT.rows = rows; { const el = document.getElementById('fxst'); if (el) el.innerHTML = fxStandHTML(); }
   const stand = '';
   TK.data.league = stand + pl; TK.label.league = `Wk ${FX.wk}`;
   if (TK.seg < 0) tickCycle();
 }
-if (FX) { setTimeout(fxTrack, 2500); setInterval(fxTrack, 30000); }
+/** the list's league strip: standings with today's FPTS, same numbers as the ticker */
+function fxStandHTML() {
+  if (!FX) return '';
+  const rows = FXT.rows || FX.M.map(m => ({ m, t: m.base, live: 0 })).sort((a, b) => b.t - a.t);
+  return `<span class="fx-k">Week ${esc(FX.wk)}</span>` + rows.map((r, i) => { const tie = rows.filter(x => x.t === r.t).length > 1, rk = rows.findIndex(x => x.t === r.t) + 1;
+    return `<span class="fx-r" style="--mc:${esc(r.m.c)}"><i>${tie ? 'T' : ''}${rk}</i><b>${esc(r.m.n || r.m.a)}</b><em class="num">${fxN(r.t)}</em>${r.live ? `<small class="${r.live < 0 ? 'neg' : ''}">${r.live > 0 ? '+' : ''}${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`; }).join('');
+}
+if (FX) { setTimeout(fxTrack, 2500); setInterval(() => { if (!document.hidden) fxTrack(); }, 30000); }
 // ---- ?q=<school>: open that school's game today (live, else next, else last)
 async function fxFind(q) {
   try { const sb = await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=' + pkYmd(0)); const t = FX ? FX.tk : (s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
