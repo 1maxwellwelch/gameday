@@ -677,7 +677,7 @@
   @media (max-width: 700px) {
     :root { --u: 5.6px; }
     html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
-    #app, #app.hoops { height: auto; min-height: 100vh; width: 100%; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: auto; padding: calc(var(--u)*1.4); gap: 10px; }
+    #app, #app.hoops { height: auto; min-height: 100vh; width: 100%; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: auto; align-content: start; padding: calc(var(--u)*1.4); gap: 10px; }
     #app.hoops > *, #app.hoops #bug, #app.hoops #rail, #app.hoops #field, #app.hoops > #spot, #app.hoops #body { grid-row: auto !important; grid-column: 1 !important; }
     #app.hoops #ticker { display: none; }
     #app.hoops #bug { height: calc(var(--u)*13); max-height: none; }
@@ -2064,19 +2064,17 @@ function renderBoxHoops(S, home, away) {
   const MIN_R = 2.7 * u, MAX_R = 4.8 * u;
   let n = T.reduce((k, t) => k + t.rows.length, 0);
   const PH = matchMedia('(max-width: 700px)').matches;
-  if (PH) { $('stats').innerHTML = `<div class="bx">${T.map(tbl0).join('')}</div>`; return; }
-  while (n > 0 && (H - over) / n < MIN_R) {
+  while (!PH && n > 0 && (H - over) / n < MIN_R) {
     const big = T.reduce((x, y) => y.rows.length > x.rows.length ? y : x);
     const i = big.rows.reduce((lo, a, j) => (!a.starter && (lo < 0 || big.min(a) <= big.min(big.rows[lo]))) ? j : lo, -1);
     big.rows.splice(i >= 0 ? i : big.rows.length - 1, 1); n--;
   }
   const rh = Math.max(MIN_R, Math.min(MAX_R, (H - over) / Math.max(n, 1)));
   const fs = Math.max(1.85 * u, Math.min(2.7 * u, rh * .52));
-  function tbl0(t) { return tbl(t); }
   const tbl = ({ c, rows, v }) => `<div class="bxt" style="--c:${hoopColor(c.team)}"><div class="bxh">${tl(c.team)}<b>${esc(c.team.shortDisplayName || c.team.abbreviation)}</b></div>
       <table class="${FX ? 'fxt' : ''}"><tr><th></th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th>${FX ? '<th>STL</th><th>BLK</th><th>TO</th>' : ''}<th>FG</th><th>3PT</th>${FX ? '<th>FT</th><th class="fxh">FPTS</th>' : ''}</tr>${rows.map(a => { const o = fxOwner(a.athlete.displayName), f = FX ? fxFp(a.stats, L0(c), resOf(c)) : null; return `<tr class="${a.starter ? 'st' : ''}${a.athlete.id === on ? ' on' : ''}${o ? ' fxo' : ''}"${o ? ` style="--mc:${esc(o.m.c)}"` : ''}><td><i>${esc(a.athlete.jersey || '')}</i>${esc(a.athlete.shortName || a.athlete.displayName)}${o ? fxChip(o.m) : ''}</td><td>${v(a, 'MIN')}</td><td class="pt">${v(a, 'PTS')}</td><td>${v(a, 'REB')}</td><td>${v(a, 'AST')}</td>${FX ? `<td>${v(a, 'STL')}</td><td>${v(a, 'BLK')}</td><td>${v(a, 'TO')}</td>` : ''}<td>${v(a, 'FG')}</td><td>${v(a, '3PT')}</td>${FX ? `<td>${v(a, 'FT')}</td>` : ''}${f ? `<td class="fxf">${fxN(f.fp)}</td>` : ''}</tr>`; }).join('')}</table></div>`;
   
-  $('stats').innerHTML = `<div class="bx" style="--rh:${rh.toFixed(1)}px;--fs:${fs.toFixed(1)}px">${T.map(tbl).join('')}</div>`;
+  $('stats').innerHTML = PH ? `<div class="bx">${T.map(tbl).join('')}</div>` : `<div class="bx" style="--rh:${rh.toFixed(1)}px;--fs:${fs.toFixed(1)}px">${T.map(tbl).join('')}</div>`;   // phone: everyone listed, rows sized by CSS
 }
 // ---------------------------------------------------------------- other sports
 function perName() { return FB ? 'Qtr' : KIND === 'mlb' ? 'Inning' : KIND === 'nhl' ? 'Period' : SPORT === 'bb' || KIND === 'soc' ? 'Half' : 'Qtr'; }
