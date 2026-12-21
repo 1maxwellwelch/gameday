@@ -11124,7 +11124,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
             ${view === "next" && nwr ? html`<div className="bc-nx">
               ${nxSlate.length ? html`<div className="grwl">${nxSlate.map((g, i) => { const tb = g.opp === "TBD", ev = (EVT[g.meta.ev] || {}).n || "", st = tb ? null : oppStr(g.opp); /* v345: same rows as this week */
                   return html`<${SchedRow} key=${i} d=${g.date} t0=${t0} opp=${g.opp} site=${g.site} tbd=${tb ? (g.meta.maybe ? "Title game" : "TBD") : ""} faded=${!g.counts}
-                    sub=${tb ? (g.meta.maybe ? `${ev}: only if they win their side` : `${ev || "Bracket"}: opponent set by earlier results`) : [st ? `${st.k} ${st.r}` : "", g.site === "N" ? "Neutral site" : ""].filter(Boolean).join(" · ")}
+                    sub=${tb ? (g.meta.maybe ? `${ev}: only if they win their side` : `${ev || "Bracket"}: opponent set by earlier results`) : [st ? `${st.k === "KP" ? "KenPom No." : st.k} ${st.r}` : "", g.site === "N" ? "Neutral site" : ""].filter(Boolean).join(" · ")}
                     val=${tb ? "" : g.tv && g.tv.tip ? tipTxt(g.tv.tip) : "TBA"} valSub=${(g.tv && g.tv.tv && g.tv.tv[0]) || ""} valCls="time" onOpen=${tb ? null : () => gsOpen({ d: g.date, a: team, b: g.opp })} />`; })}</div>
                 ${nxSlate.some(g => !g.counts) ? html`<p className="bc-cap">Faded games are over the ${settings.maxGames}-game cap.</p>` : null}`
               : html`<p className="uc-empty">${schedOf(team).length ? `No games ${wkLbl(NW).toLowerCase()}.` : "No schedule loaded for this school."}</p>`}
