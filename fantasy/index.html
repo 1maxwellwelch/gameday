@@ -6219,6 +6219,8 @@ html body .pcard.uc.bx.bx.bx:not(.tq) .pc-stt .sp-r > span:not(:first-child){ te
 html body .pcard.uc.bx.bx.bx .uc-gcb.lv svg{ color:#E5322D; }
 @media (max-width:600px){ html body .pcard.uc.bx.bx.bx .uc-m small{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.35; } }
 html body .pcard.uc.bx.bx.bx .bc-form{ text-transform:none; letter-spacing:.02em; }
+/* v344 standings scroll: the whole conference, about 7 rows tall */
+.tq-cl{ max-height:min(260px, 40vh); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; position:relative; -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), transparent); mask-image:linear-gradient(#000 calc(100% - 18px), transparent); padding-bottom:10px; }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -11949,11 +11951,12 @@ function useConfStand(team, conf, group) {
 function TqConf({ team, conf, group, label }) {
   const cs = useConfStand(team, conf, group), rows = cs.rows;
   if (!cs.g || !rows || !rows.length) return null;
-  const i = rows.findIndex(r => sameTeam(r.t, team)), from = Math.max(0, Math.min(rows.length - 7, i - 3)), view = rows.slice(from, from + 7);
+  const i = rows.findIndex(r => sameTeam(r.t, team)), view = rows; /* v344 (Max: make the standings scrollable): the whole conference in a scroll box, opened on this team */
   return html`<div className="tq-conf"><div className="uc-k"><span>${conf || label || "Conference"} standings</span><em title=${`Ranked by ${cs.why}`}>${i >= 0 ? `${cs.place} of ${cs.n}` : ""}</em></div>
     <div className="tq-cr tq-ch" aria-hidden="true"><span></span><span></span><b></b><span className="tq-cc">Conf</span><span className="tq-co">All</span></div>
+    <div className="tq-cl" ref=${el => { if (el && !el.__at) { el.__at = 1; const me = el.querySelector(".tq-cr.me"); if (me) el.scrollTop = Math.max(0, me.offsetTop - el.clientHeight / 2 + me.offsetHeight / 2); } }}>
     ${view.map((r, k) => html`<div key=${r.t} className=${"tq-cr" + (sameTeam(r.t, team) ? " me" : "")} data-tcard=${(teamLook(r.t) || {}).name || r.t}><span className="tq-cn">${r.tie ? "T" : ""}${r.pl}</span><${TeamMark} team=${r.t} size="xs" /><b>${(teamLook(r.t) || {}).name || r.t}</b><span className="tq-cc">${r.cr || "0-0"}</span><span className="tq-co">${r.ov}</span></div>`)}
-    </div>`;
+    </div></div>`;
 }
 function TeamCard({ S, team, onClose, onTeam }) {
   const { settings, current, weeks } = S;
