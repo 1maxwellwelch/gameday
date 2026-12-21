@@ -80,6 +80,17 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         expect(errors).toEqual([]);
         expect(await protectedWrites(page)).toEqual([]);
       });
+      test("game sheet opens over a team card (ESPN blocked: it says so, no errors)", async ({ page }) => {
+        const errors = await openApp(page, { theme, search: "?team=Duke" });
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("cbb-game", { detail: { id: "401000001" } })));
+        await expect(page.locator('.gs[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".gs")).toHaveCount(0);
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible(); // Escape closes the sheet, not the card under it
+        expect(errors).toEqual([]);
+        expect(await protectedWrites(page)).toEqual([]);
+      });
     });
   }
 }
