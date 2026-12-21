@@ -6175,6 +6175,39 @@ html[data-theme="dark"] .gs-ov{ background:rgba(0,0,0,.62); }
   .gs-bh, .gs-br{ grid-template-columns:minmax(0,1fr) repeat(3,30px) 44px; }
   .gs-bh span:nth-child(2), .gs-br > span:nth-child(2), .gs-bh span:nth-child(n+6):not(:last-child), .gs-br > span:nth-child(n+6){ display:none; }
 }
+/* v343 team card polish */
+html body .pcard.uc.bx.bx.bx.tq .pc-side.tq-id > .tq-ks{ grid-template-columns:repeat(6, auto); }
+@media (max-width:640px){ html body .pcard.uc.bx.bx.bx.tq .pc-side.tq-id > .tq-ks{ grid-template-columns:repeat(6, minmax(0,1fr)); } html body .pcard.uc.bx.bx.bx.tq .tq-ks span{ font-size:9px; letter-spacing:.04em; white-space:nowrap; } html body .pcard.uc.bx.bx.bx.tq .tq-ks b{ font-size:15px; } }
+html body .pcard.uc.bx.bx.bx.tq .bx-tick.tap{ cursor:pointer; }
+html body .pcard.uc.bx.bx.bx.tq .bx-tick.tap::after{ content:"›"; margin-left:auto; padding-left:8px; font-size:16px; color:var(--muted); }
+html body .pcard.uc.bx.bx.bx.tq .bx-tick.tap:hover{ background:var(--sf2); }
+.tq-facts{ display:flex; flex-wrap:wrap; gap:4px 0; margin:0 0 12px; font-size:13px; line-height:1.45; color:var(--muted); }
+.tq-facts > span:not(:last-child)::after{ content:"·"; margin:0 8px; color:var(--faint); }
+.tq-facts b{ color:var(--ink); font-weight:700; }
+.tq-cr.tq-ch{ height:22px; cursor:default; font:700 10px/1 var(--font); letter-spacing:.06em; text-transform:uppercase; color:var(--muted) !important; background:none !important; }
+.tq-cr.tq-ch .tq-cc, .tq-cr.tq-ch .tq-co{ font:inherit !important; color:inherit !important; }
+html body .pcard.uc.bx.bx.bx.tq .sd-g[role="button"]{ cursor:pointer; }
+html body .pcard.uc.bx.bx.bx.tq .tq-rb[role="button"]{ cursor:pointer; }
+/* schedule: upcoming first, two columns on the wide card, W/L beside the score */
+.tq-sl{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 14px; }
+@container (min-width: 760px){ .tq-sl{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (min-width: 980px){ html body .pcard.uc.bx.bx.bx.tq .tq-sl{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+html body .pcard.uc.bx.bx.bx.tq .tq-sl .tq-g{ margin:4px 0; cursor:pointer; }
+html body .pcard.uc.bx.bx.bx.tq .tq-sc{ display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+html body .pcard.uc.bx.bx.bx.tq .tq-sv{ display:inline-flex; align-items:baseline; gap:6px; font:800 16px/1 var(--cond); font-variant-numeric:tabular-nums; color:var(--ink); }
+html body .pcard.uc.bx.bx.bx.tq .tq-sv .tq-wl{ font:800 13px/1 var(--cond); }
+html body .pcard.uc.bx.bx.bx.tq .tq-wl.w{ color:var(--win) !important; } html body .pcard.uc.bx.bx.bx.tq .tq-wl.l{ color:var(--danger) !important; }
+html[data-theme="dark"] body .pcard.uc.bx.bx.bx.tq .tq-wl.w{ color:#4cc47e !important; } html[data-theme="dark"] body .pcard.uc.bx.bx.bx.tq .tq-wl.l{ color:#ff7a7a !important; }
+/* roster: players with no games fade back */
+html body .pcard.uc.bx.bx.bx.tq .rs-r.none{ opacity:.55; }
+/* stats: neutral bars, the rank carries the color */
+.ts .ts-bar i, .ts .ts-bar i.hi, .ts .ts-bar i.lo{ background:var(--ink) !important; opacity:.28; }
+.ts .ts-r em.hi{ color:var(--win) !important; font-weight:800; } .ts .ts-r em.lo{ color:var(--danger) !important; }
+/* fantasy tab: two columns on the wide card */
+.tq-fl{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 14px; }
+@media (min-width: 980px){ html body .pcard.uc.bx.bx.bx.tq .tq-fl{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+/* video: the player never fills the whole screen */
+@media (min-width: 700px){ html body .pcard.uc.bx .hl-feat{ max-width:min(100%, calc(58vh * 16 / 9)); margin-inline:auto; } }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -10784,7 +10817,7 @@ function useHighlights(team, player) {
       if (player) { const ln = normName(lastName(player));
         const re = ln ? new RegExp("\\b" + ln + "\\b") : null, mine = re ? all.filter(v => !v.game && re.test(normName(v.h + " " + v.d))) : [];
         items = [...mine.sort((a, b) => b.at - a.at), ...all.filter(v => v.game).sort((a, b) => b.at - a.at)]; }
-      else items = [...all.filter(v => v.game), ...all.filter(v => !v.game)].sort((a, b) => (b.game - a.game) || (b.at - a.at));
+      else items = [...all].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.game - a.game) || (b.at - a.at)); /* v343: newest game first (an old full-game reel used to lead) */
       const seen = new Set(); items = items.filter(v => !seen.has(v.id) && seen.add(v.id)).slice(0, 12);
       setSt({ load: false, items, mine: player ? items.filter(v => !v.game).length : 0 }); }).catch(() => live && setSt({ load: false, items: [] })), 250);
     return () => { live = false; clearTimeout(t); }; }, [team, player]);
@@ -10801,7 +10834,7 @@ function Highlights({ hl, empty, autoplay }) {
   return html`<div className="hl">
     <div className="hl-feat"><video key=${v.id} ref=${vref} src=${v.src} poster=${v.img} controls playsInline preload="none"></video></div>
     <div className="hl-cap"><b>${v.h}</b><span>${meta(v)}${v.dur ? " · " + hlDur(v.dur) : ""}</span></div>
-    ${items.length > 1 ? html`<div className="hl-grid">${items.map(x => html`<button type="button" key=${x.id} className=${"hl-th" + (x.id === v.id ? " on" : "")} onClick=${() => { setCur(x.id); setAuto(true); }}>
+    ${items.length > 1 ? html`<div className="hl-grid">${items.filter(x => x.id !== v.id).map(x => html`<button type="button" key=${x.id} className=${"hl-th" + (x.id === v.id ? " on" : "")} onClick=${() => { setCur(x.id); setAuto(true); }}>
       <span className="hl-img"><img src=${x.img} alt="" loading="lazy" /><i className="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>${x.dur ? html`<em>${hlDur(x.dur)}</em>` : null}${x.game ? html`<u>Game</u>` : null}</span>
       <span className="hl-l1">${x.h}</span><span className="hl-l2">${meta(x)}</span></button>`)}</div>` : null}
     <div className="hl-src">Clips from ESPN</div>
@@ -11504,7 +11537,7 @@ function GameSheet({ S, q, onClose }) {
         <div className="gs-wl"><span><b>${ap.toFixed(1)}%</b> ${abOf(nameOf(away))}</span><em>ESPN win odds</em><span>${abOf(nameOf(home))} <b>${hp.toFixed(1)}%</b></span></div></div>` : null}
       <dl className="gs-facts">${pc && pc.details ? html`<div><dt>Spread</dt><dd>${pc.details}</dd></div>` : null}${pc && pc.overUnder != null ? html`<div><dt>Total</dt><dd>${pc.overUnder}</dd></div>` : null}
         <div><dt>Tip</dt><dd>${dayTxt} ${tip}</dd></div>${tv.length ? html`<div><dt>TV</dt><dd>${tv.join(", ")}</dd></div>` : null}${venue.fullName ? html`<div><dt>Arena</dt><dd>${venue.fullName}${venue.address && venue.address.city ? `, ${venue.address.city}` : ""}</dd></div>` : null}</dl></section>
-      <section><div className="gs-k">Players to watch<em>season FPTS/G</em></div><div className="gs-two">${[away, home].map(c => html`<div key=${nameOf(c)}><span className="gs-sub">${nameOf(c)}</span>
+      <section><div className="gs-k">Players to watch<em>season FPTS/G</em></div><div className="gs-two">${[away, home].filter(c => watch(c).length).map(c => html`<div key=${nameOf(c)}><span className="gs-sub">${nameOf(c)}</span>
         ${watch(c).map(x => html`<button type="button" key=${x.s.n} className="gs-pr sm" onClick=${() => toPlayer(x.s.n, nameOf(c))}>${x.m ? chip(x.m) : null}<span className="gs-pn"><b>${x.s.n}</b><small>${x.s.gp} GP · ${fmtN(Math.round(x.s.pts / x.s.gp * 10) / 10)} PPG</small></span><b className="gs-f">${fmtN(Math.round(x.g * 10) / 10)}</b></button>`)}</div>`)}</div></section>`
     : html`<section><div className="gs-k">Top performers<em>FPTS</em></div><div className="gs-two">${[away, home].map((c, i) => html`<div key=${i}><span className="gs-sub">${nameOf(c)}</span>
         ${top[i].map(x => html`<button type="button" key=${x.p.name} className="gs-pr sm" onClick=${() => toPlayer(x.p.name, x.t)}>${x.m ? chip(x.m) : null}<span className="gs-pn"><b>${x.p.name}</b><small>${gsLine(x.p)}</small></span><b className="gs-f">${fmtN(x.f)}</b></button>`)}</div>`)}</div></section>`}
@@ -11562,18 +11595,19 @@ function TqRoster({ S, name, ps, own }) {
   const byN = new Map(ps.map(p => [normName(p.n), p]));
   const rows = ((r && r.athletes) || []).map(a => ({ a, st: byN.get(normName(a.displayName)) || null }))
     .sort((x, y) => (y.st ? y.st.pts / y.st.gp : -1) - (x.st ? x.st.pts / x.st.gp : -1) || String(x.a.lastName).localeCompare(String(y.a.lastName)));
-  const avg = (st, k) => (st && st.gp ? fmtN(Math.round((st[k] / st.gp) * 10) / 10) : "–");
+  const avg = (st, k) => (st && st.gp ? (st[k] / st.gp).toFixed(1) : ""); /* v343: one decimal in every column */
+  const lgPos = n => { const k = normName(n), x = (S.index || []).find(p => p.k === k && sameTeam(p.t, name)); return x ? fixPos(x.n, x.p || "") : ""; };
   return html`<div>
     ${r === undefined ? html`<p className="uc-empty">Loading the roster…</p>` : !rows.length ? html`<p className="uc-empty">ESPN has no roster for ${name}.</p>` : html`
       <div className="uc-k"><span>Roster</span><em>${rows.length} players | sorted by PPG</em></div>
       <div className="rs">
         <div className="rs-h"><span></span><span>Player</span><span className="rs-bio">Class</span><span className="rs-bio">Ht</span><span>GP</span><span>PPG</span><span>RPG</span><span>APG</span><span>FPTS/G</span></div>
         ${rows.map(({ a, st }) => { const o = own.get(normName(a.displayName)), bp = a.birthPlace || {};
-          return html`<div key=${a.id} className="rs-r" data-player=${a.displayName} data-team=${name}>
+          return html`<div key=${a.id} className=${"rs-r" + (st && st.gp ? "" : " none")} data-player=${a.displayName} data-team=${name}>
             <span className="rs-hs">${a.headshot && a.headshot.href ? html`<img src=${a.headshot.href} alt="" loading="lazy" />` : html`<${Avatar} name=${a.displayName} team=${name} size="sm" />`}</span>
-            <span className="rs-n"><b>${a.displayName}${o ? html`<i className="mono sm" style=${{ background: o.color }}>${o.abbr}</i>` : null}</b><small>${["#" + (a.jersey || "–"), (a.position || {}).abbreviation, [bp.city, bp.state || bp.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</small></span>
+            <span className="rs-n"><b>${a.displayName}${o ? html`<i className="mono sm" style=${{ background: o.color }}>${o.abbr}</i>` : null}</b><small>${["#" + (a.jersey || "–"), lgPos(a.displayName) || (a.position || {}).abbreviation, [bp.city, bp.state || bp.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</small></span>
             <span className="rs-bio">${(a.experience || {}).abbreviation || (a.experience || {}).displayValue || "–"}</span><span className="rs-bio">${a.displayHeight ? a.displayHeight.replace(/\s/g, "").replace('"', "") : "–"}</span>
-            <span>${st ? st.gp : "–"}</span><span><b>${avg(st, "pts")}</b></span><span>${avg(st, "reb")}</span><span>${avg(st, "ast")}</span><span><b>${st && st.gp ? fmtN(Math.round((st.fp / st.gp) * 10) / 10) : "–"}</b></span></div>`; })}
+            <span>${st ? st.gp : 0}</span><span><b>${avg(st, "pts")}</b></span><span>${avg(st, "reb")}</span><span>${avg(st, "ast")}</span><span><b>${avg(st, "fp")}</b></span></div>`; })}
       </div>`}
     <${TqClass} team=${name} />
   </div>`;
@@ -11595,12 +11629,11 @@ function TqStats({ S, name, myRk }) {
   const gp = m.gamesPlayed ? m.gamesPlayed.value : 0, pace = m.estimatedPossessions && gp ? Math.round((m.estimatedPossessions.value / gp) * 10) / 10 : null;
   const top = Object.values(m).filter(x => x.rank && !TS_LOW.has(x.name) && TS_ROWS.some(g => g[1].some(r => r[0] === x.name))).sort((a, b) => a.rank - b.rank).slice(0, 3);
   return html`<div className="ts">
-    <div className="ts-sum">${[["AP poll", myRk ? "No. " + myRk : "Unranked"], ["Games", gp || "–"], ["Pace", pace ? pace + " poss/G" : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
-    ${top.length ? html`<p className="ts-best">Best in D1: ${top.map((x, i) => html`<span key=${x.name}>${i ? ", " : ""}<b>${ordN(x.rank)}</b> in ${(TS_ROWS.flatMap(g => g[1]).find(r => r[0] === x.name) || [])[1].toLowerCase()}</span>`)}</p>` : null}
+    ${top.length || pace ? html`<p className="ts-best">${pace ? html`<span><b>${fmtN(pace)}</b> possessions a game${top.length ? ". " : ""}</span>` : null}${top.length ? html`Best in D1: ${top.map((x, i) => html`<span key=${x.name}>${i ? ", " : ""}<b>${ordN(x.rank)}</b> in ${(TS_ROWS.flatMap(g => g[1]).find(r => r[0] === x.name) || [])[1].toLowerCase()}</span>`)}` : null}</p>` : null}
     ${TS_ROWS.map(([g, rows]) => html`<div key=${g}><div className="uc-k"><span>${g}</span><em>D1 rank</em></div>
       ${rows.filter(([k]) => m[k]).map(([k, l]) => { const x = m[k], r = x.rank || 0, pct = r ? Math.max(.03, 1 - (r - 1) / 364) : 0;
-        return html`<div key=${k} className="ts-r"><span className="ts-l">${l}</span><b>${x.displayValue}</b><span className="ts-bar" aria-hidden="true">${TS_LOW.has(k) ? null : html`<i style=${{ width: (pct * 100).toFixed(1) + "%" }} className=${r && r <= 50 ? "hi" : r > 250 ? "lo" : ""}></i>`}</span><em>${r ? ordN(r) : "–"}</em></div>`; })}</div>`)}
-    <p className="ts-src">ESPN team stats and ESPN's ranks among all D1 teams. Bars show how high the rank is; turnovers and fouls have no bar.</p>
+        return html`<div key=${k} className="ts-r"><span className="ts-l">${l}</span><b>${x.displayValue}</b><span className="ts-bar" aria-hidden="true">${TS_LOW.has(k) ? null : html`<i style=${{ width: (pct * 100).toFixed(1) + "%" }} className=${r && r <= 50 ? "hi" : r > 250 ? "lo" : ""}></i>`}</span><em className=${r && r <= 50 ? "hi" : r > 250 ? "lo" : ""}>${r ? ordN(r) : ""}</em></div>`; })}</div>`)}
+    <p className="ts-src">ESPN team stats and ranks among all D1 teams.</p>
   </div>`;
 }
 
@@ -11855,9 +11888,10 @@ function TqConf({ team, conf, group, label }) {
   const cs = useConfStand(team, conf, group), rows = cs.rows;
   if (!cs.g || !rows || !rows.length) return null;
   const i = rows.findIndex(r => sameTeam(r.t, team)), from = Math.max(0, Math.min(rows.length - 7, i - 3)), view = rows.slice(from, from + 7);
-  return html`<div className="tq-conf"><div className="uc-k"><span>${conf || label || "Conference"} standings</span><em>${i >= 0 ? `${cs.place} of ${cs.n}` : ""}</em></div>
+  return html`<div className="tq-conf"><div className="uc-k"><span>${conf || label || "Conference"} standings</span><em title=${`Ranked by ${cs.why}`}>${i >= 0 ? `${cs.place} of ${cs.n}` : ""}</em></div>
+    <div className="tq-cr tq-ch" aria-hidden="true"><span></span><span></span><b></b><span className="tq-cc">Conf</span><span className="tq-co">All</span></div>
     ${view.map((r, k) => html`<div key=${r.t} className=${"tq-cr" + (sameTeam(r.t, team) ? " me" : "")} data-tcard=${(teamLook(r.t) || {}).name || r.t}><span className="tq-cn">${r.tie ? "T" : ""}${r.pl}</span><${TeamMark} team=${r.t} size="xs" /><b>${(teamLook(r.t) || {}).name || r.t}</b><span className="tq-cc">${r.cr || "0-0"}</span><span className="tq-co">${r.ov}</span></div>`)}
-    <p className="tq-cwhy">Ranked by ${cs.why}. Columns: conference, overall.</p></div>`;
+    </div>`;
 }
 function TeamCard({ S, team, onClose, onTeam }) {
   const { settings, current, weeks } = S;
@@ -11950,9 +11984,9 @@ function TeamCard({ S, team, onClose, onTeam }) {
   const inj = nw && nw.injOf ? ps.map(p => ({ p, i: nw.injOf(p.n, name) })).filter(x => x.i) : [];
   const TABS = [["team", "Overview"], ["sched", "Schedule"], ["roster", "Roster"], ["stats", "Stats"], ["hl", "Video"], ["league", "Fantasy"]];
   const conf = t.conf || "";
-  const wkRow = html`<div className="bx-wk tq-ks" style=${{ "--n": 5 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>`;
+  const wkRow = html`<div className="bx-wk tq-ks" style=${{ "--n": 6 }}>${[["HOME", split("H")], ["AWAY", split("A")], ["NEUTRAL", split("N")], ["PPG", ppg == null ? "–" : fmtN(Math.round(ppg * 10) / 10)], ["OPP", opp == null ? "–" : fmtN(Math.round(opp * 10) / 10)], [fRank ? `FPTS/G · ${ordinalN(fRank.r)}` : "FPTS/G", fRank ? fmtN(Math.round(fRank.v)) : "–", fRank ? fRankWhy : ""]].map(([k, v, ti]) => html`<div key=${k} title=${ti || null}><b>${v}</b><span>${k}</span></div>`)}</div>`; /* v343: team FPTS rank sits with the splits, not in the title */
   const sumB = html`<div className="tq-sum">
-            ${res.length || wkG ? html`<div className="tq-chips">${coach ? html`<span className="tq-hc"><b>${coach.n}</b>head coach${coach.y ? ` · ${coach.y} season${coach.y === 1 ? "" : "s"}` : ""}</span>` : null}${[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, res.some(r => r.site === "A") ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b>${k}</span>`)}</div>` : null}
+            ${res.length || wkG || coach ? html`<p className="tq-facts">${[coach ? html`<span key="hc"><b>${coach.n}</b> head coach${coach.y ? `, ${coach.y} season${coach.y === 1 ? "" : "s"}` : ""}</span>` : null, ...[wkG ? [`${wkG}`, `game${wkG === 1 ? "" : "s"} this week`] : null, top25 ? [top25, "vs AP Top 25"] : null, l5 ? [l5, "last 5"] : null, res.some(r => r.site === "A") ? [split("A"), "on the road"] : null].filter(Boolean).map(([v, k]) => html`<span key=${k}><b>${v}</b> ${k}</span>`)].filter(Boolean)}</p>` : null}
             ${leaders.length ? html`<div className="tq-lead">${leaders.map(x => html`<div key=${x.k} className="tq-ld1" data-player=${x.p.n} data-team=${name}><${Avatar} name=${x.p.n} team=${name} size="sm" /><span><b>${fmtN(x.v)}</b><small>${x.k} · ${lastName(x.p.n)}</small></span></div>`)}</div>` : null}
             ${inj.length ? html`<div className="tq-inj">${inj.map(x => html`<span key=${x.p.n} data-player=${x.p.n} data-team=${name}><em>${x.i.s}</em>${x.p.n}${x.i.why ? html`<small>${x.i.why}</small>` : null}</span>`)}</div>` : null}
           </div>`;
@@ -11969,15 +12003,15 @@ function TeamCard({ S, team, onClose, onTeam }) {
         : arena && arena.url ? html`<span className="tq-arena" aria-hidden="true"><img src=${arena.url} alt="" /></span>` : html`<span className="bx-ghost" aria-hidden="true"><${TeamMark} team=${name} size="lg" /></span><span className="bx-slash" aria-hidden="true"></span>`}
         <span className="tq-logo">${t.logo ? html`<img src=${t.logo} alt="" />` : html`<b>${teamAbbr(name)}</b>`}</span>
         <div className="tq-idt">
-          <span className="tq-idk">${[myRk ? `No. ${myRk} AP` : "", conf, arena && arena.c].filter(Boolean).join(" · ")}</span>
+          <span className="tq-idk">${[myRk ? `No. ${myRk} AP` : "", conf, arena && arena.n, arena && arena.c].filter(Boolean).join(" · ")}</span>
           <h2 className="tq-idn">${name}</h2>
-          <div className="tq-idr"><b className="tq-rec">${res.length ? `${W}-${L}` : "0-0"}</b>${strk ? html`<span>Streak <b>${strk}</b></span>` : null}${fRank ? html`<span className="tq-fr" title=${fRankWhy}><b>${fmtN(Math.round(fRank.v))}</b> team FPTS/G · <b>${ordinal(fRank.r)}</b> of ${fRank.n} Power-conference teams</span>` : null}</div>
+          <div className="tq-idr"><b className="tq-rec">${res.length ? `${W}-${L}` : "0-0"}</b>${strk ? html`<span>Streak <b>${strk}</b></span>` : null}</div>
         </div>
       </div>
-      <div className="bx-tick">
+      ${tab === "team" && !tcmp && nx && !liveRes.find(r => r.live) ? null : html`<div className=${"bx-tick" + (nx || liveRes.find(r => r.live) ? " tap" : "")} role=${nx || liveRes.find(r => r.live) ? "button" : null} tabIndex=${nx ? 0 : null} onClick=${e => { e.stopPropagation(); const lv = liveRes.find(r => r.live); if (lv) gsOpen({ id: lv.espn, d: lv.d, a: name, b: oName(lv.o) }); else if (nx) gsOpen({ id: (es.byDay || {})[nx[0]], d: nx[0], a: name, b: nx[1] }); }}>
         ${liveRes.find(r => r.live) ? (r => html`<span className="bx-k tq-lk"><i className="tq-ld"></i>LIVE</span><span>${r.gd || "In progress"}</span><span>${vsAt(r.site)} ${rk(r.o) ? `#${rk(r.o)} ` : ""}${String(oName(r.o)).toUpperCase()}</span><span className="bx-tv">${r.a}-${r.b}</span>`)(liveRes.find(r => r.live))
-        : nx ? html`${nx[0] === t0 ? html`<button type="button" className="tq-gc" onClick=${e => { e.stopPropagation(); const id = (es.byDay || {})[nx[0]]; if (id) gcOpen({ espnId: id, date: nx[0] }); else gcOpenSchool(name); }}>Gamecast ›</button>` : null}<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : (schedOf(name).length ? html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>` : html`<${TqNextTick} name=${name} />`)}
-      </div>
+        : nx ? html`<span className="bx-k">NEXT</span><span>${nx[0] === t0 ? "TODAY" : dow(nx[0]).toUpperCase() + " " + fmtD(nx[0]).toUpperCase()}${nxTv && nxTv.tip ? " " + tipTxt(nxTv.tip) : ""}</span><span>${nx[2] === "A" ? "at" : "vs"} ${rk(nx[1]) ? `#${rk(nx[1])} ` : ""}${String(oName(nx[1])).toUpperCase()}</span>${nxTv && nxTv.tv && nxTv.tv.length ? html`<span className="bx-tv">${nxTv.tv[0]}</span>` : null}` : (schedOf(name).length ? html`<span className="bx-k">NO GAMES LEFT ON THE SCHEDULE</span>` : html`<${TqNextTick} name=${name} />`)}
+      </div>`}
       ${wkRow}
       </div><div className="pc-main"><div className="pc-stick">
             <div className="bx-tabs" role="tablist">${TABS.map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${tab === k && !tcmp} className=${tab === k && !tcmp ? "on" : ""} onClick=${() => { setTcmp(null); setTab(k); }}>${l}</button>`)}
@@ -11987,27 +12021,26 @@ function TeamCard({ S, team, onClose, onTeam }) {
         : tab === "team" ? html`<div className="tq-ov"><div className="tq-ovl">
             <${TqPreview} S=${S} name=${name} nx=${nx} rk=${rk} />
             ${res.length ? html`<${TqStrip} res=${res} rk=${rk} oName=${oName} name=${name} />` : null}
-            ${upcoming.length > 1 ? html`<div className="uc-k"><span>Coming up</span></div><div className="tq-up">${upcoming.filter(x => x[1] !== "TBD").slice(1, 5).map(x => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${x[0]} className="sd-g" data-tcard=${x[1]}><span className="sd-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span><span className="sd-o">${x[2] === "A" ? "at" : "vs"} <${TeamMark} team=${x[1]} size="xs" />${rk(x[1]) ? html`<i>${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><em>${tv && tv.tv && tv.tv[0] ? tv.tv[0] : tv && tv.tip ? tipTxt(tv.tip) : ""}</em></div>`; })}</div>` : null}
+            ${upcoming.length > 1 ? html`<div className="uc-k"><span>Coming up</span></div><div className="tq-up">${upcoming.filter(x => x[1] !== "TBD").slice(1, 5).map(x => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${x[0]} className="sd-g" role="button" tabIndex="0" onClick=${e => { e.stopPropagation(); gsOpen({ d: x[0], a: name, b: x[1] }); }} onKeyDown=${e => { if (e.key === "Enter") gsOpen({ d: x[0], a: name, b: x[1] }); }}><span className="sd-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span><span className="sd-o">${x[2] === "A" ? "at" : "vs"} <${TeamMark} team=${x[1]} size="xs" />${rk(x[1]) ? html`<i>${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><em>${tv && tv.tv && tv.tv[0] ? tv.tv[0] : tv && tv.tip ? tipTxt(tv.tip) : ""}</em></div>`; })}</div>` : null}
             ${news.length ? html`<div className="uc-k"><span>Latest</span></div>${news.slice(0, 3).map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}` : null}
           </div><div className="tq-ovr">
             ${sumB}
             <${TqConf} team=${name} conf=${conf} group=${es.group} label=${es.label} />
-            ${arena && (arena.n || arena.b) ? html`<p className="tq-ar"><b>${arena.n || "Home court"}</b>${arena.b ? html`<span>${arena.b}</span>` : null}</p>` : null}
           </div></div>`
         : tab === "sched" ? html`<div>
+            ${upcoming.length ? html`<div className="uc-k"><span>Schedule</span><em>${upcoming.filter(x => !(x[3] && x[3].maybe)).length} left${upcoming.some(x => x[3] && x[3].maybe) ? " + a possible title game" : ""}</em></div>
+              <div className="tq-sl">${upcoming.slice(0, 6).map((x, i) => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${"u" + i} className="tq-g up" role="button" tabIndex="0" onClick=${e => { if (e.target.closest && e.target.closest("[data-tcard],[data-player]")) return; gsOpen({ d: x[0], a: name, b: x[1] }); }} onKeyDown=${e => { if (e.key === "Enter") gsOpen({ d: x[0], a: name, b: x[1] }); }}>
+                <span className="tq-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span>
+                ${x[1] === "TBD" ? html`<span className="tq-m"><span className="tq-o"><b>${x[3] && x[3].maybe ? "Title game" : "TBD"}</b></span><small>${(x[3] && x[3].ev) || "Bracket"} | ${x[3] && x[3].maybe ? "only if they win their side" : `round ${(x[3] && x[3].rd) || 2}, set by ${dowLong(x[3] && x[3].after)}'s results`}</small></span>`
+                : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${x[2] === "N" ? "Neutral site" : ""}${tv && tv.tip ? (x[2] === "N" ? " | " : "") + tipTxt(tv.tip) : ""}</small></span>`}
+                <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}</div>` : null}
             <div className="uc-k"><span>Results</span><em>${res.length + liveRes.length} game${res.length + liveRes.length === 1 ? "" : "s"}${liveRes.some(r => r.live) ? " | 1 live" : ""}</em></div>
-            ${res.length + liveRes.length ? [...liveRes, ...[...res].reverse()].map((r, i) => html`<div key=${"r" + r.k} className=${"tq-g " + (r.live ? "lv" : r.r === "W" ? "w" : "l")} role="button" tabIndex="0" aria-haspopup="dialog"
+            ${res.length + liveRes.length ? html`<div className="tq-sl">${[...liveRes, ...[...res].reverse()].map((r, i) => html`<div key=${"r" + r.k} className=${"tq-g " + (r.live ? "lv" : r.r === "W" ? "w" : "l")} role="button" tabIndex="0" aria-haspopup="dialog"
                 onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard]")) return; e.stopPropagation(); gsOpen({ id: r.espn, d: r.d, a: name, b: oName(r.o) }); }} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gsOpen({ id: r.espn, d: r.d, a: name, b: oName(r.o) }); } }}>
                 <span className="tq-d"><b>${dow(r.d)}</b>${fmtD(r.d)}</span>
                 <span className="tq-m"><span className="tq-o">${vsAt(r.site)} <${TeamMark} team=${r.o} size="xs" card />${rk(r.o) ? html`<i>#${rk(r.o)}</i>` : null}<b>${oName(r.o)}</b></span>
                   <small>${r.top ? html`<span data-player=${r.top.n} data-team=${name}>${r.top.n} ${fmtN(r.top.fp)}</span>` : null}</small></span>
-                <span className="tq-sc"><b>${r.live ? html`<i className="tq-ld"></i>LIVE` : r.r}</b>${r.a != null ? `${r.a}-${r.b}` : ""}<small>${r.live && r.gd ? r.gd + " | " : ""}${r.fp != null ? fmtN(r.fp) + " FPTS" : ""}</small></span></div>`) : html`<p className="uc-empty">No results yet.</p>`}
-            ${upcoming.length ? html`<div className="uc-k"><span>Schedule</span><em>${upcoming.filter(x => !(x[3] && x[3].maybe)).length} left${upcoming.some(x => x[3] && x[3].maybe) ? " + a possible title game" : ""}</em></div>
-              ${upcoming.slice(0, 6).map((x, i) => { const tv = tvFor(x[0], name, x[1]); return html`<div key=${"u" + i} className="tq-g up" role="button" tabIndex="0" onClick=${e => { if (e.target.closest && e.target.closest("[data-tcard],[data-player]")) return; gsOpen({ d: x[0], a: name, b: x[1] }); }} onKeyDown=${e => { if (e.key === "Enter") gsOpen({ d: x[0], a: name, b: x[1] }); }}>
-                <span className="tq-d"><b>${x[0] === t0 ? "Today" : dow(x[0])}</b>${fmtD(x[0])}</span>
-                ${x[1] === "TBD" ? html`<span className="tq-m"><span className="tq-o"><b>${x[3] && x[3].maybe ? "Title game" : "TBD"}</b></span><small>${(x[3] && x[3].ev) || "Bracket"} | ${x[3] && x[3].maybe ? "only if they win their side" : `round ${(x[3] && x[3].rd) || 2}, set by ${dowLong(x[3] && x[3].after)}'s results`}</small></span>`
-                : html`<span className="tq-m"><span className="tq-o">${vsAt(x[2])} <${TeamMark} team=${x[1]} size="xs" card />${rk(x[1]) ? html`<i>#${rk(x[1])}</i>` : null}<b>${oName(x[1])}</b></span><small>${x[2] === "N" ? "Neutral site" : ""}${tv && tv.tip ? (x[2] === "N" ? " | " : "") + tipTxt(tv.tip) : ""}</small></span>`}
-                <span className="tq-sc">${tv && tv.tv && tv.tv.length ? html`<${TvChip} name=${tv.tv[0]} short=${true} />` : null}</span></div>`; })}` : null}
+                <span className="tq-sc"><span className="tq-sv">${r.live ? html`<b className="tq-wl lv"><i className="tq-ld"></i>LIVE</b>` : html`<b className=${"tq-wl " + (r.r === "W" ? "w" : "l")}>${r.r}</b>`}${r.a != null ? `${r.a}-${r.b}` : ""}</span><small>${r.live && r.gd ? r.gd + " | " : ""}${r.fp != null ? fmtN(r.fp) + " FPTS" : ""}</small></span></div>`) }</div>` : html`<p className="uc-empty">No results yet.</p>`}
           </div>`
         : tab === "roster" ? html`<${TqRoster} S=${S} name=${name} ps=${ps} own=${own} />`
         : tab === "stats" ? html`<${TqStats} S=${S} name=${name} myRk=${myRk} />`
@@ -12020,7 +12053,7 @@ function TeamCard({ S, team, onClose, onTeam }) {
           </div>` : html`<p className="uc-empty">No player stats yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty="ESPN hasn't posted clips from this school's last few games." />`
         : tab === "league" ? html`<div>
-            ${ps.length ? html`<div className="uc-k"><span>Season FPTS</span><em>${ps.length} player${ps.length === 1 ? "" : "s"}</em></div>${ps.slice(0, 8).map((p, i) => { const o = own.get(normName(p.n)); return html`<div key=${p.n} className="tq-p" data-player=${p.n} data-team=${name}><span className="tq-pr">${i + 1}</span><${Avatar} name=${p.n} team=${name} size="sm" /><span className="tq-pn"><b>${p.n}</b><small>${p.gp} GP</small></span><span className="tq-pf">${o ? html`<span className="mono sm" style=${{ background: o.color }}>${o.abbr}</span>` : null}<b>${fmtN(round2(p.fp / p.gp))}<small>/G</small></b><em>${fmtN(round2(p.fp))}</em></span></div>`; })}` : null}
+            ${ps.length ? html`<div className="uc-k"><span>FPTS per game</span><em>${ps.length} player${ps.length === 1 ? "" : "s"}</em></div><div className="tq-fl">${[...ps].filter(p => p.gp).sort((a, b) => b.fp / b.gp - a.fp / a.gp).slice(0, 10).map((p, i) => { const o = own.get(normName(p.n)); return html`<div key=${p.n} className="tq-p" data-player=${p.n} data-team=${name}><span className="tq-pr">${i + 1}</span><${Avatar} name=${p.n} team=${name} size="sm" /><span className="tq-pn"><b>${p.n}</b><small>${p.gp} GP · ${fmtN(round2(p.fp))} season</small></span><span className="tq-pf">${o ? html`<span className="mono sm" style=${{ background: o.color }}>${o.abbr}</span>` : null}<b>${(p.fp / p.gp).toFixed(1)}<small>/G</small></b></span></div>`; })}</div>` : null}
             <div className="uc-k"><span>Picks from ${name}</span><em>${lg.n} this season</em></div>
             ${lg.n ? html`<div className="tq-split">${lg.rows.map(r => html`<i key=${r.m.id} style=${{ flex: r.n, background: r.m.color }} title=${`${r.m.short}: ${r.n}`}></i>`)}</div>
               ${lg.rows.map(r => html`<div key=${r.m.id} className="tq-lr"><span className="mono sm" style=${{ background: r.m.color }}>${r.m.abbr}</span><b>${r.m.short}</b><span>${r.n} pick${r.n === 1 ? "" : "s"}</span><em>${fmtN(r.fp)} FPTS</em></div>`)}` : html`<p className="uc-empty">Nobody has drafted a ${name} player yet.</p>`}
