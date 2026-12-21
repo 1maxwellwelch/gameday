@@ -81,6 +81,17 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         expect(errors).toEqual([]);
         expect(await protectedWrites(page)).toEqual([]);
       });
+      test("game sheet opens over a team card (ESPN blocked: it says so, no errors)", async ({ page }) => {
+        const errors = await openApp(page, { theme, search: "?team=Duke" });
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("cbb-game", { detail: { id: "401000001" } })));
+        await expect(page.locator('.gs[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".gs")).toHaveCount(0);
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible(); // Escape closes the sheet, not the card under it
+        expect(errors).toEqual([]);
+        expect(await protectedWrites(page)).toEqual([]);
+      });
     });
   }
 }
@@ -89,6 +100,17 @@ test("a manager's page never writes league data on load", async ({ page }) => {
   await openApp(page, { theme: "light" });
   await page.waitForTimeout(3000);
   expect(await protectedWrites(page)).toEqual([]);
+});
+
+test("the Gamecast pill counts league games only", async ({ page }) => {
+  // The live feed carries league games (r: 1) and other Power games (r: 0). The pill said "3 live" with no league game on.
+  await page.setViewportSize(VIEWPORTS.desktop);
+  const fixture = leagueFixture();
+  const lg = (id, r, fin) => ({ id, r, date: "2026-12-09", detail: "10:00 - 1st", final: !!fin, teams: [{ team: "Team A", total: 20, players: [] }, { team: "Team B", total: 18, players: [] }] });
+  fixture.docs["sync/live"] = { at: NOW.getTime(), games: { g1: lg("g1", 1), g2: lg("g2", 0), g3: lg("g3", 0), g4: lg("g4", 1, true) } };
+  const errors = await openApp(page, { theme: "light", fixture });
+  await expect(page.locator(".gcp em")).toHaveText("1 live");
+  expect(errors).toEqual([]);
 });
 
 test.describe("gamecast", () => {
