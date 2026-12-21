@@ -75,11 +75,11 @@ test("without a NET list the team page shows nothing new, and the code only read
   assert.match(html, /if \(!nw\.net\) return "";/, "the Quadrant 1 count hides without NET");
 });
 
-test("phones keep the tip time: it comes first, then NET and quadrant, then Neutral site, on one line", () => {
-  const m = /<small>\$\{\[tv && tv\.tip \? tipTxt\(tv\.tip\) : "", oppQuadTxt\(oppQuad\(nw\.net, x\[1\], x\[2\]\)\), x\[2\] === "N" \? "Neutral site" : ""\]\.filter\(Boolean\)\.join\(" \| "\)\}<\/small>/.exec(html);
-  assert.ok(m, "the upcoming row line keeps this order");
-  // the longest case a phone sees: "10:30 PM | NET 365 · Q4 | Neutral site"
-  assert.ok(["10:30 PM", oppQuadTxt({ r: 365, q: 4 }), "Neutral site"].join(" | ").length <= 40);
+test("upcoming rows (Max's one game row, v345): NET and quadrant, then Neutral site, under the opponent; tip time stays in the right column", () => {
+  assert.ok(html.includes('[oppQuadTxt(oppQuad(nw.net, x[1], x[2])), x[2] === "N" ? "Neutral site" : ""].filter(Boolean).join(" · ")'), "the detail line keeps this order");
+  assert.ok(html.includes('val=${tb ? "" : tv && tv.tip ? tipTxt(tv.tip) : "TBA"}'), "tip time stays in the value column");
+  // the longest detail line a phone sees: "NET 365 · Q4 · Neutral site"
+  assert.ok([oppQuadTxt({ r: 365, q: 4 }), "Neutral site"].join(" · ").length <= 32);
 });
 
 test("the schedule line reads at 4.5:1 or better for all 88 teams, dark and light", () => {
