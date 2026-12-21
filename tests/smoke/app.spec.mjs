@@ -101,6 +101,17 @@ test("a manager's page never writes league data on load", async ({ page }) => {
   expect(await protectedWrites(page)).toEqual([]);
 });
 
+test("the Gamecast pill counts league games only", async ({ page }) => {
+  // The live feed carries league games (r: 1) and other Power games (r: 0). The pill said "3 live" with no league game on.
+  await page.setViewportSize(VIEWPORTS.desktop);
+  const fixture = leagueFixture();
+  const lg = (id, r, fin) => ({ id, r, date: "2026-12-09", detail: "10:00 - 1st", final: !!fin, teams: [{ team: "Team A", total: 20, players: [] }, { team: "Team B", total: 18, players: [] }] });
+  fixture.docs["sync/live"] = { at: NOW.getTime(), games: { g1: lg("g1", 1), g2: lg("g2", 0), g3: lg("g3", 0), g4: lg("g4", 1, true) } };
+  const errors = await openApp(page, { theme: "light", fixture });
+  await expect(page.locator(".gcp em")).toHaveText("1 live");
+  expect(errors).toEqual([]);
+});
+
 test.describe("gamecast", () => {
   for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
     test(`gamecast.html loads on ${vpName}`, async ({ page }) => {
