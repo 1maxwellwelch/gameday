@@ -44,3 +44,15 @@ test("display only, in the career panel, only milestones in reach, card ink colo
   const css = [...html.matchAll(/^\.cr-ms[^\n]*$/gm)].map(m => m[0]).join("\n");
   for (const m of css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g)) assert.equal(m[1].trim(), "var(--ink)");
 });
+
+test("phone fit: the longest line in reach stays under 52 characters, wraps, and uses full-strength text", () => {
+  const steps = app.get("MS_STEPS"), long = [];
+  for (const [k, list] of Object.entries(steps)) for (const next of list) {
+    const away = Math.ceil(next * 0.05); long.push(msLine({ k, have: next - away, next, away }).length);
+  }
+  assert.ok(Math.max(...long) <= 52, `longest ${Math.max(...long)}`);
+  const rule = html.match(/\.cr-ms\{([^}]*)\}/)[1];
+  assert.doesNotMatch(rule, /nowrap|overflow/);
+  assert.match(rule, /color:var\(--ink\)/);
+  assert.ok(Number(rule.match(/font:\d+ ([\d.]+)px/)[1]) >= 12);
+});
