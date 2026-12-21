@@ -6344,6 +6344,16 @@ html[data-theme="dark"].sw:not([data-skin]) .brand small{ color: #9AA0A8 !import
   html:not([data-skin]) .top #tabs .chip-ind{ top: auto !important; bottom: 0 !important; height: 2px !important; border-radius: 2px !important; }
   html:not([data-skin]) .top #tabs .chip-ind i, html:not([data-skin]) .top #tabs.lensing .chip-ind i{ background: var(--ink) !important; transform: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+@media (min-width: 1000px) and (max-width: 1259px){
+  html:not([data-skin]) .top .top-in{ column-gap: 20px; }
+  html:not([data-skin]) .top #tabs .chip{ padding: 8px 6px 10px !important; font-size: 14px !important; letter-spacing: .02em; }
+  html:not([data-skin]) .top .sr-btn > span, html:not([data-skin]) .top .sr-btn kbd{ display: none !important; }
+  html:not([data-skin]) .top .sr-btn{ width: 34px; height: 34px; padding: 0 !important; justify-content: center; }
+}
+@media (min-width: 1000px){ html:not([data-skin]) body .top #tabs.chips{ overflow-x: auto !important; scrollbar-width: none; } html:not([data-skin]) .top #tabs::-webkit-scrollbar{ display: none; } }
+/* a long name keeps its letters; position and conference give way first */
+.home .rl-n .rl-full{ flex: 0 0 auto; max-width: 100%; }
+.home .rl-n .rl-pc{ flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden; white-space: nowrap; }
 html:not([data-skin]) .when .gcp:not(.on){ background: var(--sf) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
 html:not([data-skin]) .when .gcp:not(.on) b{ color: var(--ink) !important; }
 html:not([data-skin]) .when .gcp{ margin-right: 0 !important; }
