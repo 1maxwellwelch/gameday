@@ -12320,7 +12320,10 @@ function gcFx() {
 }
 /* v332 (Max: Gamecast showed no response): always say what happened. A new tab opens in the background in some browsers, and a blocked pop-up used to navigate the whole app away - now it's a toast with a link you can tap. */
 const gcNote = (msg, ms) => window.dispatchEvent(new CustomEvent("cbb-toast", { detail: { msg, ms } }));
-const gcGo = q => { const u = GC_BASE + "?sport=bb" + q + gcFx(); let w = null; try { w = window.open(u, "_blank"); if (w) w.opener = null; } catch (e) { }
+const gcGo = q => { const u = GC_BASE + "?sport=bb" + q + gcFx();
+  /* v348: from the home-screen app a new tab drops you into Safari; open Gamecast in place (its "‹ Fantasy CBB" link comes back) */
+  if ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone) { location.href = u; return true; }
+  let w = null; try { w = window.open(u, "_blank"); if (w) w.opener = null; } catch (e) { }
   gcNote(w ? "Gamecast opened in a new tab" : html`<span>Your browser blocked the new tab. <a className="toast-a" href=${u} target="_blank" rel="noopener" onClick=${() => gcNote("")}>Open Gamecast ›</a></span>`, w ? 2600 : 9000); return true; };
 const gcOpen = g => { const id = gcEspnId(g); if (id && gcGo("&team=both&pin=1&event=" + encodeURIComponent(id))) return; window.dispatchEvent(new CustomEvent("cbb-gc", { detail: g })); };
 /** a school's game today (live first) on the board; the board's own game picker with the league filter */
