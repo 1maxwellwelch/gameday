@@ -663,7 +663,7 @@
   .fx-r i { font: 800 calc(var(--u)*1.6)/1 var(--ui); font-style: normal; color: #8a8a8a; }
   .fx-r b { font: 700 calc(var(--u)*2)/1 var(--ui); color: #f0f0f0; }
   .fx-r em { font: italic 900 calc(var(--u)*2.8)/1 var(--disp); color: #fff; font-style: italic; }
-  .fx-r small { font: 700 calc(var(--u)*1.5)/1 var(--ui); color: #4cd07d; }
+  .fx-r small { font: 700 calc(var(--u)*1.5)/1 var(--ui); color: #4cd07d; } .fx-r small.neg { color: #ff6b6b; }
   .pk-head .fx-home { flex: none; display: inline-flex; align-items: center; height: calc(var(--u)*5.2); padding: 0 calc(var(--u)*1.6); border-radius: calc(var(--u)*3); border: 1px solid #333; background: #141414; color: #e6e6e6; font: 800 calc(var(--u)*1.9)/1 var(--ui); text-decoration: none; white-space: nowrap; }
   html.fx .pk-head .x { display: none; }
   html.fx #picker .pk-head .x.on-game { display: grid; }
@@ -681,13 +681,21 @@
     #app.hoops > *, #app.hoops #bug, #app.hoops #rail, #app.hoops #field, #app.hoops > #spot, #app.hoops #body { grid-row: auto !important; grid-column: 1 !important; }
     #app.hoops #ticker { display: none; }
     #app.hoops #bug { height: calc(var(--u)*13); max-height: none; }
-    .hk { padding: 0 calc(var(--u)*1.6); column-gap: calc(var(--u)*1); } .hk.away { padding-left: 52px; }
+    #app, #app.hoops { padding-top: 60px; }   /* the back button sits above the scorebug, not on the away logo */
+    .hk, .hk.away { padding: 0 calc(var(--u)*1.2) !important; column-gap: calc(var(--u)*.8); }
+    .hmid { padding: 0 calc(var(--u)*.6); } .hpill { padding: 4px 8px; gap: 6px; } .hp { font-size: 12px; } .hc { font-size: 22px; } .hnet { font-size: 10px; }
+    .hsc .num { font-size: 38px; }
+    #app.hoops #rail { height: 26px; margin: -6px 12px 0; } #rail .ri { font-size: 12px; gap: 8px; } #rail .ri .k { font-size: 9px; }
+    .sp-name { font-size: 22px !important; white-space: normal; line-height: 1.05; }
     .hid { display: none; } .hk { grid-template-columns: auto 1fr !important; } .hk.home { grid-template-columns: 1fr auto !important; } .hk .hsc { justify-self: center; }
     .hlg { width: 42px; height: 42px; }
     #app.hoops #field { height: 62vw; min-height: 0; }
     #app.hoops > #spot { grid-template-columns: 112px minmax(0, 1fr); min-height: 0; }
     #app.hoops #body, #app.hoops #stats { height: auto !important; overflow: visible !important; }
-    .bxt { overflow-x: auto; } .bx table { min-width: 560px; font-size: 13px; } .bx th { font-size: 10px; } .bx td { height: 30px; } .bx td.pt { font-size: 15px; } .bx tr td.fxf { font-size: 16px; }
+    /* phone box score: the counting stats and FPTS fit; MIN and the shooting splits step aside */
+    .bx table.fxt th:nth-child(2), .bx table.fxt td:nth-child(2), .bx table.fxt th:nth-child(n+9):nth-child(-n+11), .bx table.fxt td:nth-child(n+9):nth-child(-n+11) { display: none; }
+    .bx table.fxt th:first-child { width: 34%; }
+    .bxt { overflow-x: auto; } .bx table { font-size: 13px; } .bx table:not(.fxt) { min-width: 520px; } .bx th { font-size: 10px; } .bx td { height: 30px; } .bx td.pt { font-size: 15px; } .bx tr td.fxf { font-size: 16px; }
     #back { width: 44px; height: 44px; left: 10px; top: 10px; }
     #pre { min-height: 100vh; height: auto; padding: 72px 16px 32px; }
     /* the list */
@@ -2580,7 +2588,7 @@ function renderPre(S) {
   const rec = c => (c.record || [])[0]?.summary || (c.records || [])[0]?.summary || '';
   const tm = c => `<div>${tl(c.team)}<div>${c.rank && c.rank <= 25 ? `<span style="color:var(--gold)">${c.rank}</span> ` : ''}${esc(c.team.abbreviation)}</div><div class="info">${esc(rec(c))}</div></div>`;
   const fxp = FX && SPORT === 'bb' ? FX.P.filter(p => [home, away].some(c => [c.team.location, c.team.shortDisplayName, c.team.displayName].some(n => FX.tk(n) === p.t))) : [];
-  const lg = fxp.length ? `<div class="pre-fx"><small>Your league in this game</small>${fxp.map(p => `<span style="--mc:${esc(p.m.c)}"><b>${esc(p.n)}</b>${fxChip(p.m)}${p.wfp != null ? `<em>${fxN(p.wfp)} FPTS this week</em>` : ''}</span>`).join('')}</div>` : '';
+  const lg = fxp.length ? `<div class="pre-fx"><small>Your league in this game</small>${fxp.map(p => `<span style="--mc:${esc(p.m.c)}"><b>${esc(p.n)}</b>${fxChip(p.m)}${p.wfp ? `<em>${fxN(p.wfp)} FPTS this week</em>` : ''}</span>`).join('')}</div>` : '';
   $('pre').innerHTML = `<div class="match">${tm(away)}<div style="color:var(--dim)">at</div>${tm(home)}</div><div class="when">${esc(cd)}</div><div class="info">${esc(tv)}<br>${esc(S?.gameInfo?.venue?.fullName || '')}</div>${lg}`;   // v2: no betting lines (the league's no-odds rule)
 }
 
@@ -3029,7 +3037,7 @@ function fxStandHTML() {
   if (!FX) return '';
   const rows = FXT.rows || FX.M.map(m => ({ m, t: m.base, live: 0 })).sort((a, b) => b.t - a.t);
   return `<span class="fx-k">Week ${esc(FX.wk)}</span>` + rows.map((r, i) => { const tie = rows.filter(x => x.t === r.t).length > 1, rk = rows.findIndex(x => x.t === r.t) + 1;
-    return `<span class="fx-r" style="--mc:${esc(r.m.c)}"><i>${tie ? 'T' : ''}${rk}</i><b>${esc(r.m.n || r.m.a)}</b><em class="num">${fxN(r.t)}</em>${r.live ? `<small>+${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`; }).join('');
+    return `<span class="fx-r" style="--mc:${esc(r.m.c)}"><i>${tie ? 'T' : ''}${rk}</i><b>${esc(r.m.n || r.m.a)}</b><em class="num">${fxN(r.t)}</em>${r.live ? `<small class="${r.live < 0 ? 'neg' : ''}">${r.live > 0 ? '+' : ''}${fxN(Math.round(r.live * 100) / 100)} today</small>` : ''}</span>`; }).join('');
 }
 if (FX) { setTimeout(fxTrack, 2500); setInterval(() => { if (!document.hidden) fxTrack(); }, 30000); }
 // ---- ?q=<school>: open that school's game today (live, else next, else last)
