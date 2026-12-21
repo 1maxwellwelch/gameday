@@ -6222,45 +6222,45 @@ html body .pcard.uc.bx.bx.bx .bc-form{ text-transform:none; letter-spacing:.02em
 /* v344 standings scroll: the whole conference, about 7 rows tall */
 .tq-cl{ max-height:min(260px, 40vh); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; position:relative; -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), transparent); mask-image:linear-gradient(#000 calc(100% - 18px), transparent); padding-bottom:10px; }
 /* v345 one game row (SchedRow) */
-.sr{ display:grid; grid-template-columns:52px minmax(0,1fr) auto 12px; align-items:center; gap:0 12px; min-height:56px; padding:8px 4px; border-bottom:1px solid var(--line); cursor:pointer; background:none; }
-.sr.still{ cursor:default; }
-.sr:hover:not(.still){ background:var(--sf2); }
-.sr.nc{ opacity:.5; }
-.sr > :nth-child(n+5){ grid-column:1 / -1; }
-.sr-d{ display:flex; flex-direction:column; gap:3px; }
-.sr-d b{ font:800 11px/1 var(--font); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); }
-.sr-d span{ font-size:12px; color:var(--muted); white-space:nowrap; }
-.sr.lv .sr-d b{ color:#E5322D; }
-.sr-m{ display:flex; flex-direction:column; gap:4px; min-width:0; }
-.sr-o{ display:flex; align-items:center; gap:7px; min-width:0; }
-.sr-o > i{ flex:none; width:15px; font-style:normal; font-size:12px; color:var(--muted); }
-.sr-o .tm.xs{ flex:none; }
-.sr-o em{ flex:none; font-style:normal; font:700 11px/1 var(--font); color:var(--muted); }
-.sr-o b{ min-width:0; font:700 15px/1.15 var(--font); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.sr-wl{ flex:none; display:inline-flex; align-items:baseline; gap:5px; margin-left:2px; font:800 11px/1 var(--font); letter-spacing:.04em; }
-.sr-wl.w{ color:var(--win); } .sr-wl.l{ color:var(--danger); } .sr-wl.lv{ color:#E5322D; align-items:center; }
-.sr-wl.lv i{ width:6px; height:6px; border-radius:50%; background:#E5322D; animation:gsPulse 1.4s ease-in-out infinite; }
-.sr-wl u{ text-decoration:none; color:var(--muted); font-weight:600; letter-spacing:0; }
-.sr-m small{ font-size:12px; line-height:1.3; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.sr-m small [data-player]{ color:var(--ink); font-weight:600; cursor:pointer; }
-.sr-v{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; min-width:44px; }
-.sr-v b{ font:800 22px/1 var(--cond); font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
-.sr-v small{ display:inline-flex; align-items:center; gap:5px; font:700 10px/1 var(--font); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
-.sr-v.time b{ font:700 14px/1 var(--font); }
-.sr-v.score b{ font-size:19px; } .sr-v.score b i{ font-style:normal; font-size:13px; margin-right:6px; vertical-align:2px; } .sr-v.score b i.w{ color:var(--win); } .sr-v.score b i.l{ color:var(--danger); }
-.sr-v.hot b{ color:#c2410c; }
-.sr-v.tap{ cursor:pointer; padding:4px 6px; margin:-4px -6px; border-radius:7px; }
-.sr-v.tap:hover{ background:var(--sf3); }
-.sr-chev{ display:inline-block; width:5px; height:5px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); }
-.sr-chev.up{ transform:rotate(-135deg) translateY(-1px); }
-.sr-go{ font-style:normal; font-size:17px; line-height:1; color:var(--faint); text-align:right; }
-.sr:hover .sr-go{ color:var(--ink); }
-.sr-fix{ font-style:normal; color:#b45309; }
-html[data-theme="dark"] .sr-wl.w, html[data-theme="dark"] .sr-v.score b i.w{ color:#4cc47e; } html[data-theme="dark"] .sr-wl.l, html[data-theme="dark"] .sr-v.score b i.l{ color:#ff7a7a; }
-html[data-theme="dark"] .sr-v.hot b{ color:#fb923c; }
-.srl{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 22px; }
-@media (min-width:980px){ html body .pcard.uc.bx.bx.bx.tq .srl.two{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width:600px){ .sr{ grid-template-columns:46px minmax(0,1fr) auto 10px; gap:0 10px; } .sr-o b{ font-size:14px; } .sr-v b{ font-size:20px; } .sr-m small{ white-space:normal; } }
+.grw{ display:grid; grid-template-columns:52px minmax(0,1fr) auto 12px; align-items:center; gap:0 12px; min-height:56px; padding:8px 4px; border-bottom:1px solid var(--line); cursor:pointer; background:none; }
+.grw.still{ cursor:default; }
+.grw:hover:not(.still){ background:var(--sf2); }
+.grw.nc{ opacity:.5; }
+.grw > :nth-child(n+5){ grid-column:1 / -1; }
+.grw-d{ display:flex; flex-direction:column; gap:3px; }
+.grw-d b{ font:800 11px/1 var(--font); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); }
+.grw-d span{ font-size:12px; color:var(--muted); white-space:nowrap; }
+.grw.lv .grw-d b{ color:#E5322D; }
+.grw-m{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.grw-o{ display:flex; align-items:center; gap:7px; min-width:0; }
+.grw-o > i{ flex:none; width:15px; font-style:normal; font-size:12px; color:var(--muted); }
+.grw-o .tm.xs{ flex:none; }
+.grw-o em{ flex:none; font-style:normal; font:700 11px/1 var(--font); color:var(--muted); }
+.grw-o b{ min-width:0; font:700 15px/1.15 var(--font); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.grw-wl{ flex:none; display:inline-flex; align-items:baseline; gap:5px; margin-left:2px; font:800 11px/1 var(--font); letter-spacing:.04em; }
+.grw-wl.w{ color:var(--win); } .grw-wl.l{ color:var(--danger); } .grw-wl.lv{ color:#E5322D; align-items:center; }
+.grw-wl.lv i{ width:6px; height:6px; border-radius:50%; background:#E5322D; animation:gsPulse 1.4s ease-in-out infinite; }
+.grw-wl u{ text-decoration:none; color:var(--muted); font-weight:600; letter-spacing:0; }
+.grw-m small{ font-size:12px; line-height:1.3; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.grw-m small [data-player]{ color:var(--ink); font-weight:600; cursor:pointer; }
+.grw-v{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; min-width:44px; }
+.grw-v b{ font:800 22px/1 var(--cond); font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
+.grw-v small{ display:inline-flex; align-items:center; gap:5px; font:700 10px/1 var(--font); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+.grw-v.time b{ font:700 14px/1 var(--font); }
+.grw-v.score b{ font-size:19px; } .grw-v.score b i{ font-style:normal; font-size:13px; margin-right:6px; vertical-align:2px; } .grw-v.score b i.w{ color:var(--win); } .grw-v.score b i.l{ color:var(--danger); }
+.grw-v.hot b{ color:#c2410c; }
+.grw-v.tap{ cursor:pointer; padding:4px 6px; margin:-4px -6px; border-radius:7px; }
+.grw-v.tap:hover{ background:var(--sf3); }
+.grw-chev{ display:inline-block; width:5px; height:5px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); }
+.grw-chev.up{ transform:rotate(-135deg) translateY(-1px); }
+.grw-go{ font-style:normal; font-size:17px; line-height:1; color:var(--faint); text-align:right; }
+.grw:hover .grw-go{ color:var(--ink); }
+.grw-fix{ font-style:normal; color:#b45309; }
+html[data-theme="dark"] .grw-wl.w, html[data-theme="dark"] .grw-v.score b i.w{ color:#4cc47e; } html[data-theme="dark"] .grw-wl.l, html[data-theme="dark"] .grw-v.score b i.l{ color:#ff7a7a; }
+html[data-theme="dark"] .grw-v.hot b{ color:#fb923c; }
+.grwl{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 22px; }
+@media (min-width:980px){ html body .pcard.uc.bx.bx.bx.tq .grwl.two{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px){ .grw{ grid-template-columns:46px minmax(0,1fr) auto 10px; gap:0 10px; } .grw-o b{ font-size:14px; } .grw-v b{ font-size:20px; } .grw-m small{ white-space:normal; } }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -11010,7 +11010,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
     if (!l) return html`<${SchedRow} key=${i} d=${g.date} t0=${t0} opp=${g.opp} site=${site} sub=${[site === "N" ? "Neutral site" : "", up && !g.counts ? `Over the ${settings.maxGames}-game cap` : ""].filter(Boolean).join(" · ")}
       val=${g.tv && g.tv.tip ? tipTxt(g.tv.tip) : "TBA"} valSub=${(g.tv && g.tv.tv && g.tv.tv[0]) || ""} valCls="time" faded=${up && !g.counts} onOpen=${open} />`;
     return html`<${SchedRow} key=${i} d=${g.date} t0=${t0} opp=${g.opp} site=${site} wl=${l.live ? "LIVE" : l.result} score=${l.sa != null && l.sb != null ? `${l.sa}–${l.sb}` : ""}
-      sub=${(l.live && l.gd ? gdTxt(l.gd) + " · " : "") + statLine(l)} val=${fmtN(l.fp)} valSub=${l.fix ? html`FPTS · <i className="sr-fix" title=${fixTip(l.fix)}>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</i>` : "FPTS"}
+      sub=${(l.live && l.gd ? gdTxt(l.gd) + " · " : "") + statLine(l)} val=${fmtN(l.fp)} valSub=${l.fix ? html`FPTS · <i className="grw-fix" title=${fixTip(l.fix)}>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</i>` : "FPTS"}
       valCls=${l.fp >= settings.seventy ? "hot" : ""} live=${!!l.live} faded=${up && !g.counts} onOpen=${open} onVal=${() => setOpenG(isOpen ? "" : i)} valOpen=${isOpen}>${isOpen ? html`<${FpBreak} l=${l} sc=${settings.scoring} />` : null}<//>`; };
   // v237 broadcast card: hero + chapters (Now · Form · Anatomy · Moment · History), team-color drenched, ambient sheen
   const lumOf = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "")); if (!m) return 0.5; const n = parseInt(m[1], 16), c = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * c(n >> 16) + 0.7152 * c((n >> 8) & 255) + 0.0722 * c(n & 255); };
@@ -11122,14 +11122,14 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
         : tab === "now" ? html`<div>
             ${nwr ? html`<div className="bc-wsw" role="tablist" aria-label="Week">${[["this", W, thisWk.filter(g => !(g.meta && g.meta.maybe)).length], ["next", NW, nxSlate.filter(g => !g.meta.maybe).length]].map(([v, w, n]) => html`<button key=${v} type="button" role="tab" aria-selected=${view === v} className=${view === v ? "on" : ""} onClick=${() => setWkV(v)}><b>${wkLbl(w)}</b><span>${weekLabel(settings, w)} | ${n} game${n === 1 ? "" : "s"}</span></button>`)}</div>` : null}
             ${view === "next" && nwr ? html`<div className="bc-nx">
-              ${nxSlate.length ? html`<div className="srl">${nxSlate.map((g, i) => { const tb = g.opp === "TBD", ev = (EVT[g.meta.ev] || {}).n || "", st = tb ? null : oppStr(g.opp); /* v345: same rows as this week */
+              ${nxSlate.length ? html`<div className="grwl">${nxSlate.map((g, i) => { const tb = g.opp === "TBD", ev = (EVT[g.meta.ev] || {}).n || "", st = tb ? null : oppStr(g.opp); /* v345: same rows as this week */
                   return html`<${SchedRow} key=${i} d=${g.date} t0=${t0} opp=${g.opp} site=${g.site} tbd=${tb ? (g.meta.maybe ? "Title game" : "TBD") : ""} faded=${!g.counts}
                     sub=${tb ? (g.meta.maybe ? `${ev}: only if they win their side` : `${ev || "Bracket"}: opponent set by earlier results`) : [st ? `${st.k} ${st.r}` : "", g.site === "N" ? "Neutral site" : ""].filter(Boolean).join(" · ")}
                     val=${tb ? "" : g.tv && g.tv.tip ? tipTxt(g.tv.tip) : "TBA"} valSub=${(g.tv && g.tv.tv && g.tv.tv[0]) || ""} valCls="time" onOpen=${tb ? null : () => gsOpen({ d: g.date, a: team, b: g.opp })} />`; })}</div>
                 ${nxSlate.some(g => !g.counts) ? html`<p className="bc-cap">Faded games are over the ${settings.maxGames}-game cap.</p>` : null}`
               : html`<p className="uc-empty">${schedOf(team).length ? `No games ${wkLbl(NW).toLowerCase()}.` : "No schedule loaded for this school."}</p>`}
-            </div>` : html`${thisWk.length ? html`<div className="srl">${thisWk.map((g, i) => gRow(g, "w" + i, true))}</div>` : html`<p className="uc-empty">${schedOf(team).length ? "No games this week." : "No schedule loaded for this school."}</p>`}`}
-            ${view === "this" && earlier.length ? html`<div className="uc-k pc-recent"><span>Recent games</span><em>${earlier.length} before this week</em></div><div className="srl">${earlier.slice(0, 5).map((g, i) => gRow(g, "e" + i, false))}</div>` : null}
+            </div>` : html`${thisWk.length ? html`<div className="grwl">${thisWk.map((g, i) => gRow(g, "w" + i, true))}</div>` : html`<p className="uc-empty">${schedOf(team).length ? "No games this week." : "No schedule loaded for this school."}</p>`}`}
+            ${view === "this" && earlier.length ? html`<div className="uc-k pc-recent"><span>Recent games</span><em>${earlier.length} before this week</em></div><div className="grwl">${earlier.slice(0, 5).map((g, i) => gRow(g, "e" + i, false))}</div>` : null}
             ${view === "this" && playedWk.length > 1 && thisWk.length <= 3 ? (() => { const L = playedWk.map(g => g.line); const s = f => L.reduce((a, l) => a + (+f(l) || 0), 0);
               return html`<div className="bx-wk">${[["PTS", s(l => l.pts)], ["REB", s(rebOf)], ["AST", s(l => l.ast)], ["STL", s(l => l.stl)], ["BLK", s(l => l.blk)], ["TO", s(l => l.to)]].map(([k, v]) => html`<div key=${k}><b>${fmtN(v)}</b><span>${k}</span></div>`)}</div>`; })() : null}
           </div>`
@@ -11561,13 +11561,13 @@ function TqPreview({ S, name, rk }) {
    The row opens the Game sheet; a school's logo opens its card; on player rows the FPTS number opens the breakdown. */
 function SchedRow({ d, t0, opp, site, rk, tbd, wl, score, sub, val, valSub, valCls, faded, live, onOpen, onVal, valOpen, children }) {
   const ot = opp && opp !== "TBD" ? teamLook(opp) : null, go = () => onOpen && onOpen();
-  return html`<div className=${"sr" + (faded ? " nc" : "") + (live ? " lv" : "") + (onOpen ? "" : " still")} role=${onOpen ? "button" : null} tabIndex=${onOpen ? 0 : null}
-      onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard],.tm-card,.sr-v.tap,.fb")) return; go(); }} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) go(); }}>
-    <span className="sr-d"><b>${d === t0 ? "Today" : dow(d)}</b><span>${fmtD(d)}</span></span>
-    <span className="sr-m"><span className="sr-o">${tbd ? html`<b>${tbd}</b>` : html`<i>${site === "A" ? "at" : "vs"}</i><${TeamMark} team=${opp} size="xs" card />${rk ? html`<em>${rk}</em>` : null}<b>${(ot && ot.name) || opp}</b>`}${wl ? html`<span className=${"sr-wl " + (wl === "W" ? "w" : wl === "L" ? "l" : "lv")}>${wl === "LIVE" ? html`<i></i>Live` : wl}${score ? html`<u>${score}</u>` : null}</span>` : null}</span>
+  return html`<div className=${"grw" + (faded ? " nc" : "") + (live ? " lv" : "") + (onOpen ? "" : " still")} role=${onOpen ? "button" : null} tabIndex=${onOpen ? 0 : null}
+      onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard],.tm-card,.grw-v.tap,.fb")) return; go(); }} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) go(); }}>
+    <span className="grw-d"><b>${d === t0 ? "Today" : dow(d)}</b><span>${fmtD(d)}</span></span>
+    <span className="grw-m"><span className="grw-o">${tbd ? html`<b>${tbd}</b>` : html`<i>${site === "A" ? "at" : "vs"}</i><${TeamMark} team=${opp} size="xs" card />${rk ? html`<em>${rk}</em>` : null}<b>${(ot && ot.name) || opp}</b>`}${wl ? html`<span className=${"grw-wl " + (wl === "W" ? "w" : wl === "L" ? "l" : "lv")}>${wl === "LIVE" ? html`<i></i>Live` : wl}${score ? html`<u>${score}</u>` : null}</span>` : null}</span>
       ${sub ? html`<small>${sub}</small>` : null}</span>
-    <span className=${"sr-v" + (onVal ? " tap" : "") + (valCls ? " " + valCls : "")} onClick=${onVal ? (e => { e.stopPropagation(); onVal(); }) : null} role=${onVal ? "button" : null} aria-expanded=${onVal ? !!valOpen : null}>${val != null && val !== "" ? html`<b>${val}</b>` : null}${valSub ? html`<small>${valSub}${onVal ? html`<i className=${"sr-chev" + (valOpen ? " up" : "")}></i>` : null}</small>` : null}</span>
-    <i className="sr-go" aria-hidden="true">${onOpen ? "›" : ""}</i>
+    <span className=${"grw-v" + (onVal ? " tap" : "") + (valCls ? " " + valCls : "")} onClick=${onVal ? (e => { e.stopPropagation(); onVal(); }) : null} role=${onVal ? "button" : null} aria-expanded=${onVal ? !!valOpen : null}>${val != null && val !== "" ? html`<b>${val}</b>` : null}${valSub ? html`<small>${valSub}${onVal ? html`<i className=${"grw-chev" + (valOpen ? " up" : "")}></i>` : null}</small>` : null}</span>
+    <i className="grw-go" aria-hidden="true">${onOpen ? "›" : ""}</i>
     ${children || null}
   </div>`;
 }
@@ -12148,8 +12148,8 @@ function TeamCard({ S, team, onClose, onTeam }) {
         ${tcmp ? html`<${TeamCompare} S=${S} a=${name} b=${tcmp === "pick" ? null : tcmp} onPick=${setTcmp} />`
         : tab === "team" ? html`<div className="tq-ov"><div className="tq-ovl">
             <${TqPreview} S=${S} name=${name} nx=${nx} rk=${rk} />
-            ${res.length || liveRes.length ? html`<div className="uc-k"><span>Recent</span><em>last ${Math.min(4, res.length + liveRes.length)}</em></div><div className="srl">${[...liveRes, ...[...res].reverse()].slice(0, 4).map(teamRes)}</div>` : null}
-            ${upcoming.length > 1 ? html`<div className="uc-k"><span>Coming up</span></div><div className="srl">${upcoming.filter(x => x[1] !== "TBD").slice(1, 5).map(teamUp)}</div>` : null}
+            ${res.length || liveRes.length ? html`<div className="uc-k"><span>Recent</span><em>last ${Math.min(4, res.length + liveRes.length)}</em></div><div className="grwl">${[...liveRes, ...[...res].reverse()].slice(0, 4).map(teamRes)}</div>` : null}
+            ${upcoming.length > 1 ? html`<div className="uc-k"><span>Coming up</span></div><div className="grwl">${upcoming.filter(x => x[1] !== "TBD").slice(1, 5).map(teamUp)}</div>` : null}
             ${news.length ? html`<div className="uc-k"><span>Latest</span></div>${news.slice(0, 3).map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}` : null}
           </div><div className="tq-ovr">
             ${sumB}
@@ -12157,9 +12157,9 @@ function TeamCard({ S, team, onClose, onTeam }) {
           </div></div>`
         : tab === "sched" ? html`<div>
             ${upcoming.length ? html`<div className="uc-k"><span>Schedule</span><em>${upcoming.filter(x => !(x[3] && x[3].maybe)).length} left${upcoming.some(x => x[3] && x[3].maybe) ? " + a possible title game" : ""}</em></div>
-              <div className="srl two">${upcoming.slice(0, 8).map(teamUp)}</div>` : null}
+              <div className="grwl two">${upcoming.slice(0, 8).map(teamUp)}</div>` : null}
             <div className="uc-k"><span>Results</span><em>${res.length + liveRes.length} game${res.length + liveRes.length === 1 ? "" : "s"}${liveRes.some(r => r.live) ? " · 1 live" : ""}</em></div>
-            ${res.length + liveRes.length ? html`<div className="srl two">${[...liveRes, ...[...res].reverse()].map(teamRes)}</div>` : html`<p className="uc-empty">No results yet.</p>`}
+            ${res.length + liveRes.length ? html`<div className="grwl two">${[...liveRes, ...[...res].reverse()].map(teamRes)}</div>` : html`<p className="uc-empty">No results yet.</p>`}
           </div>`
         : tab === "roster" ? html`<${TqRoster} S=${S} name=${name} ps=${ps} own=${own} />`
         : tab === "stats" ? html`<${TqStats} S=${S} name=${name} myRk=${myRk} />`
