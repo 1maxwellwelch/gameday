@@ -704,7 +704,7 @@
     .pk-head h1 { font-size: 24px; } .pk-head .hint { font-size: 13px; }
     .pk-head .fx-home, .pk-head .x { height: 40px; font-size: 14px; }
     .yt-days { padding: 10px 12px 0; } .yt-days .dn { width: 40px; height: 40px; } .yt-days .dl button { flex-basis: 64px; min-height: 48px; } .yt-days .dl button small { font-size: 10px; } .yt-days .dl button b { font-size: 16px; }
-    .yt-f { padding: 12px 16px 4px; } .yt-seg button { font-size: 13px; padding: 10px 12px; } .yt-q { height: 40px; } .yt-q input { font-size: 15px; }
+    .yt-f { padding: 12px 16px 4px; } .yt-seg button { font-size: 13px; padding: 10px 12px; min-height: 40px; } .yt-q { height: 40px; } .yt-q input { font-size: 15px; }
     .fx-st { margin: 10px 16px 2px; padding: 10px 12px; gap: 8px 16px; } .fx-st .fx-k { font-size: 10px; flex-basis: 100%; } .fx-r b { font-size: 14px; } .fx-r em { font-size: 18px; } .fx-r small { font-size: 11px; } .fx-r i { font-size: 11px; }
     .pk-grid.yt-g { padding: 8px 16px 32px; gap: 14px; }
     .yr { padding: 12px; } .yr-h { height: 28px; margin-bottom: 10px; } .yr-h img { width: 26px; height: 26px; } .yr-h b { font-size: 18px; } .yr-n { font-size: 10px; }
@@ -2741,6 +2741,7 @@ function renderPicker() {
     ${FX && sp === 'bb' ? `<div class="fx-st" id="fxst">${fxStandHTML()}</div>` : ''}
     <div class="pk-grid yt-g">${body}</div>`;
   fxHeads($('picker'));
+  { const on = $('picker').querySelector('.yt-days .dl .on'), dl = on && on.parentElement; if (dl) dl.scrollLeft = on.offsetLeft - (dl.clientWidth - on.offsetWidth) / 2; }   // today's chip stays in view on a phone
 }
 /** league players on the chooser: ESPN headshot from the team roster (cached per team), manager initials until then */
 const FXH = {};
