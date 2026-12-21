@@ -68,3 +68,12 @@ test("phones: fields are 16px so iPhone Safari doesn't zoom, controls are at lea
   assert.match(m[0], /\.tr-gxm\{ min-height: 40px;/);
   assert.match(m[0], /grid-template-columns: 24px/);
 });
+
+test("each game row opens the Game sheet for that date and those two schools; player and school links inside keep their own action", () => {
+  const src = fs.readFileSync(appPath("fantasy/index.html"), "utf8");
+  const at = src.indexOf("return html`<li key=${g.player + g.date}"), row = src.slice(at, src.indexOf("</li>`", at));
+  assert.match(row, /gsOpen\(\{ d: g\.date, a: g\.team, b: g\.opp \}\)/);
+  assert.match(row, /closest\("\[data-player\],\[data-tcard\],\.tm-card"\)\) return;/);
+  assert.match(row, /role="button" tabIndex="0"/);
+  assert.ok(src.includes("function GameSheetHost("), "the Game sheet is on this branch");
+});

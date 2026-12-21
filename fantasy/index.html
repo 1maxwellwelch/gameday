@@ -4589,6 +4589,7 @@ html[data-event="xmas"] .brand::after,
 .tr-gxs{ margin: 2px 0 6px; font: 500 12.5px/1.4 Figtree, sans-serif; color: var(--ink); }
 .tr-gxl{ list-style: none; margin: 0; padding: 0; }
 .tr-gxl li{ display: grid; grid-template-columns: 22px 46px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+.tr-gxl li.tap{ cursor: pointer; } .tr-gxl li.tap:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; } /* Dec 21: a game row opens Max's Game sheet */
 .tr-gxl .rk{ font: 800 12px/1 Figtree, sans-serif; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
 .tr-gxl b{ font: 900 italic 20px/1 "Barlow Condensed", sans-serif; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
 .tr-gxl .nm{ display: block; font: 800 13px/1.2 Figtree, sans-serif; color: var(--ink); }
@@ -13053,7 +13054,7 @@ function TrGames({ S, games }) {
     </div>
     ${r.total ? html`<p className="tr-gxs">${r.dd} double-double${r.dd === 1 ? "" : "s"}, ${r.td} triple-double${r.td === 1 ? "" : "s"}</p>` : null}
     <ol className="tr-gxl">${r.top.map((g, i) => { const m = mgrOf(settings, g.manager);
-      return html`<li key=${g.player + g.date}><span className="rk">${i + 1}</span><b>${fmtN(g.fp)}</b><div><span className="nm">${g.player}</span><span className="sb">${gfLine(g)}</span></div><span className="mg"><i style=${{ background: m.color }}></i>${m.abbr}</span></li>`; })}</ol>
+      return html`<li key=${g.player + g.date} className="tap" role="button" tabIndex="0" aria-label=${`Open the game: ${g.player}, ${fmtN(g.fp)} FPTS`} onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard],.tm-card")) return; gsOpen({ d: g.date, a: g.team, b: g.opp }); }} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) gsOpen({ d: g.date, a: g.team, b: g.opp }); }}><span className="rk">${i + 1}</span><b>${fmtN(g.fp)}</b><div><span className="nm">${g.player}</span><span className="sb">${gfLine(g)}</span></div><span className="mg"><i style=${{ background: m.color }}></i>${m.abbr}</span></li>`; })}</ol>
     ${!r.total ? html`<p className="tr-gxs">No finished games match.</p>` : null}
     ${r.more ? html`<button type="button" className="tr-gxm" onClick=${() => setLim(lim + 25)}>Show ${Math.min(25, r.more)} more</button>` : null}
   </details>`;
