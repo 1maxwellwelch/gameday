@@ -126,6 +126,16 @@ test.describe("gamecast", () => {
       expect(errors).toEqual([]);
     });
   }
+  test("gamecast is sized for a phone, not a TV", async ({ page }) => {
+    // The board's unit was 1% of a 1920x1200 TV (min(1vh, .625vw)): about 2.4px on a phone, so text came out 4-7px.
+    await page.setViewportSize(VIEWPORTS.phone);
+    await page.context().route("**/*", route => (ALLOWED.test(route.request().url()) ? route.continue() : outside(route)));
+    await page.clock.setFixedTime(NOW);
+    await page.goto("/gamecast.html");
+    await page.waitForTimeout(1500);
+    const u = await page.evaluate(() => { const d = document.createElement("div"); d.style.width = "calc(var(--u) * 100)"; document.body.appendChild(d); const w = d.getBoundingClientRect().width; d.remove(); return w / 100; });
+    expect(u).toBeGreaterThanOrEqual(5);
+  });
   test("gamecast survives a missing conference logo", async ({ page }) => {
     // The ticker's conference logo is in the page before the script that defines its fallback; a failed load used to throw.
     const errors = [];
