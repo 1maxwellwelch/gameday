@@ -6059,6 +6059,8 @@ html[data-skin="kenpom"] .dx-grid .dx-cell.full .dx-cwk{ display:none !important
 .wr-hot.usage{ color:#8a3b12; background:#fde8d7; }
 .wr-hot.shooting{ color:var(--muted); background:var(--sf3); }
 html[data-theme="dark"] .wr-hot.usage{ color:#f6b48a; background:rgba(246,140,80,.16); }
+/* Dec 21: the "Hot · shooting" tag reaches 4.5:1 on its chip where --muted on --sf3 falls short (Christmas, postseason, feast, wii, espn). Same hue, mixed toward the skin's ink. tests/unit/hot-tag-contrast.test.mjs */
+:is(html.sw-xmas, html.sw-post, html.sw-feast, html[data-event="feast"]):not([data-skin]) .wr-hot.shooting, :is(html[data-skin="wii"], html[data-skin="espn"]) .wr-hot.shooting{ color: color-mix(in srgb, var(--muted) 40%, var(--ink)); }
 .wr-inj.bx{ background:var(--sf3) !important; color:var(--muted) !important; }
 .wr-bb .wr-bx small{ font-variant-numeric: tabular-nums; }
 .wr-bb .wr-pt small:has(.wr-hot) > span:not(:has(em)), .wr-bb .wr-pt small:has(.wr-inj) > span:not(:has(em)){ display:none; } /* the logo already names the school */
