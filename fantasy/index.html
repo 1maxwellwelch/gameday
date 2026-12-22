@@ -11128,7 +11128,7 @@ function HmClips({ S }) {
         if (re) all.filter(v => !v.game && v.date >= range.start && v.date <= range.end && re.test(normName(v.h + " " + v.d))).forEach(v => { if (!seen.has(v.id)) { seen.add(v.id); out.push({ ...v, m, pn: p.name }); } }); }));
       out.sort((a, b) => b.at - a.at); setSt({ load: false, items: out }); });
     return () => { on = false; }; }, [key, current.week]);
-  const big = useMemo(() => allGames(settings, S.weeksLive || S.weeks || []).filter(g => g.week <= current.week && g.week >= current.week - 2 && g.date && (+g.fp || 0) >= 30).sort((a, b) => (b.week - a.week) || (b.fp - a.fp)).slice(0, 12), [S.weeksLive, S.weeks, current.week]);   // big league games from this week and the two before, so the shelf has the full reels even early in a week
+  const big = useMemo(() => allGames(settings, S.weeksLive || S.weeks || []).filter(g => g.week <= current.week && g.week >= current.week - 2 && g.date && (+g.fp || 0) >= 30).sort((a, b) => (b.week - a.week) || (b.fp - a.fp)).filter((g, i, a) => a.findIndex(x => x.week === g.week) > i - 5), [S.weeksLive, S.weeks, current.week]);   // the five biggest league games of this week and each of the two before, so the shelf has the full reels even early in a week
   const [ytv, setYtv] = useState([]);
   useEffect(() => { let on = true; Promise.all(big.map(g => { const q = { player: g.player, team: g.team, date: g.date, opp: g.opp }; return ytFind(q).then(r => r ? { ...ytItem(r, q), at: Date.parse(g.date + "T12:00:00") || 0, week: g.week, m: mgrOf(settings, g.manager), pn: g.player } : null).catch(() => null); }))
     .then(r => on && setYtv(r.filter(Boolean))); return () => { on = false; }; }, [big.map(g => g.player + g.date).join("|")]);
