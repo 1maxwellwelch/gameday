@@ -12188,6 +12188,17 @@ function TqStrip({ res, rk, oName, name }) {
       <b className="tq-rs"><i>${r.r}</i>${r.a}-${r.b}</b><small>${r.site === "A" ? "at " : r.site === "N" ? "" : "vs "}${rk(r.o) ? "#" + rk(r.o) + " " : ""}${teamAbbr(oName(r.o))}</small></span>`; })}</div>`;
 }
 /* team card: conference standings from ESPN (team highlighted) */
+/* Dec 22: places for a conference table. Same rule as v332 (win %, teams level share the place, T-), with one fix for early
+   conference play: a .000 team with no conference games (0-0) is not level with a team that has lost them (0-2). Win % first,
+   then fewer losses; teams share a place only when both their win % and their losses match. tests/unit/conf-places.test.mjs */
+function confPlaces(R, basis) {
+  const wl = r => { const [w, l] = String((basis === "conf" ? r.cr : r.ov) || "0-0").split("-").map(n => +n || 0); return { w, l }; };
+  const key = r => (basis === "conf" ? r.cwp : r.wp), same = (a, b) => Math.abs(key(a) - key(b)) < 1e-9 && wl(a).l === wl(b).l;
+  const ahead = (x, r) => key(x) > key(r) + 1e-9 || (Math.abs(key(x) - key(r)) < 1e-9 && wl(x).l < wl(r).l);
+  R.forEach(r => { r.pl = 1 + R.filter(x => ahead(x, r)).length; r.tie = R.filter(x => same(x, r)).length > 1; });
+  R.sort((a, b) => a.pl - b.pl || b.cwp - a.cwp || b.wp - a.wp);
+  return R;
+}
 const TQ_CONF = { ACC: 2, B10: 7, B12: 8, SEC: 23, BE: 4, P12: 21 }, TQC = {};
 /* v332 (Max: Overview said 7th, Compare said 1st): one conference standing for every view. Place = conference win %, teams level share the place (T-). Before anyone has a conference game it falls back to overall win %, and says so. */
 function useConfStand(team, conf, group) {
@@ -12197,9 +12208,7 @@ function useConfStand(team, conf, group) {
       const e = (d.standings && d.standings.entries) || ((d.children || [])[0] || {}).standings && d.children[0].standings.entries || [];
       const st = (x, t) => ((x.stats || []).find(s => s.type === t) || {}).displayValue || "", gp = r => String(r || "0-0").split("-").reduce((a, b) => a + (+b || 0), 0);
       const R = e.map(x => ({ t: espnKp(x.team), cr: st(x, "vsconf") || st(x, "vsconference") || "", ov: st(x, "total"), wp: +(((x.stats || []).find(s => s.type === "winpercent") || {}).value || 0), cwp: +(((x.stats || []).find(s => s.type === "leaguewinpercent") || {}).value || 0) }));
-      const basis = R.some(r => gp(r.cr) > 0) ? "conf" : "overall", key = r => (basis === "conf" ? r.cwp : r.wp);
-      R.forEach(r => { r.pl = 1 + R.filter(x => key(x) > key(r) + 1e-9).length; r.tie = R.filter(x => Math.abs(key(x) - key(r)) < 1e-9).length > 1; });
-      R.sort((a, b) => a.pl - b.pl || b.cwp - a.cwp || b.wp - a.wp); R.basis = basis; return R; }) }).p;
+      const basis = R.some(r => gp(r.cr) > 0) ? "conf" : "overall"; confPlaces(R, basis); R.basis = basis; return R; }) }).p;
     p.then(r => on && setRows(r)).catch(() => on && setRows([])); return () => { on = false; }; }, [g]);
   const me = (rows || []).find(r => sameTeam(r.t, team));
   return { g, rows, me, n: (rows || []).length, basis: rows && rows.basis, place: me ? `${me.tie ? "T-" : ""}${ordinal(me.pl)}` : "", why: rows && rows.basis === "overall" ? "overall record (no conference games yet)" : "conference record" };
