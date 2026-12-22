@@ -11447,70 +11447,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
             ${(ix.hist || []).length ? html`<div className="uc-k"><span>Past seasons</span></div><div className="pc-hist"><div className="ph-r ph-h"><span>Season</span><span>Team</span><span>GP</span><span>PTS</span><span>REB</span><span>AST</span></div>
               ${[...ix.hist].reverse().map((h, i) => html`<div key=${i} className="ph-r"><span>${h.s}</span><span className="ph-t"><${TeamMark} team=${h.t} size="xs" /><span>${(teamLook(h.t) || {}).name || h.t || "—"}</span></span>${["gp", "pts", "reb", "ast"].map(f => html`<span key=${f}>${h[f] == null ? "—" : fmtN(h[f])}</span>`)}</div>`)}</div>` : null}
           </div>`}
-          <div className="uc-k pc-fk"><span>Best game</span></div>
-          ${(best ? (() => { /* v318 Holo slab (Max picked tilt + flip + graded slab): graded season-wide by where this game ranks among every player's best game this season */
-            const o = barOwner(best.date), club = best.fp >= seventy, st = club ? "70 CLUB" : best.td ? "TRIPLE-DOUBLE" : best.dd ? "DOUBLE-DOUBLE" : "";
-            const PL = Object.values((S.pstats && S.pstats.players) || {}), nP = PL.length, sr = nP ? 1 + PL.filter(x => x.best && +x.best.fp > +best.fp).length : 0;
-            const pct = sr && nP ? sr / nP : 1; /* v319 tapered by share of the season pool (Max: Falslev's 59 = 10, Krivas's 48 = 9) */
-            const G5 = pct <= .005 ? [10, "GEM MINT", "legendary", "Legendary"] : pct <= .02 ? [9, "MINT", "epic", "Epic"] : pct <= .06 ? [8, "NM-MT", "rare", "Rare"] : pct <= .2 ? [7, "NEAR MINT", "uncommon", "Uncommon"] : [6, "EX-MT", "common", "Common"];
-            const rb = rebOf(best), win = best.result === "W" && !best.live ? 1 : 0, fgx = (+best.fga || 0) - (+best.fgm || 0), ftx = (+best.fta || 0) - (+best.ftm || 0);
-            const R = [[`${fmtN(+best.pts || 0)} PTS`, (+best.pts || 0) * scS.pts], [`${fmtN(+best.tpm || 0)} 3PM`, (+best.tpm || 0) * scS.tpm], [`${fgx} FG missed`, fgx * scS.fgMiss], [`${ftx} FT missed`, ftx * scS.ftMiss],
-              [`${fmtN(rb)} REB`, rb * scS.reb], [`${fmtN(+best.ast || 0)} AST`, (+best.ast || 0) * scS.ast], [`${fmtN(+best.stl || 0)} STL`, (+best.stl || 0) * scS.stl], [`${fmtN(+best.blk || 0)} BLK`, (+best.blk || 0) * scS.blk],
-              [`${fmtN(+best.to || 0)} TO`, (+best.to || 0) * scS.to], ["Double-double", (best.dd ? 1 : 0) * scS.dd], ["Triple-double", (best.td ? 1 : 0) * scS.td], ["Win", win * scS.win]].map(([k, v]) => [k, round2(v)]).filter(r => r[1]);
-            const mx = Math.max(seventy, ...games.map(g => +g.fp || 0)), sx = i => 6 + (games.length > 1 ? i * 288 / (games.length - 1) : 144), sy = v => 50 - Math.max(0, v) / mx * 44;
-            /* v320 (Max: replace the slab with the best card designs): Cathedral = top 0.5% or 70 Club, Heat Check = 25+ pts, Velocity = AST+STL 8+, Prime Time = the rest */
-            const kind = pct <= .005 || club ? "ct" : (+best.pts || 0) >= 25 ? "hc" : (+best.ast || 0) + (+best.stl || 0) >= 8 ? "vl" : "pt";
-            const ot = teamLook(best.opp) || { name: best.opp, fill: "#333" }, vs = (best.site === "A" ? "at " : "vs ") + shortOpp(best.opp), d = fmtD(best.date);
-            const sa = best.sa != null && best.sb != null ? +best.sa : null, sb = sa != null ? +best.sb : null;
-            const fin = [best.result || "", sa != null ? `${Math.max(sa, sb)}–${Math.min(sa, sb)}` : "", vs].filter(Boolean).join(" ");
-            const wk = (() => { for (let i = 1; i <= settings.weeks; i++) { const r = weekRange(settings, i); if (best.date >= r.start && best.date <= r.end) return i; } return 0; })();
-            const ln = `${fmtN(+best.pts || 0)} pts · ${fmtN(rb)} reb · ${fmtN(+best.ast || 0)} ast`, fpS = fmtN(best.fp), mxa = MEDIA && MEDIA.arenas && MEDIA.arenas[t.name];
-            const arena = (mxa && mxa.url) || (ARENAS[t.name] ? "arenas/" + ARENAS[t.name][0] + ".jpg" : null);
-            const src = hs ? hs.url : t.logo, lg = hs ? "" : " m-lg", stl = { "--tc": t.fill, "--tt": t.text };
-            const cut = (c = "cut") => src ? html`<img className=${"m-" + c + lg} src=${src} alt="" draggable="false" />` : null;
-            const phys = html`<div className="m-tex"></div><div className="m-refr"></div><div className="m-glare"></div><div className="m-edge"></div>`;
-            const glass = (() => { let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280, P = [];
-              for (let y = 0; y <= 7; y++) { P.push([]); for (let x = 0; x <= 5; x++) { const ex = x === 0 || x === 5, ey = y === 0 || y === 7; P[y].push([x * 50 + (ex ? 0 : (rnd() - .5) * 30), y * 50 + (ey ? 0 : (rnd() - .5) * 30)]); } }
-              const pal = [t.fill, "#123a7a", "#0f6b4f", "#b8860b", "#7a1230", "#2a5db0", "#d9a826", t.fill]; let o = "";
-              for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) { const a = P[y][x], b = P[y][x + 1], c = P[y + 1][x + 1], e = P[y + 1][x], f1 = pal[Math.floor(rnd() * 8)], f2 = pal[Math.floor(rnd() * 8)];
-                o += rnd() > .5 ? `<path d="M${a} L${b} L${c}Z" fill="${f1}"/><path d="M${a} L${c} L${e}Z" fill="${f2}"/>` : `<path d="M${a} L${b} L${e}Z" fill="${f1}"/><path d="M${b} L${c} L${e}Z" fill="${f2}"/>`; }
-              return `<svg class="m-glass" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><radialGradient id="mcgl" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><g stroke="#0b0b10" stroke-width="3" stroke-linejoin="round" opacity=".95">${o}</g><rect width="250" height="350" fill="url(#mcgl)" style="mix-blend-mode:overlay"/></svg>`; })();
-            const face = kind === "hc" ? html`<svg width="0" height="0" style=${{ position: "absolute" }} aria-hidden="true"><filter id="mc-heat" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" /><feComponentTransfer><feFuncR type="table" tableValues=".35 1 1 1" /><feFuncG type="table" tableValues="0 .04 .42 .88" /><feFuncB type="table" tableValues=".84 .36 0 .3" /></feComponentTransfer></filter></svg><div className="m-rings"></div><div className="m-bign m-f">${fmtN(+best.pts || 0)}</div><div className="m-bign">${fmtN(+best.pts || 0)}</div>
-                <div className=${"m-duo" + lg}>${src ? html`<img src=${src} alt="" draggable="false" />` : null}</div><div className="m-floor"></div>
-                <div className="m-code" style=${{ right: "12px", top: "12px", color: "#ffb000" }}>HC</div><div className="m-micro" style=${{ left: "12px", top: "13px" }}>Fantasy CBB · Best game</div>
-                <div className="m-lk"><b>Heat</b><i>Check</i></div><div className="m-nm">${who.name}<small>${fmtN(+best.pts || 0)} pts · ${fpS} FPTS</small></div>
-                <div className="m-ln"><span>${fin}</span><span>${fmtD(best.date, true)}</span></div>`
-              : kind === "vl" ? html`<div className="m-lines"></div><div className="m-chev">›››</div>
-                ${hs ? [[70, .18], [40, .3], [16, .45]].map(([dx, op]) => html`<img key=${dx} className="m-trail" src=${src} alt="" draggable="false" style=${{ left: `calc(58% - ${dx}px)`, transform: "translateX(-50%)", opacity: op }} />`) : null}${cut()}
-                <div className="m-ttl">Velo<span>city</span></div><div className="m-code" style=${{ right: "12px", top: "12px" }}>VL</div><div className="m-bar"></div>
-                <div className="m-nm">${who.name}</div><div className="m-ln">${fmtN(+best.ast || 0)} ast · ${fmtN(+best.stl || 0)} stl · ${fin} · ${d}</div><div className="m-fp m-foil">${fpS}<small>FPTS</small></div>`
-              : kind === "ct" ? html`<div style=${{ position: "absolute", inset: 0, zIndex: 1 }} dangerouslySetInnerHTML=${{ __html: glass }}></div>
-                <div className="m-arch m-foilbg m-gold"><div className="m-win"><div className="m-rays"></div>${cut()}</div></div>
-                <div className="m-set m-foil m-gold">${club ? seventy + " Club" : "Cathedral"}</div><div className="m-code" style=${{ right: "10px", bottom: "4px", color: "#e9d39a", fontSize: "7px" }}>#${sr}</div>
-                <div className="m-plate"><b className="m-foil m-gold">${who.name}</b><span>${fpS} FPTS · ${fin} · ${d}</span></div>`
-              : html`${arena ? html`<img className="m-bgp" src=${arena} alt="" draggable="false" />` : html`<div className="m-bgp" style=${{ background: `radial-gradient(circle at 50% 30%, ${t.fill}, #0b0b10 80%)` }}></div>`}<div className="m-vig"></div>${cut()}
-                <div className="m-bug">${sa != null ? html`<div className="m-r" style=${{ background: ot.fill }}><span>${espnAbbr(ot.name)}</span><b>${sb}</b></div><div className="m-r" style=${{ background: t.fill }}><span>${espnAbbr(t.name)}</span><b>${sa}</b></div>`
-                  : html`<div className="m-r" style=${{ background: t.fill }}><span>${best.result === "W" ? "WIN" : best.result === "L" ? "LOSS" : "FINAL"}</span><b></b></div><div className="m-r" style=${{ background: ot.fill }}><span>${espnAbbr(ot.name)}</span><b></b></div>`}
-                  <div className="m-f">FINAL · ${d.toUpperCase()}</div></div>
-                <div className="m-net">FCBB<span style=${{ font: "800 7px Figtree", display: "block" }}>PRIME TIME</span></div>
-                <div className="m-l3"><div className="m-a"><b>${who.name}</b></div><div className="m-b">${t.name} · ${fmtN(+best.pts || 0)} pts${wk ? " · Week " + wk : ""}</div><div className="m-fp m-foil">${fpS}<small>FPTS</small></div></div><div className="m-scan"></div>`;
-            const tiltC = e => { if (e.pointerType !== "mouse") return; const c = e.currentTarget, r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add("live");
-              [["--rx", (x - .5) * 26], ["--ry", (.5 - y) * 26], ["--mx", x * 100], ["--my", y * 100], ["--hov", 1]].forEach(([k, v]) => c.style.setProperty(k, v.toFixed ? v.toFixed(1) : v)); };
-            const tiltOff = e => { const c = e.currentTarget; c.classList.remove("live"); ["--rx", "--ry", "--mx", "--my", "--hov"].forEach(k => c.style.removeProperty(k)); };
-            return html`<div className=${"mcw " + G5[2]}>
-              <div className=${"mc-flip" + (flip ? " on" : "")} role="button" tabIndex="0" aria-label=${flip ? "Show front" : "Show how the points add up"} onClick=${() => setFlip(f => !f)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlip(f => !f); } }}>
-                <div className="mc-in">
-                  <div className=${"mcd " + kind} style=${stl} onPointerMove=${tiltC} onPointerLeave=${tiltOff}>${face}${phys}</div>
-                  <div className="hs-b">
-                    <div className="hs-bh"><b>How ${fpS} happened</b><span>#${sr} of ${nP.toLocaleString()} best games this season · ${G5[3]}</span></div>
-                    <div className="hs-rc">${R.map(([k, v]) => html`<div key=${k} className=${v < 0 ? "neg" : ""}><span>${k}</span><b>${v > 0 ? "+" : "−"}${fmtN(Math.abs(v))}</b></div>`)}<div className="tot"><span>Total</span><b>${fpS}</b></div></div>
-                    <svg className="hs-sp" viewBox="0 0 300 56" aria-label="His season, game by game"><line x1="0" x2="300" y1=${sy(seventy)} y2=${sy(seventy)} className="c70" /><polyline points=${games.map((g, i) => sx(i) + "," + sy(+g.fp || 0)).join(" ")} />${games.map((g, i) => html`<circle key=${i} cx=${sx(i)} cy=${sy(+g.fp || 0)} r=${g === best ? 4.5 : 2.2} className=${g === best ? "me" : ""} />`)}</svg>
-                    <div className="hs-cl"><span>His season · dashed line = ${seventy} Club</span><span>${club ? "IN THE CLUB" : `${fmtN(round2(seventy - best.fp))} SHY`}</span></div>
-                  </div>
-                </div>
-              </div>
-              <div className="mc-hint">${o ? html`<b>${o.short}</b> had him that week` : "Nobody had him that week"} · tap to flip</div>
-            </div>`; })() : html`<p className="uc-empty">No 2026-27 games yet.</p>`)}
+          ${/* v354 (Max): the Best game trading card is gone from player cards */ null}
         </div>` : null}
       </div>
       <div className="pc-src"><div className="uc-links pc-links"><${EspnLink} team=${team} />${ix.id ? html`<${EspnPlayerLink} id=${ix.id} name=${who.name} />` : null}${ctx && ctx.star ? html`<button type="button" className=${"uc-star" + (ctx.star.on ? " on" : "")} aria-pressed=${ctx.star.on} onClick=${ctx.star.toggle}>${ctx.star.label || (ctx.star.on ? "★ Watching" : "☆ Watch")}</button>` : null}</div></div>
@@ -12447,7 +12384,6 @@ function TeamCard({ S, team, onClose, onTeam }) {
             ${lg.n ? html`<div className="tq-split">${lg.rows.map(r => html`<i key=${r.m.id} style=${{ flex: r.n, background: r.m.color }} title=${`${r.m.short}: ${r.n}`}></i>`)}</div>
               ${lg.rows.map(r => html`<div key=${r.m.id} className="tq-lr"><span className="mono sm" style=${{ background: r.m.color }}>${r.m.abbr}</span><b>${r.m.short}</b><span>${r.n} pick${r.n === 1 ? "" : "s"}</span><em>${fmtN(r.fp)} FPTS</em></div>`)}` : html`<p className="uc-empty">Nobody has drafted a ${name} player yet.</p>`}
             <div className="bx-wk" style=${{ "--n": 3 }}>${[["70 CLUB", fmtN(n70)], ["BEST TEAM GAME", bestT ? fmtN(bestT.fp) : "–"], ["MOST PICKED", lg.top ? `${lastName(lg.top.n)} ×${lg.top.c}` : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
-            ${bestG ? html`<div className="tq-best" data-player=${bestG.n} data-team=${name}><span className="bx-lbl">Best game this season</span><b>${bestG.n}</b><span>${fmtN(bestG.fp)} FPTS | ${fmtD(bestG.d)} vs ${oName(bestG.o)}</span></div>` : null}
           </div>`
         : html`<div>${news.map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}</div>`}
       </div>
