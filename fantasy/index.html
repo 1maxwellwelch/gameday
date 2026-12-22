@@ -851,7 +851,11 @@ button.sgl{ grid-template-columns: 20px minmax(0, 1fr) auto auto 12px; grid-temp
 .pl-seg button i{ width: 8px; height: 8px; border-radius: 50%; background: var(--mcf, var(--mcl, var(--mc))); }
 .pl-seg button.on{ background: var(--sf); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .pl-seg.sm button{ padding: 6px 11px; }
-/* Dec 22 Scoreboard */
+/* Dec 22 Scoreboard. Small gray text and the live label reach 4.5:1 in every skin: gray is mixed toward the skin's ink where
+   its own --muted falls short; the live label turns light on dark skins. tests/unit/scoreboard.test.mjs */
+.sb{ --sb-mu: var(--muted); --sb-live: #C81E1E; }
+:is(html.sw-xmas, html.sw-post, html.sw-feast):not([data-skin]) .sb, :is(html[data-skin="wii"], html[data-skin="espn"]) .sb{ --sb-mu: color-mix(in srgb, var(--muted) 50%, var(--ink)); }
+html[data-theme="dark"] .sb, :is(html[data-skin="spotify"], html[data-skin="netflix"], html[data-skin="letterboxd"]) .sb{ --sb-live: #FFB4AE; }
 .sb .sec-head{ flex-wrap: wrap; gap: 8px; }
 .sb-f{ margin: 2px 0 10px; } .sb-f small{ font-size: 11px; font-weight: 600; color: inherit; }
 .sb-l{ display: grid; grid-template-columns: minmax(0,1fr); gap: 0 22px; }
@@ -860,16 +864,15 @@ button.sgl{ grid-template-columns: 20px minmax(0, 1fr) auto auto 12px; grid-temp
 .sb-g:hover{ background: var(--sf2); } .sb-g:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
 .sb-ts{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .sb-t{ display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; }
-.sb-t .tm.xs{ flex: none; } .sb-t em{ flex: none; font-style: normal; font: 700 11px/1 var(--font); color: var(--muted); }
+.sb-t .tm.xs{ flex: none; } .sb-t em{ flex: none; font-style: normal; font: 700 11px/1 var(--font); color: var(--sb-mu); }
 .sb-t b{ min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sb-sc{ margin-left: auto; padding-left: 8px; font: 800 16px/1 var(--cond); font-variant-numeric: tabular-nums; }
-.sb-t.lose b, .sb-t.lose .sb-sc{ color: var(--muted); font-weight: 600; }
+.sb-t.lose b, .sb-t.lose .sb-sc{ color: var(--sb-mu); font-weight: 600; }
 .sb-st{ display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; min-width: 64px; }
 .sb-st b{ display: inline-flex; align-items: center; gap: 5px; font: 700 13px/1 var(--font); white-space: nowrap; }
-.sb-st span{ font: 600 11px/1.2 var(--font); color: var(--muted); }
-.sb-g.live .sb-st b{ color: #C81E1E; } .sb-g.live .sb-st b i{ width: 6px; height: 6px; border-radius: 50%; background: #E5322D; }
-html[data-theme="dark"] .sb-g.live .sb-st b{ color: #FFB4AE; }
-.sb-us{ grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.sb-st span{ font: 600 11px/1.2 var(--font); color: var(--sb-mu); }
+.sb-g.live .sb-st b{ color: var(--sb-live); } .sb-g.live .sb-st b i{ width: 6px; height: 6px; border-radius: 50%; background: #E5322D; }
+.sb-us{ grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--sb-mu); }
 .sb-us i.mono{ font-style: normal; }
 .sb-us span{ display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--ink); font-weight: 600; }
 .sb-more{ margin-top: 8px; min-height: 40px; width: 100%; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font: 700 13px var(--font); cursor: pointer; }
