@@ -11070,7 +11070,9 @@ function HlHost() {
 const YT = { map: null, p: null, db: null };
 const ytKey = () => { try { return localStorage.getItem("fcbb-yt-key") || ""; } catch (e) { return ""; } };
 const ytDec = t => { const d = document.createElement("textarea"); d.innerHTML = String(t || ""); return d.value; };
-function ytLoad() { const S = window.__cbbS, db = S && S.api && S.api.syncDb && S.api.syncDb(); if (!db) return Promise.resolve({}); if (YT.p) return YT.p; YT.db = db;
+function ytLoad(tries = 20) { if (YT.p) return YT.p; const S = window.__cbbS, db = S && S.api && S.api.syncDb && S.api.syncDb();
+  // Home can ask before the store is connected: wait for it (up to ~10s) instead of answering "no video" for good
+  if (!db) return tries > 0 ? new Promise(r => setTimeout(r, 500)).then(() => ytLoad(tries - 1)) : Promise.resolve(null); YT.db = db;
   YT.p = db.doc("news/yt").get().then(x => (YT.map = (x.exists && (x.data() || {}).v) || {})).catch(() => (YT.map = {})); return YT.p; }
 const ytK = q => normName(q.player + " " + q.date).replace(/[^a-z0-9]+/g, "_");
 /** The store's merge is shallow (top level only), so { v: { [k]: rec } } with merge would replace every saved video. Read the latest map and write it back whole. */
@@ -11079,7 +11081,8 @@ const YTC = {};
 function ytFind(q) {
   if (!q || !q.player || !q.date) return Promise.resolve(null); const k = ytK(q); if (YTC[k]) return YTC[k];
   return (YTC[k] = (async () => {
-    const map = await ytLoad(), hit = map[k];
+    const map = await ytLoad(); if (!map) { delete YTC[k]; return null; }   // store not ready: don't remember this as a miss
+    const hit = map[k];
     if (hit && (hit.id || Date.now() - (hit.at || 0) < 7 * 864e5)) return hit.id ? hit : null;
     const S = window.__cbbS, key = ytKey(); if (!key || !S || S.isOwner !== true || !YT.db) return null;
     const day = new Date().toISOString().slice(0, 10); let cap = {}; try { cap = JSON.parse(localStorage.getItem("fcbb-yt-n") || "{}"); } catch (e) { }
