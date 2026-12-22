@@ -190,7 +190,7 @@ const NBA_TEAMS = { ATL: ["Atlanta Hawks", "c8102e"], BOS: ["Boston Celtics", "0
    spread), injuries. The owner's page reads them through the desktop app's browser like the scores; no Claude usage.
    db: news/feed {at, items}, news/polls {at, polls, cpt}, news/inj {at, p}, news/a_<id> (reader text) ---- */
 const NEWS_RSS = [["espn", "https://www.espn.com/espn/rss/ncb/news"], ["cbs", "https://www.cbssports.com/rss/headlines/college-basketball/"], ["yahoo", "https://sports.yahoo.com/college-basketball/rss/"]];
-const CPT_URL = "https://www.collegepolltracker.com/basketball/";
+const CPT_URL = "https://www.collegepolltracker.com/basketball/", AP_URL = "https://apnews.com/hub/ap-top-25-college-basketball-poll";
 const nwHash = s => { let h = 5381; s = String(s || ""); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const nwDec = s => String(s || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, '"').replace(/&mdash;/g, "—").replace(/&ndash;/g, "–").replace(/&hellip;/g, "…").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 const nwKey = h => normName(h).slice(0, 70);
@@ -253,6 +253,30 @@ function nwCpt(t) {
   const poll = ranks.length >= 25 ? { type: "ap", name: "AP Poll", label: /pre/i.test(wk) ? "Preseason" : wk, date: dm ? new Date(dm[1] + " 12:00").toISOString() : "", ranks: ranks.slice(0, 25), others, drop: [], src: "cpt" } : null;
   return Object.keys(rows).length ? { at: Date.now(), label: lab, rows, poll } : null;
 }
+/** v337 (Max: AP had the poll, the app didn't): AP's own poll page - ranks and records (no points), read the moment AP posts it.
+ *  pAp = the poll we already have; it supplies last week's ranks, team ids and the week number (AP numbers its weeks differently from ESPN). */
+function nwApHub(t, pAp) {
+  const L = String(t || "").split("\n").map(s => s.trim()).filter(Boolean), ranks = [];
+  const st = L.findIndex(s => /^THIS WEEK$/i.test(s)), oi = L.findIndex(s => /^OTHERS RECEIVING VOTES/i.test(s));
+  for (let i = Math.max(0, st); i < (oi > 0 ? oi : L.length) - 2; i++) {
+    if (!/^\d{1,2}$/.test(L[i]) || !/^(\d{1,2}|-)$/.test(L[i + 1])) continue;
+    const m = /^(.+?)\s+(\d{1,2}-\d{1,2})$/.exec(L[i + 2]); if (!m || +L[i] !== ranks.length + 1) continue;
+    ranks.push({ n: m[1], rec: m[2] }); i += 2;
+  }
+  if (ranks.length < 25) return null;
+  const prev = pAp || { ranks: [], others: [], drop: [] }, pr = {}, tid = {};
+  [...(prev.ranks || []), ...(prev.others || []), ...(prev.drop || [])].forEach(x => { if (x.tid) tid[x.t] = x.tid; }); (prev.ranks || []).forEach(x => { pr[x.t] = x.r; });
+  const R = ranks.slice(0, 25).map((x, i) => { const t = nwTeam(x.n); return { r: i + 1, pv: pr[t] || 0, pts: 0, fv: 0, t, tid: tid[t] || "", rec: x.rec }; });
+  if ((prev.ranks || []).length && R.map(x => x.t).join("|") === prev.ranks.map(x => x.t).join("|")) return null; // still last week's poll
+  const ol = oi >= 0 ? (L[oi].replace(/^OTHERS RECEIVING VOTES:?/i, "").trim() || L[oi + 1] || "") : "";
+  const others = ol.split(/,\s*/).map(s => /^(.+?)\s+(\d+)$/.exec(s)).filter(Boolean).map(m => { const t = nwTeam(m[1]); return { r: 0, pv: pr[t] || 0, pts: +m[2], fv: 0, t, tid: tid[t] || "", rec: "" }; });
+  const n25 = new Set(R.map(x => x.t)), wk = /Week (\d+)/.exec(prev.label || ""), label = wk ? `Week ${+wk[1] + 1}` : /pre/i.test(prev.label || "") ? "Week 2" : "";
+  return { type: "ap", name: "AP Poll", label, date: new Date().toISOString(), ranks: R, others, drop: (prev.ranks || []).filter(x => !n25.has(x.t)).map(x => ({ ...x, pv: x.r, r: 0 })), src: "ap" };
+}
+/** Monday 1 PM Eastern for the week containing d (DST-safe) */
+function nwMon1pmET(d) { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); const ymd = x.toLocaleDateString("en-CA");
+  for (const off of [-5, -4]) { const t = Date.parse(`${ymd}T${String(13 - off).padStart(2, "0")}:00:00Z`); const h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }).format(new Date(t)); if (h === 13) return t; }
+  return Date.parse(`${ymd}T18:00:00Z`); }
 /** reader text for one story: ESPN's story API, else the page itself; cached in news/a_<id> for everyone */
 async function nwArticle(db, it) {
   let p = null, by = it.by || "";
@@ -293,30 +317,56 @@ async function newsPass(db, M, live, hot) {
     for (const it of todo) { let d = null; try { d = await nwArticle(db, it); } catch (e) { soft(e); } it[d ? "r" : "nr"] = 1; ch = true; }
     if (ch) try { await db.doc("news/feed").set({ at: N.feedAt || now, items: N.items }); } catch (e) { }
   }
-  // AP poll (v219, Max: once a week). The new poll comes out Monday ~noon ET; check every 20 min from then until it's in, then stop until next Monday.
+  // AP poll (v219; v337, Max: "check every minute after 1pm e.t. until its out"). From Monday 10 AM local every 20 min; from 1 PM Eastern every minute until the new poll is in.
+  // Sources: ESPN, College Poll Tracker, and AP's own page (first, but no points). A poll that only AP had keeps being re-checked every 20 min so ESPN/CPT can fill in points.
   const dt = new Date(), mon = new Date(dt); mon.setHours(10, 0, 0, 0); mon.setDate(mon.getDate() - ((dt.getDay() + 6) % 7)); // this week's Monday, 10 AM local
-  if (N.pollHave === undefined) { try { const f = await db.doc("news/polls").get(); const d = f.exists ? f.data() : null; const ap0 = d && (d.polls || []).find(p => /ap/i.test(p.type + " " + p.name)); N.pollHave = ap0 && ap0.date ? Date.parse(ap0.date) : 0; } catch (e) { N.pollHave = 0; } }
-  const fresh = N.pollHave >= mon.getTime() - 36 * 3600e3, due = !fresh && Date.now() >= mon.getTime() && (!N.pollAt || now - N.pollAt > 20 * 60e3);
+  if (N.pollHave === undefined) { try { const f = await db.doc("news/polls").get(); const d = f.exists ? f.data() : null; const ap0 = d && (d.polls || []).find(p => /ap/i.test(p.type + " " + p.name)); N.pollHave = ap0 && ap0.date ? Date.parse(ap0.date) : 0; N.pollSrc = (ap0 && ap0.src) || ""; } catch (e) { N.pollHave = 0; } }
+  const fresh = N.pollHave >= mon.getTime() - 36 * 3600e3, rush = now >= nwMon1pmET(dt);
+  const due = Date.now() >= mon.getTime() && (!fresh ? (!N.pollAt || now - N.pollAt > (rush ? 1 : 20) * 60e3) : (N.pollSrc === "ap" && now - (N.pollAt || 0) > 20 * 60e3));
   if (due) {
     N.pollAt = now; let prev = null; try { const f = await db.doc("news/polls").get(); prev = f.exists ? f.data() : null; } catch (e) { }
-    let polls = null, cpt = null;
+    const pAp = ((prev && prev.polls) || []).find(p => /ap/i.test(p.type + " " + p.name)) || null;
+    let polls = null, cpt = null, aph = null;
     try { const j = await ebJson(ESPN_B + "rankings", 3000000); if (j && j.rankings) polls = j.rankings.map(nwPoll).filter(Boolean).filter(p => /ap/i.test(p.type + " " + p.name)).slice(0, 1); } catch (e) { soft(e); }
     try { const t = await ebFetch(CPT_URL, 250000, { text: true }); if (t) cpt = nwCpt(t); } catch (e) { soft(e); }
-    // whichever source has the newer AP poll wins (CPT usually has it first)
-    let ap = (polls || [])[0] || null; if (cpt && cpt.poll && (!ap || Date.parse(cpt.poll.date || 0) > Date.parse(ap.date || 0))) ap = cpt.poll;
-    const pAp = ((prev && prev.polls) || []).find(p => /ap/i.test(p.type + " " + p.name));
+    if (!fresh) try { const t = await ebFetch(AP_URL, 120000, { text: true }); if (t) aph = nwApHub(t, pAp); } catch (e) { soft(e); }
+    // this week's poll wins; for the same week prefer ESPN, then CPT (they have points), then AP's page; never go back to an older poll than the one saved
+    const wkOf = p => (p && p.date ? Date.parse(p.date) : 0), isNew = p => wkOf(p) >= mon.getTime() - 36 * 3600e3;
+    const cands = [(polls || [])[0], cpt && cpt.poll, aph].filter(Boolean);
+    let ap = cands.find(isNew) || cands.sort((a, b) => wkOf(b) - wkOf(a))[0] || null;
+    if (ap && pAp && (wkOf(pAp) > wkOf(ap) || (isNew(pAp) && !isNew(ap)))) ap = null; // keep what we have
+    if (ap && ap.src !== "ap" && pAp && pAp.src === "ap" && isNew(ap) && !ap.label) ap.label = pAp.label;
     if (ap && ap.src === "cpt" && pAp && pAp.label !== ap.label) { const now25 = new Set(ap.ranks.map(x => x.t)); ap.drop = pAp.ranks.filter(x => !now25.has(x.t)).map(x => ({ ...x, pv: x.r })); }
+    if (ap && ap.src !== "ap" && pAp && pAp.src === "ap" && isNew(ap)) { const d0 = pAp.drop || []; if (!(ap.drop || []).length && d0.length) ap.drop = d0; }
     const hist = { ...((prev && prev.hist) || {}) };
     if (ap && ap.label) hist[ap.label] = { d: ap.date || "", r: Object.fromEntries(ap.ranks.map(x => [x.t, x.r])) };
     if (ap || cpt) { const { poll, ...cptRows } = cpt || {}; await db.doc("news/polls").set({ at: now, polls: ap ? [ap] : (prev && prev.polls) || [], cpt: cpt ? cptRows : (prev && prev.cpt) || null, hist }); }
-    if (ap && ap.date) N.pollHave = Date.parse(ap.date);
+    if (ap && ap.date) { N.pollHave = Date.parse(ap.date); N.pollSrc = ap.src || ""; }
   }
-  // v302 (Max: injury data instead of only "did not play"): ESPN has no college injuries, so read RotoWire's free college report (status + injury) every 2 h, hourly on game nights
-  if (N.injAt == null) { try { const d = await db.doc("news/inj").get(); N.injAt = d.exists ? +((d.data() || {}).at || 0) : 0; } catch (e) { N.injAt = 0; } } // v307: go by the saved report's time, so a reload or a second window doesn't re-read RotoWire
+  // v341 (Max: My board played through injuries): RotoWire's free report stopped at 5 players, so read Covers' full college report
+  // (every team, status, injury, date of the update) every 2 h, hourly on game nights
+  if (N.injAt == null) { try { const d = await db.doc("news/inj").get(); N.injAt = d.exists ? +((d.data() || {}).at || 0) : 0; } catch (e) { N.injAt = 0; } } // v307: go by the saved report's time, so a reload or a second window doesn't re-read it
   if (!N.injAt || now - N.injAt > (live ? 60 : 120) * 60e3) { N.injAt = now;
-    try { const t = await ebFetch("https://www.rotowire.com/cbasketball/tables/injury-report.php?team=ALL&pos=ALL&conf=ALL&site=other&slateID=null", 300000, { text: true });
-      const i = t ? t.indexOf("[") : -1, a = i >= 0 ? JSON.parse(t.slice(i, t.lastIndexOf("]") + 1)) : null;
-      if (Array.isArray(a)) await db.doc("news/inj").set({ at: now, src: "RotoWire", p: a.filter(x => x && x.player).map(x => ({ n: x.player, t: x.team || "", pos: x.position || "", inj: x.injury || "", st: x.status || "" })) }); } catch (e) { soft(e); } }
+    try { const t = await ebFetch("https://www.covers.com/sport/basketball/ncaab/injuries", 400000, { text: true }); const a = covInjParse(t, new Date(now));
+      if (a && a.length >= 20) await db.doc("news/inj").set({ at: now, src: "Covers", p: a }); } catch (e) { soft(e); } }
+}
+/** v341: Covers' college injury report as page text → [{ n: "C. Chandler", t: "BYU", pos, inj, st, d: "2026-12-08" }].
+   Each team: school, nickname, "(count)", a header row, then "Name<TAB>POS<TAB>Status - Injury" and "( Tue, Dec 8)" lines. */
+const COV_MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function covInjParse(text, now) {
+  if (!text) return null; const L = String(text).split(/\r?\n/), out = []; let team = "", last = null;
+  const t0 = now instanceof Date ? now : new Date(), y0 = t0.getFullYear(), m0 = t0.getMonth();
+  const day = (mon, d) => { const m = COV_MON[mon.slice(0, 3).toLowerCase()]; if (m == null) return ""; let y = y0; if (m > m0 + 1) y--; // a December date read in January is last year's
+    return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"); };
+  for (let i = 0; i < L.length; i++) { const ln = L[i], tr = ln.trim();
+    if (/^\(\d+\)$/.test(tr) && i >= 2) { team = L[i - 2].trim(); last = null; continue; }
+    const dm = /^\(\s*\w{3},\s*([A-Za-z]{3,})\s+(\d{1,2})\s*\)$/.exec(tr); if (dm) { if (last && !last.d) last.d = day(dm[1], +dm[2]); continue; }
+    const c = ln.split("\t").map(x => x.trim()); if (c.length < 3 || !team) continue;
+    const [n, pos, stx] = c; if (!n || n === "Player" || !/^[A-Z]{1,3}(\/[A-Z]{1,2})?$/.test(pos) || !stx) continue;
+    const k = stx.indexOf(" - "), st = (k >= 0 ? stx.slice(0, k) : stx).trim(), inj = k >= 0 ? stx.slice(k + 3).trim() : "";
+    if (!/out|question|doubt|probable|day|game|suspend|season/i.test(st)) continue;
+    last = { n, t: team, pos, inj, st, d: "" }; out.push(last); }
+  return out;
 }
 /* ---- the engine (owner only, one window at a time) ---- */
 function useEspnSync(store, settings, current) {

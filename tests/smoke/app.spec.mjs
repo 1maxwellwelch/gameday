@@ -80,6 +80,17 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         expect(errors).toEqual([]);
         expect(await protectedWrites(page)).toEqual([]);
       });
+      test("game sheet opens over a team card (ESPN blocked: it says so, no errors)", async ({ page }) => {
+        const errors = await openApp(page, { theme, search: "?team=Duke" });
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("cbb-game", { detail: { id: "401000001" } })));
+        await expect(page.locator('.gs[role="dialog"]')).toBeVisible({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".gs")).toHaveCount(0);
+        await expect(page.locator('.pcard[role="dialog"]')).toBeVisible(); // Escape closes the sheet, not the card under it
+        expect(errors).toEqual([]);
+        expect(await protectedWrites(page)).toEqual([]);
+      });
     });
   }
 }
@@ -88,6 +99,27 @@ test("a manager's page never writes league data on load", async ({ page }) => {
   await openApp(page, { theme: "light" });
   await page.waitForTimeout(3000);
   expect(await protectedWrites(page)).toEqual([]);
+});
+
+test("trophy room: Stats parts, and only titles that were won get a tile", async ({ page }) => {
+  // Max (2026-12-21): the season leader isn't a champion until the season is over ("he hasnt earned it").
+  await page.setViewportSize(VIEWPORTS.desktop);
+  const errors = await openApp(page, { theme: "light", hash: "trophies" });
+  await expect(page.locator(".tx .pl-ld .pl-li").first()).toBeVisible();
+  await expect(page.locator(".tx .pl-ld")).not.toContainText(/in progress|leads by/i);
+  await expect(page.locator(".tx .pl-tw").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("the Gamecast pill counts league games only", async ({ page }) => {
+  // The live feed carries league games (r: 1) and other Power games (r: 0). The pill said "3 live" with no league game on.
+  await page.setViewportSize(VIEWPORTS.desktop);
+  const fixture = leagueFixture();
+  const lg = (id, r, fin) => ({ id, r, date: "2026-12-09", detail: "10:00 - 1st", final: !!fin, teams: [{ team: "Team A", total: 20, players: [] }, { team: "Team B", total: 18, players: [] }] });
+  fixture.docs["sync/live"] = { at: NOW.getTime(), games: { g1: lg("g1", 1), g2: lg("g2", 0), g3: lg("g3", 0), g4: lg("g4", 1, true) } };
+  const errors = await openApp(page, { theme: "light", fixture });
+  await expect(page.locator(".gcp em")).toHaveText("1 live");
+  expect(errors).toEqual([]);
 });
 
 test.describe("gamecast", () => {
@@ -104,6 +136,16 @@ test.describe("gamecast", () => {
       expect(errors).toEqual([]);
     });
   }
+  test("gamecast is sized for a phone, not a TV", async ({ page }) => {
+    // The board's unit was 1% of a 1920x1200 TV (min(1vh, .625vw)): about 2.4px on a phone, so text came out 4-7px.
+    await page.setViewportSize(VIEWPORTS.phone);
+    await page.context().route("**/*", route => (ALLOWED.test(route.request().url()) ? route.continue() : outside(route)));
+    await page.clock.setFixedTime(NOW);
+    await page.goto("/gamecast.html");
+    await page.waitForTimeout(1500);
+    const u = await page.evaluate(() => { const d = document.createElement("div"); d.style.width = "calc(var(--u) * 100)"; document.body.appendChild(d); const w = d.getBoundingClientRect().width; d.remove(); return w / 100; });
+    expect(u).toBeGreaterThanOrEqual(5);
+  });
   test("gamecast survives a missing conference logo", async ({ page }) => {
     // The ticker's conference logo is in the page before the script that defines its fallback; a failed load used to throw.
     const errors = [];
@@ -125,14 +167,14 @@ test.describe("70 Club history (commissioner only)", () => {
     const errors = await openApp(page, { theme: "light", hash: "trophies" });
     await expect(page.locator("main.wrap")).toBeVisible();
     await page.waitForTimeout(1500);
-    await expect(page.locator(".tr-70e")).toHaveCount(0);
+    await expect(page.locator('[data-edit="club70"]')).toHaveCount(0);
     await expect(page.locator(".ac-editb")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
   test("the commissioner still sees the 70 Club Edit button", async ({ page }) => {
     const errors = await openApp(page, { theme: "light", hash: "trophies", fixture: leagueFixture({ owner: true }) });
-    await expect(page.locator(".tr-70e")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[data-edit="club70"]')).toBeVisible({ timeout: 10_000 });
     expect(errors).toEqual([]);
   });
 });
