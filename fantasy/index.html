@@ -6375,14 +6375,58 @@ html[data-theme="dark"].sw:not([data-skin]) .brand small{ color: #9AA0A8 !import
 }
 @media (min-width: 1000px){ html:not([data-skin]) body .top #tabs.chips{ overflow-x: auto !important; scrollbar-width: none; } html:not([data-skin]) .top #tabs::-webkit-scrollbar{ display: none; } }
 /* a long name keeps its letters; position and conference give way first */
-.home .rl-n .rl-full{ flex: 0 0 auto; max-width: 100%; }
-.home .rl-n .rl-pc{ flex: none !important; }
+/* a long name gives way with an ellipsis; the lock, injury and 70-watch tags and pos/conf always show whole */
+.home .rl-n .rl-full{ flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home .rl-n > :not(.rl-full){ flex: none !important; }
 @media (min-width: 641px) and (max-width: 1259px){ .home .tc .rl-n .rl-pc{ display: none !important; } } /* three cards across a narrow screen: name first, no half-cut labels */
 html:not([data-skin]) .when .gcp:not(.on){ background: var(--sf) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
 html:not([data-skin]) .when .gcp:not(.on) b{ color: var(--ink) !important; }
 html:not([data-skin]) .when .gcp{ margin-right: 0 !important; }
 html:not([data-skin]) .when .gcp:not(.on):hover{ border-color: var(--faint) !important; }
 html:not([data-skin]) .when .gcp:not(.on).pulse{ animation: none !important; }
+/* ==== v349 Trophy Room: Stats parts plus a few table details ==== */
+.tx{ display: flex; flex-direction: column; gap: 36px; }
+.tx .pl-li .tx-cup{ display: grid; place-items: center; opacity: .9; }
+.tx-t td.tx-d{ color: var(--muted); font-size: 13px; } .tx-t td.tx-d small{ display: block; margin-top: 2px; font-size: 11.5px; color: var(--faint); }
+.tx-t td.tx-big{ font: 800 20px/1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
+.tx-t td.tx-rk{ font-weight: 700; color: var(--ink); white-space: nowrap; }
+.tx-none{ font-size: 12px; color: var(--faint); }
+.tx-lot{ display: flex; flex-direction: column; gap: 10px; } .tx-lot .lt-card{ border-radius: 16px; }
+@media (max-width: 760px){ .tx-t{ table-layout: fixed; width: 100%; } .tx-t th:first-child{ width: 30px; } .tx-t th.c-fp, .tx-t th.num:not(:first-child){ width: 56px; } .tx-t th:last-child{ width: 56px; }
+  .tx-t .pl-fb{ display: none; } .tx-t td .pl-who b{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } .tx-t td .pl-who > div{ min-width: 0; } .tx-t th:nth-child(2){ width: auto; } }
+/* the one-row desktop header (v347) is 73px tall: table headers stick right under it, on Stats too */
+@media (min-width: 1000px){ html:not([data-skin]) .pl-t thead th{ top: 72px; } }
+html[data-theme="dark"] .lt-p.ex{ background: rgba(52,199,89,.16); color: #7EE2A0; } html[data-theme="dark"] .lt-p.nr{ background: rgba(255,204,0,.14); color: #F3D36B; }
+html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow: none; } html[data-theme="dark"] .lt-key i.nr{ background: rgba(255,204,0,.28); box-shadow: none; }
+/* ==== v350 highlights everywhere ==== */
+.hlw-wait{ display: inline-block; width: 1px; height: 1px; }
+.hlw{ display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 0; border: 0; background: none; color: var(--ink); font: 600 12px/1 var(--font); letter-spacing: 0; text-transform: none; cursor: pointer; white-space: nowrap; vertical-align: baseline; }
+.hlw svg{ width: 9px; height: 9px; color: #E5322D; flex: none; transition: transform .15s; }
+.hlw span{ border-bottom: 1px solid transparent; transition: border-color .15s; }
+@media (hover: hover){ .hlw:hover span{ border-bottom-color: currentColor; } .hlw:hover svg{ transform: scale(1.15); } }
+.hlw.ic{ margin-left: 6px; padding: 4px; border-radius: 50%; } .hlw.ic svg{ width: 10px; height: 10px; } @media (hover: hover){ .hlw.ic:hover{ background: var(--sf3); } }
+.pl-who span .hlw{ margin-left: 6px; } .pl-who span .hlw::before{ content: "·"; margin-right: 6px; color: var(--faint); font-weight: 400; }
+.pl-li .hlw{ position: relative; z-index: 2; margin: 6px 0 0; }
+@media (max-width: 640px){ .pl-who span .hlw{ margin-left: 2px; padding: 6px; margin-block: -6px; } .pl-who span .hlw::before{ content: none; } .pl-who span .hlw span{ display: none; } .pl-who span .hlw svg{ width: 10px; height: 10px; } }
+.hm-clips{ margin-top: 28px; min-width: 0; }
+.hm-ch{ display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; } .hm-ch b{ font: 800 22px/1 var(--cond); text-transform: uppercase; color: var(--ink); } .hm-ch span{ font: 500 13px/1.2 var(--font); color: var(--muted); }
+.hm-cr{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px; }
+.hm-cr::-webkit-scrollbar{ display: none; }
+@media (min-width: 1000px){ .hm-cr{ grid-auto-columns: calc((100% - 42px) / 4); } }
+.hm-c{ display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; scroll-snap-align: start; min-width: 0; color: var(--ink); }
+.hm-ci{ position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--sf3); }
+.hm-ci img{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+@media (hover: hover){ .hm-c:hover .hm-ci img{ transform: scale(1.03); } .hm-c:hover .hm-ct b{ text-decoration: underline; text-underline-offset: 3px; } }
+.hm-ci i{ position: absolute; left: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.6); color: #fff; }
+.hm-ci i svg{ width: 14px; height: 14px; margin-left: 2px; }
+.hm-ci em{ position: absolute; right: 8px; bottom: 8px; padding: 3px 6px; border-radius: 5px; background: rgba(0,0,0,.72); color: #fff; font: 700 11px/1 var(--font); font-style: normal; }
+.hm-ct{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.hm-ct b{ font: 700 14px/1.25 var(--font); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hm-ct small{ display: flex; align-items: center; gap: 6px; font: 500 12px/1 var(--font); color: var(--muted); }
+@media (max-width: 640px){ .hm-clips{ margin-top: 20px; } .hm-cr{ grid-auto-columns: 72%; gap: 12px; } }
+/* v351 YouTube in the clip player */
+.hl-feat iframe{ display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: inherit; background: #000; }
+.yt-set{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .yt-set input{ flex: 1; min-width: 220px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sf); color: var(--ink); font: 500 13px var(--font); }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -8929,6 +8973,7 @@ function Home({ S }) {
             ${open > 0 ? html`<button type="button" className="rl-open" onClick=${() => go("lineups")}><span>+ ${open} open</span><small>Draft →</small></button>` : null}</div>
         </div>`; })}</div>
     </section>
+    <${HmClips} S=${S} />
 
     ${(() => { const rw = recordChase(settings, S.weeksLive || S.weeks || []).filter(c => c.gap / c.rec <= 0.1).slice(0, 2); return rw.length ? html`<div className="hm-rw"><span className="hm-rw-k"><i></i>Record watch</span>${rw.map((c, i) => html`<span key=${i} className="hm-rw-l" style=${{ "--mc": c.m.color }}><b>${c.who ? lastName(c.who) : c.m.short}</b> ${c.gap > 0 ? html`is <b>${fmtN(c.gap)}</b> from` : html`passed`} the ${c.k.toLowerCase()} record (${c.holder})</span>`)}</div>` : null; })()}
     ${evPop ? html`<${EvWhy} x=${evPop.x} ev=${evPop.ev} t0=${t0} onClose=${() => setEvPop(null)} onCard=${() => { const x = evPop.x; setEvPop(null); window.dispatchEvent(new CustomEvent("cbb-player", { detail: { name: x.p.name, team: x.tm } })); }} />` : null}
@@ -10902,7 +10947,7 @@ function Players({ S }) {
           <td className="num hm">${r.gp}</td><td className="num hm">${r.gp ? fmtN(r.ppg) : "—"}</td><td className="num hm">${r.gp ? fmtN(r.rpg) : "—"}</td><td className="num hm">${r.gp ? fmtN(r.apg) : "—"}</td>
           <td className="num b">${r.gp ? fmtN(r.fpg) : "—"}</td>
           <td><div className="pl-fp"><span className="pl-fb"><span style=${{ width: (100 * r.fp / maxFp) + "%" }}></span></span><b>${fmtN(r.fp)}</b></div></td>
-          <td className="num hm">${r.best ? fmtN(r.best.fp) : "—"}</td>
+          <td className="num hm">${r.best ? html`${r.best.date ? html`<${HlBtn} v="icon" q=${{ team: r.team, date: r.best.date, player: r.name, opp: r.best.opp }} title=${r.name} sub=${`Best game: ${fmtN(r.best.fp)} FPTS${r.best.opp ? ` vs ${r.best.opp}` : ""}`} />` : null}${fmtN(r.best.fp)}` : "—"}</td>
           <td className="hm"><div className="pl-by">${settings.managers.filter(m => (r.by || {})[m.id]).map(m => html`<span key=${m.id} className="mono sm" style=${{ background: m.color }} title=${`${m.short}: ${r.by[m.id]}×`}>${m.abbr}${r.by[m.id] > 1 ? html`<sup>${r.by[m.id]}</sup>` : null}</span>`)}</div></td></tr>`)
           : html`<tr><td colSpan="10" className="empty-state">${all.length ? "No players match." : "The player list loads from Settings › Players & media."}</td></tr>`}</tbody>
       </table></div></div>
@@ -10993,7 +11038,7 @@ async function hlTeam(team) {
   const p = (async () => {
     const B = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/";
     const sch = await (await fetch(B + "teams/" + id + "/schedule")).json();
-    const done = (sch.events || []).filter(e => (((e.competitions || [])[0] || {}).status || {}).type && e.competitions[0].status.type.completed).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 6);
+    const done = (sch.events || []).filter(e => (((e.competitions || [])[0] || {}).status || {}).type && e.competitions[0].status.type.completed).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 10);   // v350: 10 games (was 6), more clips on every card
     const out = await Promise.all(done.map(async e => { try {
       const j = await (await fetch(B + "summary?event=" + e.id)).json();
       const cs = ((e.competitions || [])[0] || {}).competitors || [], me = cs.find(x => String((x.team || {}).id) === String(id)) || {}, op = cs.find(x => x !== me) || {};
@@ -11021,6 +11066,116 @@ function useHighlights(team, player) {
     return () => { live = false; clearTimeout(t); }; }, [team, player]);
   return st;
 }
+/* ---------- v350 (Max: "need more highlights bruh" → "everywhere"): one game's clips by date + school, a shared sheet, a play button ---------- */
+const HLG = {}, HLSB = {};
+const hlSb = d => HLSB[d] || (HLSB[d] = fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=" + d + "&groups=50&limit=400").then(r => r.json()).catch(() => ({ events: [] })));
+const hlDay = (iso, k) => { const t = new Date(iso + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + k); return t.toISOString().slice(0, 10).replace(/-/g, ""); };
+let HLQ = 0; const HLW = [];
+const hlQueue = fn => new Promise(res => { const go = () => { HLQ++; fn().then(res, () => res([])).finally(() => { HLQ--; const n = HLW.shift(); if (n) n(); }); }; HLQ < 3 ? go() : HLW.push(go); });
+function hlFind({ team, date, player, eid }) {
+  const k = [team, date, player, eid].join("|"); if (HLG[k]) return HLG[k];
+  return (HLG[k] = (async () => {
+    const B = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/";
+    let id = eid, ev = null; const tid = String(espnTeamId(team) || "");
+    if (!id && date && tid) for (const k2 of [0, 1, -1]) { const sb = await hlSb(hlDay(date, k2)); ev = (sb.events || []).find(e => ((((e.competitions || [])[0] || {}).competitors) || []).some(c => String((c.team || {}).id) === tid)); if (ev) { id = ev.id; break; } }
+    if (!id) return [];
+    const j = await (await fetch(B + "summary?event=" + id)).json();
+    const cs = (((j.header || {}).competitions || [])[0] || {}).competitors || [], me = cs.find(c => String((c.team || {}).id) === tid) || cs[0] || {}, op = cs.find(c => c !== me) || {};
+    const opp = ((op.team || {}).location) || "", sc = me.score != null && op.score != null ? `${me.winner ? "W" : "L"} ${me.score}-${op.score}` : "";
+    const all = (j.videos || []).map(v => { const so = ((v.links || {}).source) || {}, src = (so.HD && so.HD.href) || so.href || ""; if (!src) return null;
+      return { id: String(v.id), h: v.headline || "", d: v.description || "", dur: v.duration || 0, img: v.thumbnail || "", src, at: Date.parse(v.originalPublishDate || "") || 0, date: date || "", opp, site: me.homeAway === "away" ? "at" : "vs", sc, game: /game highlights/i.test(v.headline || "") }; }).filter(Boolean);
+    const ln = normName(lastName(player || "")), re = ln ? new RegExp("\\b" + ln + "\\b") : null;
+    const mine = re ? all.filter(v => !v.game && re.test(normName(v.h + " " + v.d))) : [];
+    return [...mine, ...all.filter(v => v.game)];
+  })().catch(() => []));
+}
+const hlShow = (items, title, sub) => window.dispatchEvent(new CustomEvent("cbb-hl", { detail: { items, title, sub } }));
+/** one sheet for every clip opened outside the cards (mounted once at the app root, so taps inside never reach a row's player card) */
+function HlHost() {
+  const [x, setX] = useState(null);
+  useEffect(() => { const on = e => setX(e.detail); window.addEventListener("cbb-hl", on); return () => window.removeEventListener("cbb-hl", on); }, []);
+  useEffect(() => { if (!x) return; const k = e => e.key === "Escape" && setX(null); window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, [x]);
+  if (!x) return null;
+  return html`<div className="ns-back" onClick=${() => setX(null)}><div className="ths" role="dialog" aria-label=${x.title} onClick=${e => e.stopPropagation()}>
+    <div className="ths-h"><div><b>${x.title}</b>${x.sub ? html`<span>${x.sub}</span>` : null}</div><button type="button" className="ns-x" aria-label="Close" onClick=${() => setX(null)}>×</button></div>
+    <${Highlights} hl=${{ load: false, items: x.items }} autoplay=${true} empty="" /></div></div>`;
+}
+/* ---------- v351 YouTube (Max: "like yt or something", "automatic"): school, conference and network channels post the full player-game reels.
+   Each game is searched once (owner's page, owner's key in this browser only, 90 searches a day max); the result or the miss is saved in news/yt for
+   everyone, so nobody spends a search twice. A miss is retried after a week. Picks only a video whose title names the player, from a team/league/network channel. */
+const YT = { map: null, p: null, db: null };
+const ytKey = () => { try { return localStorage.getItem("fcbb-yt-key") || ""; } catch (e) { return ""; } };
+const ytDec = t => { const d = document.createElement("textarea"); d.innerHTML = String(t || ""); return d.value; };
+function ytLoad(tries = 20) { if (YT.p) return YT.p; const S = window.__cbbS, db = S && S.api && S.api.syncDb && S.api.syncDb();
+  // Home can ask before the store is connected: wait for it (up to ~10s) instead of answering "no video" for good
+  if (!db) return tries > 0 ? new Promise(r => setTimeout(r, 500)).then(() => ytLoad(tries - 1)) : Promise.resolve(null); YT.db = db;
+  YT.p = db.doc("news/yt").get().then(x => (YT.map = (x.exists && (x.data() || {}).v) || {})).catch(() => (YT.map = {})); return YT.p; }
+const ytK = q => normName(q.player + " " + q.date).replace(/[^a-z0-9]+/g, "_");
+/** The store's merge is shallow (top level only), so { v: { [k]: rec } } with merge would replace every saved video. Read the latest map and write it back whole. */
+async function ytSave(db, k, rec) { const s = await db.doc("news/yt").get(); const cur = (s && s.exists && (s.data() || {}).v) || {}; await db.doc("news/yt").set({ v: { ...cur, [k]: rec } }); return Object.keys(cur).length + (cur[k] ? 0 : 1); }
+const YTC = {};
+function ytFind(q) {
+  if (!q || !q.player || !q.date) return Promise.resolve(null); const k = ytK(q); if (YTC[k]) return YTC[k];
+  return (YTC[k] = (async () => {
+    const map = await ytLoad(); if (!map) { delete YTC[k]; return null; }   // store not ready: don't remember this as a miss
+    const hit = map[k];
+    if (hit && (hit.id || Date.now() - (hit.at || 0) < 7 * 864e5)) return hit.id ? hit : null;
+    const S = window.__cbbS, key = ytKey(); if (!key || !S || S.isOwner !== true || !YT.db) return null;
+    const day = new Date().toISOString().slice(0, 10); let cap = {}; try { cap = JSON.parse(localStorage.getItem("fcbb-yt-n") || "{}"); } catch (e) { }
+    if (cap.d !== day) cap = { d: day, n: 0 }; if (cap.n >= 90) return null; cap.n++; try { localStorage.setItem("fcbb-yt-n", JSON.stringify(cap)); } catch (e) { }
+    const a = new Date(q.date + "T00:00:00Z"), b = new Date(a.getTime() + 6 * 864e5), sch = (teamLook(q.team) || {}).name || q.team || "";
+    const u = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=" + encodeURIComponent(`${q.player} ${q.opp || sch} highlights`) + "&publishedAfter=" + a.toISOString() + "&publishedBefore=" + b.toISOString() + "&key=" + encodeURIComponent(key);
+    let j; try { j = await (await fetch(u)).json(); } catch (e) { return null; }
+    if (!j || j.error) return null;   // bad key or out of quota: nothing saved, it tries again another day
+    const ln = normName(lastName(q.player)), re = ln ? new RegExp("\\b" + ln + "\\b") : null, sN = normName(sch);
+    const score = x => { const t = normName(ytDec(x.snippet.title)), c = normName(ytDec(x.snippet.channelTitle)); let v = 0;
+      if (re && re.test(t)) v += 4; if (/highlight|career|cooks|drops|scores|points|pts/i.test(t)) v += 1; if (sN && (t.includes(sN) || c.includes(sN))) v += 2;
+      if (/basketball|athletics|network|espn|cbs|fox|big ten|b1g|acc|sec|big 12|big east|pac|ncaa|march madness/.test(c)) v += 2; return v; };
+    const best = (j.items || []).filter(x => x.id && x.id.videoId).map(x => ({ x, v: score(x) })).sort((m, n) => n.v - m.v)[0];
+    const rec = best && best.v >= 6 ? { id: best.x.id.videoId, t: ytDec(best.x.snippet.title), ch: ytDec(best.x.snippet.channelTitle), at: Date.now() } : { id: null, at: Date.now() };
+    map[k] = rec; try { await ytSave(YT.db, k, rec); } catch (e) { }
+    return rec.id ? rec : null;
+  })().catch(() => null));
+}
+const ytItem = (r, q) => ({ id: "yt" + r.id, yt: r.id, h: r.t, d: "", dur: 0, img: `https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`, src: "", at: 0, date: q.date, opp: q.opp || "", site: q.ha || "vs", sc: "", game: false, ch: r.ch });
+/** ESPN's clips of one game plus the YouTube reel, YouTube first */
+const hlBoth = q => Promise.all([hlFind(q), ytFind(q).catch(() => null)]).then(([c, y]) => (y ? [ytItem(y, q), ...c] : c));
+/** v352 (Max: "more inviting and less clunky, match the site aesthetic"): a quiet "Watch" link with a small red play mark.
+   It looks for clips only once it scrolls into view, so long tables stay fast. v="icon" is the mark alone (tight cells). */
+function HlBtn({ q, title, sub, v }) {
+  const [c, setC] = useState(null), [seen, setSeen] = useState(false), ref = useRef(null);
+  useEffect(() => { const el = ref.current; if (!el || seen) return; if (!("IntersectionObserver" in window)) { setSeen(true); return; }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setSeen(true); io.disconnect(); } }, { rootMargin: "200px" }); io.observe(el); return () => io.disconnect(); }, [seen]);
+  useEffect(() => { let on = true; if (seen && q && q.team && (q.date || q.eid)) hlQueue(() => hlBoth(q)).then(r => on && setC(r)); return () => { on = false; }; }, [seen, q && q.team, q && q.date, q && q.player, q && q.eid]);
+  if (!c || !c.length) return html`<span ref=${ref} className="hlw-wait" aria-hidden="true"></span>`;
+  const n = c.length, yt = c.some(x => x.yt);
+  return html`<button type="button" className=${"hlw" + (v === "icon" ? " ic" : "")} aria-label=${`Watch ${title}: ${n} clip${n === 1 ? "" : "s"}`} title=${yt ? "Watch: YouTube + ESPN" : `Watch: ${n} clip${n === 1 ? "" : "s"}`} onClick=${e => { e.stopPropagation(); hlShow(c, title, sub); }}>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10.2 6z" fill="currentColor"/></svg>${v === "icon" ? null : html`<span>Watch</span>`}</button>`;
+}
+/** Home: this week's clips of every league player, newest first (below the cards, so the phone still shows all 8 first) */
+function HmClips({ S }) {
+  const { settings, current } = S, range = weekRange(settings, current.week);
+  const people = settings.managers.flatMap(m => (current.rosters[m.id] || []).filter(p => p && p.name && p.team).map(p => ({ p, m })));
+  const key = people.map(x => x.p.name).join("|");
+  const [st, setSt] = useState({ load: true, items: [] });
+  useEffect(() => { let on = true; const teams = [...new Set(people.map(x => x.p.team))];
+    Promise.all(teams.map(t => hlTeam(t).catch(() => []))).then(rs => { if (!on) return; const out = [], seen = new Set();
+      rs.forEach((all, i) => people.filter(x => x.p.team === teams[i]).forEach(({ p, m }) => { const ln = normName(lastName(p.name)), re = ln ? new RegExp("\\b" + ln + "\\b") : null;
+        if (re) all.filter(v => !v.game && v.date >= range.start && v.date <= range.end && re.test(normName(v.h + " " + v.d))).forEach(v => { if (!seen.has(v.id)) { seen.add(v.id); out.push({ ...v, m, pn: p.name }); } }); }));
+      out.sort((a, b) => b.at - a.at); setSt({ load: false, items: out }); });
+    return () => { on = false; }; }, [key, current.week]);
+  const big = useMemo(() => allGames(settings, S.weeksLive || S.weeks || []).filter(g => g.week <= current.week && g.week >= current.week - 2 && g.date && (+g.fp || 0) >= 30).sort((a, b) => (b.week - a.week) || (b.fp - a.fp)).filter((g, i, a) => a.findIndex(x => x.week === g.week) > i - 5), [S.weeksLive, S.weeks, current.week]);   // the five biggest league games of this week and each of the two before, so the shelf has the full reels even early in a week
+  const [ytv, setYtv] = useState([]);
+  useEffect(() => { let on = true; Promise.all(big.map(g => { const q = { player: g.player, team: g.team, date: g.date, opp: g.opp }; return ytFind(q).then(r => r ? { ...ytItem(r, q), at: Date.parse(g.date + "T12:00:00") || 0, week: g.week, m: mgrOf(settings, g.manager), pn: g.player } : null).catch(() => null); }))
+    .then(r => on && setYtv(r.filter(Boolean))); return () => { on = false; }; }, [big.map(g => g.player + g.date).join("|")]);
+  const items = [...ytv.filter(v => v.week === current.week), ...st.items, ...ytv.filter(v => v.week !== current.week)];   // this week's full reels, this week's ESPN clips, then recent weeks' reels
+  if ((st.load && !ytv.length) || !items.length) return null;
+  const list = items.slice(0, 16);
+  return html`<section className="hm-clips"><div className="hm-ch"><b>Highlights</b><span>Big games from your league, newest first</span></div>
+    <div className="hm-cr">${list.map((v, i) => html`<button key=${v.id} type="button" className="hm-c" onClick=${() => hlShow([...list.slice(i), ...list.slice(0, i)], "Highlights", wkName(current.week))}>
+      <span className="hm-ci">${v.img ? html`<img src=${v.img} alt="" loading="lazy" />` : null}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i>${v.dur ? html`<em>${hlDur(v.dur)}</em>` : null}</span>
+      <span className="hm-ct"><b>${v.h}</b><small><${SgMono} m=${v.m} sm=${true} />${lastName(v.pn)} · ${nwAgo(v.at)}</small></span></button>`)}</div></section>`;
+}
 const hlDur = s => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "");
 function Highlights({ hl, empty, autoplay }) {
   const [cur, setCur] = useState(null), [auto, setAuto] = useState(!!autoplay), vref = useRef(null);
@@ -11028,14 +11183,14 @@ function Highlights({ hl, empty, autoplay }) {
   useEffect(() => { const v = vref.current; if (auto && v) { v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } }, [cur, auto, hl.load]);
   if (hl.load) return html`<div className="hl"><div className="hl-feat sk"></div><div className="hl-grid">${[0, 1, 2, 3].map(i => html`<div key=${i} className="hl-th sk"><span className="hl-img"></span><span className="hl-l1"></span><span className="hl-l2"></span></div>`)}</div></div>`;
   if (!v) return html`<div className="hl-empty"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg><b>No clips yet</b><span>${empty}</span></div>`;
-  const meta = x => [`${x.site} ${x.opp}`, x.sc, fmtD(x.date)].filter(Boolean).join(" · ");
+  const meta = x => [x.yt ? x.ch : `${x.site} ${x.opp}`, x.yt ? "" : x.sc, fmtD(x.date)].filter(Boolean).join(" · ");
   return html`<div className="hl">
-    <div className="hl-feat"><video key=${v.id} ref=${vref} src=${v.src} poster=${v.img} controls playsInline preload="none"></video></div>
+    <div className="hl-feat">${v.yt ? html`<iframe key=${v.id} src=${`https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=${auto ? 1 : 0}&playsinline=1&rel=0&modestbranding=1`} title=${v.h} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen></iframe>` : html`<video key=${v.id} ref=${vref} src=${v.src} poster=${v.img} controls playsInline preload="none"></video>`}</div>
     <div className="hl-cap"><b>${v.h}</b><span>${meta(v)}${v.dur ? " · " + hlDur(v.dur) : ""}</span></div>
     ${items.length > 1 ? html`<div className="hl-grid">${items.filter(x => x.id !== v.id).map(x => html`<button type="button" key=${x.id} className=${"hl-th" + (x.id === v.id ? " on" : "")} onClick=${() => { setCur(x.id); setAuto(true); }}>
-      <span className="hl-img"><img src=${x.img} alt="" loading="lazy" /><i className="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>${x.dur ? html`<em>${hlDur(x.dur)}</em>` : null}${x.game ? html`<u>Game</u>` : null}</span>
+      <span className="hl-img"><img src=${x.img} alt="" loading="lazy" /><i className="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>${x.dur ? html`<em>${hlDur(x.dur)}</em>` : null}${x.game ? html`<u>Game</u>` : x.yt ? html`<u>YouTube</u>` : null}</span>
       <span className="hl-l1">${x.h}</span><span className="hl-l2">${meta(x)}</span></button>`)}</div>` : null}
-    <div className="hl-src">Clips from ESPN</div>
+    <div className="hl-src">${items.some(x => x.yt) ? (items.some(x => !x.yt) ? "Clips from YouTube and ESPN" : "From YouTube") : "Clips from ESPN"}</div>
   </div>`;
 }
 function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
@@ -11215,7 +11370,13 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       raf = requestAnimationFrame(loop); };
     window.addEventListener("pointermove", pm); window.addEventListener("deviceorientation", dor); raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", pm); window.removeEventListener("deviceorientation", dor); }; }, []);
-  const hl = useHighlights(team, who.name);
+  const hl0 = useHighlights(team, who.name);
+  const [ytv, setYtv] = useState([]);
+  useEffect(() => { let on = true; setYtv([]);
+    const top = [...games].filter(g => g.date && (+g.fp || 0) >= 25).sort((a, b) => (+b.fp || 0) - (+a.fp || 0)).slice(0, 3);
+    Promise.all(top.map(g => { const q = { player: who.name, team, date: g.date, opp: g.opp || "" }; return ytFind(q).then(r => (r ? ytItem(r, q) : null)).catch(() => null); }))
+      .then(r => on && setYtv(r.filter(Boolean))); return () => { on = false; }; }, [who.name, team, games.length]);
+  const hl = useMemo(() => (ytv.length ? { ...hl0, load: hl0.load && !ytv.length, items: [...ytv, ...(hl0.items || [])] } : hl0), [hl0, ytv]);
   const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Overview" : `Wk ${W}`], ["form", "Games"], ["split", "Stats"], ["anat", "Fantasy"]]; /* v329 (Max: player cards more concise than team cards) */
   const shortOpp = o => (teamLook(o) || {}).name || o;
   return html`<div className="pc-back" onClick=${onClose}>
@@ -12355,7 +12516,10 @@ function gcFx() {
 }
 /* v332 (Max: Gamecast showed no response): always say what happened. A new tab opens in the background in some browsers, and a blocked pop-up used to navigate the whole app away - now it's a toast with a link you can tap. */
 const gcNote = (msg, ms) => window.dispatchEvent(new CustomEvent("cbb-toast", { detail: { msg, ms } }));
-const gcGo = q => { const u = GC_BASE + "?sport=bb" + q + gcFx(); let w = null; try { w = window.open(u, "_blank"); if (w) w.opener = null; } catch (e) { }
+const gcGo = q => { const u = GC_BASE + "?sport=bb" + q + gcFx();
+  /* v348: from the home-screen app a new tab drops you into Safari; open Gamecast in place (its "‹ Fantasy CBB" link comes back) */
+  if ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone) { location.href = u; return true; }
+  let w = null; try { w = window.open(u, "_blank"); if (w) w.opener = null; } catch (e) { }
   gcNote(w ? "Gamecast opened in a new tab" : html`<span>Your browser blocked the new tab. <a className="toast-a" href=${u} target="_blank" rel="noopener" onClick=${() => gcNote("")}>Open Gamecast ›</a></span>`, w ? 2600 : 9000); return true; };
 const gcOpen = g => { const id = gcEspnId(g); if (id && gcGo("&team=both&pin=1&event=" + encodeURIComponent(id))) return; window.dispatchEvent(new CustomEvent("cbb-gc", { detail: g })); };
 /** a school's game today (live first) on the board; the board's own game picker with the league filter */
@@ -12781,7 +12945,7 @@ function LottoCard({ S, g }) {
   const top = sc[ms[0].id].total, win = ms.filter(m => sc[m.id].total === top);
   return html`<div className="lt-card">
     <button type="button" className="lt-head" aria-expanded=${open} onClick=${() => setOpen(!open)}>
-      <span className="lt-t"><b>${g.label}</b><small>Picks 1–${g.n} | ${win.length === 1 ? `won by ${win[0].short}` : "tied"}</small></span>
+      <span className="lt-t"><b>${g.label}</b><small>Picks 1–${g.n} · ${win.length === 1 ? `won by ${win[0].short}` : "tied"}</small></span>
       <span className="lt-sc">${ms.map(m => html`<span key=${m.id} className=${"lt-s" + (sc[m.id].total === top ? " w" : "")} style=${{ "--mc": m.color }}><${SgMono} m=${m} sm=${true} /><b>${sc[m.id].total}</b></span>`)}</span>
       <span className="lt-go" aria-hidden="true">${open ? "▴" : "▾"}</span>
     </button>
@@ -13068,13 +13232,14 @@ function Trophies({ S }) {
   const scored = weeks.filter(w => !w.live || w.hasGames);
   const PS = Object.values((S.pstats && S.pstats.players) || {});
   const short = id => mgrOf(settings, id).abbr;
-  const gOurs = games.slice(0, 5).map(g => ({ key: g.player + g.date, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
-  const gAll = useMemo(() => PS.filter(p => p.best && p.best.fp != null).sort((a, b) => b.best.fp - a.best.fp).slice(0, 5).map(p => { const own = games.find(g => normName(g.player) === normName(p.n) && g.date === p.best.date), wk = trWeekOf(settings, p.best.date);
-    return { key: p.n + p.best.date, name: p.n, team: p.t, v: p.best.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(p.t) || {}).name || p.t} vs ${p.best.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
-  const pWeek = useMemo(() => { const o = []; scored.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => p.name && o.push({ key: p.name + w.week, name: p.name, team: p.team, v: p.fp || 0, c: m.color, sub: `${(teamLook(p.team) || {}).name || p.team || ""} | ${p.gp || 0} G | Wk ${w.week} | ${m.abbr}` })))); return o.sort((a, b) => b.v - a.v).slice(0, 5); }, [scored, settings]);
-  const pOurs = [...players].sort((a, b) => b.fp - a.fp).slice(0, 5).map(r => { const by = settings.managers.filter(m => r.by[m.id]); const top = by.sort((a, b) => (r.by[b.id] || 0) - (r.by[a.id] || 0))[0];
-    return { key: r.key, name: r.name, team: r.team, v: r.fp, c: top ? top.color : null, sub: `${(teamLook(r.team) || {}).name || r.team || ""} | ${r.drafted} wk${r.drafted === 1 ? "" : "s"} | ${settings.managers.filter(m => r.by[m.id]).map(m => `${m.abbr} ${r.by[m.id]}`).join(" ")}` }; });
-  const pSea = useMemo(() => PS.filter(p => p.fp != null).sort((a, b) => b.fp - a.fp).slice(0, 5).map(p => ({ key: p.n + p.t, name: p.n, team: p.t, v: p.fp, c: null, sub: `${(teamLook(p.t) || {}).name || p.t} | ${p.gp} G` })), [S.pstats]);
+  const gOurs = games.slice(0, 10).map(g => ({ key: g.player + g.date, date: g.date, opp: g.opp, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
+  const gAll = useMemo(() => PS.filter(p => p.best && p.best.fp != null).sort((a, b) => b.best.fp - a.best.fp).slice(0, 10).map(p => { const own = games.find(g => normName(g.player) === normName(p.n) && g.date === p.best.date), wk = trWeekOf(settings, p.best.date);
+    return { key: p.n + p.best.date, date: p.best.date, opp: p.best.opp, name: p.n, team: p.t, v: p.best.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(p.t) || {}).name || p.t} vs ${p.best.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
+  const pWeek = useMemo(() => { const o = []; scored.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => { if (!p.name) return; const bg = games.filter(g => g.player === p.name && g.week === w.week).sort((a, b) => b.fp - a.fp)[0]; o.push({ key: p.name + w.week, date: bg && bg.date, opp: bg && bg.opp, name: p.name, team: p.team, v: p.fp || 0, c: m.color, sub: `${(teamLook(p.team) || {}).name || p.team || ""} | ${p.gp || 0} G | Wk ${w.week} | ${m.abbr}` }); }))); return o.sort((a, b) => b.v - a.v).slice(0, 10); }, [scored, settings, games]);
+  const pOurs = [...players].sort((a, b) => b.fp - a.fp).slice(0, 10).map(r => { const by = settings.managers.filter(m => r.by[m.id]); const top = by.sort((a, b) => (r.by[b.id] || 0) - (r.by[a.id] || 0))[0];
+    const bg = games.filter(g => g.player === r.name).sort((a, b) => b.fp - a.fp)[0];
+    return { key: r.key, date: bg && bg.date, opp: bg && bg.opp, name: r.name, team: r.team, v: r.fp, c: top ? top.color : null, sub: `${(teamLook(r.team) || {}).name || r.team || ""} | ${r.drafted} wk${r.drafted === 1 ? "" : "s"} | ${settings.managers.filter(m => r.by[m.id]).map(m => `${m.abbr} ${r.by[m.id]}`).join(" ")}` }; });
+  const pSea = useMemo(() => PS.filter(p => p.fp != null).sort((a, b) => b.fp - a.fp).slice(0, 10).map(p => ({ key: p.n + p.t, date: p.best && p.best.date, opp: p.best && p.best.opp, name: p.n, team: p.t, v: p.fp, c: null, sub: `${(teamLook(p.t) || {}).name || p.t} | ${p.gp} G` })), [S.pstats]);
   const champs = [{ yr: "2025–26", t: "season", m: mgrOf(settings, "sv") }, { yr: "2026", t: "mm", m: mgrOf(settings, "sv") }];
   const over = !!(history.weeks || {})[settings.weeks]; if (over && table.rows[0]) champs.push({ yr: "2026–27", t: "season", m: table.rows[0].m });
   const rec = []; const g0 = games[0];
@@ -13089,39 +13254,89 @@ function Trophies({ S }) {
   const past = ((media && media.pastClub) || PAST_CLUB_SEED).map(g => { if (g.mgr || g.season !== S1_ID) return g; const x = S1_70.find(y => { const sd = PAST_CLUB_SEED.find(z => z.id === y[0]); return sd && sd.player === g.player && sd.date === g.date; }); return x ? { ...g, mgr: x[2] } : g; });
   const c70 = [...past.map(g => ({ ...g, yr: String(g.season || "").replace("20", "").replace("-", "–") })), ...club.map(g => ({ player: g.player, team: g.team, fp: g.fp, mgr: g.manager, yr: "26–27", date: g.date }))].sort((a, b) => b.fp - a.fp || String(a.date).localeCompare(String(b.date)));
   const close70 = g0 && g0.fp < settings.seventy ? g0 : null;
-  return html`<div className="tr2">
-    <div className="tr-head"><h2>Trophy Room</h2><span>${scored.length ? `2026–27 | through ${wkName(scored[scored.length - 1].week)}` : "2026–27"}</span><button type="button" className="tr-lorebtn" onClick=${() => setLore(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg>Lore</button></div>
-
-    <section className="tr-raft"><div className="tr-truss" aria-hidden="true"></div><i className="tr-cable" aria-hidden="true"></i>
-      <div className="tr-bns">${champs.map((c, i) => html`<div key=${i} className="tr-bn" style=${{ "--mc": c.m.color, animationDelay: -i * 5 + "s" }}><i className="hk l"></i><i className="hk r"></i><div className="cloth"><div className="hem"><i></i><i></i></div>
-        <div className="bd"><span className="crest">${c.t === "mm" ? TR_CUP(26) : TR_BALL(26)}</span><span className="tr-tm">${c.m.short}</span><span className="yr">${c.yr}</span><span className="tr-lgx">Fantasy CBB</span><span className="ev">${c.t === "mm" ? html`March Madness<br />Champion` : "Champion"}</span></div><div className="stripe"></div></div></div>`)}</div>
+  // v349 (Max: "redo the trophy room", "as clean and seamless as the home page or stats", "truly"): built from the Stats page's own parts
+  // (leader tiles, table panel, player cell, segmented control). Only titles that were won get a tile (Max: "he hasnt earned it").
+  { const wonR = [...(S.table || table).rows].sort((a, b) => b.won - a.won); if (wonR[0] && wonR[0].won) rec.splice(4, 0, { k: "Most weeks won", v: wonR[0].won, n: `${wonR[0].m.short} | ${wonR.slice(1).map(x => `${x.m.abbr} ${x.won}`).join(" | ")}`, c: wonR[0].m.color }); }
+  const dot = t => String(t || "").replace(/ \| /g, " · ");
+  const pw0 = pWeek[0], bw0 = bw && bw.v ? bw : null;
+  const tiles = [
+    ...champs.map(c => ({ k: `${c.yr} ${c.t === "mm" ? "March Madness" : "champion"}`, v: c.t === "mm" ? "1st" : "1st", m: c.m, n: c.t === "mm" ? "Tournament draft" : "Season" })),
+    g0 ? { k: "Single-game high", v: fmtN(g0.fp), name: g0.player, team: g0.team, n: `vs ${g0.opp} · Wk ${g0.week}`, q: { team: g0.team, date: g0.date, player: g0.player, opp: g0.opp } } : null,
+    pw0 ? { k: "Best player week", v: fmtN(pw0.v), name: pw0.name, team: pw0.team, n: dot(pw0.sub).split(" · ").slice(1).join(" · "), q: pw0.date ? { team: pw0.team, date: pw0.date, player: pw0.name, opp: pw0.opp } : null } : null,
+    bw0 ? { k: "Best team week", v: fmtN(bw0.v), m: bw0.m, n: wkName(bw0.w) } : null,
+    { k: `${settings.seventy} Club`, v: String(c70.length), n: close70 ? `closest this season: ${lastName(close70.player)} ${fmtN(close70.fp)}` : "all-time games" },
+  ].filter(Boolean);
+  return html`<div className="pl tx">
+    <section>
+      <div className="sec-head"><div><h2>Trophy Room</h2><p className="sub">Champions, records and the ${settings.seventy} Club. League scoring.</p></div>
+        <div className="pl-seg sm"><button type="button" onClick=${() => setLore(true)}>Lore</button></div></div>
+      <div className="pl-ld">${tiles.map((t, i) => html`<div key=${i} className="pl-li" data-player=${t.name || null} data-team=${t.name ? t.team || "" : null}>
+          <span className="k">${t.k}</span><span className="pl-lv">${t.v}</span>
+          ${t.m ? html`<span className="pl-lnm"><${SgMono} m=${t.m} sm=${true} /><b>${t.m.short}</b></span>` : t.name ? html`<span className="pl-lnm"><${TeamMark} team=${t.team} size="xs" /><b>${lastName(t.name)}</b></span>` : null}
+          <small>${t.n}</small>${t.q ? html`<${HlBtn} q=${t.q} title=${t.name} sub=${t.n} />` : null}
+          ${t.name ? html`<span className="pl-lph"><${Avatar} name=${t.name} team=${t.team} size="xl" /></span>` : t.m ? html`<span className="pl-lph tx-cup" style=${{ color: t.m.color }}>${t.k.includes("March") ? TR_CUP(44) : TR_BALL(44)}</span>` : null}
+        </div>`)}</div>
     </section>
-
-    <div className="tr-two">
-      <section><div className="tr-h">Top 5 games<em>${gMode === "ours" ? "single-game FPTS on our rosters" : "single-game FPTS, every D1 game"}</em><${TrSeg} v=${gMode} set=${setGMode} opts=${[["ours", "Ours"], ["all", "All games"]]} /></div>
-        <${TrRank} rows=${gMode === "ours" ? gOurs : gAll} pick="Waiting for tip-off." /></section>
-      <section><div className="tr-h">Top 5 players<em>${pMode === "week" ? "most FPTS by one player in one week" : pMode === "ours" ? "FPTS scored while on our rosters" : "season FPTS, every player"}</em><${TrSeg} v=${pMode} set=${setPMode} opts=${[["week", "Best week"], ["ours", "For us"], ["season", "Season"]]} /></div>
-        <${TrRank} rows=${pMode === "week" ? pWeek : pMode === "ours" ? pOurs : pSea} pick="Waiting for tip-off." /></section>
-    </div>
+    <${TxBoards} S=${S} gOurs=${gOurs} gAll=${gAll} pWeek=${pWeek} pOurs=${pOurs} pSea=${pSea} gMode=${gMode} setGMode=${setGMode} pMode=${pMode} setPMode=${setPMode} />
+    <${TxBook} rec=${rec} rec1=${rec1} />
     <${TrGames} S=${S} games=${games} />
-
-    <section className="tr-70">
-      <div className="tr-70h"><h3>${settings.seventy} Club</h3>
-        ${close70 ? html`<div className="tr-nx" title=${`Closest this season: ${close70.player} ${fmtN(close70.fp)}`}><${TrFace} name=${close70.player} team=${close70.team} size=${26} /><span>${fmtN(close70.fp)}</span><div className="mt"><i style=${{ width: (100 * close70.fp) / settings.seventy + "%" }}></i></div><span className="g">${settings.seventy}</span></div>` : null}
-        ${readOnly ? null : html`<button type="button" className="tr-70e" onClick=${() => setEdit70(!edit70)}>${edit70 ? "Done" : "Edit"}</button>`}</div>
-      <div className="tr-70g">${c70.map((g, i) => { const t = teamLook(g.team), url = trHead(g.player), m = g.mgr ? mgrOf(settings, g.mgr) : null;
-        return html`<div key=${(g.id || g.player) + i} className="tr-mem" style=${{ "--d": -i * 1.1 + "s" }} data-player=${g.player} data-team=${g.team || ""}><div className="ring"></div><div className="inner"><span className="shine"></span>
-          ${t && t.logo ? html`<img className="logo" src=${t.logo} alt="" />` : null}<div className="halo"></div>
-          ${url ? html`<img className="hs" src=${url} alt="" />` : html`<span className="ini">${String(g.player).split(/\s+/).map(w => w[0]).slice(0, 2).join("")}</span>`}
-          <div className="fp">${fmtN(g.fp)}</div><div className="nm">${g.player}</div>
-          <div className="ft"><span>${g.yr}</span>${m ? html`<span className="mg" style=${{ background: m.color }}>${m.abbr}</span>` : null}</div></div></div>`; })}
-        <div className="tr-mem open"><div className="inner"><div className="q">?</div></div></div></div>
+    <section>
+      <div className="sec-head"><div><h2>${settings.seventy} Club</h2><p className="sub">Every ${settings.seventy}-FPTS game in league history${close70 ? `. Closest this season: ${close70.player}, ${fmtN(close70.fp)}` : ""}.</p></div>
+        ${readOnly ? null : html`<div className="pl-seg sm"><button type="button" className=${edit70 ? "on" : ""} onClick=${() => setEdit70(!edit70)}>${edit70 ? "Done" : "Edit"}</button></div>`}</div>
+      <div className="pl-tw"><div className="tscroll"><table className="pl-t tx-t">
+        <thead><tr><th className="num">#</th><th>Player</th><th className="hm">Game</th><th className="hm">Season</th><th className="num">FPTS</th><th>League</th></tr></thead>
+        <tbody>${c70.map((g, i) => { const m = g.mgr ? mgrOf(settings, g.mgr) : null;
+          return html`<tr key=${(g.id || g.player) + i} data-player=${g.player} data-team=${g.team || ""}><td className="num pl-n">${i + 1}</td>
+            <td><div className="pl-who"><${Avatar} name=${g.player} team=${g.team} /><div><b>${g.player}</b><span><${TeamMark} team=${g.team} size="xs" /><i className="pl-sch">${(teamLook(g.team) || {}).name || g.team || "—"}</i>${g.date ? html`<${HlBtn} q=${{ team: g.team, date: g.date, player: g.player, opp: g.opp, ha: g.ha }} title=${g.player} sub=${`${fmtN(g.fp)} FPTS${g.opp ? ` · ${g.ha || "vs"} ${g.opp}` : ""}`} />` : null}</span></div></div></td>
+            <td className="hm tx-d">${g.opp ? `${g.ha || "vs"} ${g.opp}` : "—"}${g.pts != null ? html`<small>${g.pts} pts · ${g.reb} reb · ${g.ast} ast</small>` : null}</td>
+            <td className="hm tx-d">${g.yr}</td><td className="num tx-big">${fmtN(g.fp)}</td>
+            <td>${m ? html`<${SgMono} m=${m} sm=${true} />` : html`<span className="tx-none">Unpicked</span>`}</td></tr>`; })}</tbody></table></div></div>
+      ${edit70 ? html`<${ClubHistory} S=${S} club=${club} />` : null}
     </section>
-    ${edit70 ? html`<${ClubHistory} S=${S} club=${club} />` : null}
-
-    <section className="tr-lot">${LOTTO.map(g => html`<${TrLotto} key=${g.yr} S=${S} g=${g} />`)}</section>
+    <section>
+      <div className="sec-head"><div><h2>Mock drafts</h2><p className="sub">Our NBA lottery mocks against the real order. Exact +2, off by one +1.</p></div></div>
+      <div className="tx-lot">${LOTTO.map(g => html`<${LottoCard} key=${g.yr} S=${S} g=${g} />`)}</div>
+    </section>
     ${lore ? html`<${TrLore} S=${S} rec=${rec} rec1=${rec1} onClose=${() => setLore(false)} />` : null}
   </div>`;
+}
+/** Trophy Room leaderboards: one table, three views (same parts as the Stats table) */
+function TxBoards({ S, gOurs, gAll, pWeek, pOurs, pSea, gMode, setGMode, pMode, setPMode }) {
+  const [view, setView] = useState("games");
+  const { settings } = S, dot = t => String(t || "").replace(/ \| /g, " · ");
+  const list = view === "games" ? (gMode === "ours" ? gOurs : gAll) : view === "weeks" ? pWeek : (pMode === "season" ? pSea : pOurs);
+  const mx = Math.max(1, ...list.map(r => r.v));
+  const mOf = r => settings.managers.find(m => m.color === r.c) || null;
+  const sub = view === "games" ? (gMode === "ours" ? "Best single games on our rosters" : "Best single games, every Power-conference game") : view === "weeks" ? "Most FPTS by one player in one week" : (pMode === "season" ? "Season FPTS, every player" : "FPTS scored while on our rosters");
+  return html`<section>
+    <div className="sec-head"><div><h2>Leaderboards</h2><p className="sub">${sub}.</p></div></div>
+    <div className="pl-bar">
+      <div className="pl-seg sm">${[["games", "Best games"], ["weeks", "Best weeks"], ["season", "Season"]].map(([k, l]) => html`<button key=${k} type="button" className=${view === k ? "on" : ""} onClick=${() => setView(k)}>${l}</button>`)}</div>
+      ${view === "games" ? html`<div className="pl-seg sm">${[["ours", "Ours"], ["all", "All games"]].map(([k, l]) => html`<button key=${k} type="button" className=${gMode === k ? "on" : ""} onClick=${() => setGMode(k)}>${l}</button>`)}</div>` : null}
+      ${view === "season" ? html`<div className="pl-seg sm">${[["ours", "For us"], ["season", "Everyone"]].map(([k, l]) => html`<button key=${k} type="button" className=${pMode === k ? "on" : ""} onClick=${() => setPMode(k)}>${l}</button>`)}</div>` : null}
+    </div>
+    <div className="pl-tw"><div className="tscroll"><table className="pl-t tx-t">
+      <thead><tr><th className="num">#</th><th>Player</th><th className="hm">${view === "season" ? "Detail" : view === "weeks" ? "Week" : "Game"}</th><th className="c-fp">FPTS</th><th>League</th></tr></thead>
+      <tbody>${list.length ? list.map((r, i) => { const parts = dot(r.sub).split(" · "), m = mOf(r);
+        return html`<tr key=${r.key || i} data-player=${r.name} data-team=${r.team || ""}><td className="num pl-n">${i + 1}</td>
+          <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${parts[0] || "—"}</i>${r.date ? html`<${HlBtn} q=${{ team: r.team, date: r.date, player: r.name, opp: r.opp }} title=${r.name} sub=${dot(r.sub)} />` : null}</span></div></div></td>
+          <td className="hm tx-d">${parts.slice(1).filter(x => !/^(MW|SV|PW)$/.test(x) && !/^(MW|SV|PW) \d/.test(x)).join(" · ")}${r.tag ? html`<small>${r.tag}</small>` : null}</td>
+          <td><div className="pl-fp"><span className="pl-fb"><span style=${{ width: (100 * r.v) / mx + "%" }}></span></span><b>${fmtN(r.v)}</b></div></td>
+          <td>${m ? html`<${SgMono} m=${m} sm=${true} />` : html`<span className="tx-none">—</span>`}</td></tr>`; })
+        : html`<tr><td colSpan="5" className="empty-state">Waiting for tip-off.</td></tr>`}</tbody></table></div></div>
+  </section>`;
+}
+/** Trophy Room record book: one season at a time (no all-time, per Max) */
+function TxBook({ rec, rec1 }) {
+  const [sea, setSea] = useState("now");
+  const list = sea === "now" ? rec : rec1;
+  return html`<section>
+    <div className="sec-head"><div><h2>Record book</h2><p className="sub">The league's marks, one season at a time.</p></div>
+      <div className="pl-seg sm">${[["now", "2026–27"], ["s1", "2025–26"]].map(([k, l]) => html`<button key=${k} type="button" className=${sea === k ? "on" : ""} onClick=${() => setSea(k)}>${l}</button>`)}</div></div>
+    <div className="pl-tw"><div className="tscroll"><table className="pl-t tx-t">
+      <thead><tr><th>Record</th><th>Holder</th><th className="num">Mark</th></tr></thead>
+      <tbody>${list.map((r, i) => html`<tr key=${i}><td className="tx-rk">${r.k}</td><td className="tx-d">${String(r.n).replace(/ \| /g, " · ")}</td><td className="num tx-big">${r.v}</td></tr>`)}</tbody></table></div></div>
+  </section>`;
 }
 function TrophiesOld({ S }) {
   const { settings, weeks, history, table } = S;
@@ -14218,6 +14433,17 @@ function MgrLogoPick({ m, i, up, S }) {
     </div>` : null}
   </div>`;
 }
+/** v351: YouTube key for automatic highlight search. Kept in this browser only; found videos are shared through news/yt */
+function YtPanel({ S }) {
+  const [k, setK] = useState(ytKey()), [saved, setSaved] = useState(!!ytKey()), [n, setN] = useState(null);
+  useEffect(() => { ytLoad().then(m => setN(Object.values(m || {}).filter(x => x && x.id).length)); }, []);
+  let used = 0; try { const c = JSON.parse(localStorage.getItem("fcbb-yt-n") || "{}"); if (c.d === new Date().toISOString().slice(0, 10)) used = c.n || 0; } catch (e) { }
+  const save = () => { try { k.trim() ? localStorage.setItem("fcbb-yt-key", k.trim()) : localStorage.removeItem("fcbb-yt-key"); } catch (e) { } setSaved(!!k.trim()); Object.keys(YTC).forEach(x => delete YTC[x]); };
+  return html`<${SCard} title="YouTube highlights" hint=${saved ? `On · ${n == null ? "…" : n} videos found so far · ${used} of 90 searches used today` : "Off · paste a YouTube Data API key to search school, conference and network channels automatically"}>
+    <div className="yt-set"><input type="password" autocomplete="off" spellcheck="false" placeholder="YouTube Data API key" value=${k} onInput=${e => setK(e.target.value)} />
+      <div className="pl-seg sm"><button type="button" className="on" onClick=${save}>${saved && k.trim() === ytKey() ? "Saved" : "Save"}</button></div></div>
+    <p className="tx-none" style=${{ marginTop: "8px" }}>Stays in this browser. Each game is searched once and the video is saved for everyone.</p></${SCard}>`;
+}
 function Setup({ S }) {
   const { settings, api } = S;
   const up = fn => api.updateSettings(s => { fn(s); return s; });
@@ -14293,7 +14519,7 @@ function Setup({ S }) {
               <${SF} lab="Minimum guards"><${Stepper} id="set-ming" value=${settings.minG} min=${0} max=${15} onChange=${v => up(s => { s.minG = v; })} /><//>
               <${SF} lab="Minimum forwards"><${Stepper} id="set-minf" value=${settings.minF} min=${0} max=${15} onChange=${v => up(s => { s.minF = v; })} /><//>
             <//>` : null}
-          ${!lockd && sec === "media" ? html`<${PlayerDbPanel} S=${S} /><${HeadshotsPanel} S=${S} /><${LogosPanel} S=${S} /><${ChannelLogosPanel} S=${S} /><${NbaLogosPanel} S=${S} /><${AssetsPanel} S=${S} />` : null}
+          ${!lockd && sec === "media" ? html`<${YtPanel} S=${S} /><${PlayerDbPanel} S=${S} /><${HeadshotsPanel} S=${S} /><${LogosPanel} S=${S} /><${ChannelLogosPanel} S=${S} /><${NbaLogosPanel} S=${S} /><${AssetsPanel} S=${S} />` : null}
           ${!lockd && sec === "colors" ? html`<${SchoolColors} S=${S} />` : null}
           ${!lockd && sec === "rules" ? html`<details className="st-more st-rulesx"><summary>What Scott and Parker see</summary><${SCard} title="How the league works"><${RulesList} settings=${settings} owner=${true} /><//></details>` : null}
           ${!lockd && sec === "log" ? html`<${LogPanel} S=${S} />` : null}
@@ -15122,7 +15348,7 @@ function App() {
     <main className="wrap"><${EventRibbon} ev=${EV} /><${ClockBar} S=${S} tab=${tab} go=${go} /><${Page} S=${S} /></main>
     <${SkinBottom} S=${S} skin=${skin} />
     <${PlayerCardHost} S=${S} />
-    <${GcHost} S=${S} />
+    <${GcHost} S=${S} /><${HlHost} />
     <${GameSheetHost} S=${S} />
     <${TeamCardHost} S=${S} />
     <nav className="mtab" aria-label="Pages">${[["home", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"], ["lineups", "Draft", "M4 5h16M4 12h16M4 19h10"], ["standings", "Standings", "M5 20V10M12 20V4M19 20v-7"], ["players", "Stats", "M4 4h16v16H4zM4 10h16M10 4v16"]].map(([k, l, d]) => html`<button key=${k} type="button" className=${"mtab-b" + ((tab === "boxscores" ? "players" : tab) === k ? " on" : "")} aria-current=${tab === k ? "page" : null} onClick=${() => { setMoreOpen(false); go(k); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${d} /></svg><span>${l}</span>${k === "lineups" && myPick ? html`<i className="tab-dot" title="Your pick"></i>` : null}</button>`)}

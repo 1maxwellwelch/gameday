@@ -101,6 +101,16 @@ test("a manager's page never writes league data on load", async ({ page }) => {
   expect(await protectedWrites(page)).toEqual([]);
 });
 
+test("trophy room: Stats parts, and only titles that were won get a tile", async ({ page }) => {
+  // Max (2026-12-21): the season leader isn't a champion until the season is over ("he hasnt earned it").
+  await page.setViewportSize(VIEWPORTS.desktop);
+  const errors = await openApp(page, { theme: "light", hash: "trophies" });
+  await expect(page.locator(".tx .pl-ld .pl-li").first()).toBeVisible();
+  await expect(page.locator(".tx .pl-ld")).not.toContainText(/in progress|leads by/i);
+  await expect(page.locator(".tx .pl-tw").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("the Gamecast pill counts league games only", async ({ page }) => {
   // The live feed carries league games (r: 1) and other Power games (r: 0). The pill said "3 live" with no league game on.
   await page.setViewportSize(VIEWPORTS.desktop);
@@ -126,6 +136,16 @@ test.describe("gamecast", () => {
       expect(errors).toEqual([]);
     });
   }
+  test("gamecast is sized for a phone, not a TV", async ({ page }) => {
+    // The board's unit was 1% of a 1920x1200 TV (min(1vh, .625vw)): about 2.4px on a phone, so text came out 4-7px.
+    await page.setViewportSize(VIEWPORTS.phone);
+    await page.context().route("**/*", route => (ALLOWED.test(route.request().url()) ? route.continue() : outside(route)));
+    await page.clock.setFixedTime(NOW);
+    await page.goto("/gamecast.html");
+    await page.waitForTimeout(1500);
+    const u = await page.evaluate(() => { const d = document.createElement("div"); d.style.width = "calc(var(--u) * 100)"; document.body.appendChild(d); const w = d.getBoundingClientRect().width; d.remove(); return w / 100; });
+    expect(u).toBeGreaterThanOrEqual(5);
+  });
   test("gamecast survives a missing conference logo", async ({ page }) => {
     // The ticker's conference logo is in the page before the script that defines its fallback; a failed load used to throw.
     const errors = [];
