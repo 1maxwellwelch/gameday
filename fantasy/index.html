@@ -4579,28 +4579,7 @@ html[data-event="xmas"] .brand::after,
 .tr-bn .stripe{ position: absolute; left: 8px; right: 8px; bottom: 12px; height: 7px; background: linear-gradient(#fff 0 2px,transparent 2px 5px,#fff 5px); }
 .tr-two{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; }
 /* Every game on our rosters (Dec 19): all text in the theme's ink so it reads at 4.5:1 in light and dark; one game per row on phones. */
-.tr-gx{ border-top: 1px solid var(--line); padding-top: 10px; color: var(--ink); }
-.tr-gx summary{ cursor: pointer; display: flex; align-items: baseline; gap: 8px; font: 900 italic 16px/1.2 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--ink); }
-.tr-gx summary em{ font: 600 11px Figtree, sans-serif; font-style: normal; text-transform: none; color: var(--ink); }
-.tr-gxf{ display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
-.tr-gxf select, .tr-gxf input[type=search]{ font: 600 13px Figtree, sans-serif; color: var(--ink); background: var(--sf); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
-.tr-gxf input[type=search]{ flex: 1 1 120px; }
-.tr-gxf label{ display: inline-flex; align-items: center; gap: 5px; font: 600 13px Figtree, sans-serif; color: var(--ink); }
-.tr-gxs{ margin: 2px 0 6px; font: 500 12.5px/1.4 Figtree, sans-serif; color: var(--ink); }
-.tr-gxl{ list-style: none; margin: 0; padding: 0; }
-.tr-gxl li{ display: grid; grid-template-columns: 22px 46px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
-.tr-gxl li.tap{ cursor: pointer; } .tr-gxl li.tap:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; } /* Dec 21: a game row opens Max's Game sheet */
-.tr-gxl .rk{ font: 800 12px/1 Figtree, sans-serif; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
-.tr-gxl b{ font: 900 italic 20px/1 "Barlow Condensed", sans-serif; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
-.tr-gxl .nm{ display: block; font: 800 13px/1.2 Figtree, sans-serif; color: var(--ink); }
-.tr-gxl .sb{ display: block; font: 500 11.5px/1.35 Figtree, sans-serif; color: var(--ink); overflow-wrap: anywhere; }
-.tr-gxl .mg{ display: inline-flex; align-items: center; gap: 4px; font: 800 11px/1 Figtree, sans-serif; color: var(--ink); }
-.tr-gxl .mg i{ width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.tr-gxm{ margin-top: 8px; font: 700 12.5px Figtree, sans-serif; color: var(--ink); background: var(--sf2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-.tr-gxl .nm{ overflow-wrap: anywhere; }
 /* Phones (Dec 19 design): 16px fields so iPhone Safari doesn't zoom the page on focus; 40px-tall controls for thumbs; the rank column fits three digits. */
-@media (max-width:640px){ .tr-gxf select{ flex: 1 1 45%; } .tr-gxf select, .tr-gxf input[type=search]{ font-size: 16px; min-height: 40px; } .tr-gxf label{ min-height: 40px; font-size: 14px; } .tr-gxf input[type=checkbox]{ width: 20px; height: 20px; }
-  .tr-gxm{ min-height: 40px; width: 100%; font-size: 14px; } .tr-gxl li{ grid-template-columns: 24px 40px minmax(0,1fr) auto; gap: 6px; } }
 .tr-h{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; font: 900 italic 16px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .tr-h em{ font: 600 11px Figtree, sans-serif; font-style: normal; color: #77777f; text-transform: none; }
 .tr-seg{ margin-left: auto; display: inline-flex; background: #f1f1f4; border-radius: 999px; padding: 2px; flex: none; }
@@ -6391,6 +6370,15 @@ html:not([data-skin]) .when .gcp:not(.on).pulse{ animation: none !important; }
 .tx-t td.tx-big{ font: 800 20px/1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
 .tx-t td.tx-rk{ font-weight: 700; color: var(--ink); white-space: nowrap; }
 .tx-none{ font-size: 12px; color: var(--faint); }
+.tr-gxf{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.tr-gxf select{ font: 600 13px var(--font); color: var(--ink); background: var(--sf); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 34px; }
+.tr-gxf .pl-q{ flex: 1 1 140px; max-width: 220px; }
+.tr-gxf label{ display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--font); color: var(--ink); }
+.tr-gxt tr.tap{ cursor: pointer; } .tr-gxt tr.tap:hover td{ background: var(--sf2); } .tr-gxt tr.tap:focus-visible{ outline: 2px solid var(--ink); outline-offset: -2px; }
+.tr-gx .tx-t td.tx-d small{ color: var(--muted); }
+.tr-gxmg{ display: inline-flex; align-items: center; gap: 5px; font: 700 12px var(--font); color: var(--ink); } .tr-gxmg i{ width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tr-gxm{ margin-top: 10px; min-height: 40px; width: 100%; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font: 700 13px var(--font); cursor: pointer; }
+@media (max-width: 640px){ .tr-gxf select{ flex: 1 1 45%; font-size: 16px; min-height: 40px; } .tr-gxf .pl-q{ max-width: none; font-size: 16px; min-height: 40px; } .tr-gxf label{ min-height: 40px; font-size: 14px; } }
 .tx-lot{ display: flex; flex-direction: column; gap: 10px; } .tx-lot .lt-card{ border-radius: 16px; }
 @media (max-width: 760px){ .tx-t{ table-layout: fixed; width: 100%; } .tx-t th:first-child{ width: 30px; } .tx-t th.c-fp, .tx-t th.num:not(:first-child){ width: 56px; } .tx-t th:last-child{ width: 56px; }
   .tx-t .pl-fb{ display: none; } .tx-t td .pl-who b{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } .tx-t td .pl-who > div{ min-width: 0; } .tx-t th:nth-child(2){ width: auto; } }
@@ -13209,19 +13197,31 @@ function TrGames({ S, games }) {
   const [mgr, setMgr] = useState(""), [wk, setWk] = useState(0), [sch, setSch] = useState(""), [dd, setDd] = useState(false), [lim, setLim] = useState(25);
   const weeksIn = useMemo(() => [...new Set(games.map(g => g.week))].filter(Boolean).sort((a, b) => a - b), [games]);
   const r = useMemo(() => gameFinder(games, { manager: mgr, week: wk, school: sch, dd, limit: lim }), [games, mgr, wk, sch, dd, lim]);
-  return html`<details className="tr-gx"><summary>Every game on our rosters<em>${r.total} game${r.total === 1 ? "" : "s"}</em></summary>
+  const open = g => gsOpen({ d: g.date, a: g.team, b: g.opp });
+  const stat = g => [g.pts != null ? g.pts + " pts" : "", g.reb != null ? g.reb + " reb" : "", g.ast != null ? g.ast + " ast" : ""].filter(Boolean).join(" · ") + (g.td ? " · triple-double" : g.dd ? " · double-double" : "");
+  /* Dec 22: restyled to Max's rebuilt Trophy Room (section head, filter bar, the 70 Club table); a row opens the Game sheet */
+  return html`<section className="tr-gx">
+    <div className="sec-head"><div><h2>Every game on our rosters</h2><p className="sub">${r.total} finished game${r.total === 1 ? "" : "s"}${r.total ? `, ${r.dd} double-double${r.dd === 1 ? "" : "s"} and ${r.td} triple-double${r.td === 1 ? "" : "s"}` : ""}. Tap a game to open it.</p></div></div>
     <div className="tr-gxf">
       <select aria-label="Manager" value=${mgr} onChange=${e => { setMgr(e.target.value); setLim(25); }}><option value="">All managers</option>${settings.managers.map(m => html`<option key=${m.id} value=${m.id}>${m.short}</option>`)}</select>
       <select aria-label="Week" value=${wk} onChange=${e => { setWk(+e.target.value); setLim(25); }}><option value="0">All weeks</option>${weeksIn.map(w => html`<option key=${w} value=${w}>${wkName(w)}</option>`)}</select>
-      <input type="search" aria-label="School" placeholder="School" value=${sch} onInput=${e => { setSch(e.target.value); setLim(25); }} />
+      <input className="pl-q" type="search" aria-label="School" placeholder="School" value=${sch} onInput=${e => { setSch(e.target.value); setLim(25); }} />
       <label><input type="checkbox" checked=${dd} onChange=${e => { setDd(e.target.checked); setLim(25); }} /> Double-doubles</label>
     </div>
-    ${r.total ? html`<p className="tr-gxs">${r.dd} double-double${r.dd === 1 ? "" : "s"}, ${r.td} triple-double${r.td === 1 ? "" : "s"}</p>` : null}
-    <ol className="tr-gxl">${r.top.map((g, i) => { const m = mgrOf(settings, g.manager);
-      return html`<li key=${g.player + g.date} className="tap" role="button" tabIndex="0" aria-label=${`Open the game: ${g.player}, ${fmtN(g.fp)} FPTS`} onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard],.tm-card")) return; gsOpen({ d: g.date, a: g.team, b: g.opp }); }} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) gsOpen({ d: g.date, a: g.team, b: g.opp }); }}><span className="rk">${i + 1}</span><b>${fmtN(g.fp)}</b><div><span className="nm">${g.player}</span><span className="sb">${gfLine(g)}</span></div><span className="mg"><i style=${{ background: m.color }}></i>${m.abbr}</span></li>`; })}</ol>
-    ${!r.total ? html`<p className="tr-gxs">No finished games match.</p>` : null}
+    ${r.top.length ? html`<div className="pl-tw"><div className="tscroll"><table className="pl-t tx-t tr-gxt">
+      <thead><tr><th className="num">#</th><th>Player</th><th className="hm">Game</th><th className="hm">Week</th><th className="num">FPTS</th><th>League</th></tr></thead>
+      <tbody>${r.top.map((g, i) => { const m = mgrOf(settings, g.manager);
+        return html`<tr key=${g.player + g.date} className="tap" role="button" tabIndex="0" aria-label=${`Open the game: ${g.player}, ${fmtN(g.fp)} FPTS`}
+            onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard],.tm-card")) return; open(g); }} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) open(g); }}>
+          <td className="num pl-n">${i + 1}</td>
+          <td><div className="pl-who"><${Avatar} name=${g.player} team=${g.team} /><div><b data-player=${g.player} data-team=${g.team || ""}>${g.player}</b><span><${TeamMark} team=${g.team} size="xs" /><i className="pl-sch">${g.result} vs ${g.opp}</i></span></div></div></td>
+          <td className="hm tx-d">${fmtD(g.date)}<small>${stat(g)}</small></td>
+          <td className="hm tx-d">${wkName(g.week)}</td>
+          <td className="num tx-big">${fmtN(g.fp)}</td>
+          <td>${m ? html`<span className="tr-gxmg"><i style=${{ background: m.color }}></i>${m.abbr}</span>` : null}</td></tr>`; })}</tbody></table></div></div>`
+      : html`<p className="uc-empty">No finished games match.</p>`}
     ${r.more ? html`<button type="button" className="tr-gxm" onClick=${() => setLim(lim + 25)}>Show ${Math.min(25, r.more)} more</button>` : null}
-  </details>`;
+  </section>`;
 }
 function Trophies({ S }) {
   const { settings, weeks, history, table, media, readOnly } = S;

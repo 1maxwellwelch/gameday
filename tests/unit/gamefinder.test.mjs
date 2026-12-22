@@ -48,32 +48,34 @@ test("one facts line per game", () => {
   assert.equal(gfLine(G("Dee Four", "Iowa", 30, { result: "L" })), "Iowa lost to Rice | 20 pts, 5 reb, 3 ast | Wk 5");
 });
 
-test("display only, folded in the Trophy Room, every text color is the theme's ink", () => {
+test("display only, in Max's Trophy Room section style; its own text colors are the theme's ink or gray", () => {
   const a = html.indexOf("function gameFinder("), b = html.indexOf("const fmtN = ");
   assert.ok(a > 0 && b > a);
-  const c = html.indexOf("function TrGames("), d = html.indexOf("function Trophies(");
+  const c = html.indexOf("function TrGames("), d = html.indexOf("\n}\n", c);
   for (const part of [html.slice(a, b), html.slice(c, d)]) assert.doesNotMatch(part, /\.set\(|\.add\(|setDoc|updateDoc|fbSet|fbWrite|writeBatch|deleteDoc/);
-  assert.match(html, /<details className="tr-gx"><summary>Every game on our rosters/);
+  assert.match(html.slice(c, d), /<section className="tr-gx">\n    <div className="sec-head"><div><h2>Every game on our rosters<\/h2>/);
+  assert.match(html.slice(c, d), /<table className="pl-t tx-t tr-gxt">/);
   assert.match(html, /<\$\{TrGames\} S=\$\{S\} games=\$\{games\} \/>/);
-  const css = [...html.matchAll(/^\.tr-gx[^\n]*$/gm)].map(m => m[0]).join("\n");
+  const css = [...html.matchAll(/^(?:\.tr-gx|@media \(max-width: 640px\)\{ \.tr-gxf)[^\n]*$/gm)].map(m => m[0]).join("\n");
   assert.ok(css.length > 0);
-  for (const m of css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g)) assert.equal(m[1].trim(), "var(--ink)");
-  assert.doesNotMatch(html.slice(c, d), /className="mg" style=/, "the manager chip is a dot plus ink text, not text on the manager's color");
+  for (const m of css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g)) assert.ok(["var(--ink)", "var(--muted)"].includes(m[1].trim()), m[1]);
+  assert.doesNotMatch(html.slice(c, d), /SgMono/, "the manager is a dot plus ink text, not white text on the manager's color");
 });
 
 test("phones: fields are 16px so iPhone Safari doesn't zoom, controls are at least 40px tall", () => {
-  const m = /@media \(max-width:640px\)\{ \.tr-gxf select\{[^\n]*\n[^\n]*\}/.exec(html);
+  const m = /@media \(max-width: 640px\)\{ \.tr-gxf select\{[^\n]*\}/.exec(html);
   assert.ok(m, "phone rule for the game list");
-  assert.match(m[0], /\.tr-gxf select, \.tr-gxf input\[type=search\]\{ font-size: 16px; min-height: 40px; \}/);
-  assert.match(m[0], /\.tr-gxm\{ min-height: 40px;/);
-  assert.match(m[0], /grid-template-columns: 24px/);
+  assert.match(m[0], /\.tr-gxf select\{ flex: 1 1 45%; font-size: 16px; min-height: 40px; \}/);
+  assert.match(m[0], /\.tr-gxf \.pl-q\{ max-width: none; font-size: 16px; min-height: 40px; \}/);
+  assert.match(html, /\.tr-gxm\{ margin-top: 10px; min-height: 40px;/);
 });
 
 test("each game row opens the Game sheet for that date and those two schools; player and school links inside keep their own action", () => {
   const src = fs.readFileSync(appPath("fantasy/index.html"), "utf8");
-  const at = src.indexOf("return html`<li key=${g.player + g.date}"), row = src.slice(at, src.indexOf("</li>`", at));
-  assert.match(row, /gsOpen\(\{ d: g\.date, a: g\.team, b: g\.opp \}\)/);
-  assert.match(row, /closest\("\[data-player\],\[data-tcard\],\.tm-card"\)\) return;/);
+  const c = src.indexOf("function TrGames("), body = src.slice(c, src.indexOf("\n}\n", c));
+  assert.match(body, /const open = g => gsOpen\(\{ d: g\.date, a: g\.team, b: g\.opp \}\);/);
+  const at = body.indexOf('<tr key=${g.player + g.date}'), row = body.slice(at, body.indexOf("</tr>`", at));
+  assert.match(row, /closest\("\[data-player\],\[data-tcard\],\.tm-card"\)\) return; open\(g\);/);
   assert.match(row, /role="button" tabIndex="0"/);
   assert.ok(src.includes("function GameSheetHost("), "the Game sheet is on this branch");
 });
