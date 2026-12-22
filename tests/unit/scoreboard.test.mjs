@@ -53,7 +53,7 @@ test("filters: ours, Top 25, Power, all", () => {
 test("the Stats tab shows Scores first; rows open the Game sheet; it refreshes only while a game is live", () => {
   const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
   assert.ok(src.includes('return html`<div className="pl">\n    <${Scoreboard} S=${S} />'));
-  const c = src.slice(src.indexOf("function Scoreboard("), src.indexOf("function Players("));
+  const at = src.indexOf("function Scoreboard("), c = src.slice(at, src.indexOf("\n}\n", at));
   assert.match(c, /gsOpen\(\{ id: g\.id \}\)/);
   assert.match(c, /=== "in"\)\) t = setTimeout\(run, 30000\)/);
   assert.doesNotMatch(c, /odds|spread|overUnder|predict/i);
