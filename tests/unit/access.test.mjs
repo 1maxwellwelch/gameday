@@ -140,3 +140,12 @@ test("the app never reads the whole list for identity; only the commissioner's e
   assert.match(src, /accessReadMine\(dbRef\.current, window\.FCBB_EMAIL\)/);
   assert.match(src, /else if \(v === false\) \{ setMeLocal\(""\); \}/, "a cleared id also clears the device copy");
 });
+
+test("header (Max's one-row header): the I'm picker hides by the roster check, never a typed address list", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  const at = src.indexOf('<div className="hdr-me"'), line = src.slice(src.lastIndexOf("\n", at), src.indexOf("\n", at));
+  assert.ok(at > 0, "header picker found");
+  assert.match(line, /accessWho\(store\.roster, window\.FCBB_EMAIL\) && meNow \? null :/);
+  assert.doesNotMatch(line, /@[a-z0-9-]+\.[a-z]{2,}/i, "no addresses in the header");
+  assert.match(line, /className="when-wk"/, "Max's header layout kept");
+});
