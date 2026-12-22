@@ -6369,6 +6369,8 @@ html:not([data-skin]) .when .gcp:not(.on).pulse{ animation: none !important; }
 .tx-t td.tx-rk{ font-weight: 700; color: var(--ink); white-space: nowrap; }
 .tx-none{ font-size: 12px; color: var(--faint); }
 .tx-lot{ display: flex; flex-direction: column; gap: 10px; } .tx-lot .lt-card{ border-radius: 16px; }
+@media (max-width: 760px){ .tx-t{ table-layout: fixed; width: 100%; } .tx-t th:first-child{ width: 30px; } .tx-t th.c-fp, .tx-t th.num:not(:first-child){ width: 56px; } .tx-t th:last-child{ width: 56px; }
+  .tx-t .pl-fb{ display: none; } .tx-t td .pl-who b{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } .tx-t td .pl-who > div{ min-width: 0; } .tx-t th:nth-child(2){ width: auto; } }
 /* the one-row desktop header (v347) is 73px tall: table headers stick right under it, on Stats too */
 @media (min-width: 1000px){ html:not([data-skin]) .pl-t thead th{ top: 72px; } }
 html[data-theme="dark"] .lt-p.ex{ background: rgba(52,199,89,.16); color: #7EE2A0; } html[data-theme="dark"] .lt-p.nr{ background: rgba(255,204,0,.14); color: #F3D36B; }
