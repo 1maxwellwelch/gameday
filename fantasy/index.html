@@ -6387,7 +6387,6 @@ html:not([data-skin]) .when .gcp:not(.on).pulse{ animation: none !important; }
 .tx-tt{ display: inline-flex; align-items: center; gap: 6px; } .tx-tt b{ font: 800 18px/1 var(--cond); color: var(--ink); letter-spacing: 0; }
 /* record book */
 .tx-book{ padding-top: 8px; padding-bottom: 6px; position: relative; }
-.tx-bseg{ position: absolute; top: -46px; right: 0; }
 .tx-br{ display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line2); }
 .tx-br:first-of-type{ border-top: 0; }
 .tx-bk{ font: 700 13px/1.2 var(--font); color: var(--ink); }
@@ -6425,7 +6424,6 @@ html:not([data-skin]) .when .gcp:not(.on).pulse{ animation: none !important; }
   .tx-two{ grid-template-columns: minmax(0, 1fr); }
   .tx-br{ grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px; }
   .tx-bk{ grid-column: 1; } .tx-bn{ grid-column: 1; grid-row: 2; } .tx-bv{ grid-column: 2; grid-row: 1 / span 2; }
-  .tx-bseg{ position: static; margin: 0 0 6px; }
   .tx-70{ grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
   .tx-card{ padding: 14px; }
   .tx-ch2{ flex-direction: column; }
@@ -13127,7 +13125,6 @@ function Trophies({ S }) {
     </section>
 
     <section className="tx-sec">
-      <div className="tx-sh"><div><h3>Record book</h3><p>the league's marks, one season at a time</p></div></div>
       <${TxBook} rec=${rec} rec1=${rec1} />
     </section>
 
@@ -13158,10 +13155,9 @@ function Trophies({ S }) {
 function TxBook({ rec, rec1 }) {
   const [sea, setSea] = useState("now");
   const list = sea === "now" ? rec : rec1;
-  return html`<div className="tx-card tx-book">
-    <div className="seg tx-seg tx-bseg" role="tablist" aria-label="Season">${[["now", "2026–27"], ["s1", "2025–26"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" className="segb" aria-selected=${sea === k} onClick=${() => setSea(k)}>${l}</button>`)}</div>
-    ${list.map((r, i) => html`<div key=${i} className="tx-br"><span className="tx-bk">${r.k}</span><span className="tx-bn">${r.c ? html`<i style=${{ background: r.c }}></i>` : null}${String(r.n).replace(/ \| /g, " · ")}</span><b className="tx-bv">${r.v}</b></div>`)}
-  </div>`;
+  return html`<div className="tx-sh"><div><h3>Record book</h3><p>the league's marks, one season at a time</p></div>
+    <div className="seg tx-seg" role="tablist" aria-label="Season">${[["now", "2026–27"], ["s1", "2025–26"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" className="segb" aria-selected=${sea === k} onClick=${() => setSea(k)}>${l}</button>`)}</div></div>
+    <div className="tx-card tx-book">${list.map((r, i) => html`<div key=${i} className="tx-br"><span className="tx-bk">${r.k}</span><span className="tx-bn">${r.c ? html`<i style=${{ background: r.c }}></i>` : null}${String(r.n).replace(/ \| /g, " · ")}</span><b className="tx-bv">${r.v}</b></div>`)}</div>`;
 }
 function TrophiesOld({ S }) {
   const { settings, weeks, history, table } = S;
