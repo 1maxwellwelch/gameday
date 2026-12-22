@@ -11072,6 +11072,8 @@ const ytDec = t => { const d = document.createElement("textarea"); d.innerHTML =
 function ytLoad() { const S = window.__cbbS, db = S && S.api && S.api.syncDb && S.api.syncDb(); if (!db) return Promise.resolve({}); if (YT.p) return YT.p; YT.db = db;
   YT.p = db.doc("news/yt").get().then(x => (YT.map = (x.exists && (x.data() || {}).v) || {})).catch(() => (YT.map = {})); return YT.p; }
 const ytK = q => normName(q.player + " " + q.date).replace(/[^a-z0-9]+/g, "_");
+/** The store's merge is shallow (top level only), so { v: { [k]: rec } } with merge would replace every saved video. Read the latest map and write it back whole. */
+async function ytSave(db, k, rec) { const s = await db.doc("news/yt").get(); const cur = (s && s.exists && (s.data() || {}).v) || {}; await db.doc("news/yt").set({ v: { ...cur, [k]: rec } }); return Object.keys(cur).length + (cur[k] ? 0 : 1); }
 const YTC = {};
 function ytFind(q) {
   if (!q || !q.player || !q.date) return Promise.resolve(null); const k = ytK(q); if (YTC[k]) return YTC[k];
@@ -11091,7 +11093,7 @@ function ytFind(q) {
       if (/basketball|athletics|network|espn|cbs|fox|big ten|b1g|acc|sec|big 12|big east|pac|ncaa|march madness/.test(c)) v += 2; return v; };
     const best = (j.items || []).filter(x => x.id && x.id.videoId).map(x => ({ x, v: score(x) })).sort((m, n) => n.v - m.v)[0];
     const rec = best && best.v >= 6 ? { id: best.x.id.videoId, t: ytDec(best.x.snippet.title), ch: ytDec(best.x.snippet.channelTitle), at: Date.now() } : { id: null, at: Date.now() };
-    map[k] = rec; try { await YT.db.doc("news/yt").set({ v: { [k]: rec } }, { merge: true }); } catch (e) { }
+    map[k] = rec; try { await ytSave(YT.db, k, rec); } catch (e) { }
     return rec.id ? rec : null;
   })().catch(() => null));
 }
