@@ -6394,6 +6394,9 @@ html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow
 .hm-ct b{ font: 700 14px/1.25 var(--font); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hm-ct small{ display: flex; align-items: center; gap: 6px; font: 500 12px/1 var(--font); color: var(--muted); }
 @media (max-width: 640px){ .hm-clips{ margin-top: 20px; } .hm-cr{ grid-auto-columns: 72%; gap: 12px; } }
+/* v351 YouTube in the clip player */
+.hl-feat iframe{ display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: inherit; background: #000; }
+.yt-set{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .yt-set input{ flex: 1; min-width: 220px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sf); color: var(--ink); font: 500 13px var(--font); }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -11054,10 +11057,45 @@ function HlHost() {
     <div className="ths-h"><div><b>${x.title}</b>${x.sub ? html`<span>${x.sub}</span>` : null}</div><button type="button" className="ns-x" aria-label="Close" onClick=${() => setX(null)}>×</button></div>
     <${Highlights} hl=${{ load: false, items: x.items }} autoplay=${true} empty="" /></div></div>`;
 }
-/** a small play button that appears when ESPN has a clip of that game (the player's own plays first, then the game reel) */
+/* ---------- v351 YouTube (Max: "like yt or something", "automatic"): school, conference and network channels post the full player-game reels.
+   Each game is searched once (owner's page, owner's key in this browser only, 90 searches a day max); the result or the miss is saved in news/yt for
+   everyone, so nobody spends a search twice. A miss is retried after a week. Picks only a video whose title names the player, from a team/league/network channel. */
+const YT = { map: null, p: null, db: null };
+const ytKey = () => { try { return localStorage.getItem("fcbb-yt-key") || ""; } catch (e) { return ""; } };
+const ytDec = t => { const d = document.createElement("textarea"); d.innerHTML = String(t || ""); return d.value; };
+function ytLoad() { const S = window.__cbbS, db = S && S.api && S.api.syncDb && S.api.syncDb(); if (!db) return Promise.resolve({}); if (YT.p) return YT.p; YT.db = db;
+  YT.p = db.doc("news/yt").get().then(x => (YT.map = (x.exists && (x.data() || {}).v) || {})).catch(() => (YT.map = {})); return YT.p; }
+const ytK = q => normName(q.player + " " + q.date).replace(/[^a-z0-9]+/g, "_");
+const YTC = {};
+function ytFind(q) {
+  if (!q || !q.player || !q.date) return Promise.resolve(null); const k = ytK(q); if (YTC[k]) return YTC[k];
+  return (YTC[k] = (async () => {
+    const map = await ytLoad(), hit = map[k];
+    if (hit && (hit.id || Date.now() - (hit.at || 0) < 7 * 864e5)) return hit.id ? hit : null;
+    const S = window.__cbbS, key = ytKey(); if (!key || !S || S.isOwner !== true || !YT.db) return null;
+    const day = new Date().toISOString().slice(0, 10); let cap = {}; try { cap = JSON.parse(localStorage.getItem("fcbb-yt-n") || "{}"); } catch (e) { }
+    if (cap.d !== day) cap = { d: day, n: 0 }; if (cap.n >= 90) return null; cap.n++; try { localStorage.setItem("fcbb-yt-n", JSON.stringify(cap)); } catch (e) { }
+    const a = new Date(q.date + "T00:00:00Z"), b = new Date(a.getTime() + 6 * 864e5), sch = (teamLook(q.team) || {}).name || q.team || "";
+    const u = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=" + encodeURIComponent(`${q.player} ${q.opp || sch} highlights`) + "&publishedAfter=" + a.toISOString() + "&publishedBefore=" + b.toISOString() + "&key=" + encodeURIComponent(key);
+    let j; try { j = await (await fetch(u)).json(); } catch (e) { return null; }
+    if (!j || j.error) return null;   // bad key or out of quota: nothing saved, it tries again another day
+    const ln = normName(lastName(q.player)), re = ln ? new RegExp("\\b" + ln + "\\b") : null, sN = normName(sch);
+    const score = x => { const t = normName(ytDec(x.snippet.title)), c = normName(ytDec(x.snippet.channelTitle)); let v = 0;
+      if (re && re.test(t)) v += 4; if (/highlight|career|cooks|drops|scores|points|pts/i.test(t)) v += 1; if (sN && (t.includes(sN) || c.includes(sN))) v += 2;
+      if (/basketball|athletics|network|espn|cbs|fox|big ten|b1g|acc|sec|big 12|big east|pac|ncaa|march madness/.test(c)) v += 2; return v; };
+    const best = (j.items || []).filter(x => x.id && x.id.videoId).map(x => ({ x, v: score(x) })).sort((m, n) => n.v - m.v)[0];
+    const rec = best && best.v >= 6 ? { id: best.x.id.videoId, t: ytDec(best.x.snippet.title), ch: ytDec(best.x.snippet.channelTitle), at: Date.now() } : { id: null, at: Date.now() };
+    map[k] = rec; try { await YT.db.doc("news/yt").set({ v: { [k]: rec } }, { merge: true }); } catch (e) { }
+    return rec.id ? rec : null;
+  })().catch(() => null));
+}
+const ytItem = (r, q) => ({ id: "yt" + r.id, yt: r.id, h: r.t, d: "", dur: 0, img: `https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`, src: "", at: 0, date: q.date, opp: q.opp || "", site: q.ha || "vs", sc: "", game: false, ch: r.ch });
+/** ESPN's clips of one game plus the YouTube reel, YouTube first */
+const hlBoth = q => Promise.all([hlFind(q), ytFind(q).catch(() => null)]).then(([c, y]) => (y ? [ytItem(y, q), ...c] : c));
+/** a small play button that appears when ESPN or YouTube has a clip of that game (the player's own plays first, then the game reel) */
 function HlBtn({ q, title, sub }) {
   const [c, setC] = useState(null);
-  useEffect(() => { let on = true; if (q && q.team && (q.date || q.eid)) hlQueue(() => hlFind(q)).then(r => on && setC(r)); return () => { on = false; }; }, [q && q.team, q && q.date, q && q.player, q && q.eid]);
+  useEffect(() => { let on = true; if (q && q.team && (q.date || q.eid)) hlQueue(() => hlBoth(q)).then(r => on && setC(r)); return () => { on = false; }; }, [q && q.team, q && q.date, q && q.player, q && q.eid]);
   if (!c || !c.length) return null;
   return html`<button type="button" className="hlb" aria-label=${"Watch " + title} title="Watch" onClick=${e => { e.stopPropagation(); hlShow(c, title, sub); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>`;
 }
@@ -11087,14 +11125,14 @@ function Highlights({ hl, empty, autoplay }) {
   useEffect(() => { const v = vref.current; if (auto && v) { v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } }, [cur, auto, hl.load]);
   if (hl.load) return html`<div className="hl"><div className="hl-feat sk"></div><div className="hl-grid">${[0, 1, 2, 3].map(i => html`<div key=${i} className="hl-th sk"><span className="hl-img"></span><span className="hl-l1"></span><span className="hl-l2"></span></div>`)}</div></div>`;
   if (!v) return html`<div className="hl-empty"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg><b>No clips yet</b><span>${empty}</span></div>`;
-  const meta = x => [`${x.site} ${x.opp}`, x.sc, fmtD(x.date)].filter(Boolean).join(" · ");
+  const meta = x => [x.yt ? x.ch : `${x.site} ${x.opp}`, x.yt ? "" : x.sc, fmtD(x.date)].filter(Boolean).join(" · ");
   return html`<div className="hl">
-    <div className="hl-feat"><video key=${v.id} ref=${vref} src=${v.src} poster=${v.img} controls playsInline preload="none"></video></div>
+    <div className="hl-feat">${v.yt ? html`<iframe key=${v.id} src=${`https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=${auto ? 1 : 0}&playsinline=1&rel=0&modestbranding=1`} title=${v.h} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen></iframe>` : html`<video key=${v.id} ref=${vref} src=${v.src} poster=${v.img} controls playsInline preload="none"></video>`}</div>
     <div className="hl-cap"><b>${v.h}</b><span>${meta(v)}${v.dur ? " · " + hlDur(v.dur) : ""}</span></div>
     ${items.length > 1 ? html`<div className="hl-grid">${items.filter(x => x.id !== v.id).map(x => html`<button type="button" key=${x.id} className=${"hl-th" + (x.id === v.id ? " on" : "")} onClick=${() => { setCur(x.id); setAuto(true); }}>
-      <span className="hl-img"><img src=${x.img} alt="" loading="lazy" /><i className="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>${x.dur ? html`<em>${hlDur(x.dur)}</em>` : null}${x.game ? html`<u>Game</u>` : null}</span>
+      <span className="hl-img"><img src=${x.img} alt="" loading="lazy" /><i className="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i>${x.dur ? html`<em>${hlDur(x.dur)}</em>` : null}${x.game ? html`<u>Game</u>` : x.yt ? html`<u>YouTube</u>` : null}</span>
       <span className="hl-l1">${x.h}</span><span className="hl-l2">${meta(x)}</span></button>`)}</div>` : null}
-    <div className="hl-src">Clips from ESPN</div>
+    <div className="hl-src">${items.some(x => x.yt) ? (items.some(x => !x.yt) ? "Clips from YouTube and ESPN" : "From YouTube") : "Clips from ESPN"}</div>
   </div>`;
 }
 function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
@@ -11274,7 +11312,13 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       raf = requestAnimationFrame(loop); };
     window.addEventListener("pointermove", pm); window.addEventListener("deviceorientation", dor); raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", pm); window.removeEventListener("deviceorientation", dor); }; }, []);
-  const hl = useHighlights(team, who.name);
+  const hl0 = useHighlights(team, who.name);
+  const [ytv, setYtv] = useState([]);
+  useEffect(() => { let on = true; setYtv([]);
+    const top = [...games].filter(g => g.date && (+g.fp || 0) >= 25).sort((a, b) => (+b.fp || 0) - (+a.fp || 0)).slice(0, 3);
+    Promise.all(top.map(g => { const q = { player: who.name, team, date: g.date, opp: g.opp || "" }; return ytFind(q).then(r => (r ? ytItem(r, q) : null)).catch(() => null); }))
+      .then(r => on && setYtv(r.filter(Boolean))); return () => { on = false; }; }, [who.name, team, games.length]);
+  const hl = useMemo(() => (ytv.length ? { ...hl0, load: hl0.load && !ytv.length, items: [...ytv, ...(hl0.items || [])] } : hl0), [hl0, ytv]);
   const TABS = [...(ctx && ctx.board ? [["board", "Board"]] : []), ["now", W === current.week ? "Overview" : `Wk ${W}`], ["form", "Games"], ["split", "Stats"], ["anat", "Fantasy"]]; /* v329 (Max: player cards more concise than team cards) */
   const shortOpp = o => (teamLook(o) || {}).name || o;
   return html`<div className="pc-back" onClick=${onClose}>
@@ -13110,9 +13154,9 @@ function Trophies({ S }) {
   const scored = weeks.filter(w => !w.live || w.hasGames);
   const PS = Object.values((S.pstats && S.pstats.players) || {});
   const short = id => mgrOf(settings, id).abbr;
-  const gOurs = games.slice(0, 10).map(g => ({ key: g.player + g.date, date: g.date, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
+  const gOurs = games.slice(0, 10).map(g => ({ key: g.player + g.date, date: g.date, opp: g.opp, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
   const gAll = useMemo(() => PS.filter(p => p.best && p.best.fp != null).sort((a, b) => b.best.fp - a.best.fp).slice(0, 10).map(p => { const own = games.find(g => normName(g.player) === normName(p.n) && g.date === p.best.date), wk = trWeekOf(settings, p.best.date);
-    return { key: p.n + p.best.date, date: p.best.date, name: p.n, team: p.t, v: p.best.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(p.t) || {}).name || p.t} vs ${p.best.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
+    return { key: p.n + p.best.date, date: p.best.date, opp: p.best.opp, name: p.n, team: p.t, v: p.best.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(p.t) || {}).name || p.t} vs ${p.best.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
   const pWeek = useMemo(() => { const o = []; scored.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => p.name && o.push({ key: p.name + w.week, name: p.name, team: p.team, v: p.fp || 0, c: m.color, sub: `${(teamLook(p.team) || {}).name || p.team || ""} | ${p.gp || 0} G | Wk ${w.week} | ${m.abbr}` })))); return o.sort((a, b) => b.v - a.v).slice(0, 10); }, [scored, settings]);
   const pOurs = [...players].sort((a, b) => b.fp - a.fp).slice(0, 10).map(r => { const by = settings.managers.filter(m => r.by[m.id]); const top = by.sort((a, b) => (r.by[b.id] || 0) - (r.by[a.id] || 0))[0];
     return { key: r.key, name: r.name, team: r.team, v: r.fp, c: top ? top.color : null, sub: `${(teamLook(r.team) || {}).name || r.team || ""} | ${r.drafted} wk${r.drafted === 1 ? "" : "s"} | ${settings.managers.filter(m => r.by[m.id]).map(m => `${m.abbr} ${r.by[m.id]}`).join(" ")}` }; });
@@ -13163,7 +13207,7 @@ function Trophies({ S }) {
         <thead><tr><th className="num">#</th><th>Player</th><th className="hm">Game</th><th className="hm">Season</th><th className="num">FPTS</th><th>League</th></tr></thead>
         <tbody>${c70.map((g, i) => { const m = g.mgr ? mgrOf(settings, g.mgr) : null;
           return html`<tr key=${(g.id || g.player) + i} data-player=${g.player} data-team=${g.team || ""}><td className="num pl-n">${i + 1}</td>
-            <td><div className="pl-who"><${Avatar} name=${g.player} team=${g.team} /><div><b>${g.player}${g.date ? html`<${HlBtn} q=${{ team: g.team, date: g.date, player: g.player }} title=${g.player} sub=${`${fmtN(g.fp)} FPTS${g.opp ? ` · ${g.ha || "vs"} ${g.opp}` : ""}`} />` : null}</b><span><${TeamMark} team=${g.team} size="xs" /><i className="pl-sch">${(teamLook(g.team) || {}).name || g.team || "—"}</i></span></div></div></td>
+            <td><div className="pl-who"><${Avatar} name=${g.player} team=${g.team} /><div><b>${g.player}${g.date ? html`<${HlBtn} q=${{ team: g.team, date: g.date, player: g.player, opp: g.opp, ha: g.ha }} title=${g.player} sub=${`${fmtN(g.fp)} FPTS${g.opp ? ` · ${g.ha || "vs"} ${g.opp}` : ""}`} />` : null}</b><span><${TeamMark} team=${g.team} size="xs" /><i className="pl-sch">${(teamLook(g.team) || {}).name || g.team || "—"}</i></span></div></div></td>
             <td className="hm tx-d">${g.opp ? `${g.ha || "vs"} ${g.opp}` : "—"}${g.pts != null ? html`<small>${g.pts} pts · ${g.reb} reb · ${g.ast} ast</small>` : null}</td>
             <td className="hm tx-d">${g.yr}</td><td className="num tx-big">${fmtN(g.fp)}</td>
             <td>${m ? html`<${SgMono} m=${m} sm=${true} />` : html`<span className="tx-none">Unpicked</span>`}</td></tr>`; })}</tbody></table></div></div>
@@ -13195,7 +13239,7 @@ function TxBoards({ S, gOurs, gAll, pWeek, pOurs, pSea, gMode, setGMode, pMode, 
       <thead><tr><th className="num">#</th><th>Player</th><th className="hm">${view === "season" ? "Detail" : view === "weeks" ? "Week" : "Game"}</th><th className="c-fp">FPTS</th><th>League</th></tr></thead>
       <tbody>${list.length ? list.map((r, i) => { const parts = dot(r.sub).split(" · "), m = mOf(r);
         return html`<tr key=${r.key || i} data-player=${r.name} data-team=${r.team || ""}><td className="num pl-n">${i + 1}</td>
-          <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}${r.date ? html`<${HlBtn} q=${{ team: r.team, date: r.date, player: r.name }} title=${r.name} sub=${dot(r.sub)} />` : null}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${parts[0] || "—"}</i></span></div></div></td>
+          <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}${r.date ? html`<${HlBtn} q=${{ team: r.team, date: r.date, player: r.name, opp: r.opp }} title=${r.name} sub=${dot(r.sub)} />` : null}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${parts[0] || "—"}</i></span></div></div></td>
           <td className="hm tx-d">${parts.slice(1).filter(x => !/^(MW|SV|PW)$/.test(x) && !/^(MW|SV|PW) \d/.test(x)).join(" · ")}${r.tag ? html`<small>${r.tag}</small>` : null}</td>
           <td><div className="pl-fp"><span className="pl-fb"><span style=${{ width: (100 * r.v) / mx + "%" }}></span></span><b>${fmtN(r.v)}</b></div></td>
           <td>${m ? html`<${SgMono} m=${m} sm=${true} />` : html`<span className="tx-none">—</span>`}</td></tr>`; })
@@ -14309,6 +14353,17 @@ function MgrLogoPick({ m, i, up, S }) {
     </div>` : null}
   </div>`;
 }
+/** v351: YouTube key for automatic highlight search. Kept in this browser only; found videos are shared through news/yt */
+function YtPanel({ S }) {
+  const [k, setK] = useState(ytKey()), [saved, setSaved] = useState(!!ytKey()), [n, setN] = useState(null);
+  useEffect(() => { ytLoad().then(m => setN(Object.values(m || {}).filter(x => x && x.id).length)); }, []);
+  let used = 0; try { const c = JSON.parse(localStorage.getItem("fcbb-yt-n") || "{}"); if (c.d === new Date().toISOString().slice(0, 10)) used = c.n || 0; } catch (e) { }
+  const save = () => { try { k.trim() ? localStorage.setItem("fcbb-yt-key", k.trim()) : localStorage.removeItem("fcbb-yt-key"); } catch (e) { } setSaved(!!k.trim()); Object.keys(YTC).forEach(x => delete YTC[x]); };
+  return html`<${SCard} title="YouTube highlights" hint=${saved ? `On · ${n == null ? "…" : n} videos found so far · ${used} of 90 searches used today` : "Off · paste a YouTube Data API key to search school, conference and network channels automatically"}>
+    <div className="yt-set"><input type="password" autocomplete="off" spellcheck="false" placeholder="YouTube Data API key" value=${k} onInput=${e => setK(e.target.value)} />
+      <div className="pl-seg sm"><button type="button" className="on" onClick=${save}>${saved && k.trim() === ytKey() ? "Saved" : "Save"}</button></div></div>
+    <p className="tx-none" style=${{ marginTop: "8px" }}>Stays in this browser. Each game is searched once and the video is saved for everyone.</p></${SCard}>`;
+}
 function Setup({ S }) {
   const { settings, api } = S;
   const up = fn => api.updateSettings(s => { fn(s); return s; });
@@ -14384,7 +14439,7 @@ function Setup({ S }) {
               <${SF} lab="Minimum guards"><${Stepper} id="set-ming" value=${settings.minG} min=${0} max=${15} onChange=${v => up(s => { s.minG = v; })} /><//>
               <${SF} lab="Minimum forwards"><${Stepper} id="set-minf" value=${settings.minF} min=${0} max=${15} onChange=${v => up(s => { s.minF = v; })} /><//>
             <//>` : null}
-          ${!lockd && sec === "media" ? html`<${PlayerDbPanel} S=${S} /><${HeadshotsPanel} S=${S} /><${LogosPanel} S=${S} /><${ChannelLogosPanel} S=${S} /><${NbaLogosPanel} S=${S} /><${AssetsPanel} S=${S} />` : null}
+          ${!lockd && sec === "media" ? html`<${YtPanel} S=${S} /><${PlayerDbPanel} S=${S} /><${HeadshotsPanel} S=${S} /><${LogosPanel} S=${S} /><${ChannelLogosPanel} S=${S} /><${NbaLogosPanel} S=${S} /><${AssetsPanel} S=${S} />` : null}
           ${!lockd && sec === "colors" ? html`<${SchoolColors} S=${S} />` : null}
           ${!lockd && sec === "rules" ? html`<details className="st-more st-rulesx"><summary>What Scott and Parker see</summary><${SCard} title="How the league works"><${RulesList} settings=${settings} owner=${true} /><//></details>` : null}
           ${!lockd && sec === "log" ? html`<${LogPanel} S=${S} />` : null}
