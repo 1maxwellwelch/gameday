@@ -6361,6 +6361,20 @@ html:not([data-skin]) .when .gcp:not(.on) b{ color: var(--ink) !important; }
 html:not([data-skin]) .when .gcp{ margin-right: 0 !important; }
 html:not([data-skin]) .when .gcp:not(.on):hover{ border-color: var(--faint) !important; }
 html:not([data-skin]) .when .gcp:not(.on).pulse{ animation: none !important; }
+/* ==== v349 Trophy Room: Stats parts plus a few table details ==== */
+.tx{ display: flex; flex-direction: column; gap: 36px; }
+.tx .pl-li .tx-cup{ display: grid; place-items: center; opacity: .9; }
+.tx-t td.tx-d{ color: var(--muted); font-size: 13px; } .tx-t td.tx-d small{ display: block; margin-top: 2px; font-size: 11.5px; color: var(--faint); }
+.tx-t td.tx-big{ font: 800 20px/1 var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
+.tx-t td.tx-rk{ font-weight: 700; color: var(--ink); white-space: nowrap; }
+.tx-none{ font-size: 12px; color: var(--faint); }
+.tx-lot{ display: flex; flex-direction: column; gap: 10px; } .tx-lot .lt-card{ border-radius: 16px; }
+@media (max-width: 760px){ .tx-t{ table-layout: fixed; width: 100%; } .tx-t th:first-child{ width: 30px; } .tx-t th.c-fp, .tx-t th.num:not(:first-child){ width: 56px; } .tx-t th:last-child{ width: 56px; }
+  .tx-t .pl-fb{ display: none; } .tx-t td .pl-who b{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } .tx-t td .pl-who > div{ min-width: 0; } .tx-t th:nth-child(2){ width: auto; } }
+/* the one-row desktop header (v347) is 73px tall: table headers stick right under it, on Stats too */
+@media (min-width: 1000px){ html:not([data-skin]) .pl-t thead th{ top: 72px; } }
+html[data-theme="dark"] .lt-p.ex{ background: rgba(52,199,89,.16); color: #7EE2A0; } html[data-theme="dark"] .lt-p.nr{ background: rgba(255,204,0,.14); color: #F3D36B; }
+html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow: none; } html[data-theme="dark"] .lt-key i.nr{ background: rgba(255,204,0,.28); box-shadow: none; }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -12749,7 +12763,7 @@ function LottoCard({ S, g }) {
   const top = sc[ms[0].id].total, win = ms.filter(m => sc[m.id].total === top);
   return html`<div className="lt-card">
     <button type="button" className="lt-head" aria-expanded=${open} onClick=${() => setOpen(!open)}>
-      <span className="lt-t"><b>${g.label}</b><small>Picks 1–${g.n} | ${win.length === 1 ? `won by ${win[0].short}` : "tied"}</small></span>
+      <span className="lt-t"><b>${g.label}</b><small>Picks 1–${g.n} · ${win.length === 1 ? `won by ${win[0].short}` : "tied"}</small></span>
       <span className="lt-sc">${ms.map(m => html`<span key=${m.id} className=${"lt-s" + (sc[m.id].total === top ? " w" : "")} style=${{ "--mc": m.color }}><${SgMono} m=${m} sm=${true} /><b>${sc[m.id].total}</b></span>`)}</span>
       <span className="lt-go" aria-hidden="true">${open ? "▴" : "▾"}</span>
     </button>
@@ -13016,13 +13030,13 @@ function Trophies({ S }) {
   const scored = weeks.filter(w => !w.live || w.hasGames);
   const PS = Object.values((S.pstats && S.pstats.players) || {});
   const short = id => mgrOf(settings, id).abbr;
-  const gOurs = games.slice(0, 5).map(g => ({ key: g.player + g.date, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
-  const gAll = useMemo(() => PS.filter(p => p.best && p.best.fp != null).sort((a, b) => b.best.fp - a.best.fp).slice(0, 5).map(p => { const own = games.find(g => normName(g.player) === normName(p.n) && g.date === p.best.date), wk = trWeekOf(settings, p.best.date);
+  const gOurs = games.slice(0, 10).map(g => ({ key: g.player + g.date, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
+  const gAll = useMemo(() => PS.filter(p => p.best && p.best.fp != null).sort((a, b) => b.best.fp - a.best.fp).slice(0, 10).map(p => { const own = games.find(g => normName(g.player) === normName(p.n) && g.date === p.best.date), wk = trWeekOf(settings, p.best.date);
     return { key: p.n + p.best.date, name: p.n, team: p.t, v: p.best.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(p.t) || {}).name || p.t} vs ${p.best.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
-  const pWeek = useMemo(() => { const o = []; scored.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => p.name && o.push({ key: p.name + w.week, name: p.name, team: p.team, v: p.fp || 0, c: m.color, sub: `${(teamLook(p.team) || {}).name || p.team || ""} | ${p.gp || 0} G | Wk ${w.week} | ${m.abbr}` })))); return o.sort((a, b) => b.v - a.v).slice(0, 5); }, [scored, settings]);
-  const pOurs = [...players].sort((a, b) => b.fp - a.fp).slice(0, 5).map(r => { const by = settings.managers.filter(m => r.by[m.id]); const top = by.sort((a, b) => (r.by[b.id] || 0) - (r.by[a.id] || 0))[0];
+  const pWeek = useMemo(() => { const o = []; scored.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => p.name && o.push({ key: p.name + w.week, name: p.name, team: p.team, v: p.fp || 0, c: m.color, sub: `${(teamLook(p.team) || {}).name || p.team || ""} | ${p.gp || 0} G | Wk ${w.week} | ${m.abbr}` })))); return o.sort((a, b) => b.v - a.v).slice(0, 10); }, [scored, settings]);
+  const pOurs = [...players].sort((a, b) => b.fp - a.fp).slice(0, 10).map(r => { const by = settings.managers.filter(m => r.by[m.id]); const top = by.sort((a, b) => (r.by[b.id] || 0) - (r.by[a.id] || 0))[0];
     return { key: r.key, name: r.name, team: r.team, v: r.fp, c: top ? top.color : null, sub: `${(teamLook(r.team) || {}).name || r.team || ""} | ${r.drafted} wk${r.drafted === 1 ? "" : "s"} | ${settings.managers.filter(m => r.by[m.id]).map(m => `${m.abbr} ${r.by[m.id]}`).join(" ")}` }; });
-  const pSea = useMemo(() => PS.filter(p => p.fp != null).sort((a, b) => b.fp - a.fp).slice(0, 5).map(p => ({ key: p.n + p.t, name: p.n, team: p.t, v: p.fp, c: null, sub: `${(teamLook(p.t) || {}).name || p.t} | ${p.gp} G` })), [S.pstats]);
+  const pSea = useMemo(() => PS.filter(p => p.fp != null).sort((a, b) => b.fp - a.fp).slice(0, 10).map(p => ({ key: p.n + p.t, name: p.n, team: p.t, v: p.fp, c: null, sub: `${(teamLook(p.t) || {}).name || p.t} | ${p.gp} G` })), [S.pstats]);
   const champs = [{ yr: "2025–26", t: "season", m: mgrOf(settings, "sv") }, { yr: "2026", t: "mm", m: mgrOf(settings, "sv") }];
   const over = !!(history.weeks || {})[settings.weeks]; if (over && table.rows[0]) champs.push({ yr: "2026–27", t: "season", m: table.rows[0].m });
   const rec = []; const g0 = games[0];
@@ -13037,38 +13051,88 @@ function Trophies({ S }) {
   const past = ((media && media.pastClub) || PAST_CLUB_SEED).map(g => { if (g.mgr || g.season !== S1_ID) return g; const x = S1_70.find(y => { const sd = PAST_CLUB_SEED.find(z => z.id === y[0]); return sd && sd.player === g.player && sd.date === g.date; }); return x ? { ...g, mgr: x[2] } : g; });
   const c70 = [...past.map(g => ({ ...g, yr: String(g.season || "").replace("20", "").replace("-", "–") })), ...club.map(g => ({ player: g.player, team: g.team, fp: g.fp, mgr: g.manager, yr: "26–27", date: g.date }))].sort((a, b) => b.fp - a.fp || String(a.date).localeCompare(String(b.date)));
   const close70 = g0 && g0.fp < settings.seventy ? g0 : null;
-  return html`<div className="tr2">
-    <div className="tr-head"><h2>Trophy Room</h2><span>${scored.length ? `2026–27 | through ${wkName(scored[scored.length - 1].week)}` : "2026–27"}</span><button type="button" className="tr-lorebtn" onClick=${() => setLore(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg>Lore</button></div>
-
-    <section className="tr-raft"><div className="tr-truss" aria-hidden="true"></div><i className="tr-cable" aria-hidden="true"></i>
-      <div className="tr-bns">${champs.map((c, i) => html`<div key=${i} className="tr-bn" style=${{ "--mc": c.m.color, animationDelay: -i * 5 + "s" }}><i className="hk l"></i><i className="hk r"></i><div className="cloth"><div className="hem"><i></i><i></i></div>
-        <div className="bd"><span className="crest">${c.t === "mm" ? TR_CUP(26) : TR_BALL(26)}</span><span className="tr-tm">${c.m.short}</span><span className="yr">${c.yr}</span><span className="tr-lgx">Fantasy CBB</span><span className="ev">${c.t === "mm" ? html`March Madness<br />Champion` : "Champion"}</span></div><div className="stripe"></div></div></div>`)}</div>
+  // v349 (Max: "redo the trophy room", "as clean and seamless as the home page or stats", "truly"): built from the Stats page's own parts
+  // (leader tiles, table panel, player cell, segmented control). Only titles that were won get a tile (Max: "he hasnt earned it").
+  { const wonR = [...(S.table || table).rows].sort((a, b) => b.won - a.won); if (wonR[0] && wonR[0].won) rec.splice(4, 0, { k: "Most weeks won", v: wonR[0].won, n: `${wonR[0].m.short} | ${wonR.slice(1).map(x => `${x.m.abbr} ${x.won}`).join(" | ")}`, c: wonR[0].m.color }); }
+  const dot = t => String(t || "").replace(/ \| /g, " · ");
+  const pw0 = pWeek[0], bw0 = bw && bw.v ? bw : null;
+  const tiles = [
+    ...champs.map(c => ({ k: `${c.yr} ${c.t === "mm" ? "March Madness" : "champion"}`, v: c.t === "mm" ? "1st" : "1st", m: c.m, n: c.t === "mm" ? "Tournament draft" : "Season" })),
+    g0 ? { k: "Single-game high", v: fmtN(g0.fp), name: g0.player, team: g0.team, n: `vs ${g0.opp} · Wk ${g0.week}` } : null,
+    pw0 ? { k: "Best player week", v: fmtN(pw0.v), name: pw0.name, team: pw0.team, n: dot(pw0.sub).split(" · ").slice(1).join(" · ") } : null,
+    bw0 ? { k: "Best team week", v: fmtN(bw0.v), m: bw0.m, n: wkName(bw0.w) } : null,
+    { k: `${settings.seventy} Club`, v: String(c70.length), n: close70 ? `closest this season: ${lastName(close70.player)} ${fmtN(close70.fp)}` : "all-time games" },
+  ].filter(Boolean);
+  return html`<div className="pl tx">
+    <section>
+      <div className="sec-head"><div><h2>Trophy Room</h2><p className="sub">Champions, records and the ${settings.seventy} Club. League scoring.</p></div>
+        <div className="pl-seg sm"><button type="button" onClick=${() => setLore(true)}>Lore</button></div></div>
+      <div className="pl-ld">${tiles.map((t, i) => html`<div key=${i} className="pl-li" data-player=${t.name || null} data-team=${t.name ? t.team || "" : null}>
+          <span className="k">${t.k}</span><span className="pl-lv">${t.v}</span>
+          ${t.m ? html`<span className="pl-lnm"><${SgMono} m=${t.m} sm=${true} /><b>${t.m.short}</b></span>` : t.name ? html`<span className="pl-lnm"><${TeamMark} team=${t.team} size="xs" /><b>${lastName(t.name)}</b></span>` : null}
+          <small>${t.n}</small>
+          ${t.name ? html`<span className="pl-lph"><${Avatar} name=${t.name} team=${t.team} size="xl" /></span>` : t.m ? html`<span className="pl-lph tx-cup" style=${{ color: t.m.color }}>${t.k.includes("March") ? TR_CUP(44) : TR_BALL(44)}</span>` : null}
+        </div>`)}</div>
     </section>
-
-    <div className="tr-two">
-      <section><div className="tr-h">Top 5 games<em>${gMode === "ours" ? "single-game FPTS on our rosters" : "single-game FPTS, every D1 game"}</em><${TrSeg} v=${gMode} set=${setGMode} opts=${[["ours", "Ours"], ["all", "All games"]]} /></div>
-        <${TrRank} rows=${gMode === "ours" ? gOurs : gAll} pick="Waiting for tip-off." /></section>
-      <section><div className="tr-h">Top 5 players<em>${pMode === "week" ? "most FPTS by one player in one week" : pMode === "ours" ? "FPTS scored while on our rosters" : "season FPTS, every player"}</em><${TrSeg} v=${pMode} set=${setPMode} opts=${[["week", "Best week"], ["ours", "For us"], ["season", "Season"]]} /></div>
-        <${TrRank} rows=${pMode === "week" ? pWeek : pMode === "ours" ? pOurs : pSea} pick="Waiting for tip-off." /></section>
-    </div>
-
-    <section className="tr-70">
-      <div className="tr-70h"><h3>${settings.seventy} Club</h3>
-        ${close70 ? html`<div className="tr-nx" title=${`Closest this season: ${close70.player} ${fmtN(close70.fp)}`}><${TrFace} name=${close70.player} team=${close70.team} size=${26} /><span>${fmtN(close70.fp)}</span><div className="mt"><i style=${{ width: (100 * close70.fp) / settings.seventy + "%" }}></i></div><span className="g">${settings.seventy}</span></div>` : null}
-        ${readOnly ? null : html`<button type="button" className="tr-70e" onClick=${() => setEdit70(!edit70)}>${edit70 ? "Done" : "Edit"}</button>`}</div>
-      <div className="tr-70g">${c70.map((g, i) => { const t = teamLook(g.team), url = trHead(g.player), m = g.mgr ? mgrOf(settings, g.mgr) : null;
-        return html`<div key=${(g.id || g.player) + i} className="tr-mem" style=${{ "--d": -i * 1.1 + "s" }} data-player=${g.player} data-team=${g.team || ""}><div className="ring"></div><div className="inner"><span className="shine"></span>
-          ${t && t.logo ? html`<img className="logo" src=${t.logo} alt="" />` : null}<div className="halo"></div>
-          ${url ? html`<img className="hs" src=${url} alt="" />` : html`<span className="ini">${String(g.player).split(/\s+/).map(w => w[0]).slice(0, 2).join("")}</span>`}
-          <div className="fp">${fmtN(g.fp)}</div><div className="nm">${g.player}</div>
-          <div className="ft"><span>${g.yr}</span>${m ? html`<span className="mg" style=${{ background: m.color }}>${m.abbr}</span>` : null}</div></div></div>`; })}
-        <div className="tr-mem open"><div className="inner"><div className="q">?</div></div></div></div>
+    <${TxBoards} S=${S} gOurs=${gOurs} gAll=${gAll} pWeek=${pWeek} pOurs=${pOurs} pSea=${pSea} gMode=${gMode} setGMode=${setGMode} pMode=${pMode} setPMode=${setPMode} />
+    <${TxBook} rec=${rec} rec1=${rec1} />
+    <section>
+      <div className="sec-head"><div><h2>${settings.seventy} Club</h2><p className="sub">Every ${settings.seventy}-FPTS game in league history${close70 ? `. Closest this season: ${close70.player}, ${fmtN(close70.fp)}` : ""}.</p></div>
+        ${readOnly ? null : html`<div className="pl-seg sm"><button type="button" className=${edit70 ? "on" : ""} onClick=${() => setEdit70(!edit70)}>${edit70 ? "Done" : "Edit"}</button></div>`}</div>
+      <div className="pl-tw"><div className="tscroll"><table className="pl-t tx-t">
+        <thead><tr><th className="num">#</th><th>Player</th><th className="hm">Game</th><th className="hm">Season</th><th className="num">FPTS</th><th>League</th></tr></thead>
+        <tbody>${c70.map((g, i) => { const m = g.mgr ? mgrOf(settings, g.mgr) : null;
+          return html`<tr key=${(g.id || g.player) + i} data-player=${g.player} data-team=${g.team || ""}><td className="num pl-n">${i + 1}</td>
+            <td><div className="pl-who"><${Avatar} name=${g.player} team=${g.team} /><div><b>${g.player}</b><span><${TeamMark} team=${g.team} size="xs" /><i className="pl-sch">${(teamLook(g.team) || {}).name || g.team || "—"}</i></span></div></div></td>
+            <td className="hm tx-d">${g.opp ? `${g.ha || "vs"} ${g.opp}` : "—"}${g.pts != null ? html`<small>${g.pts} pts · ${g.reb} reb · ${g.ast} ast</small>` : null}</td>
+            <td className="hm tx-d">${g.yr}</td><td className="num tx-big">${fmtN(g.fp)}</td>
+            <td>${m ? html`<${SgMono} m=${m} sm=${true} />` : html`<span className="tx-none">Unpicked</span>`}</td></tr>`; })}</tbody></table></div></div>
+      ${edit70 ? html`<${ClubHistory} S=${S} club=${club} />` : null}
     </section>
-    ${edit70 ? html`<${ClubHistory} S=${S} club=${club} />` : null}
-
-    <section className="tr-lot">${LOTTO.map(g => html`<${TrLotto} key=${g.yr} S=${S} g=${g} />`)}</section>
+    <section>
+      <div className="sec-head"><div><h2>Mock drafts</h2><p className="sub">Our NBA lottery mocks against the real order. Exact +2, off by one +1.</p></div></div>
+      <div className="tx-lot">${LOTTO.map(g => html`<${LottoCard} key=${g.yr} S=${S} g=${g} />`)}</div>
+    </section>
     ${lore ? html`<${TrLore} S=${S} rec=${rec} rec1=${rec1} onClose=${() => setLore(false)} />` : null}
   </div>`;
+}
+/** Trophy Room leaderboards: one table, three views (same parts as the Stats table) */
+function TxBoards({ S, gOurs, gAll, pWeek, pOurs, pSea, gMode, setGMode, pMode, setPMode }) {
+  const [view, setView] = useState("games");
+  const { settings } = S, dot = t => String(t || "").replace(/ \| /g, " · ");
+  const list = view === "games" ? (gMode === "ours" ? gOurs : gAll) : view === "weeks" ? pWeek : (pMode === "season" ? pSea : pOurs);
+  const mx = Math.max(1, ...list.map(r => r.v));
+  const mOf = r => settings.managers.find(m => m.color === r.c) || null;
+  const sub = view === "games" ? (gMode === "ours" ? "Best single games on our rosters" : "Best single games, every Power-conference game") : view === "weeks" ? "Most FPTS by one player in one week" : (pMode === "season" ? "Season FPTS, every player" : "FPTS scored while on our rosters");
+  return html`<section>
+    <div className="sec-head"><div><h2>Leaderboards</h2><p className="sub">${sub}.</p></div></div>
+    <div className="pl-bar">
+      <div className="pl-seg sm">${[["games", "Best games"], ["weeks", "Best weeks"], ["season", "Season"]].map(([k, l]) => html`<button key=${k} type="button" className=${view === k ? "on" : ""} onClick=${() => setView(k)}>${l}</button>`)}</div>
+      ${view === "games" ? html`<div className="pl-seg sm">${[["ours", "Ours"], ["all", "All games"]].map(([k, l]) => html`<button key=${k} type="button" className=${gMode === k ? "on" : ""} onClick=${() => setGMode(k)}>${l}</button>`)}</div>` : null}
+      ${view === "season" ? html`<div className="pl-seg sm">${[["ours", "For us"], ["season", "Everyone"]].map(([k, l]) => html`<button key=${k} type="button" className=${pMode === k ? "on" : ""} onClick=${() => setPMode(k)}>${l}</button>`)}</div>` : null}
+    </div>
+    <div className="pl-tw"><div className="tscroll"><table className="pl-t tx-t">
+      <thead><tr><th className="num">#</th><th>Player</th><th className="hm">${view === "season" ? "Detail" : view === "weeks" ? "Week" : "Game"}</th><th className="c-fp">FPTS</th><th>League</th></tr></thead>
+      <tbody>${list.length ? list.map((r, i) => { const parts = dot(r.sub).split(" · "), m = mOf(r);
+        return html`<tr key=${r.key || i} data-player=${r.name} data-team=${r.team || ""}><td className="num pl-n">${i + 1}</td>
+          <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${parts[0] || "—"}</i></span></div></div></td>
+          <td className="hm tx-d">${parts.slice(1).filter(x => !/^(MW|SV|PW)$/.test(x) && !/^(MW|SV|PW) \d/.test(x)).join(" · ")}${r.tag ? html`<small>${r.tag}</small>` : null}</td>
+          <td><div className="pl-fp"><span className="pl-fb"><span style=${{ width: (100 * r.v) / mx + "%" }}></span></span><b>${fmtN(r.v)}</b></div></td>
+          <td>${m ? html`<${SgMono} m=${m} sm=${true} />` : html`<span className="tx-none">—</span>`}</td></tr>`; })
+        : html`<tr><td colSpan="5" className="empty-state">Waiting for tip-off.</td></tr>`}</tbody></table></div></div>
+  </section>`;
+}
+/** Trophy Room record book: one season at a time (no all-time, per Max) */
+function TxBook({ rec, rec1 }) {
+  const [sea, setSea] = useState("now");
+  const list = sea === "now" ? rec : rec1;
+  return html`<section>
+    <div className="sec-head"><div><h2>Record book</h2><p className="sub">The league's marks, one season at a time.</p></div>
+      <div className="pl-seg sm">${[["now", "2026–27"], ["s1", "2025–26"]].map(([k, l]) => html`<button key=${k} type="button" className=${sea === k ? "on" : ""} onClick=${() => setSea(k)}>${l}</button>`)}</div></div>
+    <div className="pl-tw"><div className="tscroll"><table className="pl-t tx-t">
+      <thead><tr><th>Record</th><th>Holder</th><th className="num">Mark</th></tr></thead>
+      <tbody>${list.map((r, i) => html`<tr key=${i}><td className="tx-rk">${r.k}</td><td className="tx-d">${String(r.n).replace(/ \| /g, " · ")}</td><td className="num tx-big">${r.v}</td></tr>`)}</tbody></table></div></div>
+  </section>`;
 }
 function TrophiesOld({ S }) {
   const { settings, weeks, history, table } = S;
