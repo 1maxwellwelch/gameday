@@ -6256,7 +6256,11 @@ html body .pcard.uc.bx.bx.bx .bc-form{ text-transform:none; letter-spacing:.02em
 .grw-go{ font-style:normal; font-size:17px; line-height:1; color:var(--faint); text-align:right; }
 .grw:hover .grw-go{ color:var(--ink); }
 .grw-fix{ font-style:normal; color:#b45309; }
-html[data-theme="dark"] .grw-wl.w, html[data-theme="dark"] .grw-v.score b i.w{ color:#4cc47e; } html[data-theme="dark"] .grw-wl.l, html[data-theme="dark"] .grw-v.score b i.l{ color:#ff7a7a; }
+html[data-theme="dark"] .grw-wl.w, html[data-theme="dark"] .grw-v.score b i.w{ color:#6EE7A0; } html[data-theme="dark"] .grw-wl.l, html[data-theme="dark"] .grw-v.score b i.l{ color:#FCA5A5; }
+/* Dec 22: game-row text at 4.5:1 on white, on the dark player card and on all 88 dark team cards (gold and red schools tint the card lighter). The pulsing dot keeps its red. tests/unit/game-row-contrast.test.mjs */
+.grw.lv .grw-d b, .grw-wl.lv{ color:#C81E1E; }
+html[data-theme="dark"] .grw.lv .grw-d b, html[data-theme="dark"] .grw-wl.lv{ color:#FFB4AE; }
+html[data-theme="dark"] .grw-fix{ color:#FDBA74; }
 html[data-theme="dark"] .grw-v.hot b{ color:#fb923c; }
 .grwl{ display:grid; grid-template-columns:minmax(0,1fr); gap:0 22px; }
 @media (min-width:980px){ html body .pcard.uc.bx.bx.bx.tq .grwl.two{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
