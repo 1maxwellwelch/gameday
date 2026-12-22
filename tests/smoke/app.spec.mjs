@@ -101,6 +101,16 @@ test("a manager's page never writes league data on load", async ({ page }) => {
   expect(await protectedWrites(page)).toEqual([]);
 });
 
+test("trophy room: Stats parts, and only titles that were won get a tile", async ({ page }) => {
+  // Max (2026-12-21): the season leader isn't a champion until the season is over ("he hasnt earned it").
+  await page.setViewportSize(VIEWPORTS.desktop);
+  const errors = await openApp(page, { theme: "light", hash: "trophies" });
+  await expect(page.locator(".tx .pl-ld .pl-li").first()).toBeVisible();
+  await expect(page.locator(".tx .pl-ld")).not.toContainText(/in progress|leads by/i);
+  await expect(page.locator(".tx .pl-tw").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("the Gamecast pill counts league games only", async ({ page }) => {
   // The live feed carries league games (r: 1) and other Power games (r: 0). The pill said "3 live" with no league game on.
   await page.setViewportSize(VIEWPORTS.desktop);
