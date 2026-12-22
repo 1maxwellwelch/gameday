@@ -11125,14 +11125,14 @@ function HmClips({ S }) {
         if (re) all.filter(v => !v.game && v.date >= range.start && v.date <= range.end && re.test(normName(v.h + " " + v.d))).forEach(v => { if (!seen.has(v.id)) { seen.add(v.id); out.push({ ...v, m, pn: p.name }); } }); }));
       out.sort((a, b) => b.at - a.at); setSt({ load: false, items: out }); });
     return () => { on = false; }; }, [key, current.week]);
-  const big = useMemo(() => allGames(settings, S.weeksLive || S.weeks || []).filter(g => g.week === current.week && g.date && (+g.fp || 0) >= 30).sort((a, b) => b.fp - a.fp).slice(0, 6), [S.weeksLive, S.weeks, current.week]);
+  const big = useMemo(() => allGames(settings, S.weeksLive || S.weeks || []).filter(g => g.week <= current.week && g.week >= current.week - 2 && g.date && (+g.fp || 0) >= 30).sort((a, b) => (b.week - a.week) || (b.fp - a.fp)).slice(0, 12), [S.weeksLive, S.weeks, current.week]);   // big league games from this week and the two before, so the shelf has the full reels even early in a week
   const [ytv, setYtv] = useState([]);
-  useEffect(() => { let on = true; Promise.all(big.map(g => { const q = { player: g.player, team: g.team, date: g.date, opp: g.opp }; return ytFind(q).then(r => r ? { ...ytItem(r, q), at: Date.parse(g.date) || 0, m: mgrOf(settings, g.manager), pn: g.player } : null).catch(() => null); }))
+  useEffect(() => { let on = true; Promise.all(big.map(g => { const q = { player: g.player, team: g.team, date: g.date, opp: g.opp }; return ytFind(q).then(r => r ? { ...ytItem(r, q), at: Date.parse(g.date + "T12:00:00") || 0, week: g.week, m: mgrOf(settings, g.manager), pn: g.player } : null).catch(() => null); }))
     .then(r => on && setYtv(r.filter(Boolean))); return () => { on = false; }; }, [big.map(g => g.player + g.date).join("|")]);
-  const items = [...ytv, ...st.items];   // this week's biggest league games (YouTube) first, then ESPN's clips
+  const items = [...ytv.filter(v => v.week === current.week), ...st.items, ...ytv.filter(v => v.week !== current.week)];   // this week's full reels, this week's ESPN clips, then recent weeks' reels
   if ((st.load && !ytv.length) || !items.length) return null;
   const list = items.slice(0, 16);
-  return html`<section className="hm-clips"><div className="hm-ch"><b>Highlights</b><span>${wkName(current.week)} · your league's players on ESPN</span></div>
+  return html`<section className="hm-clips"><div className="hm-ch"><b>Highlights</b><span>Big games from your league, newest first</span></div>
     <div className="hm-cr">${list.map((v, i) => html`<button key=${v.id} type="button" className="hm-c" onClick=${() => hlShow([...list.slice(i), ...list.slice(0, i)], "Highlights", wkName(current.week))}>
       <span className="hm-ci">${v.img ? html`<img src=${v.img} alt="" loading="lazy" />` : null}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i>${v.dur ? html`<em>${hlDur(v.dur)}</em>` : null}</span>
       <span className="hm-ct"><b>${v.h}</b><small><${SgMono} m=${v.m} sm=${true} />${lastName(v.pn)} · ${nwAgo(v.at)}</small></span></button>`)}</div></section>`;
