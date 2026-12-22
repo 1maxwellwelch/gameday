@@ -10872,40 +10872,6 @@ function StandingsBody({ S, sw }) {
 }
 
 /* ---------- Players (season stats) ---------- */
-/* Dec 22 Scoreboard (directive P2.1): every D-I game on a day from ESPN, with TV and tip time, our rostered players marked,
-   one tap to the Game sheet. Facts only: scores, clocks, ranks, TV. Refreshes every 30 s while a game on the shown day is live. */
-const SB_F = [["ours", "Ours"], ["top25", "Top 25"], ["power", "Power"], ["all", "All"]];
-function Scoreboard({ S }) {
-  const { settings, current } = S, t0 = todayISO();
-  const [day, setDay] = useState(t0), [f, setF] = useState(""), [j, setJ] = useState(null), [err, setErr] = useState(""), [all, setAll] = useState(false);
-  const rosters = useMemo(() => settings.managers.flatMap(m => ((current && current.rosters && current.rosters[m.id]) || []).filter(p => p.name && p.team).map(p => ({ m, name: p.name, team: p.team }))), [settings, current]);
-  useEffect(() => { let on = true, t = null; setErr(""); setJ(null); setAll(false);
-    const run = () => fetch(EB2 + "scoreboard?dates=" + day.replace(/-/g, "") + "&groups=50&limit=400").then(r => r.json()).then(x => { if (!on) return; setJ(x);
-      if (((x && x.events) || []).some(e => ((((e.competitions || [])[0] || {}).status || {}).type || {}).state === "in")) t = setTimeout(run, 30000); })
-      .catch(() => { if (on) setErr("ESPN isn't answering right now."); });
-    run(); return () => { on = false; clearTimeout(t); }; }, [day]);
-  const games = useMemo(() => sbParse(j, rosters, n => !!SCHED[n]), [j, rosters]);
-  const counts = Object.fromEntries(SB_F.map(([k]) => [k, sbFilter(games, k).length]));
-  const fv = f || (counts.ours ? "ours" : counts.top25 ? "top25" : "all");
-  const list = sbFilter(games, fv), shown = all ? list : list.slice(0, 12);
-  const days = [-1, 0, 1, 2].map(n => addDays(t0, n));
-  const dayL = d => d === t0 ? "Today" : d === addDays(t0, -1) ? "Yesterday" : d === addDays(t0, 1) ? "Tomorrow" : dow(d);
-  const tip = g => { const at = new Date(g.at); return /TBD/i.test(g.detail) || isNaN(at) ? "TBD" : at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
-  const side = (x, g) => html`<div className=${"sb-t" + (g.state === "final" && !x.win ? " lose" : "")}><${TeamMark} team=${x.name} size="xs" card />${x.rank ? html`<em>${x.rank}</em>` : null}<b>${x.name}</b><span className="sb-sc">${g.state === "pre" || x.score == null ? "" : x.score}</span></div>`;
-  return html`<section className="sb">
-    <div className="sec-head"><div><h2>Scores</h2><p className="sub">Every Division I game${games.length ? `, ${games.length} on ${dayL(day) === "Today" ? "today's" : dayL(day) + "'s"} slate` : ""}. Tap a game to open it.</p></div>
-      <div className="pl-seg sm">${days.map(d => html`<button key=${d} type="button" className=${d === day ? "on" : ""} onClick=${() => setDay(d)}>${dayL(d)}</button>`)}</div></div>
-    <div className="pl-seg sm sb-f">${SB_F.map(([k, l]) => html`<button key=${k} type="button" className=${fv === k ? "on" : ""} onClick=${() => { setF(k); setAll(false); }}>${l} <small>${counts[k]}</small></button>`)}</div>
-    ${err ? html`<p className="uc-empty">${err}</p>` : !j ? html`<p className="uc-empty">Loading the scoreboard…</p>` : !list.length ? html`<p className="uc-empty">${games.length ? "No games match." : "No games on this day."}</p>`
-      : html`<div className="sb-l">${shown.map(g => html`<div key=${g.id} className=${"sb-g " + g.state} role="button" tabIndex="0" aria-label=${`${g.away.name} at ${g.home.name}`}
-          onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard],.tm-card")) return; gsOpen({ id: g.id }); }} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) gsOpen({ id: g.id }); }}>
-          <div className="sb-ts">${side(g.away, g)}${side(g.home, g)}</div>
-          <div className="sb-st"><b>${g.state === "pre" ? tip(g) : g.state === "live" ? html`<i></i>${g.detail}` : g.detail || "Final"}</b><span>${[g.tv.join(", "), g.neutral ? "Neutral" : ""].filter(Boolean).join(" · ")}</span></div>
-          ${g.ours.length ? html`<div className="sb-us">${g.ours.map(p => html`<span key=${p.m.id + p.name} data-player=${p.name} data-team=${p.team}><i className="mono sm" style=${{ background: p.m.color }}>${p.m.abbr}</i>${p.name}</span>`)}</div>` : null}
-        </div>`)}</div>
-        ${list.length > shown.length ? html`<button type="button" className="sb-more" onClick=${() => setAll(true)}>Show all ${list.length}</button>` : null}`}
-  </section>`;
-}
 function Players({ S }) {
   const { settings, weeks, index, pstats } = S;
   const league = useMemo(() => playerSeason(settings, weeks), [settings, weeks]);
@@ -11929,6 +11895,40 @@ function SchedRow({ d, t0, opp, site, rk, tbd, wl, score, sub, val, valSub, valC
    Final: score, ESPN's recap, our players' FPTS, top performers, highlights, box score with FPTS. Live: the same, refreshing every 20 s,
    plus Gamecast. Upcoming: tip, TV, the line, win odds, players to watch. A school's name or logo still opens its team card. */
 const gsOpen = x => window.dispatchEvent(new CustomEvent("cbb-game", { detail: x }));
+/* Dec 22 Scoreboard (directive P2.1): every D-I game on a day from ESPN, with TV and tip time, our rostered players marked,
+   one tap to the Game sheet. Facts only: scores, clocks, ranks, TV. Refreshes every 30 s while a game on the shown day is live. */
+const SB_F = [["ours", "Ours"], ["top25", "Top 25"], ["power", "Power"], ["all", "All"]];
+function Scoreboard({ S }) {
+  const { settings, current } = S, t0 = todayISO();
+  const [day, setDay] = useState(t0), [f, setF] = useState(""), [j, setJ] = useState(null), [err, setErr] = useState(""), [all, setAll] = useState(false);
+  const rosters = useMemo(() => settings.managers.flatMap(m => ((current && current.rosters && current.rosters[m.id]) || []).filter(p => p.name && p.team).map(p => ({ m, name: p.name, team: p.team }))), [settings, current]);
+  useEffect(() => { let on = true, t = null; setErr(""); setJ(null); setAll(false);
+    const run = () => fetch(EB2 + "scoreboard?dates=" + day.replace(/-/g, "") + "&groups=50&limit=400").then(r => r.json()).then(x => { if (!on) return; setJ(x);
+      if (((x && x.events) || []).some(e => ((((e.competitions || [])[0] || {}).status || {}).type || {}).state === "in")) t = setTimeout(run, 30000); })
+      .catch(() => { if (on) setErr("ESPN isn't answering right now."); });
+    run(); return () => { on = false; clearTimeout(t); }; }, [day]);
+  const games = useMemo(() => sbParse(j, rosters, n => !!SCHED[n]), [j, rosters]);
+  const counts = Object.fromEntries(SB_F.map(([k]) => [k, sbFilter(games, k).length]));
+  const fv = f || (counts.ours ? "ours" : counts.top25 ? "top25" : "all");
+  const list = sbFilter(games, fv), shown = all ? list : list.slice(0, 12);
+  const days = [-1, 0, 1, 2].map(n => addDays(t0, n));
+  const dayL = d => d === t0 ? "Today" : d === addDays(t0, -1) ? "Yesterday" : d === addDays(t0, 1) ? "Tomorrow" : dow(d);
+  const tip = g => { const at = new Date(g.at); return /TBD/i.test(g.detail) || isNaN(at) ? "TBD" : at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+  const side = (x, g) => html`<div className=${"sb-t" + (g.state === "final" && !x.win ? " lose" : "")}><${TeamMark} team=${x.name} size="xs" card />${x.rank ? html`<em>${x.rank}</em>` : null}<b>${x.name}</b><span className="sb-sc">${g.state === "pre" || x.score == null ? "" : x.score}</span></div>`;
+  return html`<section className="sb">
+    <div className="sec-head"><div><h2>Scores</h2><p className="sub">Every Division I game${games.length ? `, ${games.length} on ${dayL(day) === "Today" ? "today's" : dayL(day) + "'s"} slate` : ""}. Tap a game to open it.</p></div>
+      <div className="pl-seg sm">${days.map(d => html`<button key=${d} type="button" className=${d === day ? "on" : ""} onClick=${() => setDay(d)}>${dayL(d)}</button>`)}</div></div>
+    <div className="pl-seg sm sb-f">${SB_F.map(([k, l]) => html`<button key=${k} type="button" className=${fv === k ? "on" : ""} onClick=${() => { setF(k); setAll(false); }}>${l} <small>${counts[k]}</small></button>`)}</div>
+    ${err ? html`<p className="uc-empty">${err}</p>` : !j ? html`<p className="uc-empty">Loading the scoreboard…</p>` : !list.length ? html`<p className="uc-empty">${games.length ? "No games match." : "No games on this day."}</p>`
+      : html`<div className="sb-l">${shown.map(g => html`<div key=${g.id} className=${"sb-g " + g.state} role="button" tabIndex="0" aria-label=${`${g.away.name} at ${g.home.name}`}
+          onClick=${e => { if (e.target.closest && e.target.closest("[data-player],[data-tcard],.tm-card")) return; gsOpen({ id: g.id }); }} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) gsOpen({ id: g.id }); }}>
+          <div className="sb-ts">${side(g.away, g)}${side(g.home, g)}</div>
+          <div className="sb-st"><b>${g.state === "pre" ? tip(g) : g.state === "live" ? html`<i></i>${g.detail}` : g.detail || "Final"}</b><span>${[g.tv.join(", "), g.neutral ? "Neutral" : ""].filter(Boolean).join(" · ")}</span></div>
+          ${g.ours.length ? html`<div className="sb-us">${g.ours.map(p => html`<span key=${p.m.id + p.name} data-player=${p.name} data-team=${p.team}><i className="mono sm" style=${{ background: p.m.color }}>${p.m.abbr}</i>${p.name}</span>`)}</div>` : null}
+        </div>`)}</div>
+        ${list.length > shown.length ? html`<button type="button" className="sb-more" onClick=${() => setAll(true)}>Show all ${list.length}</button>` : null}`}
+  </section>`;
+}
 async function gsFindId(d, a, b) {
   for (const dd of [d, addDays(d, 1), addDays(d, -1)]) {
     const j = await fetch(EB2 + "scoreboard?dates=" + String(dd).replace(/-/g, "") + "&groups=50&limit=400").then(r => r.json()).catch(() => null);
