@@ -13103,8 +13103,8 @@ function March({ S }) {
   const sw = html`<div className="seg mm-sw" role="tablist">${[["ff", "Final Four"], ["cc", "Conf champs"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${pk === k} className=${pk === k ? "on" : ""} onClick=${() => setPk(k)}>${l}</button>`)}</div>`;
   return html`<div className="mm">
     <div className="mm-head"><h2>March Madness</h2><div className="mm-cd" title="Selection Sunday | bracket reveal 6 PM ET">${left ? html`<span>Selection Sunday</span><b>${d}d ${h}h ${mi}m</b>` : html`<b>Bracket is out</b>`}</div></div>
-    ${S.bk27 && S.bk27.b && !bkCheck(S.bk27.b).length ? html`<${Bracket76} b=${S.bk27.b} res=${S.bk27.res} />` : null}
     ${pk === "ff" ? html`<${FinalFour} S=${S} sw=${sw} />` : html`<${ConfChamps} S=${S} sw=${sw} />`}
+    ${S.bk27 && S.bk27.b && !bkCheck(S.bk27.b).length ? html`<${Bracket76} b=${S.bk27.b} res=${S.bk27.res} />` : null}
     <section className="mm-26">
       <div className="mm-sh"><span className="mm-k">2026 recap</span><span className="mm-meta">${MM26_TITLE.champ} over ${MM26_TITLE.runner}</span></div>
       <div className="mm-hero" style=${{ "--mc": top.color }}>
