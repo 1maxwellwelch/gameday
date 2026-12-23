@@ -6420,6 +6420,12 @@ html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow
 .fb3-t strong{ font:800 26px/1 var(--cond); color:var(--ink); } .fb3-t strong small{ font:700 10px var(--font); letter-spacing:.08em; color:var(--faint); margin-left:4px; text-transform:uppercase; }
 html[data-theme="dark"] .fb3-r.neg b, html[data-theme="dark"] .fb3-d.dn, html[data-theme="dark"] .fb3-t em{ color:#ff8a80; }
 @media (max-width:600px){ .fb3.fb3-av .fb3-h, .fb3.fb3-av .fb3-r{ grid-template-columns:minmax(0,1fr) auto 44px 40px; gap:0 8px; } .fb3-s{ font-size:12px; } }
+/* v356 (Max: on desktop the headshot should be the focal point, not an afterthought): a taller hero stage and a bigger photo, desktop only */
+@media (min-width:1024px){
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero{ height:244px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-shot{ height:236px; left:6px; filter:drop-shadow(0 18px 26px rgba(0,0,0,.38)); }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero::after{ background:radial-gradient(46% 78% at 26% 100%, rgba(255,255,255,.22), transparent 72%); }
+}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
