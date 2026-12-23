@@ -850,17 +850,20 @@ button.sgl{ grid-template-columns: 20px minmax(0, 1fr) auto auto 12px; grid-temp
 .pl-seg button{ border: 0; background: none; font: inherit; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .pl-seg button i{ width: 8px; height: 8px; border-radius: 50%; background: var(--mcf, var(--mcl, var(--mc))); }
 .pl-seg button.on{ background: var(--sf); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-/* Dec 23 bracket view */
+/* Dec 23 bracket view. Gray text (seeds, round names, eliminated teams) reaches 4.5:1 in every skin: mixed toward the skin's ink
+   where its own --muted falls short. tests/unit/bracket76.test.mjs */
+.bk{ --bk-mu: var(--muted); }
+:is(html.sw-xmas, html.sw-post, html.sw-feast):not([data-skin]) .bk, :is(html[data-skin="wii"], html[data-skin="espn"]) .bk{ --bk-mu: color-mix(in srgb, var(--muted) 50%, var(--ink)); }
 .bk .pl-seg{ margin-bottom: 10px; }
 .bk-cols{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
 .bk-c{ scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; min-width: 0; }
-.bk-c h3{ margin: 0 0 2px; font: 700 12px/1.2 var(--font); color: var(--muted); }
+.bk-c h3{ margin: 0 0 2px; font: 700 12px/1.2 var(--font); color: var(--bk-mu); }
 .bk-g{ border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--sf); }
 .bk-s{ display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 13.5px; color: var(--ink); min-width: 0; }
 .bk-s + .bk-s{ border-top: 1px solid var(--line); }
-.bk-s em{ flex: none; width: 18px; font-style: normal; font: 700 11px/1 var(--font); color: var(--muted); text-align: right; }
+.bk-s em{ flex: none; width: 18px; font-style: normal; font: 700 11px/1 var(--font); color: var(--bk-mu); text-align: right; }
 .bk-s span{ min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bk-s.w span{ font-weight: 800; } .bk-s.l span{ color: var(--muted); }
+.bk-s.w span{ font-weight: 800; } .bk-s.l span{ color: var(--bk-mu); }
 .pl-seg.sm button{ padding: 6px 11px; }
 .pl-sel,.pl-q{ font: inherit; font-size: 13.5px; font-weight: 600; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--sf); }
 .pl-q{ margin-left: auto; min-width: 200px; flex: 0 1 260px; }

@@ -62,3 +62,26 @@ test("the bracket view shows only once a complete bracket is loaded, and shows n
   const at = src.indexOf("function Bracket76("), c = src.slice(at, src.indexOf("\n}\n", at));
   assert.doesNotMatch(c, /odds|predict|project|pick|chance/i);
 });
+
+test("bracket gray text reaches 4.5:1 on the page and on the game boxes in every skin (Max, Dec 12)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8"), css = src.slice(0, src.indexOf("/* ==== league core"));
+  const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const ratio = (f, b) => { const x = lum(f), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const mix = (a, b, p) => a.map((v, i) => v * p + b[i] * (1 - p));
+  const val = (b, v) => { const m = b.match(new RegExp(`(?:^|[;{\\s])${v}:\\s*(#[0-9a-fA-F]{3,6})\\b`)); return m && m[1]; };
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].replace(/\/\*[\s\S]*?\*\//g, "").replace(/<\/?style[^>]*>/g, "").trim().replace(/\s+/g, " "), body: m[2] }));
+  const mixRule = rules.find(r => r.body.includes("--bk-mu: color-mix")); assert.ok(mixRule);
+  const pct = Number(mixRule.body.match(/var\(--muted\) (\d+)%/)[1]) / 100;
+  const inSel = s => mixRule.sel.includes("html" + s.replace(/:not\(\[data-skin\]\)/, "").replace(/^html/, ""));
+  const DEF = { bg: "#FAFAFB", sf: "#FFFFFF", muted: "#6A6A6A", ink: "#121212" };
+  const scopes = rules.filter(r => /^html(\.sw-\w+|\[data-(skin|event|theme)="[\w-]+"\])(:not\(\[data-skin\]\))?$/.test(r.sel) && (val(r.body, "--bg") || val(r.body, "--muted")) && !r.sel.includes("kenpom"))
+    .map(r => ({ sel: r.sel, bg: val(r.body, "--bg") || DEF.bg, sf: val(r.body, "--sf") || DEF.sf, muted: val(r.body, "--muted") || DEF.muted, ink: val(r.body, "--ink") || DEF.ink }));
+  assert.ok(scopes.length >= 14);
+  const bad = [];
+  for (const s of scopes) { const mu = inSel(s.sel) ? mix(hex(s.muted), hex(s.ink), pct) : hex(s.muted); for (const b of [s.bg, s.sf]) if (ratio(mu, hex(b)) < 4.5) bad.push(`${s.sel} ${ratio(mu, hex(b)).toFixed(2)}`); }
+  assert.deepEqual(bad, []);
+  assert.doesNotMatch(src.slice(src.indexOf("/* Dec 23 bracket view"), src.indexOf(".bk-s.w span")), /color: var\(--muted\)/);
+});
