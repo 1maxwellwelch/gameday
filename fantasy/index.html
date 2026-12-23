@@ -6416,7 +6416,6 @@ html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow
 .fb3-s{ color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
 .fb3-r b{ text-align:right; font:800 17px/1 var(--cond); color:var(--ink); font-variant-numeric:tabular-nums; } .fb3-r.neg b{ color:#c23a33; }
 .fb3-d{ font-style:normal; text-align:right; font:700 12px/1 var(--font); color:var(--faint); font-variant-numeric:tabular-nums; } .fb3-d.up{ color:var(--ink); } .fb3-d.dn{ color:#c23a33; }
-.fb3-r u{ position:absolute; left:16px; bottom:-1px; height:2px; width:calc((100% - 16px) * var(--w) / 100); max-width:calc(100% - 16px); background:var(--c); opacity:.55; text-decoration:none; }
 .fb3-t{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-top:6px; padding-top:10px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); font-weight:600; } .fb3-t em{ font-style:normal; color:#c23a33; }
 .fb3-t strong{ font:800 26px/1 var(--cond); color:var(--ink); } .fb3-t strong small{ font:700 10px var(--font); letter-spacing:.08em; color:var(--faint); margin-left:4px; text-transform:uppercase; }
 html[data-theme="dark"] .fb3-r.neg b, html[data-theme="dark"] .fb3-d.dn, html[data-theme="dark"] .fb3-t em{ color:#ff8a80; }
@@ -10976,12 +10975,14 @@ const FB_C = { pts: "var(--ac)", reb: "color-mix(in srgb, var(--ink) 82%, transp
 function FpBreak({ l, sc, avg }) {
   const cats = fpCats(l, sc), pos = cats.filter(c => !c.neg && c.v > 0).sort((a, b) => b.v - a.v), neg = cats.filter(c => c.neg && c.v < 0).sort((a, b) => a.v - b.v);
   const gross = pos.reduce((x, c) => x + c.v, 0), back = neg.reduce((x, c) => x + c.v, 0), scale = Math.max(1, gross);
+  const RK = ["var(--ac)", "color-mix(in srgb, var(--ink) 82%, transparent)", "color-mix(in srgb, var(--ink) 58%, transparent)", "color-mix(in srgb, var(--ink) 40%, transparent)", "color-mix(in srgb, var(--ink) 26%, transparent)", "color-mix(in srgb, var(--ink) 16%, transparent)"];
+  const col = {}; let ri = 0; pos.forEach(c => { col[c.k] = c.k === "bon" ? FB_C.bon : RK[ri++] || RK[5]; }); neg.forEach(c => { col[c.k] = FB_C[c.k]; }); /* biggest category gets the accent, then darker to lighter, like the season chart */
   const dl = c => { if (!avg || avg[c.k] == null) return null; const d = round2(c.v - avg[c.k]); if (Math.abs(d) < 0.5) return html`<i className="fb3-d">avg</i>`;
     const good = d > 0; return html`<i className=${"fb3-d " + (good ? "up" : "dn")}>${(d > 0 ? "+" : "−") + fmtN(Math.abs(Math.round(d * 10) / 10))}</i>`; };
-  const row = c => html`<div key=${c.k} className=${"fb3-r" + (c.neg ? " neg" : "")} style=${{ "--c": FB_C[c.k], "--w": Math.max(2, Math.abs(c.v) / scale * 100).toFixed(1) + "%" }}>
-      <span className="fb3-k"><i></i>${c.label}</span><span className="fb3-s">${c.stat}</span><b>${(c.v > 0 ? "+" : "−") + fmtN(Math.abs(c.v))}</b>${avg ? dl(c) : null}<u></u></div>`;
+  const row = c => html`<div key=${c.k} className=${"fb3-r" + (c.neg ? " neg" : "")} style=${{ "--c": col[c.k] }}>
+      <span className="fb3-k"><i></i>${c.label}</span><span className="fb3-s">${c.stat}</span><b>${(c.v > 0 ? "+" : "−") + fmtN(Math.abs(c.v))}</b>${avg ? dl(c) : null}</div>`;
   return html`<div className=${"uc-br fb3" + (avg ? " fb3-av" : "")} onClick=${e => e.stopPropagation()}>
-    <div className="fb3-bar" aria-hidden="true">${pos.map(c => html`<i key=${c.k} style=${{ flex: c.v, background: FB_C[c.k] }}></i>`)}</div>
+    <div className="fb3-bar" aria-hidden="true">${pos.map(c => html`<i key=${c.k} style=${{ flex: c.v, background: col[c.k] }}></i>`)}</div>
     ${back ? html`<div className="fb3-bar neg" aria-hidden="true"><i style=${{ flex: -back, background: FB_C.mis }}></i><i style=${{ flex: Math.max(0, gross + back), background: "transparent" }}></i></div>` : null}
     ${avg ? html`<div className="fb3-h"><span></span><span></span><span>FPTS</span><span>vs avg</span></div>` : null}
     <div className="fb3-rs">${pos.map(row)}${neg.map(row)}</div>
