@@ -6426,6 +6426,24 @@ html[data-theme="dark"] .fb3-r.neg b, html[data-theme="dark"] .fb3-d.dn, html[da
   html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-shot{ height:236px; left:6px; filter:drop-shadow(0 18px 26px rgba(0,0,0,.38)); }
   html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero::after{ background:radial-gradient(46% 78% at 26% 100%, rgba(255,255,255,.22), transparent 72%); }
 }
+/* v357 (Max: balance the player card header): photo centered in the left half, score centered in the right half over the logo, the stripe between them; desktop only */
+@media (min-width:1024px){
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-shot{ left:0; width:52%; object-fit:contain; object-position:50% 100%; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero::before{ background:linear-gradient(105deg, transparent 47%, rgba(255,255,255,.07) 47% 53%, transparent 53% 56%, rgba(0,0,0,.16) 56%); }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-wm{ left:76%; right:auto; width:270px; height:270px; transform:translate(-50%,-50%) rotate(-8deg); opacity:.14; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big{ left:52%; right:0; top:0; bottom:0; padding:40px 14px 0; align-items:center; justify-content:center; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > span:first-child{ font-size:13px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b{ font-size:112px; margin-top:10px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b.bc-sk{ width:150px; height:84px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub{ flex-wrap:wrap; justify-content:center; gap:8px 10px; margin-top:14px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub .bc-fwhy{ order:3; flex-basis:100%; text-align:center; }
+}
+@media (max-width:640px){ /* "Last 3" gets its own line so it never prints over the photo */
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big{ bottom:10px; max-width:56%; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b{ font-size:50px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub{ flex-wrap:wrap; justify-content:flex-end; gap:5px 8px; margin-top:5px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub .bc-fwhy{ order:3; flex-basis:100%; text-align:right; }
+}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
