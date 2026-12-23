@@ -6408,9 +6408,9 @@ html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow
 .pcard .grw > .fb3, .grw > .fb3{ grid-column:1 / -1 !important; justify-self:stretch !important; width:auto; margin:10px 0 2px !important; padding:14px 0 4px !important; background:none !important; border-top:1px solid var(--pc-hair, var(--line)); border-radius:0; cursor:default; display:flex; flex-direction:column; gap:0; }
 .fb3-bar{ display:flex; gap:2px; height:12px; border-radius:4px; overflow:hidden; } .fb3-bar.neg{ height:5px; margin-top:4px; } .fb3-bar i{ display:block; min-width:0; height:100%; }
 .fb3-h, .fb3-r{ display:grid; grid-template-columns:minmax(0,1fr) auto 52px; align-items:baseline; gap:0 12px; }
-.fb3.av .fb3-h, .fb3.av .fb3-r{ grid-template-columns:minmax(0,1fr) auto 52px 48px; }
+.fb3.fb3-av .fb3-h, .fb3.fb3-av .fb3-r{ grid-template-columns:minmax(0,1fr) auto 52px 48px; }
 .fb3-h{ margin-top:14px; padding-bottom:4px; font:700 10px/1 var(--font); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); } .fb3-h span:nth-child(n+3){ text-align:right; }
-.fb3-rs{ display:flex; flex-direction:column; } .fb3:not(.av) .fb3-rs{ margin-top:10px; }
+.fb3-rs{ display:flex; flex-direction:column; } .fb3:not(.fb3-av) .fb3-rs{ margin-top:10px; }
 .fb3-r{ position:relative; padding:8px 0 9px; border-bottom:1px solid var(--line); font-size:13px; } .fb3-r:last-child{ border-bottom:0; }
 .fb3-k{ display:flex; align-items:center; gap:8px; font-weight:650; color:var(--ink); min-width:0; } .fb3-k i{ width:8px; height:8px; border-radius:2px; background:var(--c); flex:none; }
 .fb3-s{ color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
@@ -6420,7 +6420,7 @@ html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow
 .fb3-t{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-top:6px; padding-top:10px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); font-weight:600; } .fb3-t em{ font-style:normal; color:#c23a33; }
 .fb3-t strong{ font:800 26px/1 var(--cond); color:var(--ink); } .fb3-t strong small{ font:700 10px var(--font); letter-spacing:.08em; color:var(--faint); margin-left:4px; text-transform:uppercase; }
 html[data-theme="dark"] .fb3-r.neg b, html[data-theme="dark"] .fb3-d.dn, html[data-theme="dark"] .fb3-t em{ color:#ff8a80; }
-@media (max-width:600px){ .fb3.av .fb3-h, .fb3.av .fb3-r{ grid-template-columns:minmax(0,1fr) auto 44px 40px; gap:0 8px; } .fb3-s{ font-size:12px; } }
+@media (max-width:600px){ .fb3.fb3-av .fb3-h, .fb3.fb3-av .fb3-r{ grid-template-columns:minmax(0,1fr) auto 44px 40px; gap:0 8px; } .fb3-s{ font-size:12px; } }
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -10980,7 +10980,7 @@ function FpBreak({ l, sc, avg }) {
     const good = d > 0; return html`<i className=${"fb3-d " + (good ? "up" : "dn")}>${(d > 0 ? "+" : "−") + fmtN(Math.abs(Math.round(d * 10) / 10))}</i>`; };
   const row = c => html`<div key=${c.k} className=${"fb3-r" + (c.neg ? " neg" : "")} style=${{ "--c": FB_C[c.k], "--w": Math.max(2, Math.abs(c.v) / scale * 100).toFixed(1) + "%" }}>
       <span className="fb3-k"><i></i>${c.label}</span><span className="fb3-s">${c.stat}</span><b>${(c.v > 0 ? "+" : "−") + fmtN(Math.abs(c.v))}</b>${avg ? dl(c) : null}<u></u></div>`;
-  return html`<div className=${"uc-br fb3" + (avg ? " av" : "")} onClick=${e => e.stopPropagation()}>
+  return html`<div className=${"uc-br fb3" + (avg ? " fb3-av" : "")} onClick=${e => e.stopPropagation()}>
     <div className="fb3-bar" aria-hidden="true">${pos.map(c => html`<i key=${c.k} style=${{ flex: c.v, background: FB_C[c.k] }}></i>`)}</div>
     ${back ? html`<div className="fb3-bar neg" aria-hidden="true"><i style=${{ flex: -back, background: FB_C.mis }}></i><i style=${{ flex: Math.max(0, gross + back), background: "transparent" }}></i></div>` : null}
     ${avg ? html`<div className="fb3-h"><span></span><span></span><span>FPTS</span><span>vs avg</span></div>` : null}
@@ -13148,8 +13148,9 @@ function Trophies({ S }) {
   const PS = Object.values((S.pstats && S.pstats.players) || {});
   const short = id => mgrOf(settings, id).abbr;
   const gOurs = games.slice(0, 10).map(g => ({ key: g.player + g.date, date: g.date, opp: g.opp, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
-  const gAll = useMemo(() => PS.filter(p => p.best && p.best.fp != null).sort((a, b) => b.best.fp - a.best.fp).slice(0, 10).map(p => { const own = games.find(g => normName(g.player) === normName(p.n) && g.date === p.best.date), wk = trWeekOf(settings, p.best.date);
-    return { key: p.n + p.best.date, date: p.best.date, opp: p.best.opp, name: p.n, team: p.t, v: p.best.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(p.t) || {}).name || p.t} vs ${p.best.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
+  // v355 (Max: Krivas's 65 vs NIU was missing): every player's best game PLUS every league game, so a big league game shows even when the same player has an equal or bigger one elsewhere
+  const gAll = useMemo(() => txAllGames(PS, games, normName).map(x => { const own = x.own, wk = trWeekOf(settings, x.date);
+    return { key: x.name + x.date, date: x.date, opp: x.opp, name: x.name, team: x.team, v: x.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(x.team) || {}).name || x.team} vs ${x.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
   const pWeek = useMemo(() => { const o = []; scored.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => { if (!p.name) return; const bg = games.filter(g => g.player === p.name && g.week === w.week).sort((a, b) => b.fp - a.fp)[0]; o.push({ key: p.name + w.week, date: bg && bg.date, opp: bg && bg.opp, name: p.name, team: p.team, v: p.fp || 0, c: m.color, sub: `${(teamLook(p.team) || {}).name || p.team || ""} | ${p.gp || 0} G | Wk ${w.week} | ${m.abbr}` }); }))); return o.sort((a, b) => b.v - a.v).slice(0, 10); }, [scored, settings, games]);
   const pOurs = [...players].sort((a, b) => b.fp - a.fp).slice(0, 10).map(r => { const by = settings.managers.filter(m => r.by[m.id]); const top = by.sort((a, b) => (r.by[b.id] || 0) - (r.by[a.id] || 0))[0];
     const bg = games.filter(g => g.player === r.name).sort((a, b) => b.fp - a.fp)[0];
@@ -13215,6 +13216,8 @@ function Trophies({ S }) {
   </div>`;
 }
 /** Trophy Room leaderboards: one table, three views (same parts as the Stats table) */
+/* Top 10 single games for the "All games" board: each player's season best plus every league game, one row per player+date, league row wins (it carries the manager) */
+function txAllGames(PS, games, nn) { const m = new Map(); (PS || []).forEach(p => { if (p.best && p.best.fp != null) m.set(nn(p.n) + "|" + p.best.date, { name: p.n, team: p.t, date: p.best.date, opp: p.best.opp, fp: +p.best.fp, own: null }); }); (games || []).forEach(g => { m.set(nn(g.player) + "|" + g.date, { name: g.player, team: g.team, date: g.date, opp: g.opp, fp: +g.fp || 0, own: g }); }); return [...m.values()].sort((a, b) => b.fp - a.fp || String(b.date).localeCompare(String(a.date))).slice(0, 10); }
 function TxBoards({ S, gOurs, gAll, pWeek, pOurs, pSea, gMode, setGMode, pMode, setPMode }) {
   const [view, setView] = useState("games");
   const { settings } = S, dot = t => String(t || "").replace(/ \| /g, " · ");
