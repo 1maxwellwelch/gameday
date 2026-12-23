@@ -6426,6 +6426,26 @@ html[data-theme="dark"] .fb3-r.neg b, html[data-theme="dark"] .fb3-d.dn, html[da
   html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-shot{ height:236px; left:6px; filter:drop-shadow(0 18px 26px rgba(0,0,0,.38)); }
   html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero::after{ background:radial-gradient(46% 78% at 26% 100%, rgba(255,255,255,.22), transparent 72%); }
 }
+/* v358: the live dot beside "2 still playing" on the Home scoreboard */
+html body .home .hx-nm .hx-pl{ display:inline-block; margin:0 6px 1px 0; vertical-align:middle; background:#fff; }
+/* v357 (Max: balance the player card header): photo centered in the left half, score centered in the right half over the logo, the stripe between them; desktop only */
+@media (min-width:1024px){
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-shot{ left:0; width:52%; object-fit:contain; object-position:50% 100%; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero::before{ background:linear-gradient(105deg, transparent 47%, rgba(255,255,255,.07) 47% 53%, transparent 53% 56%, rgba(0,0,0,.16) 56%); }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-wm{ left:76%; right:auto; width:270px; height:270px; transform:translate(-50%,-50%) rotate(-8deg); opacity:.14; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big{ left:52%; right:0; top:0; bottom:0; padding:40px 14px 0; align-items:center; justify-content:center; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > span:first-child{ font-size:13px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b{ font-size:112px; margin-top:10px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b.bc-sk{ width:150px; height:84px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub{ flex-wrap:wrap; justify-content:center; gap:8px 10px; margin-top:14px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub .bc-fwhy{ order:3; flex-basis:100%; text-align:center; }
+}
+@media (max-width:640px){ /* "Last 3" gets its own line so it never prints over the photo */
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big{ bottom:10px; max-width:56%; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b{ font-size:50px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub{ flex-wrap:wrap; justify-content:flex-end; gap:5px 8px; margin-top:5px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub .bc-fwhy{ order:3; flex-basis:100%; text-align:right; }
+}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -8593,6 +8613,8 @@ function TipClock({ days, t0 }) { // v231 (Max): week day pips beside the headli
     return html`<div key=${d.d} className=${"wkp-d" + (d.d === t0 ? " now" : d.d < t0 ? " past" : "")} title=${`${dowLong(d.d)}: ${n} league player${n === 1 ? "" : "s"}${n ? " | " + d.segs.filter(x => x.n).map(x => `${x.abbr} ${x.n}`).join(", ") : ""}`}>
       <b>${n || ""}</b><span className="wkp-bar">${d.segs.filter(x => x.n).map(x => html`<i key=${x.abbr} style=${{ height: (x.n / mx) * 100 + "%", "--mc": x.c }}></i>`)}</span><small>${dow(d.d).slice(0, 1)}</small></div>`; })}</div>`;
 }
+/* v358 (Max: his Oregon State players were on the floor and his box said Final): a team is Final only when nothing is left and nobody is still playing */
+function tcLeft(final, left, playing, any) { return final ? "Final" : playing ? (left ? `${playing} playing · ${left} left` : `${playing} still playing`) : !left && any ? "Final" : `${left} left`; }
 function Home({ S }) {
   const { settings, current, live: finals, table, api, history, games, go, weeks } = S;
   const [, setClk] = useState(0); useEffect(() => { const t = setInterval(() => setClk(x => x + 1), 30e3); return () => clearInterval(t); }, []); // v306: 'Live as of' turns 'Live paused at' on time
@@ -8922,6 +8944,8 @@ function Home({ S }) {
         const xs = [...roster[m.id]].sort((a, b) => isLv(b) - isLv(a) || b.fp - a.fp || ((a.next && a.next.date) || "9").localeCompare((b.next && b.next.date) || "9"));
         const dd = x => x.next && deadTxt(x.next.tv, x.next.date, x.tm, x.next.opp); // canceled / postponed games don't count as left or tonight
         const left = xs.reduce((a, x) => a + Math.max(0, x.left - (dd(x) ? 1 : 0)), 0), tonight = xs.filter(x => x.next && x.next.date === t0 && !x.gone && !dd(x)).length;
+        // v358: on the floor right now (a no-show, or a game that just ended, isn't)
+        const playing = xs.filter(x => { const l = [...(x.p.lines || []), ...(x.p.extra || [])].find(l => l.live && l.result === "P"); return l && !(l.min === 0 && liveNoShow(t0, x.tm)); }).length;
         // v160: what each team added on the league's latest game day (today once anyone has played, else last night)
         const allR = settings.managers.flatMap(mm => roster[mm.id] || []);
         const dD = allR.some(x => x.rows.some(r => r.date === t0 && r.line)) ? t0 : allR.flatMap(x => x.rows.filter(r => r.line && r.date < t0 && r.date >= wr.start).map(r => r.date)).sort().pop() || "";
@@ -8936,7 +8960,7 @@ function Home({ S }) {
           <div className=${"sb-t hx" + (anyGames && pl[m.id] === 1 ? " lead" : "")}>
             <span className="hx-rk">${anyGames ? (settings.managers.filter(q => pl[q.id] === pl[m.id]).length > 1 ? "T" : "") + pl[m.id] : ""}</span>
             <span className="hx-nm"><b><span className="hx-full">${mine ? "You" : m.short}</span><span className="hx-ab">${mine ? "You" : m.abbr}</span></b>
-              <small>${gapEl}<span className="hx-lf">${xs.length ? (phase === "final" || (!left && anyGames) ? "Final" : html`${left} left${tonight ? html` <span className="sb-tn">${tonight} tonight</span>` : ""}`) : "No picks"}</span></small>
+              <small>${gapEl}<span className="hx-lf">${xs.length ? html`${playing && phase !== "final" ? html`<span className="ws-pulse hx-pl" aria-hidden="true"></span>` : null}${tcLeft(phase === "final", left, playing, anyGames)}${!playing && left && tonight && phase !== "final" ? html` <span className="sb-tn">${tonight} tonight</span>` : ""}` : "No picks"}</span></small>
               ${xs.length ? html`<button type="button" className="hx-hl" onClick=${e => { e.stopPropagation(); setTeamHl(m.id); }}><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></i>Team highlights</button>` : null}</span>
             <span className="hx-v"><b><${CountUp} value=${scores[m.id] || 0} k=${"w" + current.week + m.id} /></b><small>FPTS</small>${dChip}</span>
           </div>
