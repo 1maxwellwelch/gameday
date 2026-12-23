@@ -850,6 +850,17 @@ button.sgl{ grid-template-columns: 20px minmax(0, 1fr) auto auto 12px; grid-temp
 .pl-seg button{ border: 0; background: none; font: inherit; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .pl-seg button i{ width: 8px; height: 8px; border-radius: 50%; background: var(--mcf, var(--mcl, var(--mc))); }
 .pl-seg button.on{ background: var(--sf); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+/* Dec 23 bracket view */
+.bk .pl-seg{ margin-bottom: 10px; }
+.bk-cols{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.bk-c{ scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; min-width: 0; }
+.bk-c h3{ margin: 0 0 2px; font: 700 12px/1.2 var(--font); color: var(--muted); }
+.bk-g{ border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--sf); }
+.bk-s{ display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 13.5px; color: var(--ink); min-width: 0; }
+.bk-s + .bk-s{ border-top: 1px solid var(--line); }
+.bk-s em{ flex: none; width: 18px; font-style: normal; font: 700 11px/1 var(--font); color: var(--muted); text-align: right; }
+.bk-s span{ min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-s.w span{ font-weight: 800; } .bk-s.l span{ color: var(--muted); }
 .pl-seg.sm button{ padding: 6px 11px; }
 .pl-sel,.pl-q{ font: inherit; font-size: 13.5px; font-weight: 600; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--sf); }
 .pl-q{ margin-left: auto; min-width: 200px; flex: 0 1 260px; }
@@ -7989,6 +8000,42 @@ function mvpBust(settings, live) {
   const s = [...all].sort((a, b) => b.fp - a.fp);
   return { mvp: s[0], bust: s.length > 1 ? s[s.length - 1] : null };
 }
+/* Dec 23: 2027 NCAA bracket model, 76 teams (NCAA, May 7 2026): four regions of 16 seed lines; 12 Opening Round games (six between
+   the 12 lowest-seeded automatic qualifiers, six between the 12 lowest-seeded at-large teams). The committee names on Selection Sunday
+   which lines the 12 winners fill, so any line may hold an Opening Round pair. A bracket is
+   { regions: [{ name, lines: { 1: "Team", ..., 16: ["Team A", "Team B"] } } x4], ff: [[0, 1], [2, 3]] } (which regions meet in the Final Four).
+   Results are { gameId: winnerName }. Facts only: no picks, odds or projections. */
+const BK_PAIRS = [[1, 16], [8, 9], [5, 12], [4, 13], [6, 11], [3, 14], [7, 10], [2, 15]];
+const BK_ROUNDS = ["Opening Round", "First Round", "Second Round", "Sweet 16", "Elite Eight", "Final Four", "Championship"];
+function bkCheck(b) {
+  const errs = [], seen = new Set(); let teams = 0, opening = 0;
+  const regions = (b && Array.isArray(b.regions)) ? b.regions : [];
+  if (regions.length !== 4) errs.push(`${regions.length} regions (need 4)`);
+  regions.forEach((r, ri) => { for (let sd = 1; sd <= 16; sd++) { const v = r && r.lines ? r.lines[sd] : null;
+    const names = Array.isArray(v) ? v : v ? [v] : [];
+    if (!names.length) errs.push(`${(r && r.name) || "Region " + (ri + 1)} ${sd} seed missing`);
+    if (Array.isArray(v)) { opening++; if (v.length !== 2 || !v[0] || !v[1]) errs.push(`${(r && r.name) || ri} ${sd} seed Opening Round needs two teams`); }
+    names.forEach(n => { teams++; const k = String(n).toLowerCase(); if (seen.has(k)) errs.push(`${n} appears twice`); seen.add(k); }); } });
+  if (opening !== 12) errs.push(`${opening} Opening Round games (need 12)`);
+  if (teams !== 76) errs.push(`${teams} teams (need 76)`);
+  const ff = b && b.ff; if (!Array.isArray(ff) || ff.length !== 2 || [...new Set([].concat(...ff))].length !== 4) errs.push("Final Four pairing must name each region once");
+  return errs;
+}
+/** every game of the bracket with its two sides filled from results so far. Game ids: O-r-s (Opening Round, region r, seed s),
+    R1-r-i .. R4-r (in region), F-0 / F-1 (Final Four), C (championship). Side is a team name, or null while it waits on a game. */
+function bkGames(b, results) {
+  const res = results || {}, out = [], win = id => res[id] || null;
+  const add = (id, round, region, a, b2, seeds) => { const g = { id, round, region, a, b: b2, seeds: seeds || null, winner: win(id) };
+    if (g.winner && g.winner !== a && g.winner !== b2) g.winner = null; out.push(g); return g; };
+  const regionWinners = b.regions.map((r, ri) => {
+    const lineTeam = sd => { const v = r.lines[sd]; if (!Array.isArray(v)) return v; const g = add(`O-${ri}-${sd}`, 0, ri, v[0], v[1], [sd, sd]); return g.winner; };
+    let cur = BK_PAIRS.map(([x, y], i) => add(`R1-${ri}-${i}`, 1, ri, lineTeam(x), lineTeam(y), [x, y]));
+    for (let rd = 2; rd <= 4; rd++) { const nx = []; for (let i = 0; i < cur.length; i += 2) nx.push(add(`R${rd}-${ri}-${i / 2}`, rd, ri, cur[i].winner, cur[i + 1].winner)); cur = nx; }
+    return cur[0].winner; });
+  const semis = b.ff.map(([x, y], i) => add(`F-${i}`, 5, null, regionWinners[x], regionWinners[y]));
+  add("C", 6, null, semis[0].winner, semis[1].winner);
+  return out;
+}
 function weekSummary(settings, current, live) {
   const scores = {}; settings.managers.forEach(m => (scores[m.id] = live[m.id].fp));
   const pl = places(settings, scores);
@@ -13028,6 +13075,23 @@ function MmRace({ settings }) {
     ${ser.map(({ m, v }) => html`<g key=${m.id}><polyline points=${v.map((t, i) => `${x(i)},${y(t)}`).join(" ")} fill="none" stroke=${liftC(m.color)} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />${v.map((t, i) => html`<circle key=${i} cx=${x(i)} cy=${y(t)} r=${i === v.length - 1 ? 5 : 3} fill=${liftC(m.color)} />`)}<text x=${x(v.length - 1) + 9} y=${ly[m.id]} className="mm-end" fill=${liftC(m.color)}>${m.abbr} ${fmtN(Math.round(v[v.length - 1]))}</text></g>`)}
   </svg>`;
 }
+/* Dec 23: the 2027 bracket view (76 teams). Shown only once a full bracket is loaded (S.bk27; where it comes from on Selection
+   Sunday is Max's call). One region at a time with its Opening Round games first, rounds as columns that scroll sideways on phones,
+   then the Final Four. Facts only: seeds, teams, winners. */
+function Bracket76({ b, res }) {
+  const [reg, setReg] = useState(0);
+  const games = useMemo(() => bkGames(b, res || {}), [b, res]);
+  const tabs = [...b.regions.map((r, i) => [i, r.name]), ["ff", "Final Four"]];
+  const side = (g, t, sd) => html`<div className=${"bk-s" + (g.winner && g.winner === t ? " w" : g.winner && t ? " l" : "")}>${sd ? html`<em>${sd}</em>` : null}<span>${t || "Waiting"}</span></div>`;
+  const card = g => html`<div key=${g.id} className="bk-g">${side(g, g.a, g.seeds && g.seeds[0])}${side(g, g.b, g.seeds && g.seeds[1])}</div>`;
+  const cols = reg === "ff" ? [[5, games.filter(g => g.round === 5)], [6, games.filter(g => g.round === 6)]]
+    : [0, 1, 2, 3, 4].map(rd => [rd, games.filter(g => g.region === reg && g.round === rd)]).filter(([, L]) => L.length);
+  return html`<section className="bk">
+    <div className="sec-head"><div><h2>The bracket</h2><p className="sub">76 teams. Winners in bold.</p></div></div>
+    <div className="pl-seg sm">${tabs.map(([k, l]) => html`<button key=${k} type="button" className=${reg === k ? "on" : ""} onClick=${() => setReg(k)}>${l}</button>`)}</div>
+    <div className="bk-cols">${cols.map(([rd, L]) => html`<div key=${rd} className="bk-c"><h3>${BK_ROUNDS[rd]}</h3>${L.map(card)}</div>`)}</div>
+  </section>`;
+}
 function March({ S }) {
   const { settings } = S; const ms = settings.managers.filter(m => MM26[m.id]); const left = useCountdown(SEL_SUNDAY);
   const d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5), mi = Math.floor((left % 36e5) / 6e4);
@@ -13039,6 +13103,7 @@ function March({ S }) {
   const sw = html`<div className="seg mm-sw" role="tablist">${[["ff", "Final Four"], ["cc", "Conf champs"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" aria-selected=${pk === k} className=${pk === k ? "on" : ""} onClick=${() => setPk(k)}>${l}</button>`)}</div>`;
   return html`<div className="mm">
     <div className="mm-head"><h2>March Madness</h2><div className="mm-cd" title="Selection Sunday | bracket reveal 6 PM ET">${left ? html`<span>Selection Sunday</span><b>${d}d ${h}h ${mi}m</b>` : html`<b>Bracket is out</b>`}</div></div>
+    ${S.bk27 && S.bk27.b && !bkCheck(S.bk27.b).length ? html`<${Bracket76} b=${S.bk27.b} res=${S.bk27.res} />` : null}
     ${pk === "ff" ? html`<${FinalFour} S=${S} sw=${sw} />` : html`<${ConfChamps} S=${S} sw=${sw} />`}
     <section className="mm-26">
       <div className="mm-sh"><span className="mm-k">2026 recap</span><span className="mm-meta">${MM26_TITLE.champ} over ${MM26_TITLE.runner}</span></div>
