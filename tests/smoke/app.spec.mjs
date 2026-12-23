@@ -82,7 +82,7 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
         await expect(page.locator('.pcard .bx-wsum, .pcard .uc-empty').first()).toBeVisible({ timeout: 10_000 });
         await expect(page.locator('.pcard .uc-k', { hasText: /^Week by week$/ })).toBeVisible();
         await expect(page.locator('.pcard .mcw')).toHaveCount(0); // Max: no Best game trading card
-        await expect(page.locator('.pcard .uc-k', { hasText: /^Best game$/ })).toHaveCount(0);
+        await expect(page.locator('.pcard .tq-best')).toHaveCount(0);
         expect(errors).toEqual([]);
         expect(await protectedWrites(page)).toEqual([]);
       });
