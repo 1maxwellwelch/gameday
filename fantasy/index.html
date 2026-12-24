@@ -6612,6 +6612,16 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 .apb.apl{ max-height: none !important; overflow: visible !important; width: min(1120px, calc(100vw - 32px)) !important; }
 .apl-g{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0 26px !important; }
 .apl-r{ height: 46px !important; grid-template-columns: 24px 30px minmax(0, 1fr) 44px 10px !important; }
+/* Dec 24 ranked losses under the AP poll; ink text, muted mixed toward ink like other secondary lines */
+.apl-ls{ margin: 14px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.apl-lsh{ display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.apl-lsh b{ font-size: 13px; color: var(--ink); } .apl-lsh span{ font-size: 12px; color: color-mix(in srgb, var(--muted) 50%, var(--ink)); }
+.apl-lr{ display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; align-items: baseline; width: 100%; min-height: 40px; padding: 6px 0; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.apl-ld{ font-size: 12px; color: color-mix(in srgb, var(--muted) 50%, var(--ink)); font-variant-numeric: tabular-nums; }
+.apl-lrs{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; }
+@media (max-width: 760px){ .apl-lrs{ grid-template-columns: 1fr; } }
+.apl-lt{ min-width: 0; } .apl-lsc{ font-variant-numeric: tabular-nums; font-weight: 600; }
+.apl-lm{ margin-top: 8px; min-height: 40px; padding: 0 12px; background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
 .apl-lg, .apl-lg img{ max-width: 28px; max-height: 28px; }
 @media (max-width: 900px){ .apl-g{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (max-width: 760px){ .apb.apl{ max-height: 92vh !important; overflow-y: auto !important; } .apl-g{ gap: 0 14px !important; } .apl-r{ height: 40px !important; grid-template-columns: 18px 24px minmax(0, 1fr) 30px !important; gap: 6px !important; } .apl-nm small{ display: none; } .apl-nm b{ font-size: 14px; } .apl-lg img{ max-width: 22px; max-height: 22px; } }
@@ -7739,6 +7749,24 @@ function gameDay(iso) { const x = String(iso || ""); if (/^\d{4}-\d{2}-\d{2}$/.t
 function addDays(iso, n) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function fmtD(iso, year) { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${MON[m - 1]} ${d}${year ? ", " + y : ""}`; }
 function dow(iso) { return iso ? DOW[new Date(iso + "T12:00:00Z").getUTCDay()] : ""; }
+/* Dec 24 ranked losses: every loss by an AP-ranked team in the league's saved games, with both ranks from the poll in effect that day
+   (the latest saved weekly poll dated on or before the game). Facts only: ranks and scores, no odds. A game before the first saved poll,
+   or a team name the poll doesn't use, is left out. tests/unit/ranked-losses.test.mjs */
+function apPollOn(hist, d) { let best = null; Object.entries(hist || {}).forEach(([k, v]) => { const pd = String((v && v.d) || "").slice(0, 10); if (!pd || pd > String(d || "").slice(0, 10) || !v.r) return; if (!best || pd > best.pd) best = { k, pd, r: v.r }; }); return best; }
+function apRankedLosses(games, hist, canon = t => String(t || "")) {
+  const seen = new Set(), out = [];
+  (games || []).forEach(g => {
+    if (!g || !g.date || seen.has(g.id || g.date + "|" + (g.teams || []).map(t => t.team).join("|"))) return; seen.add(g.id || g.date + "|" + (g.teams || []).map(t => t.team).join("|"));
+    const ts = g.teams || []; if (ts.length !== 2) return;
+    const lo = ts.find(t => t.result === "L"), wi = ts.find(t => t.result === "W"); if (!lo || !wi) return;
+    const a = Number(lo.total), b = Number(wi.total); if (!(b > a)) return;
+    const P = apPollOn(hist, g.date); if (!P) return;
+    const L = canon(lo.team), W = canon(wi.team), lr = Number(P.r[L]) || 0, wr = Number(P.r[W]) || 0;
+    if (!lr || (wr && wr < lr)) return;
+    out.push({ d: String(g.date).slice(0, 10), id: g.id || null, l: L, lr, w: W, wr: wr || null, ls: a, ws: b, poll: P.k });
+  });
+  return out.sort((x, y) => y.d.localeCompare(x.d) || x.lr - y.lr);
+}
 function weekRange(settings, w) { const s = addDays(settings.startDate, 7 * (w - 1)); return { start: w === 1 ? (settings.openDate || "2026-11-01") : s, end: addDays(s, 6) }; }
 /* v300 (Max: a permanent thing for the week): a week that lands on Feast Week or Christmas Week goes by that name everywhere, for good */
 const WK_NAMES = [["2026-11-23", "2026-11-29", "Feast Week"], ["2026-12-21", "2026-12-27", "Christmas Week"]];
@@ -15181,7 +15209,23 @@ function ApSheet({ ap, cpt, onClose, S, hist }) {
       </button>`; })}</div>`)}</div>
     ${ap.others && ap.others.length ? html`<p className="apb-o apl-o"><b>Others receiving votes</b> ${ap.others.slice(0, 12).map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t} <i>${x.pts}</i></span>`)}</p>` : null}
     ${ap.drop && ap.drop.length ? html`<p className="apb-o apl-o"><b>Dropped out</b> ${ap.drop.map((x, j) => html`<span key=${x.t}>${j ? ", " : ""}${x.t}${x.pv ? html` <i>(${x.pv})</i>` : null}</span>`)}</p>` : null}
+    <${ApLosses} S=${S} hist=${hist} />
   </div></div>`;
+}
+/* Dec 24: ranked teams beaten, under the AP poll (apRankedLosses). Rows open the Game sheet by date and teams. */
+function ApLosses({ S, hist }) {
+  const season = useSeasonGames(S), [all, setAll] = useState(false);
+  const list = useMemo(() => apRankedLosses((season || []).concat(Object.values((S && S.games) || {})), hist, teamCanon), [season, S && S.games, hist]);
+  if (!list.length) return null;
+  const dl = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const nm = t => (teamLook(t) || {}).name || t, show = all ? list : list.slice(0, 6);
+  return html`<div className="apl-ls"><div className="apl-lsh"><b>Ranked teams beaten</b><span>${list.length} this season · rank in that week's poll</span></div>
+    <div className="apl-lrs">${show.map((x, i) => html`<button type="button" key=${x.d + x.l + i} className="apl-lr" onClick=${() => gsOpen({ d: x.d, a: x.l, b: x.w })} title=${`Open the game: ${nm(x.l)} and ${nm(x.w)}`}>
+      <span className="apl-ld">${dl(x.d)}</span>
+      <span className="apl-lt"><b>No. ${x.lr} ${nm(x.l)}</b> lost to ${x.wr ? `No. ${x.wr} ` : ""}${nm(x.w)}</span>
+      <span className="apl-lsc">${x.ws}-${x.ls}</span></button>`)}</div>
+    ${list.length > 6 ? html`<button type="button" className="apl-lm" onClick=${() => setAll(!all)}>${all ? "Show fewer" : `Show all ${list.length}`}</button>` : null}
+  </div>`;
 }
 /* v207 team card: poll path, results, next games (with opponents' AP rank), the school's top fantasy players, league rosters, ballots */
 let NW_SEASON = { at: 0, games: null };
