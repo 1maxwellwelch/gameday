@@ -6430,6 +6430,48 @@ html[data-theme="dark"] .lt-key i.ex{ background: rgba(52,199,89,.3); box-shadow
 /* v351 YouTube in the clip player */
 .hl-feat iframe{ display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: inherit; background: #000; }
 .yt-set{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .yt-set input{ flex: 1; min-width: 220px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sf); color: var(--ink); font: 500 13px var(--font); }
+/* v355 game breakdown (fb3): bars scaled to the game's gross FPTS, category rows with his average */
+.pcard .grw > .fb3, .grw > .fb3{ grid-column:1 / -1 !important; justify-self:stretch !important; width:auto; margin:10px 0 2px !important; padding:14px 0 4px !important; background:none !important; border-top:1px solid var(--pc-hair, var(--line)); border-radius:0; cursor:default; display:flex; flex-direction:column; gap:0; }
+.fb3-bar{ display:flex; gap:2px; height:12px; border-radius:4px; overflow:hidden; } .fb3-bar.neg{ height:5px; margin-top:4px; } .fb3-bar i{ display:block; min-width:0; height:100%; }
+.fb3-h, .fb3-r{ display:grid; grid-template-columns:minmax(0,1fr) auto 52px; align-items:baseline; gap:0 12px; }
+.fb3.fb3-av .fb3-h, .fb3.fb3-av .fb3-r{ grid-template-columns:minmax(0,1fr) auto 52px 48px; }
+.fb3-h{ margin-top:14px; padding-bottom:4px; font:700 10px/1 var(--font); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); } .fb3-h span:nth-child(n+3){ text-align:right; }
+.fb3-rs{ display:flex; flex-direction:column; } .fb3:not(.fb3-av) .fb3-rs{ margin-top:10px; }
+.fb3-r{ position:relative; padding:8px 0 9px; border-bottom:1px solid var(--line); font-size:13px; } .fb3-r:last-child{ border-bottom:0; }
+.fb3-k{ display:flex; align-items:center; gap:8px; font-weight:650; color:var(--ink); min-width:0; } .fb3-k i{ width:8px; height:8px; border-radius:2px; background:var(--c); flex:none; }
+.fb3-s{ color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+.fb3-r b{ text-align:right; font:800 17px/1 var(--cond); color:var(--ink); font-variant-numeric:tabular-nums; } .fb3-r.neg b{ color:#c23a33; }
+.fb3-d{ font-style:normal; text-align:right; font:700 12px/1 var(--font); color:var(--faint); font-variant-numeric:tabular-nums; } .fb3-d.up{ color:var(--ink); } .fb3-d.dn{ color:#c23a33; }
+.fb3-t{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-top:6px; padding-top:10px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); font-weight:600; } .fb3-t em{ font-style:normal; color:#c23a33; }
+.fb3-t strong{ font:800 26px/1 var(--cond); color:var(--ink); } .fb3-t strong small{ font:700 10px var(--font); letter-spacing:.08em; color:var(--faint); margin-left:4px; text-transform:uppercase; }
+html[data-theme="dark"] .fb3-r.neg b, html[data-theme="dark"] .fb3-d.dn, html[data-theme="dark"] .fb3-t em{ color:#ff8a80; }
+@media (max-width:600px){ .fb3.fb3-av .fb3-h, .fb3.fb3-av .fb3-r{ grid-template-columns:minmax(0,1fr) auto 44px 40px; gap:0 8px; } .fb3-s{ font-size:12px; } }
+/* v356 (Max: on desktop the headshot should be the focal point, not an afterthought): a taller hero stage and a bigger photo, desktop only */
+@media (min-width:1024px){
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero{ height:244px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-shot{ height:236px; left:6px; filter:drop-shadow(0 18px 26px rgba(0,0,0,.38)); }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero::after{ background:radial-gradient(46% 78% at 26% 100%, rgba(255,255,255,.22), transparent 72%); }
+}
+/* v358: the live dot beside "2 still playing" on the Home scoreboard */
+html body .home .hx-nm .hx-pl{ display:inline-block; margin:0 6px 1px 0; vertical-align:middle; background:#fff; }
+/* v357 (Max: balance the player card header): photo centered in the left half, score centered in the right half over the logo, the stripe between them; desktop only */
+@media (min-width:1024px){
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-shot{ left:0; width:52%; object-fit:contain; object-position:50% 100%; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-hero::before{ background:linear-gradient(105deg, transparent 47%, rgba(255,255,255,.07) 47% 53%, transparent 53% 56%, rgba(0,0,0,.16) 56%); }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-wm{ left:76%; right:auto; width:270px; height:270px; transform:translate(-50%,-50%) rotate(-8deg); opacity:.14; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big{ left:52%; right:0; top:0; bottom:0; padding:40px 14px 0; align-items:center; justify-content:center; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > span:first-child{ font-size:13px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b{ font-size:112px; margin-top:10px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b.bc-sk{ width:150px; height:84px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub{ flex-wrap:wrap; justify-content:center; gap:8px 10px; margin-top:14px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub .bc-fwhy{ order:3; flex-basis:100%; text-align:center; }
+}
+@media (max-width:640px){ /* "Last 3" gets its own line so it never prints over the photo */
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big{ bottom:10px; max-width:56%; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-big > b{ font-size:50px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub{ flex-wrap:wrap; justify-content:flex-end; gap:5px 8px; margin-top:5px; }
+  html body .pcard.uc.bx.bx.bx.bx:not(.tq) .bc-sub .bc-fwhy{ order:3; flex-basis:100%; text-align:right; }
+}
 </style>
 <style id="prs-v1">
 /* presence pill, top right */
@@ -8622,6 +8664,8 @@ function TipClock({ days, t0 }) { // v231 (Max): week day pips beside the headli
     return html`<div key=${d.d} className=${"wkp-d" + (d.d === t0 ? " now" : d.d < t0 ? " past" : "")} title=${`${dowLong(d.d)}: ${n} league player${n === 1 ? "" : "s"}${n ? " | " + d.segs.filter(x => x.n).map(x => `${x.abbr} ${x.n}`).join(", ") : ""}`}>
       <b>${n || ""}</b><span className="wkp-bar">${d.segs.filter(x => x.n).map(x => html`<i key=${x.abbr} style=${{ height: (x.n / mx) * 100 + "%", "--mc": x.c }}></i>`)}</span><small>${dow(d.d).slice(0, 1)}</small></div>`; })}</div>`;
 }
+/* v358 (Max: his Oregon State players were on the floor and his box said Final): a team is Final only when nothing is left and nobody is still playing */
+function tcLeft(final, left, playing, any) { return final ? "Final" : playing ? (left ? `${playing} playing · ${left} left` : `${playing} still playing`) : !left && any ? "Final" : `${left} left`; }
 function Home({ S }) {
   const { settings, current, live: finals, table, api, history, games, go, weeks } = S;
   const [, setClk] = useState(0); useEffect(() => { const t = setInterval(() => setClk(x => x + 1), 30e3); return () => clearInterval(t); }, []); // v306: 'Live as of' turns 'Live paused at' on time
@@ -8951,6 +8995,8 @@ function Home({ S }) {
         const xs = [...roster[m.id]].sort((a, b) => isLv(b) - isLv(a) || b.fp - a.fp || ((a.next && a.next.date) || "9").localeCompare((b.next && b.next.date) || "9"));
         const dd = x => x.next && deadTxt(x.next.tv, x.next.date, x.tm, x.next.opp); // canceled / postponed games don't count as left or tonight
         const left = xs.reduce((a, x) => a + Math.max(0, x.left - (dd(x) ? 1 : 0)), 0), tonight = xs.filter(x => x.next && x.next.date === t0 && !x.gone && !dd(x)).length;
+        // v358: on the floor right now (a no-show, or a game that just ended, isn't)
+        const playing = xs.filter(x => { const l = [...(x.p.lines || []), ...(x.p.extra || [])].find(l => l.live && l.result === "P"); return l && !(l.min === 0 && liveNoShow(t0, x.tm)); }).length;
         // v160: what each team added on the league's latest game day (today once anyone has played, else last night)
         const allR = settings.managers.flatMap(mm => roster[mm.id] || []);
         const dD = allR.some(x => x.rows.some(r => r.date === t0 && r.line)) ? t0 : allR.flatMap(x => x.rows.filter(r => r.line && r.date < t0 && r.date >= wr.start).map(r => r.date)).sort().pop() || "";
@@ -8965,7 +9011,7 @@ function Home({ S }) {
           <div className=${"sb-t hx" + (anyGames && pl[m.id] === 1 ? " lead" : "")}>
             <span className="hx-rk">${anyGames ? (settings.managers.filter(q => pl[q.id] === pl[m.id]).length > 1 ? "T" : "") + pl[m.id] : ""}</span>
             <span className="hx-nm"><b><span className="hx-full">${mine ? "You" : m.short}</span><span className="hx-ab">${mine ? "You" : m.abbr}</span></b>
-              <small>${gapEl}<span className="hx-lf">${xs.length ? (phase === "final" || (!left && anyGames) ? "Final" : html`${left} left${tonight ? html` <span className="sb-tn">${tonight} tonight</span>` : ""}`) : "No picks"}</span></small>
+              <small>${gapEl}<span className="hx-lf">${xs.length ? html`${playing && phase !== "final" ? html`<span className="ws-pulse hx-pl" aria-hidden="true"></span>` : null}${tcLeft(phase === "final", left, playing, anyGames)}${!playing && left && tonight && phase !== "final" ? html` <span className="sb-tn">${tonight} tonight</span>` : ""}` : "No picks"}</span></small>
               ${xs.length ? html`<button type="button" className="hx-hl" onClick=${e => { e.stopPropagation(); setTeamHl(m.id); }}><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M4 2.6v6.8L9.6 6z" fill="currentColor"/></svg></i>Team highlights</button>` : null}</span>
             <span className="hx-v"><b><${CountUp} value=${scores[m.id] || 0} k=${"w" + current.week + m.id} /></b><small>FPTS</small>${dChip}</span>
           </div>
@@ -10988,22 +11034,41 @@ const cats10 = g => ["pts", "reb", "ast", "stl", "blk"].filter(k => (g[k] || 0) 
    Season (averages, best game, league history line, compare) | Career (ESPN past seasons).
    ctx (optional, from the Draft Room): { week, draft: {label, why, done, onDraft}, star: {on, toggle}, protectAs } */
 /** how one game's FPTS add up, stat by stat (Max: show the scoring when a player is clicked) */
-function FpBreak({ l, sc }) {
-  // a receipt: what he earned, what he gave back, bonuses, the total. Bars show each line's share.
-  const reb = (l.oreb || 0) + (l.dreb || 0), tens = [l.pts, reb, l.ast, l.stl, l.blk].filter(v => v >= 10).length;
-  const earn = [["Points", l.pts, l.pts * sc.pts, true], ["3-pointers", l.tpm, l.tpm * sc.tpm], ["Rebounds", reb, reb * sc.reb], ["Assists", l.ast, l.ast * sc.ast], ["Steals", l.stl, l.stl * sc.stl], ["Blocks", l.blk, l.blk * sc.blk]].filter(r => r[1] && r[2]).sort((a, b) => b[2] - a[2]);
-  const lost = [["Missed FG", l.fga - l.fgm, (l.fga - l.fgm) * sc.fgMiss], ["Missed FT", l.fta - l.ftm, (l.fta - l.ftm) * sc.ftMiss], ["Turnovers", l.to, l.to * sc.to]].filter(r => r[1] && r[2]).sort((a, b) => a[2] - b[2]);
-  const bonus = [...(tens === 2 ? [["Double-double", 0, sc.dd]] : []), ...(tens >= 3 ? [["Triple-double", 0, sc.td]] : []), ...(!l.live && l.result === "W" ? [["Win", 0, sc.win]] : [])];
-  const sum = a => round2(a.reduce((x, r) => x + r[2], 0)), E = sum(earn), Lo = sum(lost), B = sum(bonus);
-  const mx = Math.max(1, ...[...earn, ...lost, ...bonus].map(r => Math.abs(r[2])));
-  const row = (r, cls) => html`<div key=${r[0]} className=${"fb2-r " + cls} style=${{ "--w": Math.max(3, Math.round(Math.abs(r[2]) / mx * 100)) + "%" }}>
-    <span>${r[0]}${r[1] && !r[3] ? html`<em>${r[1]}</em>` : null}</span><b>${(r[2] > 0 ? "+" : "−") + fmtN(Math.abs(round2(r[2])))}</b></div>`;
-  return html`<div className="uc-br fb2" onClick=${e => e.stopPropagation()}>
-    <div className="fb2-c">
-      <div className="fb2-col">${earn.map(r => row(r, "pos"))}</div>
-      <div className="fb2-col">${lost.map(r => row(r, "neg"))}${bonus.map(r => row(r, "bon"))}</div>
-    </div>
-    <div className="fb2-t"><span><b>+${fmtN(E)}</b> earned</span>${Lo ? html`<span className="neg"><b>−${fmtN(-Lo)}</b> given back</span>` : null}${B ? html`<span className="bon"><b>+${fmtN(B)}</b> bonus</span>` : null}<strong>${fmtN(l.fp)}<small>${l.live ? "so far" : "FPTS"}</small></strong></div>
+/* v355 (Max: bring back the per-game scoring breakdown, better): one game's FPTS by category, scaled bars, and how each category compares with his average */
+function fpCats(l, sc) {
+  const n = v => +v || 0, reb = l.reb != null ? n(l.reb) : n(l.oreb) + n(l.dreb), fgx = n(l.fga) - n(l.fgm), ftx = n(l.fta) - n(l.ftm);
+  const tens = [n(l.pts), reb, n(l.ast), n(l.stl), n(l.blk)].filter(v => v >= 10).length, td = tens >= 3, dd = tens === 2, win = !l.live && l.result === "W";
+  return [
+    { k: "pts", label: "Points", stat: n(l.tpm) ? `${n(l.pts)} · ${n(l.tpm)} 3PM` : `${n(l.pts)}`, v: n(l.pts) * sc.pts + n(l.tpm) * sc.tpm },
+    { k: "reb", label: "Rebounds", stat: `${reb}`, v: reb * sc.reb },
+    { k: "ast", label: "Assists", stat: `${n(l.ast)}`, v: n(l.ast) * sc.ast },
+    { k: "stl", label: "Steals", stat: `${n(l.stl)}`, v: n(l.stl) * sc.stl },
+    { k: "blk", label: "Blocks", stat: `${n(l.blk)}`, v: n(l.blk) * sc.blk },
+    { k: "bon", label: "Bonus", stat: [td ? "Triple-double" : dd ? "Double-double" : "", win ? "Win" : ""].filter(Boolean).join(" · "), v: (td ? sc.td : dd ? sc.dd : 0) + (win ? sc.win : 0) },
+    { k: "mis", label: "Misses", stat: [fgx ? `${fgx} FG` : "", ftx ? `${ftx} FT` : ""].filter(Boolean).join(" · "), v: fgx * sc.fgMiss + ftx * sc.ftMiss, neg: true },
+    { k: "to", label: "Turnovers", stat: `${n(l.to)}`, v: n(l.to) * sc.to, neg: true },
+  ].map(c => ({ ...c, v: round2(c.v) }));
+}
+/* average FPTS per category over finished games: { pts: 18.2, ... } */
+const fpCatAvg = (games, sc) => { const fin = (games || []).filter(g => !g.live); if (!fin.length) return null; const o = {};
+  fin.forEach(g => fpCats(g, sc).forEach(c => { o[c.k] = (o[c.k] || 0) + c.v; })); Object.keys(o).forEach(k => { o[k] = o[k] / fin.length; }); return o; };
+const FB_C = { pts: "var(--ac)", reb: "color-mix(in srgb, var(--ink) 82%, transparent)", ast: "color-mix(in srgb, var(--ink) 58%, transparent)", stl: "color-mix(in srgb, var(--ink) 40%, transparent)",
+  blk: "color-mix(in srgb, var(--ink) 26%, transparent)", bon: "#c9a43a", mis: "#e06262", to: "#f0a3a3" };
+function FpBreak({ l, sc, avg }) {
+  const cats = fpCats(l, sc), pos = cats.filter(c => !c.neg && c.v > 0).sort((a, b) => b.v - a.v), neg = cats.filter(c => c.neg && c.v < 0).sort((a, b) => a.v - b.v);
+  const gross = pos.reduce((x, c) => x + c.v, 0), back = neg.reduce((x, c) => x + c.v, 0), scale = Math.max(1, gross);
+  const RK = ["var(--ac)", "color-mix(in srgb, var(--ink) 82%, transparent)", "color-mix(in srgb, var(--ink) 58%, transparent)", "color-mix(in srgb, var(--ink) 40%, transparent)", "color-mix(in srgb, var(--ink) 26%, transparent)", "color-mix(in srgb, var(--ink) 16%, transparent)"];
+  const col = {}; let ri = 0; pos.forEach(c => { col[c.k] = c.k === "bon" ? FB_C.bon : RK[ri++] || RK[5]; }); neg.forEach(c => { col[c.k] = FB_C[c.k]; }); /* biggest category gets the accent, then darker to lighter, like the season chart */
+  const dl = c => { if (!avg || avg[c.k] == null) return null; const d = round2(c.v - avg[c.k]); if (Math.abs(d) < 0.5) return html`<i className="fb3-d">avg</i>`;
+    const good = d > 0; return html`<i className=${"fb3-d " + (good ? "up" : "dn")}>${(d > 0 ? "+" : "−") + fmtN(Math.abs(Math.round(d * 10) / 10))}</i>`; };
+  const row = c => html`<div key=${c.k} className=${"fb3-r" + (c.neg ? " neg" : "")} style=${{ "--c": col[c.k] }}>
+      <span className="fb3-k"><i></i>${c.label}</span><span className="fb3-s">${c.stat}</span><b>${(c.v > 0 ? "+" : "−") + fmtN(Math.abs(c.v))}</b>${avg ? dl(c) : null}</div>`;
+  return html`<div className=${"uc-br fb3" + (avg ? " fb3-av" : "")} onClick=${e => e.stopPropagation()}>
+    <div className="fb3-bar" aria-hidden="true">${pos.map(c => html`<i key=${c.k} style=${{ flex: c.v, background: col[c.k] }}></i>`)}</div>
+    ${back ? html`<div className="fb3-bar neg" aria-hidden="true"><i style=${{ flex: -back, background: FB_C.mis }}></i><i style=${{ flex: Math.max(0, gross + back), background: "transparent" }}></i></div>` : null}
+    ${avg ? html`<div className="fb3-h"><span></span><span></span><span>FPTS</span><span>vs avg</span></div>` : null}
+    <div className="fb3-rs">${pos.map(row)}${neg.map(row)}</div>
+    <div className="fb3-t"><span>+${fmtN(round2(gross))} earned${back ? html` · <em>−${fmtN(round2(-back))}</em> given back` : null}</span><strong>${fmtN(l.fp)}<small>${l.live ? "so far" : "FPTS"}</small></strong></div>
     ${l.live && sc.win ? html`<p className="uc-brn">+${sc.win} more if they win</p>` : null}</div>`;
 }
 /* KenPom on the player card (owner only): shares Max's private kenpom doc with My board */
@@ -11321,13 +11386,13 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const statLine = g => `${g.pts} pts · ${g.reb} reb · ${g.ast} ast${g.stl ? ` · ${g.stl} stl` : ""}${g.blk ? ` · ${g.blk} blk` : ""}${g.to ? ` · ${g.to} TO` : ""}${g.td ? " · TD" : g.dd ? " · DD" : ""}`;
   const lastPlayed = [...thisWk].reverse().find(g => g.line);
   const shownG = openG === null ? "" : openG; // every game starts closed; tap one for its breakdown
-  const gRow = (g, i, up) => { const l = up ? g.line : g, isOpen = !!l && shownG === i, sch = schedOf(team).find(x => x[0] === g.date), site = g.site || (sch ? sch[2] : "");
+  const gRow = (g, i, up, force) => { const l = up ? g.line : g, isOpen = !!l && (force || shownG === i), sch = schedOf(team).find(x => x[0] === g.date), site = g.site || (sch ? sch[2] : "");
     const open = () => gsOpen({ id: l ? gcEspnId({ id: l.gid, espnId: l.espnId }) : "", d: g.date, a: team, b: g.opp }); /* v345: one row style; the row opens the game, FPTS opens the breakdown */
     if (!l) return html`<${SchedRow} key=${i} d=${g.date} t0=${t0} opp=${g.opp} site=${site} sub=${[site === "N" ? "Neutral site" : "", up && !g.counts ? `Over the ${settings.maxGames}-game cap` : ""].filter(Boolean).join(" · ")}
       val=${g.tv && g.tv.tip ? tipTxt(g.tv.tip) : "TBA"} valSub=${(g.tv && g.tv.tv && g.tv.tv[0]) || ""} valCls="time" faded=${up && !g.counts} onOpen=${open} />`;
     return html`<${SchedRow} key=${i} d=${g.date} t0=${t0} opp=${g.opp} site=${site} wl=${l.live ? "LIVE" : l.result} score=${l.sa != null && l.sb != null ? `${l.sa}–${l.sb}` : ""}
       sub=${(l.live && l.gd ? gdTxt(l.gd) + " · " : "") + statLine(l)} val=${fmtN(l.fp)} valSub=${l.fix ? html`FPTS · <i className="grw-fix" title=${fixTip(l.fix)}>ESPN fix ${l.fix.d > 0 ? "+" : ""}${fmtN(l.fix.d)}</i>` : "FPTS"}
-      valCls=${l.fp >= settings.seventy ? "hot" : ""} live=${!!l.live} faded=${up && !g.counts} onOpen=${open} onVal=${() => setOpenG(isOpen ? "" : i)} valOpen=${isOpen}>${isOpen ? html`<${FpBreak} l=${l} sc=${settings.scoring} />` : null}<//>`; };
+      valCls=${l.fp >= settings.seventy ? "hot" : ""} live=${!!l.live} faded=${up && !g.counts} onOpen=${open} onVal=${force ? null : () => setOpenG(isOpen ? "" : i)} valOpen=${isOpen}>${isOpen ? html`<${FpBreak} l=${l} sc=${settings.scoring} avg=${catAvg} />` : null}<//>`; };
   // v237 broadcast card: hero + chapters (Now · Form · Anatomy · Moment · History), team-color drenched, ambient sheen
   const lumOf = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "")); if (!m) return 0.5; const n = parseInt(m[1], 16), c = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * c(n >> 16) + 0.7152 * c((n >> 8) & 255) + 0.0722 * c(n & 255); };
   // accent must read on the dark drenched card: school's 2nd color, else its fill if that's bright enough, else white
@@ -11359,6 +11424,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
       ["BONUS", sumG(g => g.dd) * scS.dd + sumG(g => g.td) * scS.td + sumG(g => (g.result === "W" && !g.live ? 1 : 0)) * scS.win]].map(([k, v]) => [k, round2(v)]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
     const minus = [["MISS", sumG(g => (+g.fga || 0) - (+g.fgm || 0)) * scS.fgMiss + sumG(g => (+g.fta || 0) - (+g.ftm || 0)) * scS.ftMiss], ["TO", sumG(g => g.to) * scS.to]].map(([k, v]) => [k, round2(v)]).filter(r => r[1] < 0);
     const P = plus.reduce((a, r) => a + r[1], 0); return { plus, minus, P }; })();
+  const catAvg = useMemo(() => gp >= 3 ? fpCatAvg(games, scS) : null, [games, scS, gp]); // v355: per-category averages for the game breakdown
   const ANC = ["var(--ac)", "color-mix(in srgb, var(--ink) 88%, transparent)", "color-mix(in srgb, var(--ink) 60%, transparent)", "color-mix(in srgb, var(--ink) 42%, transparent)", "color-mix(in srgb, var(--ink) 28%, transparent)", "color-mix(in srgb, var(--ink) 17%, transparent)"], NEGC = ["#e06262", "#f0a3a3"]; /* v322: ink-based so it reads in light and dark */
   // history: who had him each week (manager color), undrafted weeks dashed
   const wkOf = date => { for (let i = 1; i <= settings.weeks; i++) { const r = weekRange(settings, i); if (date >= r.start && date <= r.end) return i; } return 0; };
@@ -11370,7 +11436,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
   const nxG = thisWk.find(g => !g.line && g.counts && g.date >= t0);
   const playedWk = thisWk.filter(g => g.line && g.counts), capWk = Math.min(settings.maxGames, thisWk.length || settings.maxGames);
   const liveNow = thisWk.some(g => g.line && g.line.live), weekOver = !nxG && !liveNow;
-  const view = wkV || (weekOver && nxSlate.length ? "next" : "this");
+  const view = wkV || "this"; // v355 (Max): always open on this week, even when his games are done
   const [hsBad, setHsBad] = useState(""), eHs = espnEid(who.name); /* v344: ESPN's headshot when the league has no photo (every mid-major player) */
   const hs = headFor(who.name) || (eHs && hsBad !== eHs ? { url: `https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/${eHs}.png`, espn: eHs } : null);
   // ambient foil sheen: drifts on its own, follows the pointer / phone tilt; off for reduced motion
@@ -11471,7 +11537,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                 ${few ? html`<div className="gc-x">${gs.map((g, i) => html`<span key=${i} className=${i === si ? "on" : ""}>${fmtD(g.date).replace(/^(\w{3})\w*/, "$1")}</span>`)}</div>`
                   : html`<div className="gc-x ends"><span>${fmtD(gs[0].date)}</span><span>${fmtD(gs[n - 1].date)}</span></div>`}
               </div>
-              ${sg ? gRow(sg, "f" + si, false) : null}`; })()}
+              ${sg ? gRow(sg, "f" + si, false, true) : null}`; })()}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
         : FAN_T.includes(tab) ? html`<div className="pc-fan">
@@ -11482,6 +11548,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
             <div className="bx-leg">${anat.plus.map((r, i) => html`<div key=${r[0]}><i style=${{ background: ANC[i] || ANC[5] }}></i><span>${r[0] === "BONUS" ? "W · DD" : r[0]}</span><b>+${fmtN(r[1])}</b></div>`)}
               ${anat.minus.map((r, i) => html`<div key=${r[0]}><i style=${{ background: NEGC[i] }}></i><span>${r[0]}</span><b className="bx-neg">−${fmtN(-r[1])}</b></div>`)}</div>
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)}
+          ${best && !ld ? html`<div className="uc-k pc-fk"><span>Best game</span></div><div className="grwl pc-bestg">${gRow(best, "best", false, true)}</div>` : null}
           <div className="uc-k pc-fk"><span>Week by week</span></div>
           ${html`<div>
             ${(() => { /* v314 (Max: the list piles up fast; keep the visual): one tile per week, his FPTS in the manager's color (dashed = undrafted), tap a week for its line */
@@ -11499,70 +11566,6 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
             ${(ix.hist || []).length ? html`<div className="uc-k"><span>Past seasons</span></div><div className="pc-hist"><div className="ph-r ph-h"><span>Season</span><span>Team</span><span>GP</span><span>PTS</span><span>REB</span><span>AST</span></div>
               ${[...ix.hist].reverse().map((h, i) => html`<div key=${i} className="ph-r"><span>${h.s}</span><span className="ph-t"><${TeamMark} team=${h.t} size="xs" /><span>${(teamLook(h.t) || {}).name || h.t || "—"}</span></span>${["gp", "pts", "reb", "ast"].map(f => html`<span key=${f}>${h[f] == null ? "—" : fmtN(h[f])}</span>`)}</div>`)}</div>` : null}
           </div>`}
-          <div className="uc-k pc-fk"><span>Best game</span></div>
-          ${(best ? (() => { /* v318 Holo slab (Max picked tilt + flip + graded slab): graded season-wide by where this game ranks among every player's best game this season */
-            const o = barOwner(best.date), club = best.fp >= seventy, st = club ? "70 CLUB" : best.td ? "TRIPLE-DOUBLE" : best.dd ? "DOUBLE-DOUBLE" : "";
-            const PL = Object.values((S.pstats && S.pstats.players) || {}), nP = PL.length, sr = nP ? 1 + PL.filter(x => x.best && +x.best.fp > +best.fp).length : 0;
-            const pct = sr && nP ? sr / nP : 1; /* v319 tapered by share of the season pool (Max: Falslev's 59 = 10, Krivas's 48 = 9) */
-            const G5 = pct <= .005 ? [10, "GEM MINT", "legendary", "Legendary"] : pct <= .02 ? [9, "MINT", "epic", "Epic"] : pct <= .06 ? [8, "NM-MT", "rare", "Rare"] : pct <= .2 ? [7, "NEAR MINT", "uncommon", "Uncommon"] : [6, "EX-MT", "common", "Common"];
-            const rb = rebOf(best), win = best.result === "W" && !best.live ? 1 : 0, fgx = (+best.fga || 0) - (+best.fgm || 0), ftx = (+best.fta || 0) - (+best.ftm || 0);
-            const R = [[`${fmtN(+best.pts || 0)} PTS`, (+best.pts || 0) * scS.pts], [`${fmtN(+best.tpm || 0)} 3PM`, (+best.tpm || 0) * scS.tpm], [`${fgx} FG missed`, fgx * scS.fgMiss], [`${ftx} FT missed`, ftx * scS.ftMiss],
-              [`${fmtN(rb)} REB`, rb * scS.reb], [`${fmtN(+best.ast || 0)} AST`, (+best.ast || 0) * scS.ast], [`${fmtN(+best.stl || 0)} STL`, (+best.stl || 0) * scS.stl], [`${fmtN(+best.blk || 0)} BLK`, (+best.blk || 0) * scS.blk],
-              [`${fmtN(+best.to || 0)} TO`, (+best.to || 0) * scS.to], ["Double-double", (best.dd ? 1 : 0) * scS.dd], ["Triple-double", (best.td ? 1 : 0) * scS.td], ["Win", win * scS.win]].map(([k, v]) => [k, round2(v)]).filter(r => r[1]);
-            const mx = Math.max(seventy, ...games.map(g => +g.fp || 0)), sx = i => 6 + (games.length > 1 ? i * 288 / (games.length - 1) : 144), sy = v => 50 - Math.max(0, v) / mx * 44;
-            /* v320 (Max: replace the slab with the best card designs): Cathedral = top 0.5% or 70 Club, Heat Check = 25+ pts, Velocity = AST+STL 8+, Prime Time = the rest */
-            const kind = pct <= .005 || club ? "ct" : (+best.pts || 0) >= 25 ? "hc" : (+best.ast || 0) + (+best.stl || 0) >= 8 ? "vl" : "pt";
-            const ot = teamLook(best.opp) || { name: best.opp, fill: "#333" }, vs = (best.site === "A" ? "at " : "vs ") + shortOpp(best.opp), d = fmtD(best.date);
-            const sa = best.sa != null && best.sb != null ? +best.sa : null, sb = sa != null ? +best.sb : null;
-            const fin = [best.result || "", sa != null ? `${Math.max(sa, sb)}–${Math.min(sa, sb)}` : "", vs].filter(Boolean).join(" ");
-            const wk = (() => { for (let i = 1; i <= settings.weeks; i++) { const r = weekRange(settings, i); if (best.date >= r.start && best.date <= r.end) return i; } return 0; })();
-            const ln = `${fmtN(+best.pts || 0)} pts · ${fmtN(rb)} reb · ${fmtN(+best.ast || 0)} ast`, fpS = fmtN(best.fp), mxa = MEDIA && MEDIA.arenas && MEDIA.arenas[t.name];
-            const arena = (mxa && mxa.url) || (ARENAS[t.name] ? "arenas/" + ARENAS[t.name][0] + ".jpg" : null);
-            const src = hs ? hs.url : t.logo, lg = hs ? "" : " m-lg", stl = { "--tc": t.fill, "--tt": t.text };
-            const cut = (c = "cut") => src ? html`<img className=${"m-" + c + lg} src=${src} alt="" draggable="false" />` : null;
-            const phys = html`<div className="m-tex"></div><div className="m-refr"></div><div className="m-glare"></div><div className="m-edge"></div>`;
-            const glass = (() => { let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280, P = [];
-              for (let y = 0; y <= 7; y++) { P.push([]); for (let x = 0; x <= 5; x++) { const ex = x === 0 || x === 5, ey = y === 0 || y === 7; P[y].push([x * 50 + (ex ? 0 : (rnd() - .5) * 30), y * 50 + (ey ? 0 : (rnd() - .5) * 30)]); } }
-              const pal = [t.fill, "#123a7a", "#0f6b4f", "#b8860b", "#7a1230", "#2a5db0", "#d9a826", t.fill]; let o = "";
-              for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) { const a = P[y][x], b = P[y][x + 1], c = P[y + 1][x + 1], e = P[y + 1][x], f1 = pal[Math.floor(rnd() * 8)], f2 = pal[Math.floor(rnd() * 8)];
-                o += rnd() > .5 ? `<path d="M${a} L${b} L${c}Z" fill="${f1}"/><path d="M${a} L${c} L${e}Z" fill="${f2}"/>` : `<path d="M${a} L${b} L${e}Z" fill="${f1}"/><path d="M${b} L${c} L${e}Z" fill="${f2}"/>`; }
-              return `<svg class="m-glass" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><radialGradient id="mcgl" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><g stroke="#0b0b10" stroke-width="3" stroke-linejoin="round" opacity=".95">${o}</g><rect width="250" height="350" fill="url(#mcgl)" style="mix-blend-mode:overlay"/></svg>`; })();
-            const face = kind === "hc" ? html`<svg width="0" height="0" style=${{ position: "absolute" }} aria-hidden="true"><filter id="mc-heat" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" /><feComponentTransfer><feFuncR type="table" tableValues=".35 1 1 1" /><feFuncG type="table" tableValues="0 .04 .42 .88" /><feFuncB type="table" tableValues=".84 .36 0 .3" /></feComponentTransfer></filter></svg><div className="m-rings"></div><div className="m-bign m-f">${fmtN(+best.pts || 0)}</div><div className="m-bign">${fmtN(+best.pts || 0)}</div>
-                <div className=${"m-duo" + lg}>${src ? html`<img src=${src} alt="" draggable="false" />` : null}</div><div className="m-floor"></div>
-                <div className="m-code" style=${{ right: "12px", top: "12px", color: "#ffb000" }}>HC</div><div className="m-micro" style=${{ left: "12px", top: "13px" }}>Fantasy CBB · Best game</div>
-                <div className="m-lk"><b>Heat</b><i>Check</i></div><div className="m-nm">${who.name}<small>${fmtN(+best.pts || 0)} pts · ${fpS} FPTS</small></div>
-                <div className="m-ln"><span>${fin}</span><span>${fmtD(best.date, true)}</span></div>`
-              : kind === "vl" ? html`<div className="m-lines"></div><div className="m-chev">›››</div>
-                ${hs ? [[70, .18], [40, .3], [16, .45]].map(([dx, op]) => html`<img key=${dx} className="m-trail" src=${src} alt="" draggable="false" style=${{ left: `calc(58% - ${dx}px)`, transform: "translateX(-50%)", opacity: op }} />`) : null}${cut()}
-                <div className="m-ttl">Velo<span>city</span></div><div className="m-code" style=${{ right: "12px", top: "12px" }}>VL</div><div className="m-bar"></div>
-                <div className="m-nm">${who.name}</div><div className="m-ln">${fmtN(+best.ast || 0)} ast · ${fmtN(+best.stl || 0)} stl · ${fin} · ${d}</div><div className="m-fp m-foil">${fpS}<small>FPTS</small></div>`
-              : kind === "ct" ? html`<div style=${{ position: "absolute", inset: 0, zIndex: 1 }} dangerouslySetInnerHTML=${{ __html: glass }}></div>
-                <div className="m-arch m-foilbg m-gold"><div className="m-win"><div className="m-rays"></div>${cut()}</div></div>
-                <div className="m-set m-foil m-gold">${club ? seventy + " Club" : "Cathedral"}</div><div className="m-code" style=${{ right: "10px", bottom: "4px", color: "#e9d39a", fontSize: "7px" }}>#${sr}</div>
-                <div className="m-plate"><b className="m-foil m-gold">${who.name}</b><span>${fpS} FPTS · ${fin} · ${d}</span></div>`
-              : html`${arena ? html`<img className="m-bgp" src=${arena} alt="" draggable="false" />` : html`<div className="m-bgp" style=${{ background: `radial-gradient(circle at 50% 30%, ${t.fill}, #0b0b10 80%)` }}></div>`}<div className="m-vig"></div>${cut()}
-                <div className="m-bug">${sa != null ? html`<div className="m-r" style=${{ background: ot.fill }}><span>${espnAbbr(ot.name)}</span><b>${sb}</b></div><div className="m-r" style=${{ background: t.fill }}><span>${espnAbbr(t.name)}</span><b>${sa}</b></div>`
-                  : html`<div className="m-r" style=${{ background: t.fill }}><span>${best.result === "W" ? "WIN" : best.result === "L" ? "LOSS" : "FINAL"}</span><b></b></div><div className="m-r" style=${{ background: ot.fill }}><span>${espnAbbr(ot.name)}</span><b></b></div>`}
-                  <div className="m-f">FINAL · ${d.toUpperCase()}</div></div>
-                <div className="m-net">FCBB<span style=${{ font: "800 7px Figtree", display: "block" }}>PRIME TIME</span></div>
-                <div className="m-l3"><div className="m-a"><b>${who.name}</b></div><div className="m-b">${t.name} · ${fmtN(+best.pts || 0)} pts${wk ? " · Week " + wk : ""}</div><div className="m-fp m-foil">${fpS}<small>FPTS</small></div></div><div className="m-scan"></div>`;
-            const tiltC = e => { if (e.pointerType !== "mouse") return; const c = e.currentTarget, r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add("live");
-              [["--rx", (x - .5) * 26], ["--ry", (.5 - y) * 26], ["--mx", x * 100], ["--my", y * 100], ["--hov", 1]].forEach(([k, v]) => c.style.setProperty(k, v.toFixed ? v.toFixed(1) : v)); };
-            const tiltOff = e => { const c = e.currentTarget; c.classList.remove("live"); ["--rx", "--ry", "--mx", "--my", "--hov"].forEach(k => c.style.removeProperty(k)); };
-            return html`<div className=${"mcw " + G5[2]}>
-              <div className=${"mc-flip" + (flip ? " on" : "")} role="button" tabIndex="0" aria-label=${flip ? "Show front" : "Show how the points add up"} onClick=${() => setFlip(f => !f)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlip(f => !f); } }}>
-                <div className="mc-in">
-                  <div className=${"mcd " + kind} style=${stl} onPointerMove=${tiltC} onPointerLeave=${tiltOff}>${face}${phys}</div>
-                  <div className="hs-b">
-                    <div className="hs-bh"><b>How ${fpS} happened</b><span>#${sr} of ${nP.toLocaleString()} best games this season · ${G5[3]}</span></div>
-                    <div className="hs-rc">${R.map(([k, v]) => html`<div key=${k} className=${v < 0 ? "neg" : ""}><span>${k}</span><b>${v > 0 ? "+" : "−"}${fmtN(Math.abs(v))}</b></div>`)}<div className="tot"><span>Total</span><b>${fpS}</b></div></div>
-                    <svg className="hs-sp" viewBox="0 0 300 56" aria-label="His season, game by game"><line x1="0" x2="300" y1=${sy(seventy)} y2=${sy(seventy)} className="c70" /><polyline points=${games.map((g, i) => sx(i) + "," + sy(+g.fp || 0)).join(" ")} />${games.map((g, i) => html`<circle key=${i} cx=${sx(i)} cy=${sy(+g.fp || 0)} r=${g === best ? 4.5 : 2.2} className=${g === best ? "me" : ""} />`)}</svg>
-                    <div className="hs-cl"><span>His season · dashed line = ${seventy} Club</span><span>${club ? "IN THE CLUB" : `${fmtN(round2(seventy - best.fp))} SHY`}</span></div>
-                  </div>
-                </div>
-              </div>
-              <div className="mc-hint">${o ? html`<b>${o.short}</b> had him that week` : "Nobody had him that week"} · tap to flip</div>
-            </div>`; })() : html`<p className="uc-empty">No 2026-27 games yet.</p>`)}
         </div>` : null}
       </div>
       <div className="pc-src"><div className="uc-links pc-links"><${EspnLink} team=${team} />${ix.id ? html`<${EspnPlayerLink} id=${ix.id} name=${who.name} />` : null}${ctx && ctx.star ? html`<button type="button" className=${"uc-star" + (ctx.star.on ? " on" : "")} aria-pressed=${ctx.star.on} onClick=${ctx.star.toggle}>${ctx.star.label || (ctx.star.on ? "★ Watching" : "☆ Watch")}</button>` : null}</div></div>
@@ -12533,7 +12536,6 @@ function TeamCard({ S, team, onClose, onTeam }) {
             ${lg.n ? html`<div className="tq-split">${lg.rows.map(r => html`<i key=${r.m.id} style=${{ flex: r.n, background: r.m.color }} title=${`${r.m.short}: ${r.n}`}></i>`)}</div>
               ${lg.rows.map(r => html`<div key=${r.m.id} className="tq-lr"><span className="mono sm" style=${{ background: r.m.color }}>${r.m.abbr}</span><b>${r.m.short}</b><span>${r.n} pick${r.n === 1 ? "" : "s"}</span><em>${fmtN(r.fp)} FPTS</em></div>`)}` : html`<p className="uc-empty">Nobody has drafted a ${name} player yet.</p>`}
             <div className="bx-wk" style=${{ "--n": 3 }}>${[["70 CLUB", fmtN(n70)], ["BEST TEAM GAME", bestT ? fmtN(bestT.fp) : "–"], ["MOST PICKED", lg.top ? `${lastName(lg.top.n)} ×${lg.top.c}` : "–"]].map(([k, v]) => html`<div key=${k}><b>${v}</b><span>${k}</span></div>`)}</div>
-            ${bestG ? html`<div className="tq-best" data-player=${bestG.n} data-team=${name}><span className="bx-lbl">Best game this season</span><b>${bestG.n}</b><span>${fmtN(bestG.fp)} FPTS | ${fmtD(bestG.d)} vs ${oName(bestG.o)}</span></div>` : null}
           </div>`
         : html`<div>${news.map((x, i) => html`<a key=${i} className="tq-nw" href=${x.u || null} target="_blank" rel="noopener"><b>${x.h}</b><small>${nwAgoLong(x.at)}</small></a>`)}</div>`}
       </div>
@@ -13263,8 +13265,9 @@ function Trophies({ S }) {
   const PS = Object.values((S.pstats && S.pstats.players) || {});
   const short = id => mgrOf(settings, id).abbr;
   const gOurs = games.slice(0, 10).map(g => ({ key: g.player + g.date, date: g.date, opp: g.opp, name: g.player, team: g.team, v: g.fp, c: mgrOf(settings, g.manager).color, sub: `${(teamLook(g.team) || {}).name || g.team} vs ${g.opp} | Wk ${g.week} | ${short(g.manager)}` }));
-  const gAll = useMemo(() => PS.filter(p => p.best && p.best.fp != null).sort((a, b) => b.best.fp - a.best.fp).slice(0, 10).map(p => { const own = games.find(g => normName(g.player) === normName(p.n) && g.date === p.best.date), wk = trWeekOf(settings, p.best.date);
-    return { key: p.n + p.best.date, date: p.best.date, opp: p.best.opp, name: p.n, team: p.t, v: p.best.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(p.t) || {}).name || p.t} vs ${p.best.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
+  // v355 (Max: Krivas's 65 vs NIU was missing): every player's best game PLUS every league game, so a big league game shows even when the same player has an equal or bigger one elsewhere
+  const gAll = useMemo(() => txAllGames(PS, games, normName).map(x => { const own = x.own, wk = trWeekOf(settings, x.date);
+    return { key: x.name + x.date, date: x.date, opp: x.opp, name: x.name, team: x.team, v: x.fp, c: own ? mgrOf(settings, own.manager).color : null, sub: `${(teamLook(x.team) || {}).name || x.team} vs ${x.opp}${wk ? ` | Wk ${wk}` : ""}${own ? ` | ${short(own.manager)}` : ""}`, tag: own ? null : "not picked" }; }), [S.pstats, games, settings]);
   const pWeek = useMemo(() => { const o = []; scored.forEach(w => settings.managers.forEach(m => (w.rosters[m.id] || []).forEach(p => { if (!p.name) return; const bg = games.filter(g => g.player === p.name && g.week === w.week).sort((a, b) => b.fp - a.fp)[0]; o.push({ key: p.name + w.week, date: bg && bg.date, opp: bg && bg.opp, name: p.name, team: p.team, v: p.fp || 0, c: m.color, sub: `${(teamLook(p.team) || {}).name || p.team || ""} | ${p.gp || 0} G | Wk ${w.week} | ${m.abbr}` }); }))); return o.sort((a, b) => b.v - a.v).slice(0, 10); }, [scored, settings, games]);
   const pOurs = [...players].sort((a, b) => b.fp - a.fp).slice(0, 10).map(r => { const by = settings.managers.filter(m => r.by[m.id]); const top = by.sort((a, b) => (r.by[b.id] || 0) - (r.by[a.id] || 0))[0];
     const bg = games.filter(g => g.player === r.name).sort((a, b) => b.fp - a.fp)[0];
@@ -13330,6 +13333,8 @@ function Trophies({ S }) {
   </div>`;
 }
 /** Trophy Room leaderboards: one table, three views (same parts as the Stats table) */
+/* Top 10 single games for the "All games" board: each player's season best plus every league game, one row per player+date, league row wins (it carries the manager) */
+function txAllGames(PS, games, nn) { const m = new Map(); (PS || []).forEach(p => { if (p.best && p.best.fp != null) m.set(nn(p.n) + "|" + p.best.date, { name: p.n, team: p.t, date: p.best.date, opp: p.best.opp, fp: +p.best.fp, own: null }); }); (games || []).forEach(g => { m.set(nn(g.player) + "|" + g.date, { name: g.player, team: g.team, date: g.date, opp: g.opp, fp: +g.fp || 0, own: g }); }); return [...m.values()].sort((a, b) => b.fp - a.fp || String(b.date).localeCompare(String(a.date))).slice(0, 10); }
 function TxBoards({ S, gOurs, gAll, pWeek, pOurs, pSea, gMode, setGMode, pMode, setPMode }) {
   const [view, setView] = useState("games");
   const { settings } = S, dot = t => String(t || "").replace(/ \| /g, " · ");
