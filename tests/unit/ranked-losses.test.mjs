@@ -62,3 +62,14 @@ test("the list sits under the AP poll and its secondary text reaches 4.5:1 on th
   const bad = scopes.map(s => [s.sel, ratio(mix(hex(s.muted), hex(s.ink), pct), hex(s.bg))]).filter(([, r]) => r < 4.5).map(([s, r]) => `${s} ${r.toFixed(2)}`);
   assert.deepEqual(bad, []);
 });
+
+test("phone fit: one column under 760px, rows and the Show all button at least 40px tall, long names can wrap", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  const block = src.slice(src.indexOf("/* Dec 24 ranked losses"), src.indexOf(".apl-lg, .apl-lg img"));
+  assert.match(block, /@media \(max-width: 760px\)\{ \.apl-lrs\{ grid-template-columns: 1fr; \} \}/);
+  for (const cls of ["apl-lr", "apl-lm"]) {
+    const m = block.match(new RegExp(`\\.${cls}\\{[^}]*min-height: (\\d+)px`)); assert.ok(m && Number(m[1]) >= 40, cls);
+  }
+  assert.match(block, /\.apl-lt\{ min-width: 0; \}/);
+  assert.doesNotMatch(block, /white-space: nowrap/);
+});
