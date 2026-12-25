@@ -2695,6 +2695,13 @@ html[data-event="xmas"] body::after { content: ""; position: fixed; inset: 0; po
 .ff-stub small{ font-size: 11.5px; font-weight: 600; opacity: .82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ff-stub small:first-child{ font-weight: 800; opacity: 1; }
 .ff-r.me .ff-stub b::after{ content: "You"; margin-left: 6px; font: 800 9.5px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: #fff; border-radius: 999px; padding: 3px 6px; vertical-align: 5px; }
+/* Dec 25 conference races (Standings); ink text, manager shown as dot plus ink abbreviation, gray mixed toward ink for 4.5:1 */
+.cr{ margin-top: 22px; }
+.cr-sw{ margin: 0 0 10px; flex-wrap: wrap; }
+.cr-e{ font-size: 13px; color: color-mix(in srgb, var(--muted) 50%, var(--ink)); }
+.cr-tm{ display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cr-mg{ display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; font: 700 12px var(--font); color: var(--ink); } .cr-mg i{ width: 8px; height: 8px; border-radius: 50%; flex: none; }
+@media (max-width: 640px){ .cr-t th:nth-child(4), .cr-t td:nth-child(4){ display: none; } }
 .ff-boxes{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 12px 10px; border-left: 2px dashed var(--line); }
 .ff-boxes.c6{ grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ff-b{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border: 0; background: none; border-radius: 12px; color: var(--ink); }
@@ -10781,12 +10788,31 @@ function S1Madness({ S }) {
   return html`<section><div className="sec-head"><div><h2>March Madness</h2><p className="sub">15-man tournament draft | seed multipliers</p></div></div>
     <div className="sg-panel">${ms.map((m, i) => { const [t, n, tm, f] = S1_MM[m.id]; return html`<div key=${m.id} className="s1mm-r" style=${{ "--mc": m.color }}><span className="s1mm-k">${sgOrd(i + 1)}</span><${SgMono} m=${m} sm=${true} /><b className="s1mm-n">${m.short}</b><span className="s1mm-bar"><span style=${{ width: (t / max) * 100 + "%" }}></span></span><b>${fmtN(t)}</b><span className="s1mm-p" data-player=${n} data-team=${tm}><${Avatar} name=${n} team=${tm} size="sm" /><span>${n} <b>${fmtN(f)}</b></span></span></div>`; })}</div></section>`;
 }
+/* Dec 25 conference races (Standings, this season): the five Power conference tables from ESPN through useConfStand, so every place
+   matches the team card (Max's v332 rule: conference win %, teams level share the place, overall record before conference play).
+   Managers with a player from a school this week show as a dot and their abbreviation. Display only, facts only. tests/unit/conf-races.test.mjs */
+const CR_CONFS = [["ACC", "ACC"], ["B10", "Big Ten"], ["B12", "Big 12"], ["SEC", "SEC"], ["BE", "Big East"]];
+function crOwners(settings, current, team) {
+  return ((settings && settings.managers) || []).filter(m => ((current && current.rosters && current.rosters[m.id]) || []).some(p => p && p.name && p.team && sameTeam(p.team, team)));
+}
+function ConfRaces({ S }) {
+  const [c, setC] = useState("ACC"), cs = useConfStand("", c), rows = cs.rows;
+  return html`<section className="cr">
+    <div className="sec-head"><div><h2>Conference races</h2><p className="sub">${rows && rows.length ? `Places by ${cs.why}. Dots: this week's rosters.` : "Power conference standings from ESPN."}</p></div></div>
+    <div className="seg cr-sw" role="tablist" aria-label="Conference">${CR_CONFS.map(([k, l]) => html`<button key=${k} type="button" role="tab" className="segb" aria-selected=${c === k} onClick=${() => setC(k)}>${l}</button>`)}</div>
+    ${rows == null ? html`<p className="cr-e">Loading standings…</p>` : !rows.length ? html`<p className="cr-e">ESPN's standings didn't load. Try again later.</p>`
+      : html`<div className="tscroll"><table className="pl-t cr-t"><thead><tr><th className="num">#</th><th>School</th><th className="num">Conf</th><th className="num">Overall</th><th>League</th></tr></thead>
+        <tbody>${rows.map(r => { const own = crOwners(S.settings, S.current, r.t);
+          return html`<tr key=${r.t}><td className="num">${r.tie ? "T-" : ""}${r.pl}</td><td><button type="button" className="cr-tm" onClick=${() => window.dispatchEvent(new CustomEvent("cbb-team", { detail: { team: r.t } }))}><${TeamMark} team=${r.t} size="xs" /><span>${(teamLook(r.t) || {}).name || r.t}</span></button></td>
+            <td className="num">${r.cr || "0-0"}</td><td className="num">${r.ov || "0-0"}</td><td>${own.map(m => html`<span key=${m.id} className="cr-mg"><i style=${{ background: m.color }}></i>${m.abbr}</span>`)}</td></tr>`; })}</tbody></table></div>`}
+  </section>`;
+}
 function Standings({ S }) {
   const [season, setSeason] = useState("now");
   const P = useMemo(() => (season === S1_ID ? pastS(S) : null), [season, S]);
   const SL = useMemo(() => (S.tableLive && S.tableLive !== S.table ? { ...S, table: S.tableLive, weeks: S.weeksLive } : S), [S]);
   const sw = html`<div className="seg sg-season" role="tablist" aria-label="Season">${[["now", "2026–27"], [S1_ID, "2025–26"]].map(([k, l]) => html`<button key=${k} type="button" role="tab" className="segb" aria-selected=${season === k} onClick=${() => setSeason(k)}>${l}</button>`)}</div>`;
-  return html`<${StandingsBody} key=${season} S=${P || SL} sw=${sw} />`;
+  return html`<${StandingsBody} key=${season} S=${P || SL} sw=${sw} />${season === "now" ? html`<${ConfRaces} S=${S} />` : null}`;
 }
 function StandingsBody({ S, sw }) {
   const { settings, table, current } = S;
