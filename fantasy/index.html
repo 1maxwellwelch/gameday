@@ -2696,6 +2696,17 @@ html[data-event="xmas"] body::after { content: ""; position: fixed; inset: 0; po
 .ff-stub small:first-child{ font-weight: 800; opacity: 1; }
 .ff-r.me .ff-stub b::after{ content: "You"; margin-left: 6px; font: 800 9.5px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: #fff; border-radius: 999px; padding: 3px 6px; vertical-align: 5px; }
 .ff-boxes{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 12px 10px; border-left: 2px dashed var(--line); }
+/* Dec 25 conference tournaments card (Conf champs tab); secondary text mixed toward ink to reach 4.5:1 in every skin */
+.ct27{ margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.ct27-h{ display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.ct27-h b{ font-size: 14px; color: var(--ink); }
+.ct27-h span, .ct27-c span, .ct27-g span, .ct27-n{ font-size: 12px; color: color-mix(in srgb, var(--muted) 50%, var(--ink)); }
+.ct27-r{ display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 6px 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ct27-c b{ display: block; font-size: 13px; color: var(--ink); }
+.ct27-g{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 14px; }
+.ct27-g li{ display: flex; flex-direction: column; } .ct27-g b{ font-size: 13px; font-weight: 600; color: var(--ink); }
+.ct27-n{ margin: 0; }
+@media (max-width: 640px){ .ct27-r{ grid-template-columns: 1fr; } .ct27-g{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ff-boxes.c6{ grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ff-b{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border: 0; background: none; border-radius: 12px; color: var(--ink); }
 .ff-tile{ width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: transform .15s; }
@@ -7767,6 +7778,38 @@ function resolveTeam(s) {
   return null;
 }
 const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
+/* Dec 25 conference tournaments, all inside Week 19 (Mar 8-14 2027). Dates from each conference's own site (checked Dec 24 2026);
+   seed-by-day entry from each conference's published format. The Big East seed split isn't confirmed on its own site yet, so only its
+   dates show (ok: false). Facts only: first game day and the most games a seed can play, never a chance. tests/unit/conf-tourneys.test.mjs */
+const CT27 = {
+  ACC: { n: "ACC", site: "Greensboro", days: ["2027-03-09", "2027-03-10", "2027-03-11", "2027-03-12", "2027-03-13"], teams: 15, enter: [[10, 15, 0], [5, 9, 1], [1, 4, 2]], ok: true },
+  B10: { n: "Big Ten", site: "Indianapolis", days: ["2027-03-09", "2027-03-10", "2027-03-11", "2027-03-12", "2027-03-13", "2027-03-14"], teams: 18, enter: [[15, 18, 0], [9, 14, 1], [5, 8, 2], [1, 4, 3]], ok: true },
+  B12: { n: "Big 12", site: "Kansas City", days: ["2027-03-09", "2027-03-10", "2027-03-11", "2027-03-12", "2027-03-13"], teams: 16, enter: [[9, 16, 0], [5, 8, 1], [1, 4, 2]], ok: true },
+  SEC: { n: "SEC", site: "Nashville", days: ["2027-03-10", "2027-03-11", "2027-03-12", "2027-03-13", "2027-03-14"], teams: 16, enter: [[9, 16, 0], [5, 8, 1], [1, 4, 2]], ok: true },
+  BE: { n: "Big East", site: "New York", days: ["2027-03-10", "2027-03-11", "2027-03-12", "2027-03-13"], teams: 11, enter: [[6, 11, 0], [1, 5, 1]], ok: false },
+};
+function ctPath(conf, seed, T = CT27) {
+  const c = T[conf]; if (!c || !c.ok) return null;
+  const s = Number(seed); if (!Number.isInteger(s) || s < 1 || s > c.teams) return null;
+  const e = c.enter.find(([a, b]) => s >= a && s <= b); if (!e) return null;
+  return { conf, seed: s, first: c.days[e[2]], max: c.days.length - e[2], final: c.days[c.days.length - 1] };
+}
+function ctCheck(T = CT27) {
+  const bad = [];
+  Object.entries(T).forEach(([k, c]) => {
+    const seen = new Set(); c.enter.forEach(([a, b]) => { for (let s = a; s <= b; s++) { if (seen.has(s)) bad.push(`${k}: seed ${s} twice`); seen.add(s); } });
+    for (let s = 1; s <= c.teams; s++) if (!seen.has(s)) bad.push(`${k}: seed ${s} missing`);
+    let alive = 0; c.days.forEach((d, i) => { alive += c.enter.filter(e => e[2] === i).reduce((n, [a, b]) => n + b - a + 1, 0); if (alive % 2) bad.push(`${k}: odd field on ${d}`); alive /= 2; });
+    if (alive !== 1) bad.push(`${k}: ${alive} champions`);
+    if (c.days.some(d => d < "2027-03-08" || d > "2027-03-14")) bad.push(`${k}: a day outside Week 19`);
+  });
+  return bad;
+}
+/** rows for the card: per conference its dates and, when confirmed, each seed group's first day and most games */
+function ctRows(T = CT27) {
+  return Object.entries(T).map(([k, c]) => ({ k, n: c.n, site: c.site, a: c.days[0], b: c.days[c.days.length - 1], ok: c.ok,
+    groups: c.ok ? c.enter.map(([lo, hi, i]) => ({ lo, hi, first: c.days[i], max: c.days.length - i })) : [] }));
+}
 function lastName(n) { const w = String(n || "").trim().split(/\s+/); while (w.length > 1 && NAME_SUFFIX.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
 function canonTeam(t) {
   const cands = [t.team, t.espn && t.espn.location, t.espn && t.espn.shortDisplayName, t.espn && t.espn.displayName].filter(Boolean);
@@ -13021,6 +13064,17 @@ function FinalFour({ S, sw }) {
     ${edit ? html`<${TeamPick} taken=${((doc && doc[edit.id]) || []).filter(Boolean)} onClose=${() => setEdit(null)} onPick=${n => { save(edit.id, edit.i, n); setEdit(null); }} />` : null}
   </section>`;
 }
+/* Dec 25: conference tournaments card under the Conf champs picks (ctRows). Display only. */
+function ConfTourneys() {
+  if (ctCheck().length) return null;
+  const dd = d => new Date(d + "T12:00:00"), day = d => dd(d).toLocaleDateString("en-US", { weekday: "short" }), md = d => dd(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return html`<div className="ct27"><div className="ct27-h"><b>Conference tournaments</b><span>All in Week 19 · most games a seed can play</span></div>
+    ${ctRows().map(r => html`<div key=${r.k} className="ct27-r"><div className="ct27-c"><b>${r.n}</b><span>${md(r.a)}–${dd(r.b).getDate()} · ${r.site}</span></div>
+      ${r.ok ? html`<ul className="ct27-g">${r.groups.map(g => html`<li key=${g.lo}><b>Seeds ${g.lo === g.hi ? g.lo : `${g.lo}–${g.hi}`}</b><span>Start ${day(g.first)}, up to ${g.max} games</span></li>`)}</ul>`
+        : html`<p className="ct27-n">Which seeds play which day isn't confirmed yet.</p>`}
+    </div>`)}
+  </div>`;
+}
 function ConfChamps({ S, sw }) {
   const { settings, api } = S; const ms = settings.managers; const [doc, setDoc] = useState(null); const [edit, setEdit] = useState(null);
   useEffect(() => { const db = api.syncDb && api.syncDb(); if (!db) return; return db.doc("mm/cc27").onSnapshot(s => setDoc(s.exists ? s.data() : {}), () => setDoc({})); }, [api]);
@@ -13039,6 +13093,7 @@ function ConfChamps({ S, sw }) {
             <span className="ff-tile">${t ? html`<${TeamMark} team=${t} size="lg" />` : mine ? html`<em>+</em>` : null}</span><span className="ff-tn">${l}</span>${t && mine ? html`<i className="ff-x" role="button" aria-label="Clear" onClick=${e => { e.stopPropagation(); save(m.id, c, ""); }}>×</i>` : null}</button>`; })}</div>
       </div>`; })}</div>
     ${edit ? html`<${TeamPick} pool=${pool(edit.c)} taken=${[]} onClose=${() => setEdit(null)} onPick=${n => { save(edit.id, edit.c, n); setEdit(null); }} />` : null}
+    <${ConfTourneys} />
   </section>`;
 }
 function MmRace({ settings }) {
