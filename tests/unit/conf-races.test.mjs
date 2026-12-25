@@ -42,3 +42,12 @@ test("gray text reaches 4.5:1 in every skin; school buttons are 40px tall; overa
   assert.ok(scopes.length >= 14);
   assert.deepEqual(scopes.map(s => [s.sel, ratio(mix(hex(s.muted), hex(s.ink), pct), hex(s.bg))]).filter(([, r]) => r < 4.5), []);
 });
+
+test("phone fit (Dec 25 design): place column fits T-12, fixed widths leave the school column the room, conference switch scrolls instead of wrapping", () => {
+  const css = src.slice(0, src.indexOf("/* ==== league core")), block = css.slice(css.indexOf("/* Dec 25 conference races"), css.indexOf(".ff-boxes{ display: grid;"));
+  const w = sel => { const k = block.indexOf(sel + "{ width: "); return k < 0 ? NaN : parseInt(block.slice(k + sel.length + 9), 10); };
+  assert.ok(w(".cr-t th:first-child") >= 44, "T-12 needs about 44px with padding");
+  assert.ok(w(".cr-t th:nth-child(3), .cr-t th:nth-child(4)") <= 70 && w(".cr-t th:nth-child(5)") <= 100);
+  assert.match(block, /\.cr-sw\{[^}]*overflow-x: auto;[^}]*flex-wrap: nowrap;/);
+  assert.match(block, /\.cr-t tbody tr\{ cursor: default; \}/);
+});
