@@ -86,3 +86,20 @@ test("Scores text reaches 4.5:1 in every skin and special week, light and dark (
   }
   assert.deepEqual([...new Set(bad)], []);
 });
+
+test("Top 25 matchups ahead (Dec 26): both teams ranked, not final, one row per game, soonest first", async () => {
+  const { loadApp } = await import("../helpers/load.mjs");
+  const ahead = loadApp().get("sbRankedAhead");
+  const G = (id, at, ar, hr, state = "pre") => ({ id, at, state, away: { name: "A" + id, rank: ar }, home: { name: "H" + id, rank: hr } });
+  const out = JSON.parse(JSON.stringify(ahead([[G("1", "2026-12-28T02:00Z", 4, 9), G("2", "2026-12-27T19:00Z", 3, 0), G("3", "2026-12-27T17:00Z", 12, 1, "final")], [G("4", "2026-12-27T21:00Z", 20, 25, "live"), G("1", "2026-12-28T02:00Z", 4, 9)], []])));
+  assert.deepEqual(out.map(g => g.id), ["4", "1"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(ahead(null))), []);
+});
+
+test("Top 25 matchups strip sits above the filters and uses only ink and the Scores gray", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  assert.match(src, /<\$\{SbAhead\} rosters=\$\{rosters\} \/>\n    <div className="pl-seg sm sb-f">/);
+  const block = src.slice(src.indexOf("/* Dec 26 Top 25 matchups ahead"), src.indexOf(":is(html.sw-xmas, html.sw-post, html.sw-feast):not([data-skin]) .sb,"));
+  assert.doesNotMatch(block, /var\(--muted\)/); assert.match(block, /color: var\(--sb-mu\)/); assert.match(block, /\.sb-ahr\{[^}]*min-height: 40px/);
+});

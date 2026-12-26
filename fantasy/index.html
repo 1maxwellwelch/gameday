@@ -854,6 +854,13 @@ button.sgl{ grid-template-columns: 20px minmax(0, 1fr) auto auto 12px; grid-temp
 /* Dec 22 Scoreboard. Small gray text and the live label reach 4.5:1 in every skin: gray is mixed toward the skin's ink where
    its own --muted falls short; the live label turns light on dark skins. tests/unit/scoreboard.test.mjs */
 .sb{ --sb-mu: var(--muted); --sb-live: #C81E1E; }
+/* Dec 26 Top 25 matchups ahead; ink text, gray uses the Scores gray (--sb-mu, 4.5:1 in every skin) */
+.sb-ah{ margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.sb-ahh{ font: 700 12px var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--sb-mu); margin-bottom: 4px; }
+.sb-ahr{ display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: baseline; width: 100%; min-height: 40px; padding: 6px 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.sb-ahr:first-of-type{ border-top: 0; }
+.sb-ahw, .sb-ahv{ font-size: 12px; color: var(--sb-mu); font-variant-numeric: tabular-nums; } .sb-aht{ min-width: 0; }
+@media (max-width: 640px){ .sb-ahr{ grid-template-columns: 1fr; gap: 2px; } }
 :is(html.sw-xmas, html.sw-post, html.sw-feast):not([data-skin]) .sb, :is(html[data-skin="wii"], html[data-skin="espn"]) .sb{ --sb-mu: color-mix(in srgb, var(--muted) 50%, var(--ink)); }
 html[data-theme="dark"] .sb, :is(html[data-skin="spotify"], html[data-skin="netflix"], html[data-skin="letterboxd"]) .sb{ --sb-live: #FFB4AE; }
 .sb .sec-head{ flex-wrap: wrap; gap: 8px; }
@@ -8042,6 +8049,13 @@ function sbParse(j, rosters, isPower) {
   return out.sort((a, b) => rank(a) - rank(b) || (a.state === "final" ? (b.at > a.at ? 1 : b.at < a.at ? -1 : 0) : (a.at > b.at ? 1 : a.at < b.at ? -1 : 0)));
 }
 /** filters: all, top25 (a ranked school), power (a Power-conference school), ours (a rostered player plays) */
+/* Dec 26: Top 25 matchups ahead (Scores): games in the coming week where both teams are ranked, from the same parsed scoreboards.
+   Only games not yet final; one row per game id; soonest first. tests/unit/scores-tab.test.mjs */
+function sbRankedAhead(lists) {
+  const seen = new Set();
+  return (lists || []).flat().filter(g => g && g.state !== "final" && g.away && g.home && g.away.rank && g.home.rank && g.id && !seen.has(g.id) && seen.add(g.id))
+    .sort((a, b) => (a.at > b.at ? 1 : a.at < b.at ? -1 : 0));
+}
 function sbFilter(games, f) {
   return f === "top25" ? games.filter(g => g.away.rank || g.home.rank) : f === "power" ? games.filter(g => g.away.power || g.home.power) : f === "ours" ? games.filter(g => g.ours.length) : games;
 }
@@ -11904,6 +11918,21 @@ const gsOpen = x => window.dispatchEvent(new CustomEvent("cbb-game", { detail: x
 /* Dec 22 Scoreboard (directive P2.1): every D-I game on a day from ESPN, with TV and tip time, our rostered players marked,
    one tap to the Game sheet. Facts only: scores, clocks, ranks, TV. Refreshes every 30 s while a game on the shown day is live. */
 const SB_F = [["ours", "Ours"], ["top25", "Top 25"], ["power", "Power"], ["all", "All"]];
+/* Dec 26: Top 25 matchups in the next seven days, above the day's scores; fetched once per half hour */
+let SB_AHEAD = { at: 0, d: "", lists: null };
+function SbAhead({ rosters }) {
+  const t0 = todayISO(), [lists, setLists] = useState(SB_AHEAD.d === t0 && Date.now() - SB_AHEAD.at < 30 * 60e3 ? SB_AHEAD.lists : null);
+  useEffect(() => { if (lists) return; let on = true; const ds = [0, 1, 2, 3, 4, 5, 6].map(n => addDays(t0, n));
+    Promise.all(ds.map(d => fetch(EB2 + "scoreboard?dates=" + d.replace(/-/g, "") + "&groups=50&limit=400").then(r => r.json()).then(x => sbParse(x, rosters, n => !!SCHED[n])).catch(() => [])))
+      .then(L => { SB_AHEAD = { at: Date.now(), d: t0, lists: L }; if (on) setLists(L); }); return () => { on = false; }; }, []);
+  const rows = sbRankedAhead(lists || []).slice(0, 6);
+  if (!rows.length) return null;
+  const when = g => { const at = new Date(g.at); if (isNaN(at)) return ""; const d = isoLocal(at); return `${d === t0 ? "Today" : dow(d)} ${/TBD/i.test(g.detail) ? "TBD" : at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`; };
+  return html`<div className="sb-ah"><div className="sb-ahh">Top 25 matchups this week</div>
+    ${rows.map(g => html`<button key=${g.id} type="button" className="sb-ahr" onClick=${() => gsOpen({ id: g.id })}>
+      <span className="sb-ahw">${when(g)}</span><span className="sb-aht"><b>No. ${g.away.rank} ${g.away.name}</b> ${g.neutral ? "vs" : "at"} <b>No. ${g.home.rank} ${g.home.name}</b></span><span className="sb-ahv">${g.tv.join(", ")}</span></button>`)}
+  </div>`;
+}
 function Scoreboard({ S }) {
   const { settings, current } = S, t0 = todayISO();
   const [day, setDay] = useState(t0), [f, setF] = useState(""), [j, setJ] = useState(null), [err, setErr] = useState(""), [all, setAll] = useState(false);
@@ -11924,6 +11953,7 @@ function Scoreboard({ S }) {
   return html`<section className="sb">
     <div className="sec-head"><div><h2>Scores</h2><p className="sub">Every Division I game${games.length ? `, ${games.length} on ${dayL(day) === "Today" ? "today's" : dayL(day) + "'s"} slate` : ""}. Tap a game to open it.</p></div>
       <div className="pl-seg sm">${days.map(d => html`<button key=${d} type="button" className=${d === day ? "on" : ""} onClick=${() => setDay(d)}>${dayL(d)}</button>`)}</div></div>
+    <${SbAhead} rosters=${rosters} />
     <div className="pl-seg sm sb-f">${SB_F.map(([k, l]) => html`<button key=${k} type="button" className=${fv === k ? "on" : ""} onClick=${() => { setF(k); setAll(false); }}>${l} <small>${counts[k]}</small></button>`)}</div>
     ${err ? html`<p className="uc-empty">${err}</p>` : !j ? html`<p className="uc-empty">Loading the scoreboard…</p>` : !list.length ? html`<p className="uc-empty">${games.length ? "No games match." : "No games on this day."}</p>`
       : html`<div className="sb-l">${shown.map(g => html`<div key=${g.id} className=${"sb-g " + g.state} role="button" tabIndex="0" aria-label=${`${g.away.name} at ${g.home.name}`}
