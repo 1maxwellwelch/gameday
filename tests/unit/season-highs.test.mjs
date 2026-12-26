@@ -36,3 +36,10 @@ test("shown on the player card's Form tab, in the card's ink color, with no gend
   const fn = src.slice(src.indexOf("function seasonHighsTxt"), src.indexOf("function seasonWeeks"));
   assert.doesNotMatch(fn, /\b(his|her|he|she)\b/i);
 });
+
+test("the line takes the card's own ink in both themes (white on the dark card, near-black on the light card)", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  assert.match(src, /\n\.pcard\.uc\.bx\{ --ink:#fff;/);
+  assert.match(src, /html:not\(\[data-theme="dark"\]\) \.pcard\.uc\.bx\{\n  --ink:#121418;/);
+  assert.doesNotMatch(src.slice(src.indexOf("/* Dec 26 player card season highs"), src.indexOf(".pc-hi{") + 200), /color: (#|rgb|var\(--muted\))/);
+});
