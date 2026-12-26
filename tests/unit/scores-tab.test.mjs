@@ -103,3 +103,10 @@ test("Top 25 matchups strip sits above the filters and uses only ink and the Sco
   const block = src.slice(src.indexOf("/* Dec 26 Top 25 matchups ahead"), src.indexOf(":is(html.sw-xmas, html.sw-post, html.sw-feast):not([data-skin]) .sb,"));
   assert.doesNotMatch(block, /var\(--muted\)/); assert.match(block, /color: var\(--sb-mu\)/); assert.match(block, /\.sb-ahr\{[^}]*min-height: 40px/);
 });
+
+test("Top 25 strip on phones (Dec 26 design): one column under 640px so day, teams and TV stack instead of squeezing", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  assert.match(src, /@media \(max-width: 640px\)\{ \.sb-ahr\{ grid-template-columns: 1fr; gap: 2px; \} \}/);
+  assert.match(src, /\.sb-aht\{ min-width: 0; \}/);
+});
