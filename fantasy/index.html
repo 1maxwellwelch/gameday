@@ -2695,6 +2695,15 @@ html[data-event="xmas"] body::after { content: ""; position: fixed; inset: 0; po
 .ff-stub small{ font-size: 11.5px; font-weight: 600; opacity: .82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ff-stub small:first-child{ font-weight: 800; opacity: 1; }
 .ff-r.me .ff-stub b::after{ content: "You"; margin-left: 6px; font: 800 9.5px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: #fff; border-radius: 999px; padding: 3px 6px; vertical-align: 5px; }
+/* Dec 27 head-to-head games (Standings > This week); ink text, gray mixed toward ink for 4.5:1 in every skin */
+.h2h{ margin: 14px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.h2h-h{ display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .h2h-h b{ font-size: 14px; color: var(--ink); }
+.h2h-h span, .h2h-d, .h2h-g em{ font-size: 12px; color: color-mix(in srgb, var(--muted) 50%, var(--ink)); font-style: normal; }
+.h2h-r{ display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.h2h-g{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; color: var(--ink); }
+.h2h-s{ display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .h2h-s b{ font-size: 13px; }
+.h2h-p{ display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; cursor: pointer; }
+@media (max-width: 640px){ .h2h-r{ grid-template-columns: 1fr; gap: 2px; } }
 .ff-boxes{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 12px 10px; border-left: 2px dashed var(--line); }
 .ff-boxes.c6{ grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ff-b{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border: 0; background: none; border-radius: 12px; color: var(--ink); }
@@ -7941,6 +7950,22 @@ function searchPlayers(index, q, limit = 8) {
 }
 
 /* league math */
+/* Dec 27 head-to-head games: this week's games where one manager's player is on the floor against another manager's player.
+   From the rosters and the app's schedule (schedOf); one row per game; kept only when players of two different managers are on
+   opposite sides. Facts only. tests/unit/h2h-games.test.mjs */
+function h2hGames(rosters, sched, week, same = (a, b) => a === b, canon = t => t) {
+  const owners = [];
+  Object.entries(rosters || {}).forEach(([mid, list]) => (list || []).forEach(p => { if (p && p.name && p.team) owners.push({ mid, name: p.name, team: p.team }); }));
+  const rows = new Map();
+  [...new Set(owners.map(o => o.team))].forEach(t => (sched(t) || []).forEach(g => {
+    const [d, opp, ha] = g || []; if (!d || !opp || !week || d < week.start || d > week.end) return;
+    const mine = owners.filter(o => same(o.team, t)), theirs = owners.filter(o => same(o.team, opp));
+    if (!theirs.length || !mine.some(a => theirs.some(b => a.mid !== b.mid))) return;
+    const A = canon(t), B = canon(opp), [x, y] = [A, B].sort(), key = `${d}|${x}|${y}`; if (rows.has(key)) return;
+    rows.set(key, { date: d, a: x, b: y, home: ha === "H" ? A : ha === "A" ? B : null, neutral: ha === "N", sides: { [x]: x === A ? mine : theirs, [y]: y === A ? mine : theirs } });
+  }));
+  return [...rows.values()].sort((p, q) => p.date.localeCompare(q.date) || p.a.localeCompare(q.a));
+}
 function gamesSorted(games) { return Object.values(games).sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.addedAt || 0) - (b.addedAt || 0)); }
 function inWeek(g, settings, week) { if (!g.date) return true; const r = weekRange(settings, week); return g.date >= r.start && g.date <= r.end; }
 const round2 = x => Math.round(x * 100) / 100;
@@ -10031,6 +10056,17 @@ function BadgeShelf({ S, m }) {
       ${sel && !selList.length ? html`<div className="bdg-pop off"><${Medal} a=${sel} /><div className="bdg-t"><b>${sel.name}</b><small>${sel.desc}</small></div></div>` : null}</details>
   </div>`;
 }
+/* Dec 27: Standings > This week, head-to-head games (h2hGames). Display only. */
+function H2hGames({ S }) {
+  const { settings, current } = S, t0 = todayISO();
+  const rows = useMemo(() => h2hGames(current && current.rosters, schedOf, weekRange(settings, current.week), sameTeam, teamCanon), [settings, current]);
+  if (!rows.length) return null;
+  const nm = t => (teamLook(t) || {}).name || t, side = (r, t) => html`<span className="h2h-s"><b>${nm(t)}</b>${r.sides[t].map(o => { const m = mgrOf(settings, o.mid); return html`<span key=${o.mid + o.name} className="h2h-p" data-player=${o.name} data-team=${o.team}><i className="mono sm" style=${{ background: m.color }}>${m.abbr}</i>${lastName(o.name)}</span>`; })}</span>`;
+  return html`<div className="h2h"><div className="h2h-h"><b>Head-to-head games</b><span>${rows.length} this week, players from two rosters on opposite sides</span></div>
+    ${rows.map(r => html`<div key=${r.date + r.a + r.b} className=${"h2h-r" + (r.date < t0 ? " past" : "")}><span className="h2h-d">${r.date === t0 ? "Tonight" : `${dow(r.date)} ${fmtD(r.date)}`}</span>
+      <div className="h2h-g">${side(r, r.a)}<em>${r.neutral ? "vs" : r.home === r.a ? "vs" : "at"}</em>${side(r, r.b)}</div></div>`)}
+  </div>`;
+}
 /* Standings: tonight, recap image, Perfect 8 and fresh badges for the current week */
 function ThisWeekExtras({ S }) {
   const { current, weeks } = S; const w = weeks.find(x => x.week === current.week);
@@ -10040,6 +10076,7 @@ function ThisWeekExtras({ S }) {
     <${BadgeMoment} S=${S} />
     <${TonightStrip} S=${S} />
     ${started ? html`<${PerfectCard} S=${S} week=${current.week} scores=${w.scores} live=${true} />` : !S.settings.managers.some(m => (current.rosters[m.id] || []).some(p => p.team && schedOf(p.team).some(g => g[0] === todayISO()))) ? html`<p className="twx-none">Nothing yet. Tonight's games, the Perfect 8 and new badges show up here once ${wkName(current.week)} tips off.</p>` : null}
+    <${H2hGames} S=${S} />
   </section>`;
 }
 /* Trophy Room: every badge, with who's earned it */
