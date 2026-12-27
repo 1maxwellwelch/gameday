@@ -1285,6 +1285,15 @@ background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--bc0) 45%
 .rc-k{ font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
 .tn{ margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--sf); padding: 12px 14px; }
 .tn-h{ display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+/* Dec 27 head-to-head games (Standings > This week); ink text, gray mixed toward ink for 4.5:1 in every skin */
+.h2h{ margin: 14px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.h2h-h{ display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .h2h-h b{ font-size: 14px; color: var(--ink); }
+.h2h-h span, .h2h-d, .h2h-g em{ font-size: 12px; color: color-mix(in srgb, var(--muted) 50%, var(--ink)); font-style: normal; }
+.h2h-r{ display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.h2h-g{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; color: var(--ink); }
+.h2h-s{ display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .h2h-s b{ font-size: 13px; }
+.h2h-p{ display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; cursor: pointer; }
+@media (max-width: 640px){ .h2h-r{ grid-template-columns: 1fr; gap: 2px; } }
 .tn-h b{ font-family: var(--cond); font-size: 22px; font-weight: 800; text-transform: uppercase; }
 .tn-h span{ font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .tn-slot{ display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line2); }
@@ -2695,15 +2704,6 @@ html[data-event="xmas"] body::after { content: ""; position: fixed; inset: 0; po
 .ff-stub small{ font-size: 11.5px; font-weight: 600; opacity: .82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ff-stub small:first-child{ font-weight: 800; opacity: 1; }
 .ff-r.me .ff-stub b::after{ content: "You"; margin-left: 6px; font: 800 9.5px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: #fff; border-radius: 999px; padding: 3px 6px; vertical-align: 5px; }
-/* Dec 27 head-to-head games (Standings > This week); ink text, gray mixed toward ink for 4.5:1 in every skin */
-.h2h{ margin: 14px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
-.h2h-h{ display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .h2h-h b{ font-size: 14px; color: var(--ink); }
-.h2h-h span, .h2h-d, .h2h-g em{ font-size: 12px; color: color-mix(in srgb, var(--muted) 50%, var(--ink)); font-style: normal; }
-.h2h-r{ display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.h2h-g{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; color: var(--ink); }
-.h2h-s{ display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .h2h-s b{ font-size: 13px; }
-.h2h-p{ display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; cursor: pointer; }
-@media (max-width: 640px){ .h2h-r{ grid-template-columns: 1fr; gap: 2px; } }
 .ff-boxes{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 12px 10px; border-left: 2px dashed var(--line); }
 .ff-boxes.c6{ grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ff-b{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border: 0; background: none; border-radius: 12px; color: var(--ink); }

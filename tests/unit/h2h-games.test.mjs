@@ -31,7 +31,7 @@ test("schedule names that differ from roster names still make one row (canon + s
 test("mounted in This week; gray text reaches 4.5:1 in every skin; stacks on phones", () => {
   const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8"), css = src.slice(0, src.indexOf("/* ==== league core"));
   assert.match(src, /<\$\{H2hGames\} S=\$\{S\} \/>\n  <\/section>`;\n\}\n/);
-  const block = css.slice(css.indexOf("/* Dec 27 head-to-head games"), css.indexOf(".ff-boxes{ display: grid;"));
+  const block = css.slice(css.indexOf("/* Dec 27 head-to-head games"), css.indexOf("@media (max-width: 640px){ .h2h-r{") + 80);
   assert.doesNotMatch(block, /color: var\(--muted\)/); assert.match(block, /@media \(max-width: 640px\)\{ \.h2h-r\{ grid-template-columns: 1fr;/);
   const pct = Number(block.match(/var\(--muted\) (\d+)%, var\(--ink\)/)[1]) / 100;
   const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
