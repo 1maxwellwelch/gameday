@@ -1294,7 +1294,8 @@ background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--bc0) 45%
 .h2h-s{ display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .h2h-s b{ font-size: 13px; }
 .h2h-p{ display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; cursor: pointer; }
 .h2h-fp{ font-variant-numeric: tabular-nums; font-weight: 700; } .h2h-fp.lv::after{ content: " live"; font-weight: 500; font-size: 11px; }
-@media (max-width: 640px){ .h2h-r{ grid-template-columns: 1fr; gap: 2px; } }
+.h2h-p{ padding: 3px 0; }
+@media (max-width: 640px){ .h2h-r{ grid-template-columns: 1fr; gap: 2px; } .h2h-g{ flex-direction: column; align-items: flex-start; gap: 2px; } }
 .tn-h b{ font-family: var(--cond); font-size: 22px; font-weight: 800; text-transform: uppercase; }
 .tn-h span{ font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .tn-slot{ display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line2); }
@@ -10068,10 +10069,10 @@ function H2hGames({ S }) {
   const rows = useMemo(() => h2hGames(current && current.rosters, schedOf, weekRange(settings, current.week), sameTeam, teamCanon), [settings, current]);
   const fpOf = useMemo(() => h2hFp((S.weeks || []).find(w => w.week === current.week)), [S.weeks, current.week]);
   if (!rows.length) return null;
-  const nm = t => (teamLook(t) || {}).name || t, side = (r, t) => html`<span className="h2h-s"><b>${nm(t)}</b>${r.sides[t].map(o => { const m = mgrOf(settings, o.mid); return html`<span key=${o.mid + o.name} className="h2h-p" data-player=${o.name} data-team=${o.team}><i className="mono sm" style=${{ background: m.color }}>${m.abbr}</i>${lastName(o.name)}${(x => x ? html`<b className=${"h2h-fp" + (x.live ? " lv" : "")}>${fmtN(x.fp)}</b>` : null)(fpOf[normName(o.name) + "|" + r.date])}</span>`; })}</span>`;
+  const nm = t => (teamLook(t) || {}).name || t, side = (r, t, pre) => html`<span className="h2h-s">${pre ? html`<em>${pre}</em>` : null}<b>${nm(t)}</b>${r.sides[t].map(o => { const m = mgrOf(settings, o.mid); return html`<span key=${o.mid + o.name} className="h2h-p" data-player=${o.name} data-team=${o.team}><i className="mono sm" style=${{ background: m.color }}>${m.abbr}</i>${lastName(o.name)}${(x => x ? html`<b className=${"h2h-fp" + (x.live ? " lv" : "")}>${fmtN(x.fp)}</b>` : null)(fpOf[normName(o.name) + "|" + r.date])}</span>`; })}</span>`;
   return html`<div className="h2h"><div className="h2h-h"><b>Head-to-head games</b><span>${rows.length} this week, players from two rosters on opposite sides · FPTS once played</span></div>
     ${rows.map(r => html`<div key=${r.date + r.a + r.b} className=${"h2h-r" + (r.date < t0 ? " past" : "")}><span className="h2h-d">${r.date === t0 ? "Tonight" : `${dow(r.date)} ${fmtD(r.date)}`}</span>
-      <div className="h2h-g">${side(r, r.a)}<em>${r.neutral ? "vs" : r.home === r.a ? "vs" : "at"}</em>${side(r, r.b)}</div></div>`)}
+      <div className="h2h-g">${side(r, r.a)}${side(r, r.b, r.neutral || r.home === r.a ? "vs" : "at")}</div></div>`)}
   </div>`;
 }
 /* Standings: tonight, recap image, Perfect 8 and fresh badges for the current week */

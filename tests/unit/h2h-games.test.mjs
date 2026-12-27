@@ -56,3 +56,10 @@ test("FPTS per player per date from the computed week; unplayed games absent; li
   assert.deepEqual(out["cooper foster|2027-01-02"], { fp: 11, live: true });
   assert.deepEqual(J(fp(null)), {});
 });
+
+test("phone fit (Dec 27 design): under 640px each school and its players take their own line, with vs or at leading the second", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  assert.match(src, /@media \(max-width: 640px\)\{ \.h2h-r\{ grid-template-columns: 1fr; gap: 2px; \} \.h2h-g\{ flex-direction: column; align-items: flex-start; gap: 2px; \} \}/);
+  assert.match(src, /\$\{side\(r, r\.a\)\}\$\{side\(r, r\.b, r\.neutral \|\| r\.home === r\.a \? "vs" : "at"\)\}/);
+  assert.match(src, /\.h2h-p\{ padding: 3px 0; \}/);
+});
