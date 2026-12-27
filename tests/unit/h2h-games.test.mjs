@@ -48,3 +48,11 @@ test("mounted in This week; gray text reaches 4.5:1 in every skin; stacks on pho
   const bad = []; for (const s of scopes) for (const b of [s.bg, s.sf]) { const r = ratio(mix(hex(s.muted), hex(s.ink), pct), hex(b)); if (r < 4.5) bad.push(`${s.sel} ${r.toFixed(2)}`); }
   assert.deepEqual(bad, []);
 });
+
+test("FPTS per player per date from the computed week; unplayed games absent; live marked", () => {
+  const fp = app.get("h2hFp");
+  const out = J(fp({ rosters: { mw: [{ name: "Cooper Foster", games: [{ date: "2026-12-29", fp: 32.5 }, { date: "2027-01-02", fp: 11, live: true }] }], sv: [{ name: "Ian Lee", games: [] }, { name: "", games: [{ date: "2026-12-29", fp: 9 }] }] } }));
+  assert.deepEqual(Object.keys(out).sort(), ["cooper foster|2026-12-29", "cooper foster|2027-01-02"].map(k => k));
+  assert.deepEqual(out["cooper foster|2027-01-02"], { fp: 11, live: true });
+  assert.deepEqual(J(fp(null)), {});
+});
