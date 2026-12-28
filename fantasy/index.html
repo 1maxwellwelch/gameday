@@ -861,6 +861,8 @@ button.sgl{ grid-template-columns: 20px minmax(0, 1fr) auto auto 12px; grid-temp
 .pl-t tbody tr:hover td{ background: var(--sf2); }
 .pl-t td{ padding: 8px 12px; border-bottom: 1px solid var(--line2); vertical-align: middle; }
 .pl-t tbody tr:last-child td{ border-bottom: 0; }
+/* Dec 28: the TS% column shows only where the table has room; from 900px the wrapper clips instead of scrolling */
+@media (max-width: 1179px){ .pl-t .c-ts{ display: none; } }
 .pl-n{ color: var(--faint); font-family: var(--cond); font-weight: 700; font-size: 16px; width: 34px; }
 .pl-who{ display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pl-who .av{ width: 36px; height: 36px; }
@@ -10983,7 +10985,7 @@ function Players({ S }) {
         <tbody>${slice.length ? slice.map((r, k) => html`<tr key=${r.key} data-player=${r.name} data-team=${r.team || ""}>
           <td className="num pl-n">${pg * PER + k + 1}</td>
           <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}${r.live ? html`<span className="pl-live" title=${`In progress: ${fmtN(r.live.fp)} FPTS${r.live.detail ? " | " + r.live.detail : ""}. Counts as official at the final.`}><i></i>${r.live.fp >= 0 ? "+" : ""}${fmtN(r.live.fp)}${r.live.detail ? html`<small>${r.live.detail}</small>` : null}</span>` : null}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${(teamLook(r.team) || {}).name || r.team || "—"}</i>${r.pos ? html`<em>${r.pos}</em>` : null}${r.conf ? html`<em className="pl-cf">${r.conf}</em>` : null}</span></div></div></td>
-          <td className="num hm">${r.gp}</td><td className="num hm">${r.gp ? fmtN(r.ppg) : "—"}</td><td className="num hm">${r.gp ? fmtN(r.rpg) : "—"}</td><td className="num hm">${r.gp ? fmtN(r.apg) : "—"}</td><td className="num hm" title=${r.ts != null ? SHOOT_TIP["TS%"] : null}>${r.ts != null ? (r.ts * 100).toFixed(1) : "—"}</td>
+          <td className="num hm">${r.gp}</td><td className="num hm">${r.gp ? fmtN(r.ppg) : "—"}</td><td className="num hm">${r.gp ? fmtN(r.rpg) : "—"}</td><td className="num hm">${r.gp ? fmtN(r.apg) : "—"}</td><td className="num hm c-ts" title=${r.ts != null ? SHOOT_TIP["TS%"] : null}>${r.ts != null ? (r.ts * 100).toFixed(1) : "—"}</td>
           <td className="num b">${r.gp ? fmtN(r.fpg) : "—"}</td>
           <td><div className="pl-fp"><span className="pl-fb"><span style=${{ width: (100 * r.fp / maxFp) + "%" }}></span></span><b>${fmtN(r.fp)}</b></div></td>
           <td className="num hm">${r.best ? html`${r.best.date ? html`<${HlBtn} v="icon" q=${{ team: r.team, date: r.best.date, player: r.name, opp: r.best.opp }} title=${r.name} sub=${`Best game: ${fmtN(r.best.fp)} FPTS${r.best.opp ? ` vs ${r.best.opp}` : ""}`} />` : null}${fmtN(r.best.fp)}` : "—"}</td>

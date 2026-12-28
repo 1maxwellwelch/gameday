@@ -70,11 +70,20 @@ test("Players table: TS% sorts qualified shooters first, then the rest, blanks l
 
 test("Players table: TS% header and cell sit after AST, hidden on phones like the other stats, formula on hover", () => {
   assert.match(plSrc, /<\$\{H\} k="apg" label="AST" num cls="hm" \/><\$\{H\} k="ts" label="TS%" num cls="hm c-ts" tip=\$\{SHOOT_TIP\["TS%"\]/);
-  assert.match(plSrc, /fmtN\(r\.apg\) : "—"\}<\/td><td className="num hm" title=\$\{r\.ts != null \? SHOOT_TIP\["TS%"\] : null\}>\$\{r\.ts != null \? \(r\.ts \* 100\)\.toFixed\(1\) : "—"\}<\/td>/);
+  assert.match(plSrc, /fmtN\(r\.apg\) : "—"\}<\/td><td className="num hm c-ts" title=\$\{r\.ts != null \? SHOOT_TIP\["TS%"\] : null\}>\$\{r\.ts != null \? \(r\.ts \* 100\)\.toFixed\(1\) : "—"\}<\/td>/);
   assert.match(plSrc, /const H = \(\{ k, label, num, cls, tip \}\) => html`<th className=\$\{\(num \? "num " : ""\) \+ \(cls \|\| ""\)\} title=\$\{tip \|\| null\}>/);
   // header and body keep the same column count: 11 header cells, 11 body cells per row
   const head = plSrc.slice(plSrc.indexOf("<thead><tr>"), plSrc.indexOf("</tr></thead>"));
   const body = plSrc.slice(plSrc.indexOf("<tbody>${slice.length"), plSrc.indexOf("</tr>`)", plSrc.indexOf("<tbody>${slice.length")));
   assert.equal((head.match(/<th |<\$\{H\}/g) || []).length, 11);
   assert.equal((body.match(/<td[ >]/g) || []).length, 11);
+});
+
+test("Players table: TS% only shows from 1180px, so the clipped desktop table never loses its right edge", () => {
+  assert.match(html, /@media \(max-width: 1179px\)\{ \.pl-t \.c-ts\{ display: none; \} \}/);
+  // header and body cell both carry c-ts, so they hide together and the columns stay aligned
+  assert.match(plSrc, /label="TS%" num cls="hm c-ts"/);
+  assert.match(plSrc, /<td className="num hm c-ts"/);
+  // the 900px+ wrapper clips rather than scrolls (the reason for the rule)
+  assert.match(html, /@media \(min-width: 900px\)\{ \.pl-tw\{ overflow: clip; \} \.pl-tw \.tscroll\{ overflow: visible; \}/);
 });
