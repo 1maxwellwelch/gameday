@@ -5371,6 +5371,7 @@ html:not([data-theme="dark"]) .pcard.uc.bx.tq{ --pc-bg:#fff; }
 .sp-r{ display:grid; grid-template-columns:minmax(104px,1.6fr) repeat(var(--nc,13), minmax(38px,1fr)); gap:6px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); min-width:640px; font:600 12.5px/1.2 var(--font); color:var(--ink); font-variant-numeric:tabular-nums; }
 .sp-r span:not(:first-child){ text-align:right; }
 .sp-h{ font:700 10.5px/1 var(--font); letter-spacing:.06em; text-transform:uppercase; color:var(--faint); }
+.sp-h .c-eFGp{ text-transform:none; }
 .sp-r.all{ font-weight:800; }
 .cr-t .sp-r{ grid-template-columns:minmax(110px,1.5fr) repeat(10, minmax(40px,1fr)); min-width:560px; }
 .sp .sp-r:hover:not(.sp-h){ background:var(--sf); }
@@ -7497,6 +7498,16 @@ function scoreLine(p, result, sc) {
   const fp = p.pts * sc.pts + p.tpm * sc.tpm + (p.fga - p.fgm) * sc.fgMiss + (p.fta - p.ftm) * sc.ftMiss +
     reb * sc.reb + p.ast * sc.ast + p.stl * sc.stl + p.blk * sc.blk + p.to * sc.to + dd * sc.dd + td * sc.td + win * sc.win;
   return { reb, dd, td, win, fp: Math.round(fp * 100) / 100 };
+}
+
+/* Dec 28: shooting efficiency from summed totals (textbook formulas, facts only).
+   eFG% = (FGM + 0.5 * 3PM) / FGA; TS% = PTS / (2 * (FGA + 0.44 * FTA)). Broken totals (makes over attempts, threes over makes)
+   or no attempts give null, never a guess. */
+function shootEff(t) {
+  const n = k => Number(t && t[k]), pts = n("pts"), fgm = n("fgm"), fga = n("fga"), tpm = n("tpm"), ftm = n("ftm"), fta = n("fta");
+  if (![pts, fgm, fga, tpm, ftm, fta].every(v => Number.isFinite(v) && v >= 0) || fgm > fga || ftm > fta || tpm > fgm) return { efg: null, ts: null };
+  const tsa = fga + 0.44 * fta;
+  return { efg: fga > 0 ? (fgm + 0.5 * tpm) / fga : null, ts: tsa > 0 ? pts / (2 * tsa) : null };
 }
 
 if (typeof module !== "undefined") module.exports = { parseKenPom, scoreLine, normName, teamKey, gameKey, DEFAULT_SCORING };
@@ -12085,6 +12096,7 @@ function useGameLog(eid) {
         min: +v("MIN") || 0, pts: +v("PTS") || 0, reb: +v("REB") || 0, ast: +v("AST") || 0, stl: +v("STL") || 0, blk: +v("BLK") || 0, to: +v("TO") || 0, fgm: fgm || 0, fga: fga || 0, tpm: tpm || 0, tpa: tpa || 0, ftm: ftm || 0, fta: fta || 0 }); })));
     return out.sort((a, b) => a.date.localeCompare(b.date)); }, [d]);
 }
+const SHOOT_TIP = { "eFG%": "Effective field goal %: (FGM + half of 3PM) ÷ FGA", "TS%": "True shooting %: PTS ÷ (2 × (FGA + 0.44 × FTA))" };
 function PlSplits({ S, games, eid, team, name }) {
   const NWS = useNewsDocs(S), ap = NWS.ap ? nwApRows(NWS.ap, NWS.cpt) : [], log = useGameLog(eid);
   const sc = S.settings.scoring || DEFAULT_SCORING;
@@ -12098,11 +12110,11 @@ function PlSplits({ S, games, eid, team, name }) {
     ["vs AP Top 25", G.filter(g => ap.some(a => sameTeam(a.t, g.opp)))], ["Last 5", G.slice(-5)],
     ...[...new Set(G.map(g => mon(g.date)))].map(m => [m, G.filter(g => mon(g.date) === m)])].filter(x => x[1].length);
   const hasMin = G.some(g => +g.min > 0);
-  const cols = ["GP", ...(hasMin ? ["MIN"] : []), "PTS", "REB", "AST", "STL", "BLK", "TO", "FG%", "3PM", "3P%", "FT%", "FPTS"];
+  const cols = ["GP", ...(hasMin ? ["MIN"] : []), "PTS", "REB", "AST", "STL", "BLK", "TO", "FG%", "3PM", "3P%", "FT%", "eFG%", "TS%", "FPTS"];
   const row = L => { const n = L.length, s = k => L.reduce((a, g) => a + (+g[k] || 0), 0), pg = k => (s(k) / n).toFixed(1), pc = (m, a) => (s(a) ? ((s(m) / s(a)) * 100).toFixed(1) : "–"); /* v343: one decimal in every cell */
-    return [n, ...(hasMin ? [pg("min")] : []), pg("pts"), pg("reb"), pg("ast"), pg("stl"), pg("blk"), pg("to"), pc("fgm", "fga"), pg("tpm"), pc("tpm", "tpa"), pc("ftm", "fta"), pg("fp")]; };
+    return [n, ...(hasMin ? [pg("min")] : []), pg("pts"), pg("reb"), pg("ast"), pg("stl"), pg("blk"), pg("to"), pc("fgm", "fga"), pg("tpm"), pc("tpm", "tpa"), pc("ftm", "fta"), ...(e => [e.efg, e.ts].map(v => (v == null ? "–" : (v * 100).toFixed(1))))(shootEff({ pts: s("pts"), fgm: s("fgm"), fga: s("fga"), tpm: s("tpm"), ftm: s("ftm"), fta: s("fta") })), pg("fp")]; };
   return html`<div>
-    ${G.length ? html`<div className="sp" style=${{ "--nc": cols.length }}><div className="sp-r sp-h"><span></span>${cols.map(k => html`<span key=${k} className=${"c-" + k.replace("%", "p")}>${k}</span>`)}</div>
+    ${G.length ? html`<div className="sp" style=${{ "--nc": cols.length }}><div className="sp-r sp-h"><span></span>${cols.map(k => html`<span key=${k} className=${"c-" + k.replace("%", "p")} title=${SHOOT_TIP[k] || null}>${k}</span>`)}</div>
       ${groups.map(([k, L]) => html`<div key=${k} className=${"sp-r" + (k === "All games" ? " all" : "")}><span>${k}</span>${row(L).map((v, i) => html`<span key=${i} className=${"c-" + cols[i].replace("%", "p")}>${v}</span>`)}</div>`)}</div>` : html`<p className="uc-empty">No games yet.</p>`}
     <${ShotChart} games=${log && log.length ? log.map(g => ({ espnId: g.id, date: g.date, opp: espnSchool(g.opp) || g.opp })) : games} eid=${eid} name=${name} />
   </div>`;
