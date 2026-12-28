@@ -40,7 +40,8 @@ test("Stats tab splits table gets eFG% and TS% columns after FT%, filled from th
 });
 
 test("headers keep their casing and explain the formula", () => {
-  assert.match(html, /\.sp-h \.c-eFGp\{ text-transform:none; \}/);
+  // Max's redesign (PR 88) no longer uppercases these headers, so eFG% reads as written
+  assert.match(html, /\.sp-h\{ font:600 11px\/1 var\(--font\); letter-spacing:0; text-transform:none;/);
   assert.match(html, /const SHOOT_TIP = \{ "eFG%": "Effective field goal %: \(FGM \+ half of 3PM\) ÷ FGA", "TS%": "True shooting %: PTS ÷ \(2 × \(FGA \+ 0\.44 × FTA\)\)" \}/);
 });
 
@@ -70,7 +71,7 @@ test("Players table: TS% sorts qualified shooters first, then the rest, blanks l
 
 test("Players table: TS% header and cell sit after AST, hidden on phones like the other stats, formula on hover", () => {
   assert.match(plSrc, /<\$\{H\} k="apg" label="AST" num cls="hm" \/><\$\{H\} k="ts" label="TS%" num cls="hm c-ts" tip=\$\{SHOOT_TIP\["TS%"\]/);
-  assert.match(plSrc, /fmtN\(r\.apg\) : "—"\}<\/td><td className="num hm c-ts" title=\$\{r\.ts != null \? SHOOT_TIP\["TS%"\] : null\}>\$\{r\.ts != null \? \(r\.ts \* 100\)\.toFixed\(1\) : "—"\}<\/td>/);
+  assert.match(plSrc, /\(\+r\.apg\)\.toFixed\(1\) : "—"\}<\/td><td className="num hm c-ts" title=\$\{r\.ts != null \? SHOOT_TIP\["TS%"\] : null\}>\$\{r\.ts != null \? \(r\.ts \* 100\)\.toFixed\(1\) : "—"\}<\/td>/);
   assert.match(plSrc, /const H = \(\{ k, label, num, cls, tip \}\) => html`<th className=\$\{\(num \? "num " : ""\) \+ \(cls \|\| ""\)\} title=\$\{tip \|\| null\}>/);
   // header and body keep the same column count: 11 header cells, 11 body cells per row
   const head = plSrc.slice(plSrc.indexOf("<thead><tr>"), plSrc.indexOf("</tr></thead>"));
