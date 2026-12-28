@@ -4224,7 +4224,7 @@ html:not([data-skin]) .top, html:not([data-skin]) body::before{ background: rgba
 .dx-grid .dx-cell.full:has(.evr-p) .dx-cav{ margin-bottom:-28px; }
 @media (max-width:640px){ .dx-grid .dx-cell.full:has(.evr-p){ padding-bottom:22px; } .dx-grid .dx-cell.full .evr-p{ height:16px; gap:4px; } .dx-grid .dx-cell.full .evr-p img{ height:13px; width:18px; } .dx-grid .dx-cell.full .evr-p b{ font-size:9px; letter-spacing:.06em; } .dx-grid .dx-cell.full:has(.evr-p) .wr-cf{ bottom:22px; } .rl-r .evr-h{ height:20px; } .rl-r .evr-h b{ font-size:11px; } }
 /* v259 draft board pick cells: school-color placards (headshot cutout, first name small + last name big, manager-color base line) */
-.dx-grid .dx-cell.full{ overflow:hidden; color:#fff; border:0; border-radius:12px; isolation:isolate; background:linear-gradient(115deg, color-mix(in srgb,var(--tf) 90%,#fff 10%) 0%, var(--tf) 55%, color-mix(in srgb,var(--tf) 70%,#000) 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+.dx-grid .dx-cell.full{ overflow:hidden; color:#fff; border:0; border-radius:12px; isolation:isolate; background:var(--tf); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
 .dx-grid .dx-cell.full::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--mcl, var(--mc)); z-index:2; }
 .dx-grid .dx-cell.full:hover{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.25), 0 10px 20px -10px rgba(0,0,0,.5); filter:brightness(1.06); }
 .dx-grid .dx-cell.full.prot{ border-style:none; }
@@ -4239,7 +4239,7 @@ html:not([data-skin]) .top, html:not([data-skin]) body::before{ background: rgba
 .dx-grid .dx-cell.full .dx-csub{ color:rgba(255,255,255,.75); font:600 11px/1 var(--font); margin-top:2px; }
 .dx-grid .dx-cell.full .dx-csub .tm.xs{ width:15px !important; height:15px !important; border-radius:0; background:none !important; padding:0; }
 .dx-grid .dx-cell.full .dx-csub .tm.xs{ width:18px !important; height:18px !important; overflow:visible; }
-.dx-grid .dx-cell.full .dx-csub .tm.xs img{ background:none !important; filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.dx-grid .dx-cell.full .dx-csub .tm.xs img{ background:none !important; filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .5px #fff); }
 .dx-grid .dx-cell.full .dx-cno{ z-index:3; right:8px; top:6px; font:800 11px/1 var(--cond); letter-spacing:.06em; color:rgba(255,255,255,.6); }
 .dx-grid .dx-cell.full.prot .dx-cno{ display:inline-flex; right:7px; top:7px; padding:0; }
 .dx-grid .dx-cell.full.prot .dx-cno b{ display:none; }
@@ -4833,15 +4833,15 @@ html[data-event="xmas"] .brand::after,
   .wr .wr-grid{ grid-template-rows:auto repeat(var(--rows, 9), var(--rowh, 58px)) !important; gap:5px !important; height:auto !important; }
   .wr .dx-grid{ gap:5px !important; grid-template-columns:14px repeat(var(--n, 3), minmax(0, 1fr)) !important; }
   .wr .dx-grid .dx-cell{ height:100% !important; min-height:0 !important; border-radius:6px !important; padding:0 6px !important; display:flex !important; align-items:center !important; }
-  .wr .dx-grid .dx-cell.full{ --bg:var(--tfa, var(--tf)); background:linear-gradient(135deg, color-mix(in srgb, var(--bg) 88%, #fff) 0%, var(--bg) 45%, color-mix(in srgb, var(--bg) 55%, #000) 100%) !important; color:var(--tta, #fff) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; filter:none !important; }
+  .wr .dx-grid .dx-cell.full{ background:var(--tf) !important; color:var(--tta, #fff) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; filter:none !important; }
   .wr .dx-grid .dx-cell.full::before, .wr .dx-grid .dx-cell.full::after{ display:none !important; }
   .wr .dx-grid .dx-cell.full .dx-cav, .wr .dx-grid .dx-cell.full .dx-cno, .wr .dx-grid .dx-cell.full .dx-cfn, .wr .dx-grid .dx-cell.full .wr-cf, .wr .dx-grid .dx-cell.full .dx-cnm small, .wr .dx-grid .dx-cell.full .dx-csub > span{ display:none !important; }
   .wr .dx-grid .dx-cell.full .dx-ctx{ flex-direction:row !important; align-items:center !important; gap:6px !important; text-shadow:none !important; min-width:0; width:100%; }
   .wr .dx-grid .dx-cell.full .dx-csub{ order:-1; flex:none; margin:0 !important; display:flex !important; }
   .wr .dx-grid .dx-cell.full .dx-csub .tm.xs{ display:inline-flex !important; align-items:center; justify-content:center; width:28px !important; height:28px !important; padding:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; overflow:visible; box-sizing:border-box; }
-  .wr .dx-grid .dx-cell.full .dx-csub .tm.xs img{ filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)) !important; width:100%; height:100%; object-fit:contain; background:none !important; }
+  .wr .dx-grid .dx-cell.full .dx-csub .tm.xs img{ filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .5px #fff) !important; width:100%; height:100%; object-fit:contain; background:none !important; }
   .wr .wr-acts, .wr .wr-pk{ display:none !important; }
-  .wr .dx-grid .dx-cell.full .dx-cnm{ color:var(--tta, #fff) !important; font-size:16px; letter-spacing:0 !important; padding:0 !important; min-width:0; flex:1 1 auto; overflow:hidden; white-space:nowrap; text-overflow:ellipsis !important; text-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .wr .dx-grid .dx-cell.full .dx-cnm{ color:var(--tta, #fff) !important; font-size:16px; letter-spacing:0 !important; padding:0 !important; min-width:0; flex:1 1 auto; overflow:hidden; white-space:nowrap; text-overflow:ellipsis !important; text-shadow:none; }
   .wr .dx-grid .dx-cell.full:hover{ filter:none !important; }
   .wr .dx-grid .dx-cell:not(.full):not(.now):not(.skip){ background:rgba(0,0,0,.025) !important; box-shadow:none !important; border:0 !important; color:#c9ccd1 !important; justify-content:center; font-size:12px; }
   .wr .dx-grid .dx-cell.skip{ background:transparent !important; }
@@ -6016,6 +6016,9 @@ html body .pcard.uc.bx.bx.bx:not(.tq) :is(.pc-x,.pc-share,.uc-nav){ top:10px !im
 
 /* v338 (Max: fill the cards, ditch the colored bottom lines) */
 .dx-grid .dx-cell.full::after{ display:none !important; }
+.dx-grid .dx-cell.full.kw .dx-csub .tm.xs img{ filter:brightness(0) invert(1) !important; }
+/* light school colors: near-black type */
+html:not([data-skin="kenpom"]) .dx-grid .dx-cell.full.lt :is(.dx-ctx, .dx-cnm, .dx-csub, .dx-cno, .dx-cf, .dx-cf b, .wr-cf, .dx-cfn){ color:#121212; text-shadow:none; }
 .dx-grid .dx-cell.full .dx-cwk{ position:absolute; z-index:2; right:8px; top:6px; bottom:7px; display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:4px; text-shadow:0 1px 3px rgba(0,0,0,.3); }
 .dx-grid .dx-cell.full .dx-cf{ font:600 10.5px/1 var(--font); color:rgba(255,255,255,.78); white-space:nowrap; padding-right:16px; letter-spacing:.02em; }
 .dx-grid .dx-cell.full .dx-cf b{ font:800 18px/1 var(--cond); color:#fff; margin-right:3px; }
@@ -7319,8 +7322,6 @@ html[data-theme="dark"]:not([data-skin]) .otc-pk b{ color: oklch(from var(--mc) 
 html[data-theme="dark"]:not([data-skin]) .otc-go{ color: oklch(from var(--mc) max(l, 0.72) c h); }
 html[data-theme="dark"]:not([data-skin]) .tr-v{ color: oklch(from var(--c) max(l, 0.72) c h); }
 @media (max-width: 640px){ html[data-theme="dark"]:not([data-skin]) .wr .wr-clock > b{ color: oklch(from var(--mc, #111) max(l, 0.72) c h) !important; } }
-@media (max-width: 640px){ html[data-theme="dark"]:not([data-skin]) .wr .dx-grid .dx-cell.full{ color: oklch(from var(--tta, #fff) max(l, 0.72) c h) !important; } }
-@media (max-width: 640px){ html[data-theme="dark"]:not([data-skin]) .wr .dx-grid .dx-cell.full .dx-cnm{ color: oklch(from var(--tta, #fff) max(l, 0.72) c h) !important; } }
 @media (max-width: 640px){ html[data-theme="dark"]:not([data-skin]) .wr .dx-grid .dx-cell.now *{ color: oklch(from var(--mc) max(l, 0.72) c h) !important; } }
 @media (max-width: 640px){ html[data-theme="dark"]:not([data-skin]) .wr .dx-colh .wr-cn{ color: oklch(from var(--mc) max(l, 0.72) c h) !important; } }
 /* hand fixes */
@@ -9061,13 +9062,27 @@ function NeedsMeter({ settings, roster, compact }) {
    mirrored into draft/q-mw so autopick can use them. ESPN extras cache: data/users/<uid>/boardcache. */
 const WR_ROW = 52, WR_QROW = 50;
 const WR_GRACE = [[15, "15 min"], [60, "1 hr"], [180, "3 hr"], [480, "8 hr"]];
-/* Max (phone draft board): schools whose logo disappears on their own color get their alt color instead. [bg, text] */
-const DX_ALT = { "Clemson": ["#522D80"], "Duke": ["#111418"], "North Carolina": ["#13294B"], "Pittsburgh": ["#FFB81C", "#111"], "Syracuse": ["#000E54"], "Virginia Tech": ["#E5751F"], "Stanford": ["#2E2D29"],
-  "Indiana": ["#1b1b1b"], "Michigan St.": ["#111"], "Nebraska": ["#1a1a1a"], "Northwestern": ["#1a1a1a"], "Penn St.": ["#96BEE6", "#111"], "Rutgers": ["#111"], "Washington": ["#B7A57A", "#111"], "Wisconsin": ["#1f1f1f"],
-  "Arizona St.": ["#8C1D40"], "Cincinnati": ["#111"], "Houston": ["#1f1f1f"], "Kansas St.": ["#2b2b2b"], "TCU": ["#1f1f1f"], "Utah": ["#1f1f1f"],
-  "Alabama": ["#5f6670"], "Arkansas": ["#111"], "Georgia": ["#111"], "Kentucky": ["#111"], "LSU": ["#FDD023", "#111"], "Mississippi St.": ["#1f1f1f"], "Oklahoma": ["#F4EED9", "#111"], "Tennessee": ["#58595B"], "Texas": ["#333F48"], "Texas A&M": ["#1f1f1f"],
-  "Butler": ["#BDBDBD", "#111"], "Villanova": ["#13B5EA", "#111"], "Xavier": ["#9EA2A2", "#111"], "Washington St.": ["#4D4D4D"] };
-const dxAlt = tl => { const a = tl && DX_ALT[tl.name]; return a ? { "--tfa": a[0], "--tta": a[1] || "#fff" } : null; };
+/* Draft tiles (Max: "I hate the colors... scientific"): every tile is the school's own color, flat. The name is white when that
+   reaches 4.5:1 contrast (WCAG AA), darkening the color along its own hue in OKLab by at most DX_MAX if that gets it there;
+   otherwise the color stays exact and the name goes near-black. Logos get an even white keyline in CSS; the ones in DX_WHITE (their
+   logo is the tile color, so a keyline leaves a hollow outline) are solid white instead. */
+const DX_BASE = { "Arizona St.": "#8C1D40" }; // the league color is their gold; maroon is the primary
+const DX_WHITE = new Set(["California", "Clemson", "Duke", "SMU", "Indiana", "Iowa", "Michigan St.", "Oregon", "Penn St.", "UCLA", "Baylor", "Kansas St.", "TCU", "Utah", "Alabama", "Arkansas", "Kentucky", "LSU", "Oklahoma", "Mississippi", "Tennessee", "Texas A&M", "Texas", "San Diego St.", "Texas St.", "Utah St.", "Washington St."]);
+const DX_MAX = 0.06, DX_INK = "#121212";
+const dxLin = h => [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+const dxCr = (h, g) => { const y = x => { const [r, gr, b] = dxLin(x); return 0.2126 * r + 0.7152 * gr + 0.0722 * b; }, a = y(h), b = y(g); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+const dxDark = (h, d) => { // the same hue and chroma, d lower in OKLab lightness
+  const [r, g, b] = dxLin(h), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), n = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  // OKLab lightness enters l, m and n equally, so lowering it is one subtraction
+  const L = (l - d) ** 3, M = (m - d) ** 3, N = (n - d) ** 3;
+  return "#" + [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * N, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * N, -0.0041960863 * L - 0.7034186147 * M + 1.7076147010 * N]
+    .map(v => { v = Math.max(0, Math.min(1, v)); return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, "0"); }).join(""); };
+const dxTile = fill => { const h = /^#[0-9a-f]{6}$/i.test(fill || "") ? fill : "#5f6670";
+  for (let d = 0; d <= DX_MAX + 1e-9; d += 0.005) { const c = d ? dxDark(h, d) : h; if (dxCr(c, "#ffffff") >= 4.5) return { bg: c, ink: "#ffffff" }; }
+  return { bg: h, ink: DX_INK }; };
+const dxC = new Map();
+const dxLook = tl => { const f = (tl && (DX_BASE[tl.name] || tl.fill)) || "#5f6670"; if (!dxC.has(f)) dxC.set(f, dxTile(f)); return dxC.get(f); };
+const dxVars = tl => { const t = dxLook(tl); return { "--tf": t.bg, "--tta": t.ink }; };
 function Lineups({ S }) {
   const { settings, current, api, index, pstats } = S;
   const live = S.liveNow || S.live;
@@ -9496,7 +9511,7 @@ function Lineups({ S }) {
   const filledCell = (m, x, k, isProt) => { const tl = teamLook(x.p.team) || {}, l = lvP(m, x.r - 1), hd = headFor(x.p.name);
     const { fn, ln, sx } = nameParts(x.p.name);
     const ps0 = psFind(pstats, x.p.name, x.p.team), f0 = ps0 && ps0.gp && !l ? Math.round(ps0.fp / ps0.gp * 10) / 10 : null; /* v340: FPTS/G moves into the sub line when the cell is narrow */
-    return html`<div key=${isProt ? "p" + m.id : k} className=${"dx-cell full" + (isProt ? " prot" : "") + (!isProt && k === (lp && lp.k) && !done ? " last" : "") + (best && !isProt && best.k === k ? " best" : "")} style=${{ "--mc": m.color, "--tf": tl.fill || "#5f6670", ...dxAlt(tl) }} data-player=${x.p.name} data-team=${x.p.team || ""} title=${isProt ? `Protected | ${m.short}: ${x.p.name}` : `Pick ${k + 1} | ${m.short}: ${x.p.name}`}>
+    return html`<div key=${isProt ? "p" + m.id : k} className=${"dx-cell full" + (dxLook(tl).ink === DX_INK ? " lt" : "") + (DX_WHITE.has(tl.name) ? " kw" : "") + (isProt ? " prot" : "") + (!isProt && k === (lp && lp.k) && !done ? " last" : "") + (best && !isProt && best.k === k ? " best" : "")} style=${{ "--mc": m.color, ...dxVars(tl) }} data-player=${x.p.name} data-team=${x.p.team || ""} title=${isProt ? `Protected | ${m.short}: ${x.p.name}` : `Pick ${k + 1} | ${m.short}: ${x.p.name}`}>
       <span className="dx-cno">${isProt ? html`<${Lock} /><b>Protected</b>` : k + 1}</span>
       <span className="dx-cav">${hd ? html`<img className="dx-hs" src=${hd.url} alt="" decoding="async" />` : html`<${TeamMark} team=${x.p.team} size="lg" />`}</span>
       <span className="dx-ctx">${fn ? html`<span className="dx-cfn">${fn}</span>` : null}<span className="dx-cnm">${ln}${sx ? html`<small>${sx}</small>` : null}</span><span className="dx-csub"><${TeamMark} team=${x.p.team} size="xs" /><span className="dx-cst">${[x.p.pos, tl.name || x.p.team].filter(Boolean).join(" · ")}</span>${f0 != null ? html`<span className="dx-csf">${x.p.pos ? x.p.pos + " · " : ""}<b>${fmtN(f0)}</b> FPTS/G</span>` : null}</span>${(() => { const r = weekRange(settings, dw), ev = evOf(x.p.team, r.start, r.end); return ev ? html`<span className="ev-pt">${ev.n}</span>` : null; })()}</span>
@@ -9515,7 +9530,7 @@ function Lineups({ S }) {
   const pastWks = Object.keys((S.history && S.history.weeks) || {}).map(Number).filter(w => w && w < current.week && ((S.history.weeks[w] || {}).rosters)).sort((a, b) => b - a);
   const pastView = (() => { if (!oldW || !pastWks.includes(oldW)) return null; const H = S.history.weeks[oldW], st = draftState(settings, H.rosters, oldW);
     const cellP = (m, x, k, isProt) => { const tl = teamLook(x.p.team) || {}, hd = headFor(x.p.name), { fn, ln, sx } = nameParts(x.p.name);
-      return html`<div key=${isProt ? "p" + m.id : k} className=${"dx-cell full" + (isProt ? " prot" : "")} style=${{ "--mc": m.color, "--tf": tl.fill || "#5f6670", ...dxAlt(tl) }} data-player=${x.p.name} data-team=${x.p.team || ""} title=${isProt ? `Protected | ${m.short}: ${x.p.name}` : `Pick ${k + 1} | ${m.short}: ${x.p.name}`}>
+      return html`<div key=${isProt ? "p" + m.id : k} className=${"dx-cell full" + (dxLook(tl).ink === DX_INK ? " lt" : "") + (DX_WHITE.has(tl.name) ? " kw" : "") + (isProt ? " prot" : "")} style=${{ "--mc": m.color, ...dxVars(tl) }} data-player=${x.p.name} data-team=${x.p.team || ""} title=${isProt ? `Protected | ${m.short}: ${x.p.name}` : `Pick ${k + 1} | ${m.short}: ${x.p.name}`}>
         <span className="dx-cno">${isProt ? html`<${Lock} />` : k + 1}</span>
         <span className="dx-cav">${hd ? html`<img className="dx-hs" src=${hd.url} alt="" decoding="async" />` : html`<${TeamMark} team=${x.p.team} size="lg" />`}</span>
         <span className="dx-ctx">${fn ? html`<span className="dx-cfn">${fn}</span>` : null}<span className="dx-cnm">${ln}${sx ? html`<small>${sx}</small>` : null}</span><span className="dx-csub"><${TeamMark} team=${x.p.team} size="xs" /><span>${[x.p.pos, tl.name || x.p.team].filter(Boolean).join(" · ")}</span></span>${(() => { const r = weekRange(settings, oldW), ev = evOf(x.p.team, r.start, r.end); return ev ? html`<span className="ev-pt">${ev.n}</span>` : null; })()}</span>
