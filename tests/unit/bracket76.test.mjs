@@ -77,9 +77,15 @@ test("bracket gray text reaches 4.5:1 on the page and on the game boxes in every
   const pct = Number(mixRule.body.match(/var\(--muted\) (\d+)%/)[1]) / 100;
   const inSel = s => mixRule.sel.includes("html" + s.replace(/:not\(\[data-skin\]\)/, "").replace(/^html/, ""));
   const DEF = { bg: "#FAFAFB", sf: "#FFFFFF", muted: "#6A6A6A", ink: "#121212" };
-  const scopes = rules.filter(r => /^html(\.sw-\w+|\[data-(skin|event|theme)="[\w-]+"\])(:not\(\[data-skin\]\))?$/.test(r.sel) && (val(r.body, "--bg") || val(r.body, "--muted")) && !r.sel.includes("kenpom"))
-    .map(r => ({ sel: r.sel, bg: val(r.body, "--bg") || DEF.bg, sf: val(r.body, "--sf") || DEF.sf, muted: val(r.body, "--muted") || DEF.muted, ink: val(r.body, "--ink") || DEF.ink }));
-  assert.ok(scopes.length >= 14);
+  const base = { ...DEF }; rules.filter(r => r.sel === "html:not([data-skin])").forEach(r => ["bg", "sf", "muted", "ink"].forEach(k => { const v = val(r.body, "--" + k); if (v) base[k] = v; }));
+  /* Dec 28: one scope per selector, later blocks override earlier ones as in the browser (Max's redesign, PR 88, split dark mode across two blocks) */
+  const merged = new Map();
+  for (const r of rules) { if (!/^html(\.sw-\w+|\[data-(skin|event|theme)="[\w-]+"\])(:not\(\[data-skin\]\))?$/.test(r.sel) || r.sel.includes("kenpom")) continue;
+    const o = merged.get(r.sel) || { sel: r.sel, ...(r.sel.includes(":not([data-skin])") ? base : DEF), hit: false };
+    for (const k of ["bg", "sf", "muted", "ink"]) { const v = val(r.body, "--" + k); if (v) { o[k] = v; if (k === "bg" || k === "muted") o.hit = true; } }
+    merged.set(r.sel, o); }
+  const scopes = [{ sel: "html:not([data-skin])", ...base }, ...[...merged.values()].filter(o => o.hit)];
+  assert.ok(scopes.length >= 12);
   const bad = [];
   for (const s of scopes) { const mu = inSel(s.sel) ? mix(hex(s.muted), hex(s.ink), pct) : hex(s.muted); for (const b of [s.bg, s.sf]) if (ratio(mu, hex(b)) < 4.5) bad.push(`${s.sel} ${ratio(mu, hex(b)).toFixed(2)}`); }
   assert.deepEqual(bad, []);
