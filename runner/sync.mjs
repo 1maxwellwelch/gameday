@@ -21,17 +21,19 @@ page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/
 page.on("pageerror", e => console.log("[pageerror]", String(e).slice(0, 300)));
 // Max OK'd 2026-12-06: ESPN answers 403 to headless Chrome, so the page's ESPN reads (scores, schedule, news) are
 // fetched here by Node (which ESPN serves normally) and handed back to the page. Everything else goes straight through.
+// Yahoo's news feed sends no CORS header, so the page can't read it itself: it takes the same route.
+const YAHOO_NEWS = /^https:\/\/sports\.yahoo\.com\/college-basketball\/rss\//;
 let espnErr = 0;
 await page.setRequestInterception(true);
 page.on("request", async req => {
   const u = req.url();
-  if (req.method() === "GET" && /^https:\/\/(site|site\.web|sports\.core)\.api\.espn\.com\//.test(u)) {
+  if (req.method() === "GET" && (/^https:\/\/(site|site\.web|sports\.core)\.api\.espn\.com\//.test(u) || YAHOO_NEWS.test(u))) {
     try {
       const r = await fetch(u);
       const body = Buffer.from(await r.arrayBuffer());
       await req.respond({ status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }, body });
-      if (!r.ok && Date.now() - espnErr > 60e3) { espnErr = Date.now(); console.log("[espn]", r.status, u.slice(0, 140)); }
-    } catch (e) { if (Date.now() - espnErr > 60e3) { espnErr = Date.now(); console.log("[espn] failed", String(e).slice(0, 120)); } try { await req.abort(); } catch (x) { } }
+      if (!r.ok && Date.now() - espnErr > 60e3) { espnErr = Date.now(); console.log("[feed]", r.status, u.slice(0, 140)); }
+    } catch (e) { if (Date.now() - espnErr > 60e3) { espnErr = Date.now(); console.log("[feed] failed", String(e).slice(0, 120)); } try { await req.abort(); } catch (x) { } }
     return;
   }
   try { await req.continue(); } catch (e) { }
