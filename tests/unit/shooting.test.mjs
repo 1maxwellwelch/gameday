@@ -43,3 +43,38 @@ test("headers keep their casing and explain the formula", () => {
   assert.match(html, /\.sp-h \.c-eFGp\{ text-transform:none; \}/);
   assert.match(html, /const SHOOT_TIP = \{ "eFG%": "Effective field goal %: \(FGM \+ half of 3PM\) ÷ FGA", "TS%": "True shooting %: PTS ÷ \(2 × \(FGA \+ 0\.44 × FTA\)\)" \}/);
 });
+
+// Players page: TS% column (Dec 28 product)
+const plSrc = (() => { const a = html.indexOf("function Players({ S })"), b = html.indexOf("\n}\n", a); return html.slice(a, b); })();
+
+test("Players table: TS% from finished games only, qualified at 5+ games and 5+ shots a game", () => {
+  const line = plSrc.match(/const sh = shootEff\(s0\), g0 = s0\.gp \|\| 0, tsQ = [^;]+;/);
+  assert.ok(line, "qualification line reads the finished totals (s0), not the live-merged ones");
+  const q = new Function("shootEff", "s0", line[0] + " return { ts: sh.ts, tsQ };").bind(null, shootEff);
+  const base = { pts: 100, fgm: 35, fga: 60, tpm: 10, ftm: 20, fta: 25 };
+  assert.equal(q({ ...base, gp: 6 }).tsQ, true);
+  assert.equal(q({ ...base, gp: 4 }).tsQ, false);                   // too few games
+  assert.equal(q({ ...base, gp: 13 }).tsQ, false);                  // 60 shots over 13 games is under 5 a game
+  assert.equal(q({ ...base, fgm: 70, gp: 6 }).tsQ, false);          // broken totals never qualify
+  assert.equal(q({}).ts, null);
+});
+
+test("Players table: TS% sorts qualified shooters first, then the rest, blanks last", () => {
+  const g = plSrc.match(/const g = r => (.+?);\n\s+const va = g\(a\)/s);
+  assert.ok(g);
+  const key = new Function("sort", "teamLook", "return r => " + g[1])({ k: "ts" }, () => ({}));
+  const rows = [{ name: "one-game wonder", ts: 1.0, tsQ: false }, { name: "steady", ts: 0.61, tsQ: true }, { name: "none", ts: null, tsQ: false }, { name: "best", ts: 0.66, tsQ: true }];
+  const order = [...rows].sort((a, b) => key(b) - key(a)).map(r => r.name);
+  assert.deepEqual(order, ["best", "steady", "one-game wonder", "none"]);
+});
+
+test("Players table: TS% header and cell sit after AST, hidden on phones like the other stats, formula on hover", () => {
+  assert.match(plSrc, /<\$\{H\} k="apg" label="AST" num cls="hm" \/><\$\{H\} k="ts" label="TS%" num cls="hm c-ts" tip=\$\{SHOOT_TIP\["TS%"\]/);
+  assert.match(plSrc, /fmtN\(r\.apg\) : "—"\}<\/td><td className="num hm" title=\$\{r\.ts != null \? SHOOT_TIP\["TS%"\] : null\}>\$\{r\.ts != null \? \(r\.ts \* 100\)\.toFixed\(1\) : "—"\}<\/td>/);
+  assert.match(plSrc, /const H = \(\{ k, label, num, cls, tip \}\) => html`<th className=\$\{\(num \? "num " : ""\) \+ \(cls \|\| ""\)\} title=\$\{tip \|\| null\}>/);
+  // header and body keep the same column count: 11 header cells, 11 body cells per row
+  const head = plSrc.slice(plSrc.indexOf("<thead><tr>"), plSrc.indexOf("</tr></thead>"));
+  const body = plSrc.slice(plSrc.indexOf("<tbody>${slice.length"), plSrc.indexOf("</tr>`)", plSrc.indexOf("<tbody>${slice.length")));
+  assert.equal((head.match(/<th |<\$\{H\}/g) || []).length, 11);
+  assert.equal((body.match(/<td[ >]/g) || []).length, 11);
+});
