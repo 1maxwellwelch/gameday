@@ -11133,6 +11133,8 @@ function hlFind({ team, date, player, eid }) {
     return [...mine, ...all.filter(v => v.game)];
   })().catch(() => []));
 }
+/** Clips dated this week; before a new week has any, the two weeks before it (Home went blank every time the week moved on) */
+const hlRecent = (list, start, end) => { const wk = list.filter(v => v.date >= start && v.date <= end); if (wk.length) return wk; const from = addDays(start, -14); return list.filter(v => v.date >= from && v.date <= end); };
 const hlShow = (items, title, sub) => window.dispatchEvent(new CustomEvent("cbb-hl", { detail: { items, title, sub } }));
 /** one sheet for every clip opened outside the cards (mounted once at the app root, so taps inside never reach a row's player card) */
 function HlHost() {
@@ -11146,7 +11148,7 @@ function HlHost() {
 }
 /* ---------- v351 YouTube (Max: "like yt or something", "automatic"): school, conference and network channels post the full player-game reels.
    Each game is searched once (owner's page, owner's key in this browser only, 90 searches a day max); the result or the miss is saved in news/yt for
-   everyone, so nobody spends a search twice. A miss is retried after a week. Picks only a video whose title names the player, from a team/league/network channel. */
+   everyone, so nobody spends a search twice. A miss is retried (see ytMissOk). Picks only a video whose title names the player, from a team/league/network channel. */
 const YT = { map: null, p: null, db: null };
 const ytKey = () => { try { return localStorage.getItem("fcbb-yt-key") || ""; } catch (e) { return ""; } };
 const ytDec = t => { const d = document.createElement("textarea"); d.innerHTML = String(t || ""); return d.value; };
@@ -11157,13 +11159,18 @@ function ytLoad(tries = 20) { if (YT.p) return YT.p; const S = window.__cbbS, db
 const ytK = q => normName(q.player + " " + q.date).replace(/[^a-z0-9]+/g, "_");
 /** The store's merge is shallow (top level only), so { v: { [k]: rec } } with merge would replace every saved video. Read the latest map and write it back whole. */
 async function ytSave(db, k, rec) { const s = await db.doc("news/yt").get(); const cur = (s && s.exists && (s.data() || {}).v) || {}; await db.doc("news/yt").set({ v: { ...cur, [k]: rec } }); return Object.keys(cur).length + (cur[k] ? 0 : 1); }
+/** Home searches several games at once: saves go one at a time, or each would write back a map missing the others' videos */
+let YTQ = Promise.resolve();
+const ytSaveQ = (db, k, rec) => (YTQ = YTQ.then(() => ytSave(db, k, rec)).catch(() => {}));
+/** Is a saved miss still good? Reels go up a day or two after the game, so an early miss is retried after 12 hours; a later one after a week. */
+const ytMissOk = (rec, date, now) => now - (rec.at || 0) < ((rec.at || 0) < Date.parse(date + "T00:00:00Z") + 5 * 864e5 ? 12 * 36e5 : 7 * 864e5);
 const YTC = {};
 function ytFind(q) {
   if (!q || !q.player || !q.date) return Promise.resolve(null); const k = ytK(q); if (YTC[k]) return YTC[k];
   return (YTC[k] = (async () => {
     const map = await ytLoad(); if (!map) { delete YTC[k]; return null; }   // store not ready: don't remember this as a miss
     const hit = map[k];
-    if (hit && (hit.id || Date.now() - (hit.at || 0) < 7 * 864e5)) return hit.id ? hit : null;
+    if (hit && (hit.id || ytMissOk(hit, q.date, Date.now()))) return hit.id ? hit : null;
     const S = window.__cbbS, key = ytKey(); if (!key || !S || S.isOwner !== true || !YT.db) return null;
     const day = new Date().toISOString().slice(0, 10); let cap = {}; try { cap = JSON.parse(localStorage.getItem("fcbb-yt-n") || "{}"); } catch (e) { }
     if (cap.d !== day) cap = { d: day, n: 0 }; if (cap.n >= 90) return null; cap.n++; try { localStorage.setItem("fcbb-yt-n", JSON.stringify(cap)); } catch (e) { }
@@ -11177,7 +11184,7 @@ function ytFind(q) {
       if (/basketball|athletics|network|espn|cbs|fox|big ten|b1g|acc|sec|big 12|big east|pac|ncaa|march madness/.test(c)) v += 2; return v; };
     const best = (j.items || []).filter(x => x.id && x.id.videoId).map(x => ({ x, v: score(x) })).sort((m, n) => n.v - m.v)[0];
     const rec = best && best.v >= 6 ? { id: best.x.id.videoId, t: ytDec(best.x.snippet.title), ch: ytDec(best.x.snippet.channelTitle), at: Date.now() } : { id: null, at: Date.now() };
-    map[k] = rec; try { await ytSave(YT.db, k, rec); } catch (e) { }
+    map[k] = rec; await ytSaveQ(YT.db, k, rec);
     return rec.id ? rec : null;
   })().catch(() => null));
 }
@@ -11205,8 +11212,8 @@ function HmClips({ S }) {
   useEffect(() => { let on = true; const teams = [...new Set(people.map(x => x.p.team))];
     Promise.all(teams.map(t => hlTeam(t).catch(() => []))).then(rs => { if (!on) return; const out = [], seen = new Set();
       rs.forEach((all, i) => people.filter(x => x.p.team === teams[i]).forEach(({ p, m }) => { const ln = normName(lastName(p.name)), re = ln ? new RegExp("\\b" + ln + "\\b") : null;
-        if (re) all.filter(v => !v.game && v.date >= range.start && v.date <= range.end && re.test(normName(v.h + " " + v.d))).forEach(v => { if (!seen.has(v.id)) { seen.add(v.id); out.push({ ...v, m, pn: p.name }); } }); }));
-      out.sort((a, b) => b.at - a.at); setSt({ load: false, items: out }); });
+        if (re) all.filter(v => !v.game && re.test(normName(v.h + " " + v.d))).forEach(v => { if (!seen.has(v.id)) { seen.add(v.id); out.push({ ...v, m, pn: p.name }); } }); }));
+      setSt({ load: false, items: hlRecent(out, range.start, range.end).sort((a, b) => b.at - a.at) }); });
     return () => { on = false; }; }, [key, current.week]);
   const big = useMemo(() => allGames(settings, S.weeksLive || S.weeks || []).filter(g => g.week <= current.week && g.week >= current.week - 2 && g.date && (+g.fp || 0) >= 30).sort((a, b) => (b.week - a.week) || (b.fp - a.fp)).filter((g, i, a) => a.findIndex(x => x.week === g.week) > i - 5), [S.weeksLive, S.weeks, current.week]);   // the five biggest league games of this week and each of the two before, so the shelf has the full reels even early in a week
   const [ytv, setYtv] = useState([]);
@@ -15094,6 +15101,8 @@ const NW_SRC = { espn: "ESPN", cbs: "CBS Sports", yahoo: "Yahoo" };
 function useNwImgs() { const [imgs, setImgs] = useState(NWIMG.map); useEffect(() => { let on = true; nwImgs().then(m => on && setImgs({ ...m })); return () => { on = false; }; }, []);
   return x => x.img || (x.eid && imgs[String(x.eid)]) || (x.u && imgs[x.u.split("?")[0]]) || ""; }
 const nwFresh = (list, h) => (list || []).filter(x => Date.now() - (x.at || 0) < h * 3600e3).sort((a, b) => (b.at || 0) - (a.at || 0));
+/** The newest stories; in a slow stretch (holidays) older ones fill in, so news never disappears from Home. The feed keeps 10 days. */
+const nwRecent = (list, h, min) => { const f = nwFresh(list, h); return f.length >= min ? f : nwFresh(list, 240).slice(0, Math.max(min, f.length)); };
 const nwTeamsOf = x => { if (x.team) return [x.team]; const txt = " " + (x.h || "") + " . " + (x.d || "") + " ", out = []; try { nwSchools().forEach(([re, , k]) => { if (out.length < 2 && !out.includes(k) && re.test(txt) && !nwSurname(txt, k)) out.push(k); }); } catch (e) { } return out; };
 function NwCard({ x, im, onOpen, cls }) { const tms = nwTeamsOf(x), tl = tms[0] ? teamLook(tms[0]) : null, tl2 = tms[1] ? teamLook(tms[1]) : null;
   return html`<button type="button" className=${"hn-c" + (cls ? " " + cls : "")} onClick=${() => onOpen(x.id)} title=${x.h}>
@@ -15105,18 +15114,18 @@ function TeamHlSheet({ m, mine, players, range, wk, onClose }) {
   const [st, setSt] = useState({ load: true, items: [] });
   useEffect(() => { let on = true;
     Promise.all(players.map(p => hlTeam(p.team).then(all => { const ln = normName(lastName(p.name)), re = ln ? new RegExp("\\b" + ln + "\\b") : null;
-      return re ? all.filter(v => !v.game && v.date >= range.start && v.date <= range.end && re.test(normName(v.h + " " + v.d))) : []; }).catch(() => [])))
-      .then(r => { if (!on) return; const seen = new Set(); setSt({ load: false, items: r.flat().filter(v => !seen.has(v.id) && seen.add(v.id)).sort((a, b) => b.at - a.at) }); });
+      return re ? all.filter(v => !v.game && re.test(normName(v.h + " " + v.d))) : []; }).catch(() => [])))
+      .then(r => { if (!on) return; const seen = new Set(), items = hlRecent(r.flat().filter(v => !seen.has(v.id) && seen.add(v.id)), range.start, range.end).sort((a, b) => b.at - a.at); setSt({ load: false, items, old: items.length > 0 && items.every(v => v.date < range.start) }); });
     return () => { on = false; }; }, [m.id]);
   useEffect(() => { const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, []);
   return html`<div className="ns-back" onClick=${onClose}><div className="ths" role="dialog" aria-label=${`${m.short} highlights`} onClick=${e => e.stopPropagation()}>
-    <div className="ths-h"><${SgMono} m=${m} sm=${true} /><div><b>${mine ? "Your" : m.short + "'s"} highlights</b><span>${wk} · ${fmtD(range.start)} – ${fmtD(range.end)}</span></div><button type="button" className="ns-x" aria-label="Close" onClick=${onClose}>×</button></div>
+    <div className="ths-h"><${SgMono} m=${m} sm=${true} /><div><b>${mine ? "Your" : m.short + "'s"} highlights</b><span>${st.old ? "Last two weeks" : `${wk} · ${fmtD(range.start)} – ${fmtD(range.end)}`}</span></div><button type="button" className="ns-x" aria-label="Close" onClick=${onClose}>×</button></div>
     <${Highlights} hl=${st} autoplay=${true} empty=${`No ESPN clips of ${mine ? "your" : "his"} players from ${wk} yet. They show up here as ESPN posts them.`} />
   </div></div>`;
 }
 /* Home: the top story, big */
 function HmLead({ list, onOpen, onAll }) {
-  const imgOf = useNwImgs(), fresh = nwFresh(list, 48);
+  const imgOf = useNwImgs(), fresh = nwRecent(list, 48, 4);
   if (!fresh.length) return null;
   const unread = nwReadGet(), lead = fresh.slice(0, 8).find(x => imgOf(x) && !unread.has(x.id)) || fresh.find(x => imgOf(x)) || fresh[0];
   return html`<div className="hl2">
@@ -15126,7 +15135,7 @@ function HmLead({ list, onOpen, onAll }) {
 }
 /* "All news": pops out over the page, every fresh story with its picture */
 function NewsSheet({ list, onOpen, onClose }) {
-  const imgOf = useNwImgs(), fresh = nwFresh(list, 72).slice(0, 24);
+  const imgOf = useNwImgs(), fresh = nwRecent(list, 72, 12).slice(0, 24);
   useEffect(() => { const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); document.body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; }; }, []);
   return html`<div className="ns-back" onClick=${onClose}><div className="ns" role="dialog" aria-label="News" onClick=${e => e.stopPropagation()}>
     <div className="ns-h"><h3>News</h3><button type="button" className="ns-x" aria-label="Close" onClick=${onClose}>×</button></div>
