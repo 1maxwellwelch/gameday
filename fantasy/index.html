@@ -12950,7 +12950,7 @@ function LottoShelf({ S }) {
 /* ---------- v189 special weeks: Feast Week + Christmas re-theme the site, Championship Week lights up Standings ---------- */
 const EVENTS = [
   { id: "feast", from: "2026-11-23", to: "2026-11-29", label: "Feast Week", sub: "Thanksgiving tournaments" },
-  { id: "xmas", from: "2026-12-21", to: "2026-12-27", label: "Christmas Week", sub: "Holiday hoops" },
+  { id: "xmas", from: "2026-12-21", to: "2026-12-26", label: "Christmas Week", sub: "Holiday hoops" },
   { id: "conf", from: "2027-03-08", to: "2027-03-14", label: "Championship Week", sub: "Conference tournaments" },
 ];
 let EV_OVR = null; /* Look > special week, kept in memory too (storage can be blocked in the artifact frame) */
@@ -14541,7 +14541,7 @@ const SKIN_KEY = "cbb-skin";
 /* v295 (Max picked Pumpkin Spice): Feast Week look, Nov 23–29 only. It takes over whatever skin is saved for that week (a skin picked
    during the week still wins), then the saved skin comes back on its own Nov 30 */
 /* v298 (Max picked "Tint only", #12 of round 3): special weeks are a background tint and nothing else. Same for Christmas and the whole postseason */
-const SPW = [{ id: "feast", a: "2026-11-23", b: "2026-11-29" }, { id: "xmas", a: "2026-12-21", b: "2026-12-27" }, { id: "post", a: "2027-03-02", b: "2027-04-06" }];
+const SPW = [{ id: "feast", a: "2026-11-23", b: "2026-11-29" }, { id: "xmas", a: "2026-12-21", b: "2026-12-26" }, { id: "post", a: "2027-03-02", b: "2027-04-06" }];
 const FEAST = { key: "cbb-feast-pick" };
 const swNow = () => { const d = new Date(), iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); let o = evOvr(); if (o) return SPW.find(w => w.id === o && w.id !== "feast") || null; /* v: Look > special week "Off" / preview also drives the re-theme */ return SPW.find(w => w.id !== "feast" && iso >= w.a && iso <= w.b) || null; };
 const feastNow = () => !!swNow();
