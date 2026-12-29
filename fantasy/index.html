@@ -935,7 +935,7 @@ kbd{ font-family: var(--cond); font-weight: 600; font-size: 14px; min-width: 26p
 .ws-eb{ font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); text-transform: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ws-h1{ font: 700 clamp(24px, 3.6vw, 32px)/1 var(--cond); text-transform: none; margin: 6px 0 0; letter-spacing: 0; text-wrap: balance; }
 .ws-tag{ display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0; padding: 3px 8px; border-radius: 4px; }
-.ws-tag.live{ color: #E5322D; background: #FDECEB; }
+.ws-tag.live{ color: #CE2D29; background: #FDECEB; }
 .ws-tag.final{ color: var(--on-ink); background: var(--ink); }
 .ws-tag.wk{ color: var(--muted); background: var(--sf3); }
 .ws-pulse{ width: 7px; height: 7px; border-radius: 50%; background: #E5322D; flex: none; animation: wsPulse 1.8s ease-out infinite; }
@@ -1957,7 +1957,7 @@ text-shadow: 0 1px 2px rgba(0,0,0,.6) !important; box-shadow: inset 0 1px 0 rgba
 .bx-st{ display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 500; margin: 4px 0 0; }
 .bx-chk{ border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; padding: 0; cursor: pointer; }
 .bx-day{ margin-top: 18px; } .bx-day h3{ font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); margin: 0 0 8px; }
-.bx-gd em.lv{ background: #FDECEB; color: #E5322D; }
+.bx-gd em.lv{ background: #FDECEB; color: #CE2D29; }
 .bx-g.live{ box-shadow: inset 0 3px 0 #E5322D; }
 .bx-more{ font-size: 11px; font-weight: 600; color: var(--faint); text-transform: none; letter-spacing: 0; }
 .bx-late{ margin: 6px 0 0; font-size: 13px; color: #B54708; font-weight: 500; }
@@ -2620,9 +2620,9 @@ html[data-skin="youtube"] .sg-track.rln { gap: 0; }
 .rln-ghost.sm b { position: absolute; right: 100%; margin-right: 12px; background: none; padding: 0; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
 html[data-skin="youtube"] .rln-wk i, html[data-skin="youtube"] .rln-ghost b { display: none; }
 /* v173 Players: live game on top of season stats */
-.pl-who b span.pl-live { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 1px 7px 1px 6px; border-radius: 6px; background: #fdecec; color: #d6322d; font-size: 12px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
+.pl-who b span.pl-live { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 1px 7px 1px 6px; border-radius: 6px; background: #fdecec; color: #CE2D29; font-size: 12px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
 .pl-live i { width: 6px; height: 6px; border-radius: 50%; background: #e5322d; animation: rln-pulse2 1.4s ease-out infinite; }
-.pl-live small { font-weight: 600; font-size: 11px; color: #c0504c; }
+.pl-live small { font-weight: 600; font-size: 11px; color: #A8302C; }
 @keyframes rln-pulse2 { 0% { box-shadow: 0 0 0 0 rgba(229,50,45,.55); } 100% { box-shadow: 0 0 0 7px rgba(229,50,45,0); } }
 @media (max-width: 640px) { .pl-live small { display: none; } }
 /* v175 70 Club: where they are now (NBA) */
@@ -2889,7 +2889,7 @@ html[data-event="xmas"] body::after { content: ""; position: fixed; inset: 0; po
 .ac-top { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; min-height: 22px; }
 .ac-rk { font: 600 11px "Cinzel", serif; letter-spacing: 0; color: #6E6E74; }
 .ac-tag { font: 600 9px var(--font); letter-spacing: 0; text-transform: none; color: #E9C46A; padding: 2px 7px; border: 1px solid rgba(233,196,106,.35); border-radius: 6px; }
-.ac-tag.live { color: #fff; background: #E5322D; border-color: #E5322D; }
+.ac-tag.live { color: #fff; background: #CE2D29; border-color: #CE2D29; }
 .ac-rec { font: 700 9px var(--font); letter-spacing: 0; text-transform: none; color: #1a1205; padding: 3px 9px; border-radius: 6px; background: var(--gold); background-size: 220% 100%; animation: acSheen 7s ease-in-out infinite; }
 .ac-num { position: absolute; top: 34px; left: 0; right: 0; z-index: 1; text-align: center; font: 800 104px/.82 var(--cond); letter-spacing: -.05em; background: var(--gold); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: acSheen 11s ease-in-out infinite; opacity: .95; filter: drop-shadow(0 10px 30px rgba(255,180,70,.18)); }
 .ac-bust { position: relative; z-index: 2; height: 210px; margin-top: 50px; display: flex; align-items: flex-end; justify-content: center; }
@@ -4182,7 +4182,7 @@ html:not([data-skin]) .top, html:not([data-skin]) body::before{ background: rgba
 /* v244: .wrap stays positioned (paints above the fixed race backdrop by DOM order) but must NOT set z-index — a z-index here made .wrap a stacking context that trapped the News / AP / Home overlays (z 60) under the sticky header (z 6) */
 .wrap{ position: relative; }
 .tkr{ position: relative; z-index: 7; display: flex; align-items: center; height: 30px; background: var(--sf); border-bottom: 1px solid var(--line); overflow: hidden; }
-.tkr-k{ flex: none; height: 100%; display: flex; align-items: center; padding: 0 12px; font: 700 12px/1 var(--cond); letter-spacing: 0; text-transform: none; color: #fff; background: #E5322D; }
+.tkr-k{ flex: none; height: 100%; display: flex; align-items: center; padding: 0 12px; font: 700 12px/1 var(--cond); letter-spacing: 0; text-transform: none; color: #fff; background: #CE2D29; }
 .tkr-v{ flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 .tkr-r{ display: inline-flex; align-items: center; gap: 28px; padding-left: 24px; white-space: nowrap; animation: tkrRun var(--tkd, 120s) linear infinite; }
 .tkr:hover .tkr-r{ animation-play-state: paused; }
@@ -6651,7 +6651,7 @@ html[data-theme="dark"]:not([data-skin]) .hap-i img{ filter: drop-shadow(0 0 .6p
 .tq-watch i{ width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #111; }
 .tq-watch svg{ width: 8px; height: 8px; margin-left: 1px; }
 .tq-watch:hover{ background: rgba(0,0,0,.65); }
-.tq-gc{ order: 9; margin-left: auto; border: 0; border-radius: 6px; padding: 6px 12px; background: #E5322D; color: #fff; font: 600 11px/1 var(--cond); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.tq-gc{ order: 9; margin-left: auto; border: 0; border-radius: 6px; padding: 6px 12px; background: #CE2D29; color: #fff; font: 600 11px/1 var(--cond); letter-spacing: 0; text-transform: none; cursor: pointer; }
 .tq-chips{ display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
 .tq-chips span{ display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 10px; border-radius: 6px; background: rgba(255,255,255,.06); font-size: 12px; color: rgba(255,255,255,.6); }
 .tq-chips b{ font: 700 14px/1 var(--cond); color: #fff; }
