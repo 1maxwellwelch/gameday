@@ -277,6 +277,9 @@ function nwApHub(t, pAp) {
 function nwMon1pmET(d) { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); const ymd = x.toLocaleDateString("en-CA");
   for (const off of [-5, -4]) { const t = Date.parse(`${ymd}T${String(13 - off).padStart(2, "0")}:00:00Z`); const h = +new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }).format(new Date(t)); if (h === 13) return t; }
   return Date.parse(`${ymd}T18:00:00Z`); }
+/** Dec 29: the every-minute AP check runs for 12 hours from Monday 1 PM Eastern, then every 20 minutes. AP skips some weeks
+    (no poll Dec 28, 2026); before this, a skipped week kept the check at every minute for seven days. */
+function nwPollRush(now, d) { const t = nwMon1pmET(d); return now >= t && now < t + 12 * 3600e3; }
 /** reader text for one story: ESPN's story API, else the page itself; cached in news/a_<id> for everyone */
 async function nwArticle(db, it) {
   let p = null, by = it.by || "";
@@ -321,7 +324,7 @@ async function newsPass(db, M, live, hot) {
   // Sources: ESPN, College Poll Tracker, and AP's own page (first, but no points). A poll that only AP had keeps being re-checked every 20 min so ESPN/CPT can fill in points.
   const dt = new Date(), mon = new Date(dt); mon.setHours(10, 0, 0, 0); mon.setDate(mon.getDate() - ((dt.getDay() + 6) % 7)); // this week's Monday, 10 AM local
   if (N.pollHave === undefined) { try { const f = await db.doc("news/polls").get(); const d = f.exists ? f.data() : null; const ap0 = d && (d.polls || []).find(p => /ap/i.test(p.type + " " + p.name)); N.pollHave = ap0 && ap0.date ? Date.parse(ap0.date) : 0; N.pollSrc = (ap0 && ap0.src) || ""; } catch (e) { N.pollHave = 0; } }
-  const fresh = N.pollHave >= mon.getTime() - 36 * 3600e3, rush = now >= nwMon1pmET(dt);
+  const fresh = N.pollHave >= mon.getTime() - 36 * 3600e3, rush = nwPollRush(now, dt);
   const due = Date.now() >= mon.getTime() && (!fresh ? (!N.pollAt || now - N.pollAt > (rush ? 1 : 20) * 60e3) : (N.pollSrc === "ap" && now - (N.pollAt || 0) > 20 * 60e3));
   if (due) {
     N.pollAt = now; let prev = null; try { const f = await db.doc("news/polls").get(); prev = f.exists ? f.data() : null; } catch (e) { }
