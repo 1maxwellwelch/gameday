@@ -8078,6 +8078,16 @@ function resolveTeam(s) {
   return null;
 }
 const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
+/* Dec 30: a player's class from the roster's year text ("Fr.", "FR", "Freshman", "R-Fr.", "RS SO", "Gr.", "5th"...).
+   Returns { c: "FR"|"SO"|"JR"|"SR"|"GR", rs } or null when the text can't be read (never a guess). */
+const CLASS_LBL = { FR: "Freshmen", SO: "Sophomores", JR: "Juniors", SR: "Seniors", GR: "Grad students" };
+function normClass(y) {
+  if (typeof y !== "string") return null;
+  let s = y.trim().toUpperCase().replace(/\./g, "").replace(/\s+/g, " "); if (!s) return null;
+  let rs = false; const m = s.match(/^(REDSHIRT|RS|R-|R)[\s-]*(.+)$/); if (m && !/^(RS|R)$/.test(s)) { rs = true; s = m[2].trim(); }
+  const map = { FR: "FR", FRESHMAN: "FR", SO: "SO", SOPH: "SO", SOPHOMORE: "SO", JR: "JR", JUNIOR: "JR", SR: "SR", SENIOR: "SR", GR: "GR", GRAD: "GR", GRADUATE: "GR", "5TH": "GR", "5TH YEAR": "GR", "6TH": "GR" };
+  const c = map[s]; return c ? { c, rs } : null;
+}
 function lastName(n) { const w = String(n || "").trim().split(/\s+/); while (w.length > 1 && NAME_SUFFIX.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
 function canonTeam(t) {
   const cands = [t.team, t.espn && t.espn.location, t.espn && t.espn.shortDisplayName, t.espn && t.espn.displayName].filter(Boolean);
@@ -11228,14 +11238,15 @@ function Players({ S }) {
   const [pos, setPos] = useState("all");
   const [own, setOwn] = useState("all");
   const [minG, setMinG] = useState(0);
+  const [cls, setCls] = useState("all"); /* Dec 30: class filter */
   const [page, setPage] = useState(0);
   const PER = 25;
-  useEffect(() => setPage(0), [q, conf, team, pos, own, minG, sort]);
+  useEffect(() => setPage(0), [q, conf, team, pos, own, minG, cls, sort]);
   const teams = useMemo(() => [...new Set(all.filter(r => conf === "all" || r.conf === conf).map(r => (teamLook(r.team) || {}).name || r.team).filter(Boolean))].sort(), [all, conf]);
   const nq = normName(q), tq = teamKey(q);
   const shown = all.filter(r => (!q || normName(r.name).includes(nq) || (tq && teamKey(r.team).includes(tq)))
       && (conf === "all" || r.conf === conf) && (!team || sameTeam(r.team, team)) && (pos === "all" || r.pos === pos)
-      && (own === "all" || (own === "any" ? r.drafted > 0 : own === "none" ? !r.drafted : (r.by || {})[own])) && r.gp >= minG)
+      && (own === "all" || (own === "any" ? r.drafted > 0 : own === "none" ? !r.drafted : (r.by || {})[own])) && r.gp >= minG && (cls === "all" || (normClass(r.yr) || {}).c === cls))
     .sort((a, b) => { const g = r => sort.k === "name" ? r.name : sort.k === "team" ? ((teamLook(r.team) || {}).name || r.team || "") : sort.k === "best" ? (r.best ? r.best.fp : -1) : (r[sort.k] ?? -1);
       const va = g(a), vb = g(b); return (va > vb ? 1 : va < vb ? -1 : 0) * sort.d || b.fp - a.fp || a.name.localeCompare(b.name); });
   const pages = Math.max(1, Math.ceil(shown.length / PER)), pg = Math.min(page, pages - 1);
@@ -11273,6 +11284,7 @@ function Players({ S }) {
         <div className="pl-seg sm">${[["all", "G + F"], ["G", "G"], ["F", "F"]].map(([v, l]) => html`<button key=${v} type="button" className=${pos === v ? "on" : ""} onClick=${() => setPos(v)}>${l}</button>`)}</div>
         <select className="pl-sel" value=${own} onChange=${e => setOwn(e.target.value)} aria-label="Drafted"><option value="all">Drafted or not</option><option value="any">Drafted in this league</option><option value="none">Never drafted</option>${settings.managers.map(m => html`<option key=${m.id} value=${m.id}>Drafted by ${m.short}</option>`)}</select>
         <select id="ps-min" className="pl-sel" value=${minG} onChange=${e => setMinG(+e.target.value)} aria-label="Games"><option value="0">Any games</option><option value="1">1+ games</option><option value="3">3+ games</option><option value="6">6+ games</option><option value="10">10+ games</option></select>
+        <select className="pl-sel" value=${cls} onChange=${e => setCls(e.target.value)} aria-label="Class"><option value="all">Any class</option>${Object.entries(CLASS_LBL).map(([v, l]) => html`<option key=${v} value=${v}>${l}</option>`)}</select>
       </div>
       <div className="pl-tw"><div className="tscroll"><table className="pl-t">
         <thead><tr><th className="num">#</th><${H} k="name" label="Player" /><${H} k="gp" label="G" num cls="hm" /><${H} k="ppg" label="PTS" num cls="hm" /><${H} k="rpg" label="REB" num cls="hm" /><${H} k="apg" label="AST" num cls="hm" /><${H} k="fpg" label="FPTS/G" num cls="c-fpg" /><${H} k="fp" label="FPTS" cls="c-fp" /><${H} k="best" label="Best" num cls="hm" /><${H} k="drafted" label="League" cls="hm" /></tr></thead>
