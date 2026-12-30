@@ -33,3 +33,14 @@ test("the dropdown lists five classes and resets to page 1 when changed", () => 
   assert.match(pl, /useEffect\(\(\) => setPage\(0\), \[q, conf, team, pos, own, minG, cls, sort\]\);/);
   assert.deepEqual(Object.keys(app.get("CLASS_LBL")), ["FR", "SO", "JR", "SR", "GR"]);
 });
+
+test("each Players row shows the class beside the position, with a redshirt mark, and the dropdown counts each class", () => {
+  assert.match(pl, /\$\{\(k => k \? html`<em className="pl-yr" title=\$\{CLASS_ONE\[k\.c\] \+ \(k\.rs \? ", redshirt" : ""\)\}>\$\{k\.c\}\$\{k\.rs \? "·RS" : ""\}<\/em>` : null\)\(normClass\(r\.yr\)\)\}/);
+  assert.deepEqual(Object.values(app.get("CLASS_ONE")), ["Freshman", "Sophomore", "Junior", "Senior", "Grad student"]);
+  // the count code, run on sample rows
+  const m = pl.match(/const clsN = useMemo\(\(\) => \{ (const n = \{\}; all\.forEach\(r => \{ const k = normClass\(r\.yr\); if \(k\) n\[k\.c\] = \(n\[k\.c\] \|\| 0\) \+ 1; \}\); return n;) \}, \[all\]\);/);
+  assert.ok(m, "count code");
+  const count = new Function("all", "normClass", m[1]);
+  assert.deepEqual(J(count([{ yr: "Fr." }, { yr: "R-Fr." }, { yr: "Sr." }, { yr: "" }], normClass)), { FR: 2, SR: 1 });
+  assert.match(pl, /\$\{l\}\$\{clsN\[v\] \? ` \(\$\{clsN\[v\]\}\)` : ""\}<\/option>/);
+});

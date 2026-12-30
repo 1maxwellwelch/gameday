@@ -8081,6 +8081,7 @@ const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
 /* Dec 30: a player's class from the roster's year text ("Fr.", "FR", "Freshman", "R-Fr.", "RS SO", "Gr.", "5th"...).
    Returns { c: "FR"|"SO"|"JR"|"SR"|"GR", rs } or null when the text can't be read (never a guess). */
 const CLASS_LBL = { FR: "Freshmen", SO: "Sophomores", JR: "Juniors", SR: "Seniors", GR: "Grad students" };
+const CLASS_ONE = { FR: "Freshman", SO: "Sophomore", JR: "Junior", SR: "Senior", GR: "Grad student" };
 function normClass(y) {
   if (typeof y !== "string") return null;
   let s = y.trim().toUpperCase().replace(/\./g, "").replace(/\s+/g, " "); if (!s) return null;
@@ -11239,6 +11240,7 @@ function Players({ S }) {
   const [own, setOwn] = useState("all");
   const [minG, setMinG] = useState(0);
   const [cls, setCls] = useState("all"); /* Dec 30: class filter */
+  const clsN = useMemo(() => { const n = {}; all.forEach(r => { const k = normClass(r.yr); if (k) n[k.c] = (n[k.c] || 0) + 1; }); return n; }, [all]);
   const [page, setPage] = useState(0);
   const PER = 25;
   useEffect(() => setPage(0), [q, conf, team, pos, own, minG, cls, sort]);
@@ -11284,13 +11286,13 @@ function Players({ S }) {
         <div className="pl-seg sm">${[["all", "G + F"], ["G", "G"], ["F", "F"]].map(([v, l]) => html`<button key=${v} type="button" className=${pos === v ? "on" : ""} onClick=${() => setPos(v)}>${l}</button>`)}</div>
         <select className="pl-sel" value=${own} onChange=${e => setOwn(e.target.value)} aria-label="Drafted"><option value="all">Drafted or not</option><option value="any">Drafted in this league</option><option value="none">Never drafted</option>${settings.managers.map(m => html`<option key=${m.id} value=${m.id}>Drafted by ${m.short}</option>`)}</select>
         <select id="ps-min" className="pl-sel" value=${minG} onChange=${e => setMinG(+e.target.value)} aria-label="Games"><option value="0">Any games</option><option value="1">1+ games</option><option value="3">3+ games</option><option value="6">6+ games</option><option value="10">10+ games</option></select>
-        <select className="pl-sel" value=${cls} onChange=${e => setCls(e.target.value)} aria-label="Class"><option value="all">Any class</option>${Object.entries(CLASS_LBL).map(([v, l]) => html`<option key=${v} value=${v}>${l}</option>`)}</select>
+        <select className="pl-sel" value=${cls} onChange=${e => setCls(e.target.value)} aria-label="Class"><option value="all">Any class</option>${Object.entries(CLASS_LBL).map(([v, l]) => html`<option key=${v} value=${v}>${l}${clsN[v] ? ` (${clsN[v]})` : ""}</option>`)}</select>
       </div>
       <div className="pl-tw"><div className="tscroll"><table className="pl-t">
         <thead><tr><th className="num">#</th><${H} k="name" label="Player" /><${H} k="gp" label="G" num cls="hm" /><${H} k="ppg" label="PTS" num cls="hm" /><${H} k="rpg" label="REB" num cls="hm" /><${H} k="apg" label="AST" num cls="hm" /><${H} k="fpg" label="FPTS/G" num cls="c-fpg" /><${H} k="fp" label="FPTS" cls="c-fp" /><${H} k="best" label="Best" num cls="hm" /><${H} k="drafted" label="League" cls="hm" /></tr></thead>
         <tbody>${slice.length ? slice.map((r, k) => html`<tr key=${r.key} data-player=${r.name} data-team=${r.team || ""}>
           <td className="num pl-n">${pg * PER + k + 1}</td>
-          <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}${r.live ? html`<span className="pl-live" title=${`In progress: ${fmtN(r.live.fp)} FPTS${r.live.detail ? " | " + r.live.detail : ""}. Counts as official at the final.`}><i></i>${r.live.fp >= 0 ? "+" : ""}${fmtN(r.live.fp)}${r.live.detail ? html`<small>${r.live.detail}</small>` : null}</span>` : null}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${(teamLook(r.team) || {}).name || r.team || "—"}</i>${r.pos ? html`<em>${r.pos}</em>` : null}${r.conf ? html`<em className="pl-cf">${r.conf}</em>` : null}</span></div></div></td>
+          <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}${r.live ? html`<span className="pl-live" title=${`In progress: ${fmtN(r.live.fp)} FPTS${r.live.detail ? " | " + r.live.detail : ""}. Counts as official at the final.`}><i></i>${r.live.fp >= 0 ? "+" : ""}${fmtN(r.live.fp)}${r.live.detail ? html`<small>${r.live.detail}</small>` : null}</span>` : null}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${(teamLook(r.team) || {}).name || r.team || "—"}</i>${r.pos ? html`<em>${r.pos}</em>` : null}${(k => k ? html`<em className="pl-yr" title=${CLASS_ONE[k.c] + (k.rs ? ", redshirt" : "")}>${k.c}${k.rs ? "·RS" : ""}</em>` : null)(normClass(r.yr))}${r.conf ? html`<em className="pl-cf">${r.conf}</em>` : null}</span></div></div></td>
           <td className="num hm">${r.gp}</td><td className="num hm">${r.gp ? (+r.ppg).toFixed(1) : "—"}</td><td className="num hm">${r.gp ? (+r.rpg).toFixed(1) : "—"}</td><td className="num hm">${r.gp ? (+r.apg).toFixed(1) : "—"}</td>
           <td className="num b">${r.gp ? (+r.fpg).toFixed(1) : "—"}</td>
           <td><div className="pl-fp"><span className="pl-fb"><span style=${{ width: (100 * r.fp / maxFp) + "%" }}></span></span><b>${fmtN(r.fp)}</b></div></td>
