@@ -44,3 +44,12 @@ test("each Players row shows the class beside the position, with a redshirt mark
   assert.deepEqual(J(count([{ yr: "Fr." }, { yr: "R-Fr." }, { yr: "Sr." }, { yr: "" }], normClass)), { FR: 2, SR: 1 });
   assert.match(pl, /\$\{l\}\$\{clsN\[v\] \? ` \(\$\{clsN\[v\]\}\)` : ""\}<\/option>/);
 });
+
+test("on phones the school name shortens first, so the position and class tags are never cut", () => {
+  const i = html.indexOf(".pl-who .pl-sch{ min-width: 0; } .pl-who span > em{ flex: none; }");
+  assert.ok(i > 0);
+  // inside a phone block: the nearest block opener above it is the 640px one, and its closing "}" line comes after the rule
+  const block = html.lastIndexOf("@media (max-width: 640px) {\n", i), close = html.indexOf("\n}\n", block);
+  assert.ok(block > 0 && html.lastIndexOf("\n}\n", i) < block && close > i, "inside the phone block");
+  assert.match(html, /\.pl-who \.pl-sch\{ font-style: normal; overflow: hidden; text-overflow: ellipsis; \}/);
+});
