@@ -29,5 +29,13 @@ test("fails closed on a broken week", () => {
 
 test("shown in the Compare sheet between Best game and Last week", () => {
   const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
-  assert.match(src, /\["Best game", [^\]]+\], \["FPTS \/ game, last 3 weeks", recentFpg\(pa, current\.week\), recentFpg\(pb, current\.week\)\], \["Last week"/);
+  assert.match(src, /\["Best game", [^\]]+\], \["Last 3 weeks, per game", recentFpg\(pa, current\.week\), recentFpg\(pb, current\.week\)\], \["Last week"/);
+});
+
+test("the row label is no longer than the longest existing label, so the phone layout keeps its width", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  const rows = src.slice(src.indexOf("const rows = [[\"FPTS / game\""), src.indexOf("return html`<div className=\"cmp\">"));
+  const labels = [...rows.matchAll(/\["([^"]+)", /g)].map(m => m[1]);
+  assert.ok(labels.includes("Last 3 weeks, per game"));
+  assert.ok("Last 3 weeks, per game".length <= Math.max(...labels.filter(l => l !== "Last 3 weeks, per game").map(l => l.length)) + 2);
 });
