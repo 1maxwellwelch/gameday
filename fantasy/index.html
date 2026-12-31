@@ -2127,6 +2127,8 @@ text-shadow: 0 1px 2px rgba(0,0,0,.6) !important; box-shadow: inset 0 1px 0 rgba
 .ws-bar .eww b{ font-weight: 700; } .ws-bar .eww span.eww-n{ color: var(--ink); }
 .sg-soon{ display: flex; flex-direction: column; gap: 3px; padding: 14px 18px; }
 .sg-soon b{ font-size: 14px; font-weight: 700; } .sg-soon span{ font-size: 13px; color: var(--muted); font-weight: 500; }
+/* Dec 31 player card typical game line (Form tab): card ink color, wraps as words */
+.pc-cons{ margin: 10px 0 2px; font: 500 12.5px/1.45 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
 </style>
 <div id="root"><div class="boot" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;font-family:'Barlow Condensed','Archivo Narrow',Impact,sans-serif"><div class="boot-b" style="font-size:40px;font-weight:800;font-style:italic;color:#111;text-transform:uppercase">Fantasy CBB</div><div class="boot-l" style="width:96px;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(17,17,17,.12) 0,#111 50%,rgba(17,17,17,.12) 100%);background-size:200% 100%;animation:cbbLd 1.1s linear infinite"></div><div class="boot-t" style="font:600 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:#6b7280;letter-spacing:.08em;text-transform:uppercase">Loading the league</div></div></div>
 <style>
@@ -8331,6 +8333,30 @@ function weekSummary(settings, current, live) {
   return { week: current.week, start: weekRange(settings, current.week).start, scores, places: pl, seventy: seventyFrom(settings, live, current.week), mvp, bust, rosters, endedAt: Date.now() };
 }
 /** every week of the season so far, saved weeks plus the live one */
+/* Dec 31 typical game (facts only, display only). From a player's finished games this season: the median FPTS, the middle half
+   (25th to 75th percentile), low and high, and a note when a few big or low nights move the average 2+ FPTS from the median.
+   Nothing before 5 finished games; live, duplicate or broken lines never count, and one broken FPTS value hides the line. No forecasts.
+   tests/unit/consistency.test.mjs */
+function fpConsistency(games, minGames = 5) {
+  const seen = new Set(), L = [];
+  for (const g of games || []) {
+    if (!g || g.live || !(g.result === "W" || g.result === "L")) continue;
+    const k = g.id || g.date; if (k == null || seen.has(k)) continue; seen.add(k);
+    const v = g.fp == null || g.fp === "" ? NaN : Number(g.fp);
+    if (!Number.isFinite(v)) return null;
+    L.push(v);
+  }
+  if (L.length < minGames) return null;
+  const s = L.sort((a, b) => a - b), q = p => { const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+  const avg = s.reduce((a, b) => a + b, 0) / s.length, med = q(0.5);
+  return { n: s.length, med, p25: q(0.25), p75: q(0.75), lo: s[0], hi: s[s.length - 1], avg, skew: avg - med };
+}
+function fpConsistencyTxt(c) {
+  if (!c) return "";
+  const r = v => fmtN(Math.round(v * 10) / 10);
+  const lean = Math.abs(c.skew) >= 2 ? (c.skew > 0 ? " The average sits above the typical game because of a few big nights." : " The average sits below the typical game because of a few low nights.") : "";
+  return `Typical game ${r(c.med)} FPTS. The middle half of ${c.n} games fall between ${r(c.p25)} and ${r(c.p75)} (low ${r(c.lo)}, high ${r(c.hi)}).${lean}`;
+}
 function seasonWeeks(settings, history, current, live) {
   const out = Object.values(history.weeks || {}).filter(w => w && w.week).map(w => ({ ...w, live: false }));
   if (!(history.weeks || {})[current.week]) {
@@ -11818,6 +11844,7 @@ function PlayerCard({ S, who, onClose, ctx, nav, pos: navPos }) {
                   : html`<div className="gc-x ends"><span>${fmtD(gs[0].date)}</span><span>${fmtD(gs[n - 1].date)}</span></div>`}
               </div>
               ${sg ? gRow(sg, "f" + si, false, true) : null}`; })()}
+            ${(() => { const t = fpConsistencyTxt(fpConsistency(games)); return t ? html`<p className="pc-cons">${t}</p>` : null; })()}
           </div>` : html`<p className="uc-empty">No 2026-27 games yet.</p>`)
         : tab === "hl" ? html`<${Highlights} hl=${hl} empty=${`ESPN hasn't posted a clip of ${lastName(who.name)} from ${(t && t.name) || "his team"}'s last few games.`} />`
         : FAN_T.includes(tab) ? html`<div className="pc-fan">
