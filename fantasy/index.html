@@ -8313,6 +8313,20 @@ function seventyFrom(settings, live, week) {
   })));
   return out.sort((a, b) => b.fp - a.fp);
 }
+/* Dec 31 recent form for Compare (facts only, display only): FPTS per game over the last n finished weeks before `week`, from the
+   per-week totals saved in pstats (s.wk[week] = { f, g }, the games that count each week). Weeks with no games are skipped;
+   one broken week hides the figure; null with no games. tests/unit/recent-form.test.mjs */
+function recentFpg(s, week, n = 3) {
+  if (!s || !s.wk || !(week > 1)) return null;
+  let f = 0, g = 0;
+  for (let w = Math.max(1, week - n); w < week; w++) {
+    const x = s.wk[w]; if (!x) continue;
+    const xf = Number(x.f), xg = Number(x.g);
+    if (!Number.isFinite(xf) || !Number.isInteger(xg) || xg < 0) return null;
+    f += xf; g += xg;
+  }
+  return g ? Math.round((f / g) * 100) / 100 : null;
+}
 function mvpBust(settings, live) {
   const all = [];
   settings.managers.forEach(m => live[m.id].players.forEach(p => { if (p.name && p.gp) all.push({ manager: m.id, name: p.name, team: p.team || (p.lines[0] && p.lines[0].team) || "", fp: p.fp, gp: p.gp }); }));
@@ -10473,7 +10487,7 @@ function CompareSheet({ S, a, b, onClear }) {
   const lastWk = s => { const x = s && s.wk && s.wk[current.week - 1]; return x ? x.f : null; };
   const thisWk = s => { const x = s && s.wk && s.wk[current.week]; return x ? x.f : null; };
   const left = t => weekGames(t, settings, current.week).filter(g => g[0] >= todayISO()).length;
-  const rows = [["FPTS / game", per(pa, "fp"), per(pb, "fp")], ["Games", pa && pa.gp, pb && pb.gp], ["PTS", per(pa, "pts"), per(pb, "pts")], ["REB", per(pa, "reb"), per(pb, "reb")], ["AST", per(pa, "ast"), per(pb, "ast")], ["STL", per(pa, "stl"), per(pb, "stl")], ["BLK", per(pa, "blk"), per(pb, "blk")], ["TO", per(pa, "to"), per(pb, "to"), true], ["3PM", per(pa, "tpm"), per(pb, "tpm")], ["Best game", pa && pa.best && pa.best.fp, pb && pb.best && pb.best.fp], ["Last week", lastWk(pa), lastWk(pb)], ["This week", thisWk(pa), thisWk(pb)], ["Games left this week", left(a.team), left(b.team)]];
+  const rows = [["FPTS / game", per(pa, "fp"), per(pb, "fp")], ["Games", pa && pa.gp, pb && pb.gp], ["PTS", per(pa, "pts"), per(pb, "pts")], ["REB", per(pa, "reb"), per(pb, "reb")], ["AST", per(pa, "ast"), per(pb, "ast")], ["STL", per(pa, "stl"), per(pb, "stl")], ["BLK", per(pa, "blk"), per(pb, "blk")], ["TO", per(pa, "to"), per(pb, "to"), true], ["3PM", per(pa, "tpm"), per(pb, "tpm")], ["Best game", pa && pa.best && pa.best.fp, pb && pb.best && pb.best.fp], ["FPTS / game, last 3 weeks", recentFpg(pa, current.week), recentFpg(pb, current.week)], ["Last week", lastWk(pa), lastWk(pb)], ["This week", thisWk(pa), thisWk(pb)], ["Games left this week", left(a.team), left(b.team)]];
   return html`<div className="cmp">
     <div className="cmp-h"><div className="cmp-p"><${Avatar} name=${a.name} team=${a.team} size="lg" /><b>${a.name}</b><small>${(teamLook(a.team) || {}).name || a.team}</small></div><span className="cmp-vs">vs</span>
       <div className="cmp-p"><${Avatar} name=${b.name} team=${b.team} size="lg" /><b>${b.name}</b><small>${(teamLook(b.team) || {}).name || b.team}</small></div></div>
