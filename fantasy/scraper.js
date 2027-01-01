@@ -39,6 +39,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function espnExhibition(comp) { return (comp.competitors || []).every(c => { const t = c.team || {}; return !t.conferenceId || !resolveTeam(espnKp(t)); }); } // v189 (Max): games vs non-D1 schools count fully; only skip a game with no D1 team at all
 function espnNonD1(comp) { return (comp.competitors || []).some(c => { const t = c.team || {}; return !t.conferenceId || !resolveTeam(espnKp(t)); }); }
 
+/** ESPN moved a game: forget the same matchup on other days within 3 (Max, Jan 1 2027: Utah State vs Westminster stayed on Dec 31 and didn't count) */
+function dropMoved(list, date, a, b) {
+  const pair = [a, b].sort().join("|"), t = Date.parse(date + "T12:00:00Z");
+  Object.entries(list).forEach(([k, v]) => { if (v && v.date !== date && [v.a, v.b].sort().join("|") === pair && Math.abs(Date.parse(v.date + "T12:00:00Z") - t) <= 3 * 864e5) delete list[k]; });
+}
+
 /* ---- the built-in browser, one tab, one call at a time ---- */
 /* v306 (Max: why so many tabs): every window and every reload used to open its own browser tab; the tab id is kept per browser now, so they all reuse one */
 const EB = { mcp: undefined, tab: (() => { try { return localStorage.getItem("cbb-eb-tab") || null; } catch (e) { return null; } })(), q: Promise.resolve() };
