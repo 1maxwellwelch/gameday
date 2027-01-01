@@ -8306,6 +8306,16 @@ function draftOrder(settings, week) {
   const k = (week - 1) % base.length; return base.slice(k).concat(base.slice(0, k));
 }
 function lineToRecord(l) { return { date: l.date, opp: l.opp, result: l.result, pts: l.pts, fgm: l.fgm, fga: l.fga, tpm: l.tpm, tpa: l.tpa, ftm: l.ftm, fta: l.fta, oreb: l.oreb, dreb: l.dreb, ast: l.ast, to: l.to, blk: l.blk, stl: l.stl, pf: l.pf, reb: l.reb, dd: l.dd, td: l.td, fp: l.fp }; }
+/* Jan 1 FPTS per 40 minutes for Compare (facts only, display only): a rate from the saved season totals (pstats gp, min, fp),
+   the per-40 view BartTorvik and KenPom use, so a player scoring in short minutes shows. Under 5 games or 10 minutes a game,
+   or any broken total: nothing. No forecast of minutes. tests/unit/per40.test.mjs */
+function fpPer40(s, minGames = 5, minMpg = 10) {
+  if (!s) return null;
+  const gp = Number(s.gp), min = Number(s.min), fp = Number(s.fp);
+  if (![gp, min, fp].every(Number.isFinite) || gp < minGames || min <= 0 || min / gp < minMpg) return null;
+  return Math.round((fp / min) * 40 * 100) / 100;
+}
+function pstMpg(s) { const gp = Number(s && s.gp), min = Number(s && s.min); return Number.isFinite(gp) && Number.isFinite(min) && gp > 0 && min >= 0 ? Math.round((min / gp) * 10) / 10 : null; }
 function seventyFrom(settings, live, week) {
   const out = [];
   settings.managers.forEach(m => live[m.id].players.forEach(p => p.lines.forEach(l => {
@@ -10473,7 +10483,7 @@ function CompareSheet({ S, a, b, onClear }) {
   const lastWk = s => { const x = s && s.wk && s.wk[current.week - 1]; return x ? x.f : null; };
   const thisWk = s => { const x = s && s.wk && s.wk[current.week]; return x ? x.f : null; };
   const left = t => weekGames(t, settings, current.week).filter(g => g[0] >= todayISO()).length;
-  const rows = [["FPTS / game", per(pa, "fp"), per(pb, "fp")], ["Games", pa && pa.gp, pb && pb.gp], ["PTS", per(pa, "pts"), per(pb, "pts")], ["REB", per(pa, "reb"), per(pb, "reb")], ["AST", per(pa, "ast"), per(pb, "ast")], ["STL", per(pa, "stl"), per(pb, "stl")], ["BLK", per(pa, "blk"), per(pb, "blk")], ["TO", per(pa, "to"), per(pb, "to"), true], ["3PM", per(pa, "tpm"), per(pb, "tpm")], ["Best game", pa && pa.best && pa.best.fp, pb && pb.best && pb.best.fp], ["Last week", lastWk(pa), lastWk(pb)], ["This week", thisWk(pa), thisWk(pb)], ["Games left this week", left(a.team), left(b.team)]];
+  const rows = [["FPTS / game", per(pa, "fp"), per(pb, "fp")], ["Games", pa && pa.gp, pb && pb.gp], ["Minutes / game", pstMpg(pa), pstMpg(pb)], ["FPTS per 40 minutes", fpPer40(pa), fpPer40(pb)], ["PTS", per(pa, "pts"), per(pb, "pts")], ["REB", per(pa, "reb"), per(pb, "reb")], ["AST", per(pa, "ast"), per(pb, "ast")], ["STL", per(pa, "stl"), per(pb, "stl")], ["BLK", per(pa, "blk"), per(pb, "blk")], ["TO", per(pa, "to"), per(pb, "to"), true], ["3PM", per(pa, "tpm"), per(pb, "tpm")], ["Best game", pa && pa.best && pa.best.fp, pb && pb.best && pb.best.fp], ["Last week", lastWk(pa), lastWk(pb)], ["This week", thisWk(pa), thisWk(pb)], ["Games left this week", left(a.team), left(b.team)]];
   return html`<div className="cmp">
     <div className="cmp-h"><div className="cmp-p"><${Avatar} name=${a.name} team=${a.team} size="lg" /><b>${a.name}</b><small>${(teamLook(a.team) || {}).name || a.team}</small></div><span className="cmp-vs">vs</span>
       <div className="cmp-p"><${Avatar} name=${b.name} team=${b.team} size="lg" /><b>${b.name}</b><small>${(teamLook(b.team) || {}).name || b.team}</small></div></div>
