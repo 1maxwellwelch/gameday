@@ -35,4 +35,7 @@ test("Players table: sortable FPTS/40 column from finished games only, shown onl
   assert.match(src, /@media \(max-width: 1279px\)\{ \.pl-t \.c-p40\{ display: none; \} \}/);
   const sorter = src.slice(src.indexOf(".sort((a, b) => { const g = r => sort.k"), src.indexOf(".sort((a, b) => { const g = r => sort.k") + 400);
   assert.match(sorter, /\(r\[sort\.k\] \?\? -1\)/, "a missing per-40 sorts last");
+  const head = src.slice(src.indexOf("<thead><tr><th className=\"num\">#</th><${H} k=\"name\""), src.indexOf("</tr></thead>", src.indexOf("<${H} k=\"p40\"")));
+  const body = src.slice(src.indexOf("<tbody>${slice.length"), src.indexOf("</tr>`)", src.indexOf("<tbody>${slice.length")));
+  assert.equal((body.match(/<td[ >]/g) || []).length, (head.match(/<th |<\$\{H\}/g) || []).length, "every header cell has a body cell");
 });
