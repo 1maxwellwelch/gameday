@@ -73,11 +73,12 @@ test("Players table: TS% header and cell sit after AST, hidden on phones like th
   assert.match(plSrc, /<\$\{H\} k="apg" label="AST" num cls="hm" \/><\$\{H\} k="ts" label="TS%" num cls="hm c-ts" tip=\$\{SHOOT_TIP\["TS%"\]/);
   assert.match(plSrc, /\(\+r\.apg\)\.toFixed\(1\) : "—"\}<\/td><td className="num hm c-ts" title=\$\{r\.ts != null \? SHOOT_TIP\["TS%"\] : null\}>\$\{r\.ts != null \? \(r\.ts \* 100\)\.toFixed\(1\) : "—"\}<\/td>/);
   assert.match(plSrc, /const H = \(\{ k, label, num, cls, tip \}\) => html`<th className=\$\{\(num \? "num " : ""\) \+ \(cls \|\| ""\)\} title=\$\{tip \|\| null\}>/);
-  // header and body keep the same column count: 11 header cells, 11 body cells per row
+  // header and body keep the same column count (11 with TS%; more when other branches add columns)
   const head = plSrc.slice(plSrc.indexOf("<thead><tr>"), plSrc.indexOf("</tr></thead>"));
   const body = plSrc.slice(plSrc.indexOf("<tbody>${slice.length"), plSrc.indexOf("</tr>`)", plSrc.indexOf("<tbody>${slice.length")));
-  assert.equal((head.match(/<th |<\$\{H\}/g) || []).length, 11);
-  assert.equal((body.match(/<td[ >]/g) || []).length, 11);
+  const nh = (head.match(/<th |<\$\{H\}/g) || []).length, nb = (body.match(/<td[ >]/g) || []).length;
+  assert.ok(nh >= 11, `header cells ${nh}`);
+  assert.equal(nb, nh, "every header cell has a body cell");
 });
 
 test("Players table: TS% only shows from 1180px, so the clipped desktop table never loses its right edge", () => {
