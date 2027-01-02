@@ -2105,6 +2105,8 @@ text-shadow: 0 1px 2px rgba(0,0,0,.6) !important; box-shadow: inset 0 1px 0 rgba
 .pl-tw .tscroll{ overflow-x: hidden; }
 .pl-t{ table-layout: fixed; }
 .pl-t th:first-child{ width: 30px; } .pl-t th.c-fpg{ width: 60px; } .pl-t th.c-fp{ width: 60px; }
+/* Jan 2 FPTS per 40 minutes column: shown only on wide screens (the table scrolls sideways below 900px) */
+.pl-t th.c-p40{ width: 64px; } @media (max-width: 1279px){ .pl-t .c-p40{ display: none; } }
 .pl-who > div,.pl-who span{ overflow: hidden; } .pl-who em.pl-cf{ display: none; }
 .pl-who b{ max-width: none; }
 .pl-fp{ justify-content: flex-end; } .pl-fp b{ min-width: 0; }
@@ -11227,7 +11229,7 @@ function Players({ S }) {
       const lv0 = liveP[r.key], lv = lv0 && (!r.team || sameTeam(r.team, lv0.team)) ? lv0 : null;
       const s0 = r.s || {}, s = lv ? { ...s0, gp: (s0.gp || 0) + 1, fp: round2((s0.fp || 0) + lv.fp), pts: (s0.pts || 0) + lv.pts, reb: (s0.reb || 0) + lv.reb, ast: (s0.ast || 0) + lv.ast } : s0;
       const gp = s.gp || 0, per = k => (gp ? round2((s[k] || 0) / gp) : 0);
-      return { ...r, conf: r.conf || (teamLook(r.team) || {}).conf || "", pos: fixPos(r.name, r.pos || ""), gp, fp: s.fp || 0, fpg: per("fp"), ppg: per("pts"), rpg: per("reb"), apg: per("ast"), best: s.best || null, n70: s.n70 || 0, dd: (s.dd || 0) + (s.td || 0), td: s.td || 0,
+      return { ...r, conf: r.conf || (teamLook(r.team) || {}).conf || "", pos: fixPos(r.name, r.pos || ""), gp, fp: s.fp || 0, fpg: per("fp"), p40: fpPer40(s0), ppg: per("pts"), rpg: per("reb"), apg: per("ast"), best: s.best || null, n70: s.n70 || 0, dd: (s.dd || 0) + (s.td || 0), td: s.td || 0,
         drafted: r.lg ? r.lg.drafted : 0, by: r.lg ? r.lg.by : {}, lgFp: r.lg ? r.lg.fp : 0, live: lv };
     });
   }, [index, pstats, league, liveP]);
@@ -11285,12 +11287,12 @@ function Players({ S }) {
         <select id="ps-min" className="pl-sel" value=${minG} onChange=${e => setMinG(+e.target.value)} aria-label="Games"><option value="0">Any games</option><option value="1">1+ games</option><option value="3">3+ games</option><option value="6">6+ games</option><option value="10">10+ games</option></select>
       </div>
       <div className="pl-tw"><div className="tscroll"><table className="pl-t">
-        <thead><tr><th className="num">#</th><${H} k="name" label="Player" /><${H} k="gp" label="G" num cls="hm" /><${H} k="ppg" label="PTS" num cls="hm" /><${H} k="rpg" label="REB" num cls="hm" /><${H} k="apg" label="AST" num cls="hm" /><${H} k="fpg" label="FPTS/G" num cls="c-fpg" /><${H} k="fp" label="FPTS" cls="c-fp" /><${H} k="best" label="Best" num cls="hm" /><${H} k="drafted" label="League" cls="hm" /></tr></thead>
+        <thead><tr><th className="num">#</th><${H} k="name" label="Player" /><${H} k="gp" label="G" num cls="hm" /><${H} k="ppg" label="PTS" num cls="hm" /><${H} k="rpg" label="REB" num cls="hm" /><${H} k="apg" label="AST" num cls="hm" /><${H} k="fpg" label="FPTS/G" num cls="c-fpg" /><${H} k="p40" label="FPTS/40" num cls="c-p40" /><${H} k="fp" label="FPTS" cls="c-fp" /><${H} k="best" label="Best" num cls="hm" /><${H} k="drafted" label="League" cls="hm" /></tr></thead>
         <tbody>${slice.length ? slice.map((r, k) => html`<tr key=${r.key} data-player=${r.name} data-team=${r.team || ""}>
           <td className="num pl-n">${pg * PER + k + 1}</td>
           <td><div className="pl-who"><${Avatar} name=${r.name} team=${r.team} /><div><b>${r.name}${r.live ? html`<span className="pl-live" title=${`In progress: ${fmtN(r.live.fp)} FPTS${r.live.detail ? " | " + r.live.detail : ""}. Counts as official at the final.`}><i></i>${r.live.fp >= 0 ? "+" : ""}${fmtN(r.live.fp)}${r.live.detail ? html`<small>${r.live.detail}</small>` : null}</span>` : null}</b><span><${TeamMark} team=${r.team} size="xs" /><i className="pl-sch">${(teamLook(r.team) || {}).name || r.team || "—"}</i>${r.pos ? html`<em>${r.pos}</em>` : null}${r.conf ? html`<em className="pl-cf">${r.conf}</em>` : null}</span></div></div></td>
           <td className="num hm">${r.gp}</td><td className="num hm">${r.gp ? (+r.ppg).toFixed(1) : "—"}</td><td className="num hm">${r.gp ? (+r.rpg).toFixed(1) : "—"}</td><td className="num hm">${r.gp ? (+r.apg).toFixed(1) : "—"}</td>
-          <td className="num b">${r.gp ? (+r.fpg).toFixed(1) : "—"}</td>
+          <td className="num b">${r.gp ? (+r.fpg).toFixed(1) : "—"}</td><td className="num c-p40" title="FPTS per 40 minutes, finished games; 5+ games and 10+ minutes a game">${r.p40 == null ? "—" : (+r.p40).toFixed(1)}</td>
           <td><div className="pl-fp"><span className="pl-fb"><span style=${{ width: (100 * r.fp / maxFp) + "%" }}></span></span><b>${fmtN(r.fp)}</b></div></td>
           <td className="num hm">${r.best ? html`${r.best.date ? html`<${HlBtn} v="icon" q=${{ team: r.team, date: r.best.date, player: r.name, opp: r.best.opp }} title=${r.name} sub=${`Best game: ${fmtN(r.best.fp)} FPTS${r.best.opp ? ` vs ${r.best.opp}` : ""}`} />` : null}${fmtN(r.best.fp)}` : "—"}</td>
           <td className="hm"><div className="pl-by">${settings.managers.filter(m => (r.by || {})[m.id]).map(m => html`<span key=${m.id} className="mono sm" style=${{ background: m.color }} title=${`${m.short}: ${r.by[m.id]}×`}>${m.abbr}${r.by[m.id] > 1 ? html`<sup>${r.by[m.id]}</sup>` : null}</span>`)}</div></td></tr>`)

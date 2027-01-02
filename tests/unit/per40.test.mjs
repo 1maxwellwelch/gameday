@@ -26,3 +26,13 @@ test("shown in Compare after Games, with labels that fit the phone row", () => {
   assert.match(src, /\["Games", pa && pa\.gp, pb && pb\.gp\], \["Minutes \/ game", pstMpg\(pa\), pstMpg\(pb\)\], \["FPTS per 40 minutes", fpPer40\(pa\), fpPer40\(pb\)\], /);
   assert.ok("FPTS per 40 minutes".length <= "Games left this week".length);
 });
+
+test("Players table: sortable FPTS/40 column from finished games only, shown only on wide screens", () => {
+  const src = readFileSync(new URL("../../fantasy/index.html", import.meta.url), "utf8");
+  assert.match(src, /fpg: per\("fp"\), p40: fpPer40\(s0\),/, "uses s0 (finished games), not the live-adjusted totals");
+  assert.match(src, /<\$\{H\} k="p40" label="FPTS\/40" num cls="c-p40" \/>/);
+  assert.match(src, /<td className="num c-p40"[^>]*>\$\{r\.p40 == null \? "—" : \(\+r\.p40\)\.toFixed\(1\)\}<\/td>/);
+  assert.match(src, /@media \(max-width: 1279px\)\{ \.pl-t \.c-p40\{ display: none; \} \}/);
+  const sorter = src.slice(src.indexOf(".sort((a, b) => { const g = r => sort.k"), src.indexOf(".sort((a, b) => { const g = r => sort.k") + 400);
+  assert.match(sorter, /\(r\[sort\.k\] \?\? -1\)/, "a missing per-40 sorts last");
+});
